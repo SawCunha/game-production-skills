@@ -1,0 +1,126 @@
+termos,engine,skill
+ideia original existe parecido concorrente pesquisar mercado validar github,todas,gd-ideia
+conceito pilares gancho publico pitch,todas,gd-conceito
+direcao arte estilo paleta guia visual assets,todas,arte-direcao-2d
+artcraft craft anicraft photocraft vectorcraft krita pixelorama inkscape programa ferramenta desenho,todas,arte-ferramentas-2d
+pixel art sprite retro 16x16 32x32,todas,arte-pixel
+pintar ilustracao vetor cartoon camadas psd personagem desenhar,todas,arte-pintura-2d
+animar animacao sprite spritesheet andar ataque quadros 2d,todas,arte-animacao-2d
+tile tileset autotile parallax fundo cenario 2d emenda,todas,arte-cenario-2d
+icone botao painel moldura nine slice cursor fonte arte interface,todas,arte-interface-2d
+importar sprite borrado atlas ppu paper2d aseprite folha,todas,arte-importar-2d
+historia enredo trama personagem vilao roteiro final conto,todas,gd-historia
+fase 2d plataforma metroidvania pulo mapa checkpoint ldtk tiled,todas,gd-fases-2d
+narrativa escolha lore ambiental,todas,gd-narrativa
+desenhar sprite pixel silhueta,todas,draw
+animar sprite pixel ciclo,todas,animate
+sombra sprite pixel,todas,shade
+paleta sprite pixel cores,todas,palette
+tileset pixel tile,todas,tileset
+ossos 2d esqueleto psd importer sprite,unity,unity-2d-animation
+luz 2d,unity,unity-2d-lighting
+camera 2d,unity,unity-2d-cameras
+vr realidade virtual headset quest openxr enjoo teleporte,todas,xr-vr
+ra ar mr realidade aumentada mista passthrough arcore arkit ancora arfoundation,todas,xr-ra
+vr xr projeto criar openxr headset,unity,create-xr
+vr conforto enjoo interface texto,todas,hz-immersive-designer
+vr quest desempenho revisar,unity,hz-unity-code-review
+vr simulador testar sem headset quest,todas,hz-xr-simulator-install-and-configure
+vr meta horizon loja publicar quest,todas,hz-store-submit
+vr quest projeto novo criar,unreal,hz-new-project-creation
+mr sala moveis mruk cena quest mista,unity,hz-unity-meta-mixed-reality-utility-kit
+quest camera imagem visao passthrough,unity,hz-unity-passthrough-camera-access
+revisar qualidade codigo convencao analisador roslyn editorconfig asmdef,unity,codigo-qualidade-csharp
+revisar qualidade codigo padrao epic estatica asan memoria ponteiro,unreal,codigo-qualidade-cpp
+teste automatizado unitario nunit cobertura tdd,unity,codigo-testes-unity
+teste automatizado automation cqtest gauntlet functional catch2,unreal,codigo-testes-unreal
+lento fps desempenho otimizar travada memoria benchmark alocacao,todas,codigo-desempenho
+documentar documentacao comentario xml readme adr doxygen docfx,todas,codigo-documentacao
+escrever teste nunit playmode editmode,unity,unity-tests-write
+cobertura playmode editmode framework,unity,unity-testing
+teste ruim fraco revisar testes,unity,test-review
+refatorar renomear extrair,unity,csharp-refactoring
+refatorar revisar cpp,unreal,coding-guidance-cpp
+convencao csharp classe script,unity,unity-coder
+arquitetura asmdef projeto csharp,unity,unity-architect
+async awaitable await cancelar,unity,unity-async-patterns
+ecs dots burst jobs entidade multidao,unity,unity-ecs-dots
+mass multidao entidade,unreal,ue-mass-entity
+alocacao garbage coletor pool,unity,unity-performance
+regressao p99 desempenho ci barreira,todas,game-perf-profiling
+ciclo awake destroy onenable ordem,unity,unity-lifecycle
+comentario xml summary documentar,unity,csharp-docs
+adr decisao readme documentacao,todas,documentation-and-adrs
+googletest gmock biblioteca cpp,unreal,cpp-testing
+clang tidy cppcheck,unreal,static-analysis
+sanitizer asan ubsan tsan relatorio,unreal,sanitizers
+salvar salvamento progresso save slot autosave,todas,save-systems
+salvar salvamento progresso save savegame,unreal,ue-serialization-savegames
+interface hud menu tela botao ui,unity,create-ui
+interface hud menu tela botao ui umg slate widget,unreal,ue-ui-umg-slate
+interface hud menu tela ux acessibilidade,todas,game-ui-ux
+script csharp monobehaviour codigo componente,unity,unity-csharp-scripting
+codigo cpp uclass uproperty classe,unreal,ue-cpp-foundations
+blueprint bp no evento dispatcher,unreal,unreal-blueprints
+dados scriptableobject asset configuracao,unity,unity-scriptableobjects
+dados tabela datatable dataasset,unreal,ue-data-assets-tables
+entrada controle teclado gamepad input tecla,unity,unity-input-system
+entrada controle teclado gamepad input tecla,unreal,ue-input-system
+fisica colisao trigger rigidbody atravessa,unity,fix-3d-physics-collisions
+fisica 2d colisao,unity,create-2d-physics
+fisica colisao trace overlap atravessa,unreal,ue-physics-collision
+navegacao navmesh caminho pathfinding rota agente,unity,initialize-ai-navigation
+navegacao navmesh caminho pathfinding ia,unreal,ue-ai-navigation
+ia inimigo comportamento statetree estado,unreal,ue-state-trees
+ia inimigo comportamento decisao,todas,game-ai
+animacao animator personagem blend,unity,unity-animation
+animacao montage animinstance personagem,unreal,ue-animation-system
+particula efeito vfx niagara explosao,unreal,ue-niagara-effects
+particula efeito visual brilho clima,todas,game-visuals
+som audio musica mixer volume,todas,audio-design
+som audio musica metasound,unreal,ue-audio-system
+som audio memoria import,unity,optimize-audio
+impacto tremor juice sensacao hitstop,todas,game-feel
+dialogo conversa escolha ramificado ink yarn,todas,dialogue-systems
+lento fps desempenho travada engasgo profiler,unity,analyze-profiler-captures
+lento fps desempenho travada engasgo insights,unreal,ue-testing-debugging
+lento fps desempenho otimizar,todas,performance-optimization
+teste automatizado unitario,unity,unity-pipeline
+teste automatizado automation,unreal,ue-testing-debugging
+build gerar player compilar ci,unity,unity-build-pipeline
+build empacotar cook shipping,unreal,unreal-packaging
+tamanho build apk grande,unity,unity-build-size
+steam depot steamcmd vdf enviar,todas,steam-publish
+steam loja publicar pagina prazo wishlist,todas,loja-steam
+epic loja publicar egs buildpatchtool,todas,loja-epic
+xbox loja publicar certificacao gdk microsoft,todas,loja-xbox
+dlss fsr xess upscaling,todas,grafico-upscaling
+directx dx12 pso raytracing,todas,grafico-directx12
+vulkan linux proton deck,todas,grafico-vulkan
+itch loja publicar butler,todas,itch-publish
+online multiplayer rede replicar servidor,unity,build-multiplayer-game
+online multiplayer rede replicacao rpc,unreal,ue-networking-replication
+traducao idioma localizar,unity,localize-unity-project
+tile tilemap 2d mapa,unity,create-tile-palette-or-rule-tiles
+pixel art pixelado borrado,unity,configure-2d-pixel-perfect
+sprite arte estilo textura icone gerar,todas,create-game-assets
+shader material outline dissolver,todas,shader-programming
+posprocesso bloom volume cor,unity,urp-postprocessing
+terreno editar script,unity,edit-terrain
+camera codigo seguir tremor,todas,camera-systems
+camera springarm terceira pessoa,unreal,ue-gameplay-cameras
+habilidade gas ability atributo,unreal,ue-gameplay-abilities
+procedural gerar masmorra semente,todas,procedural-gen
+pcg node cpp procedural,unreal,ue-procedural-generation
+telemetria metrica analytics evento,unity,instrument-game-telemetry
+compra anuncio loja iap,unity,implement-in-app-purchases
+editor aberto rodar comando cena automatizar,unity,unity-cli
+editor aberto rodar comando cena automatizar mcp,unreal,unreal-mcp
+torre onda defesa tower defense,todas,tower-defense
+plataforma pulo platformer,todas,platformer
+carta baralho deck,todas,card-game
+roguelike run permadeath,todas,roguelike
+quebra-cabeca puzzle match,todas,puzzle
+rpg nivel equipamento quest,todas,rpg
+tiro fps arma recuo,todas,fps-shooter
+visual novel romance escolha,todas,visual-novel
