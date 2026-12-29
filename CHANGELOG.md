@@ -7,6 +7,7 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 - **O instalador usa sempre a última versão publicada**, mesmo rodando de um clone. Antes, do clone, ele instalava os arquivos do repositório.
 - O `install.sh` e o `install.ps1` vêm na página da versão, e os comandos do README apontam para lá.
 - Funciona com o repositório privado, pelo login do GitHub CLI (`gh`).
+- **As skills de outros autores vêm na última versão publicada por eles.** Quem não publica versões vem no estado atual. Se a nova falhar, entra a conferida. Para só usar as conferidas: `partners = "checked"`.
 - Para experimentar mudanças do clone: `SKILLS_JOGO_VERSAO=local`.
 
 ## 1.2.0 (2026-12-29)

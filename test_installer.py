@@ -171,6 +171,45 @@ class Teste(unittest.TestCase):
         self.roda("--remover", "--sim")
         self.assertTrue(minha.exists())
 
+    def test_ultima_versao_das_parceiras(self):
+        """Tag nova vence; tag velha não faz voltar atrás; sem tags, o estado atual; versão que perde skill não entra."""
+        import install
+        repo = self.t / "autor"
+        (repo / "skills/a").mkdir(parents=True)
+        def g(*a):
+            return subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@a", "-c", "tag.gpgsign=false", *a], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+        def grava(texto, *marca, nome="a"):
+            (repo / "skills/a/SKILL.md").write_text(f"---\nname: {nome}\ndescription: {texto}\n---\n{texto}\n")
+            g("add", "."), g("commit", "-qm", texto)
+            if marca:
+                g("tag", *marca)
+            return g("rev-parse", "HEAD")
+        g("init", "-q")
+        g("config", "uploadpack.allowAnySHA1InWant", "true")
+        grava("um", "v1.0.0")
+        conferida = grava("dois")
+        r = {"url": str(repo), "commit": conferida, "skills": ["a"], "tag": "v1.0.0"}
+        self.assertEqual(install.ultima(r)[0], conferida)
+        self.assertEqual(install.ultima({k: v for k, v in r.items() if k != "tag"})[0], conferida)
+        v2 = grava("tres", "-a", "v1.10.0", "-m", "x")
+        grava("beta", "v2.0.0-beta")
+        self.assertEqual(install.ultima(r), (v2, "v1.10.0"))
+        def baixa(n):
+            tmp = self.t / f"tmp{n}"
+            tmp.mkdir()
+            skills, erro, commit, recado = install.baixar_ultima("autor", r, install.ultima(r), tmp)
+            self.assertIsNone(erro)
+            return (skills["a"] / "SKILL.md").read_text(), commit, recado
+        texto, commit, recado = baixa(1)
+        self.assertIn("tres", texto)
+        self.assertEqual(commit, v2)
+        grava("mudou de nome", "v3.0.0", nome="b")
+        texto, commit, recado = baixa(2)
+        self.assertIn("dois", texto)
+        self.assertEqual(commit, conferida)
+        self.assertIn("não tem mais a", recado)
+        self.assertIsNone(install.ultima({"url": str(self.t / "nada"), "commit": "x"}))
+
     def test_montar_parceira(self):
         """Prefixo, pasta de apoio, trocas de caminho e nota entram na cópia, não no original."""
         sys.path.insert(0, str(AQUI))

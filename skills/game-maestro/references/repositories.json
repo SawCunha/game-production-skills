@@ -11,7 +11,8 @@
   "para": "guia oficial da Unity: índice com 38 assuntos de código, física, build e editor",
   "skills": [
    "using-unity"
-  ]
+  ],
+  "tag": "v0.1.10-beta"
  },
  "epic-oficial": {
   "url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin.git",
@@ -134,7 +135,8 @@
   "fora": [
    "router",
    "game-loop"
-  ]
+  ],
+  "tag": "v3.1.0"
  },
  "dotnet-oficial": {
   "url": "https://github.com/dotnet/skills.git",
@@ -205,7 +207,8 @@
     "`../..`",
     "`.`"
    ]
-  ]
+  ],
+  "tag": "release-2026-12-29-4"
  },
  "unity-profundo": {
   "url": "https://github.com/nice-wolf-studio/unity-claude-skills.git",
@@ -261,7 +264,8 @@
    "game-perf-profiling",
    "unity-test-framework",
    "unreal-automation-system"
-  ]
+  ],
+  "tag": "v4.0.0"
  },
  "docs-csharp": {
   "url": "https://github.com/github/awesome-copilot.git",
@@ -295,7 +299,8 @@
   "para": "documentação e registro de decisões",
   "skills": [
    "documentation-and-adrs"
-  ]
+  ],
+  "tag": "0.6.21"
  },
  "cpp-revisao": {
   "url": "https://github.com/n-n-code/n-n-code-skills.git",
@@ -335,7 +340,8 @@
   "para": "testes em C++",
   "skills": [
    "cpp-testing"
-  ]
+  ],
+  "tag": "v2.2.3"
  },
  "cpp-analise": {
   "url": "https://github.com/mohitmishra786/low-level-dev-skills.git",
@@ -426,7 +432,8 @@
    "hz-unity-meta-quest-ui",
    "hz-unity-passthrough-camera-access",
    "hz-xr-simulator-install-and-configure"
-  ]
+  ],
+  "tag": "v1.12.1"
  },
  "pixel-pixelorama": {
   "url": "https://github.com/dollarplanet/pixelorama-mcp-skills.git",
@@ -548,7 +555,8 @@
    "unity-2d-animation",
    "unity-2d-cameras",
    "unity-2d-lighting"
-  ]
+  ],
+  "tag": "v1.19.0"
  },
  "ponytail": {
   "url": "https://github.com/DietrichGebert/ponytail.git",
@@ -576,6 +584,7 @@
    "ponytail-audit",
    "ponytail-debt",
    "ponytail-review"
-  ]
+  ],
+  "tag": "v5.4.0"
  }
 }

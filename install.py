@@ -152,7 +152,9 @@ def pacotes(engine):
 COMO = """
 Como elas entram:
   - Na pasta de skills do agente, junto das outras. Você chama qualquer uma pelo nome.
-  - Baixadas com git, do repositório do autor, na versão conferida, não na mais nova.
+  - Baixadas com git, na última versão que o autor publicou. Quem não publica versões vem no estado atual do repositório.
+  - Se a nova não baixar ou perder alguma skill, entra a que foi conferida.
+  - Texto novo de outro autor entra sem ter sido lido antes. Para só usar as conferidas: partners = "checked" em .skills-jogo/config.toml.
   - Só as pastas das skills são copiadas: nenhum plugin ou gancho é ativado.
   - Quando uma tem erro conhecido, entra uma nota no começo do SKILL.md dela."""
 
@@ -178,6 +180,49 @@ def encurtar(fontes, pasta):
 def git(*args):
     r = subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.returncode == 0, (r.stdout or r.stderr).strip()
+
+
+def numeros(tag, modelo):
+    """Os números de uma tag do mesmo formato da conhecida (v5.4.0, release-2026-12-29-4), ou None. Beta só vale se a conhecida for."""
+    formato = re.compile(r"(\D*)(\d+(?:[.-]\d+)*)(.*)")
+    (antes, _, fim), m = formato.fullmatch(modelo).groups(), formato.fullmatch(tag)
+    if not m or m[1] != antes or (m[3] and not fim):
+        return None
+    return [int(x) for x in re.findall(r"\d+", m[2])]
+
+
+def ultima(r):
+    """(commit, nome) da última versão do autor. Quem publica versões: a mais nova, se for depois da conferida. Quem não publica: o estado atual."""
+    ok, saida = git("ls-remote", r["url"], "HEAD", "refs/tags/*")
+    if not ok:
+        return None
+    refs = dict(reversed(x.split("\t")) for x in saida.splitlines() if "\t" in x)
+    if "tag" not in r:
+        return (refs["HEAD"], refs["HEAD"][:7]) if "HEAD" in refs else None
+    achadas = [(n, t) for x in refs if x.startswith("refs/tags/") and not x.endswith("^{}") and (n := numeros(t := x.removeprefix("refs/tags/"), r["tag"]))]
+    n, tag = max(achadas, default=(None, None))
+    if not n or n <= numeros(r["tag"], r["tag"]):
+        return r["commit"], r["commit"][:7]  # a conferida já é igual ou mais nova que a última publicada
+    return refs.get(f"refs/tags/{tag}^{{}}", refs[f"refs/tags/{tag}"]), tag
+
+
+def baixar_ultima(nome, r, novo, tmp):
+    """A versão nova, ou a conferida se a nova não baixar ou perder alguma skill. Devolve (skills, erro, commit, recado)."""
+    recado = ""
+    if novo and novo[0] != r["commit"]:
+        try:
+            skills, erro = baixar(nome, r | {"commit": novo[0], "nova": True}, tmp)
+        except (OSError, AttributeError, UnicodeDecodeError) as e:
+            skills, erro = {}, str(e)
+        faltam = set(r["skills"]) - set(skills)
+        if not erro and not faltam:
+            return skills, None, novo[0], f"versão {novo[1]}, mais nova que a conferida"
+        recado = f"a versão {novo[1]} " + ("não baixou" if erro else f"não tem mais {', '.join(sorted(faltam)[:3])}") + "; ficou a conferida"
+        for x in (tmp / nome, tmp / f"{nome}.pronto"):
+            if x.exists():
+                apagar(x)
+    skills, erro = baixar(nome, r, tmp)
+    return skills, erro, r["commit"], recado
 
 
 def baixar(nome, r, tmp):
@@ -217,7 +262,7 @@ def montar(d, pronto, r):
             novo = re.sub(r"^name:.*?$", f"name: {nome}", novo, count=1, flags=re.M)
         if nome in rota.AVISOS:
             fim = re.match(r"---\r?\n.*?\r?\n---[ \t]*\r?\n", novo, re.S).end()
-            novo = novo[:fim] + f"\n> **Note from skills-jogo, not from the author:** {rota.AVISOS[nome]}\n" + novo[fim:]
+            novo = novo[:fim] + f"\n> **Note from skills-jogo, not from the author{' (written for an earlier version)' if r.get('nova') else ''}:** {rota.AVISOS[nome]}\n" + novo[fim:]
         if novo != t:
             s.write_bytes(novo.encode("utf-8"))
     for nome, itens in r.get("apoio", {}).items():
@@ -380,14 +425,17 @@ class Instalador:
             destino.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(pasta), str(destino))
 
-    def parceiras(self, quais, engine, destinos, tmp, lista):
+    def parceiras(self, quais, engine, destinos, tmp, lista, conferidas=False):
         """Baixa só o que mudou de versão ou não está inteiro. Devolve ({skill: pasta}, {skills a manter}, falhou)."""
         fontes, manter, baixa, falhou = {}, set(), [], False
+        with ThreadPoolExecutor(8) as grupo:
+            novas = dict(zip(quais, grupo.map(lambda n: None if conferidas else ultima(rota.REPOS[n]), quais)))
         for nome in quais:
             antes = self.pacotes.get(nome, {})
             inteiro = antes.get("skills") and self.antes.get("lista") == lista and all(
                 (self.raiz / o / s).is_dir() and impressao(self.raiz / o / s) == self.instaladas.get(o, {}).get(s) for o in destinos for s in antes["skills"])
-            if inteiro and antes.get("commit") == rota.REPOS[nome]["commit"]:
+            # Sem internet para perguntar, fica a que já está
+            if inteiro and (antes.get("commit") == (novas[nome][0] if novas[nome] else rota.REPOS[nome]["commit"]) or (not conferidas and not novas[nome])):
                 manter |= set(antes["skills"])
                 print(f"  igual      {nome}  {so_skills(antes['skills'])} skill(s)")
             else:
@@ -397,7 +445,7 @@ class Instalador:
                 print(f"  baixaria   {n}  {rota.REPOS[n]['url']}")
             return fontes, manter, False
         with ThreadPoolExecutor(4) as grupo:
-            for nome, (skills, erro) in zip(baixa, grupo.map(lambda n: baixar(n, rota.REPOS[n], tmp), baixa)):
+            for nome, (skills, erro, commit, recado) in zip(baixa, grupo.map(lambda n: baixar_ultima(n, rota.REPOS[n], novas[n], tmp), baixa)):
                 if erro:
                     falhou = True
                     manter |= set(self.pacotes.get(nome, {}).get("skills", []))  # fica a versão que já estava
@@ -408,11 +456,11 @@ class Instalador:
                     print(f"  Aviso: já existe outra skill '{n}'. A de {nome} ficou de fora.")
                     del skills[n]
                 fontes |= skills
-                self.pacotes[nome] = {"commit": rota.REPOS[nome]["commit"], "skills": sorted(skills)}
+                self.pacotes[nome] = {"commit": commit, "skills": sorted(skills)}
                 self.licencas.mkdir(parents=True, exist_ok=True)
                 for x in sorted((tmp / nome).glob("LICEN[SC]E*"))[:1]:
                     shutil.copy(x, self.licencas / f"{nome}.txt")
-                print(f"  baixada    {nome}  {so_skills(skills)} skill(s)  ({rota.REPOS[nome]['licenca']})")
+                print(f"  baixada    {nome}  {so_skills(skills)} skill(s)  ({rota.REPOS[nome]['licenca']})" + (f"  {recado}" if recado else ""))
         return fontes, manter, falhou
 
     def copiar(self, onde, fontes, manter=()):
@@ -764,7 +812,7 @@ def main():
             del i.pacotes[n]
             if not i.simular:
                 (i.licencas / f"{n}.txt").unlink(missing_ok=True)
-        fontes, manter, falhou = i.parceiras(baixa, engine, destinos, pathlib.Path(tmp), lista)
+        fontes, manter, falhou = i.parceiras(baixa, engine, destinos, pathlib.Path(tmp), lista, vale["skills.partners"] == "checked")
         if pular:
             print(f"  de fora    {', '.join(pular)}")
 

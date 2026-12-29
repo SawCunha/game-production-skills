@@ -39,6 +39,7 @@ Order, strongest first: what the user asks in the conversation, `config.user.tom
 | `team.review_rounds` | 3 | Rounds with the reviewer before going back to the plan |
 | `team.lean_code` | true | Load the `ponytail` skills, if installed |
 | `skills.list` | `short` | Only the installer reads it |
+| `skills.partners` | `latest` | Only the installer reads it. `latest`: the newest version each author published. `checked`: the version this set verified |
 
 An existing project wins over `[code]`: if a file already has names or comments in another language, follow the file. Say so once and suggest changing the configuration.
 
@@ -69,4 +70,4 @@ The user can edit the files or just ask (`respostas mais longas`, `comentários 
 uv run scripts/config.py check --root GAME_FOLDER
 ```
 
-`show` prints what holds with both files added. `create` makes the missing files, taking name and languages from `_bmad/` if the project used BMAD. After changing `skills.list`, the user runs the installer again.
+`show` prints what holds with both files added. `create` makes the missing files, taking name and languages from `_bmad/` if the project used BMAD. After changing a `skills.` key, the user runs the installer again.

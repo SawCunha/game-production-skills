@@ -187,6 +187,7 @@ O padrão é **pensar em inglês, responder em português e escrever todo o cód
 | `user_skill_level` | `intermediate` | `beginner`, `intermediate`, `expert` |
 | `max_programmers`, `review_rounds` | 4 e 3 | Programadores ao mesmo tempo e idas e voltas com o revisor |
 | `lean_code` | `true` | Usar o `ponytail` |
+| `partners` | `latest` | Skills de outros autores: `latest`, a última publicada, ou `checked`, a conferida |
 | `list` | `short` | Lista de skills curta, para gastar menos tokens, ou `full` |
 
 Edite o arquivo ou peça na conversa: "quero respostas mais longas", "comentários em português". O que você pede na hora sempre vence. O idioma do raciocínio é uma instrução: o modelo costuma seguir, mas não há como obrigar.
@@ -371,7 +372,9 @@ Na Unity são 12 pacotes com 86 skills; na Unreal, 11 com 97. Das 60 deste conju
 **Como entram:**
 
 - Na pasta de skills do agente, junto das outras. Você chama qualquer uma pelo nome.
-- São baixadas com git, do repositório do autor, na versão que foi conferida, não na mais nova. Quando este conjunto confere uma versão nova, rodar o instalador troca.
+- São baixadas com git, na **última versão que o autor publicou**. Rodar o instalador de novo atualiza. Quase metade dos autores não publica versões: destes, vem o estado atual do repositório.
+- Se a versão nova não baixar ou perder alguma skill, entra a que este conjunto conferiu, e o instalador avisa.
+- Texto novo de outro autor entra sem ter sido lido antes, e a IA o segue como instrução. Para usar só as versões conferidas, ponha `partners = "checked"` em `.skills-jogo/config.toml` e rode o instalador.
 - Só as pastas das skills são copiadas: nenhum plugin ou gancho é ativado.
 - Quando uma tem erro conhecido, entra uma nota no começo do `SKILL.md` dela.
 - As do Pixelorama ganham o prefixo `pixelorama-`, porque os nomes originais (`fix`, `review`, `export`) se confundem com outros comandos.

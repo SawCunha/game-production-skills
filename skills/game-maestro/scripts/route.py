@@ -176,7 +176,7 @@ def parceiras(a):
     for n, (nome, r, skills) in enumerate(alvos, 1):
         print(f"\n{n:>2}. {nome}  ({'OFICIAL, ' if r['oficial'] else ''}{r['autor']}, {r['licenca']})")
         print(f"    {len(skills)} skill(s): {r['para']}")
-        print(f"    {r['url'].removesuffix('.git')} na versão {r['commit'][:7]}")
+        print(f"    {r['url'].removesuffix('.git')}, conferida em {r['commit'][:7]}")
         if a.nomes:
             print("    " + ", ".join(skills))
 
