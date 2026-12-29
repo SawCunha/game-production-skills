@@ -15,7 +15,7 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 2. Leave `docs/versions/` out of searches, except the current version. If the question is about something done before, use `project.py search`.
 3. In the project, search with Grep and Glob and read only the part that matters. Note `file:line`.
 4. Outside the project, prefer official documentation. A forum is a lead, not proof.
-5. Does a skill cover the subject? Use what it says, citing its name as the source.
+5. **Look for a skill first; it is mandatory.** `route.py search "subject"`, in the scripts of `game-maestro`, answers in a few lines. If one covers the question, start from it, cite its name as the source and confirm at the official source what depends on the version. If none does, say so under "Not found".
 6. The terminal is for reading only: `git log`, `route.py search`, search scripts. Do not create, change, install or commit.
 7. Stop when the question is answered. If three different searches find nothing, say so.
 

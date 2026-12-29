@@ -31,6 +31,7 @@ TIPOS = {
     "task": ("tasks", "T", 3, EST_TRABALHO),
     "fix": ("fixes", "C", 3, EST_TRABALHO),
     "change": ("changes", "M", 3, ["proposed", "accepted", "refused"]),
+    "round": ("rounds", "R", 2, ["doing", "done", "cancelled"]),  # quem cria e fecha é o rounds.py
 }
 GRAVIDADES = ["blocker", "high", "medium", "low"]
 FIM = {"done", "cancelled"}
@@ -138,6 +139,7 @@ def nova(a, raiz):
         campos.append("skills: to choose")
     if a.tipo == "fix":
         campos.append(f"severity: {a.gravidade}")
+        campos.append("skills: to choose")
     campos.append(f"created: {datetime.date.today().isoformat()}")
     escrever(pasta(raiz, a.tipo) / f"{ident}-{limpo}.md",
              "---\n" + "\n".join(campos) + f"\n---\n# {ident} {nome}\n\n" + texts.de(raiz)["models"][a.tipo])
@@ -170,7 +172,7 @@ def juntar(avisos):
     """O mesmo aviso em muitas fichas vira uma linha. Senão um projeto grande imprime centenas."""
     grupos = {}
     for x in avisos:
-        m = re.match(r"([TCME]\d+)(?:-\S+\.md)?:? (.*)", x)
+        m = re.match(r"([TCMER]\d+)(?:-\S+\.md)?:? (.*)", x)
         grupos.setdefault(m[2] if m else x, []).append(m[1] if m else None)
     for texto, ids in grupos.items():
         if len(ids) <= 3 or None in ids:
@@ -350,6 +352,8 @@ def situacao(a, raiz):
             avisos.append(f"{i['id']} está feita sem evidência")
         if i["status"] in ("ready", "doing", "review") and "___" in i["texto"]:
             avisos.append(f"{i['id']} está em '{i['status']}' com a ficha incompleta")
+        if i["status"] in ("ready", "doing", "review") and i.get("skills", "").strip() in ("to choose", "none", "nenhuma"):
+            avisos.append(f"{i['id']} está em '{i['status']}' sem skill escolhida. Ache com route.py search e anote em skills, ou 'none: motivo'")
     ids = {e["id"]: e for e in entregas}
     for t in tarefas:
         e = t.get("milestone", "none")
@@ -387,10 +391,21 @@ def situacao(a, raiz):
     testou = any((d / "design" / "playtests").glob("*.md"))
     skill = lambda i: "game-fix" if i["id"].startswith("C") else "game-task"
 
+    import rounds  # aqui dentro porque rounds.py também usa este arquivo
+    rodada = next((r for r in rounds.todas(raiz) if r.get("status") == "doing"), None)
+    etapa, texto_rodada = rounds.passo(raiz, rodada) if rodada else ("", "")
+    passou = [r for r in it["round"] if r.get("kind") == "release" and r.get("result") == "passed"]
+
     if fase == "closed":
         passo = "Projeto encerrado." if (d / "closing.md").exists() else "Escrever docs/closing.md (game-maestro)"
+    elif etapa in ("triage", "next", "passed"):
+        passo = f"{texto_rodada} (game-test-rounds)"
     elif corr_ab and corr_ab[0].get("severity") == "blocker":
         passo = f"Consertar {corr_ab[0]['titulo']}, que bloqueia o jogo (game-fix)"
+    elif etapa == "run":
+        passo = f"{texto_rodada} (game-test-rounds)"
+    elif etapa == "fix":
+        passo = f"{texto_rodada} (game-fix)"
     elif propostas:
         passo = f"Decidir a mudança {propostas[0]['titulo']} (game-change)"
     elif por("review"):
@@ -418,10 +433,10 @@ def situacao(a, raiz):
         feito = any(t["status"] == "done" for t in tarefas)
         passo = "Escolher as próximas tarefas e passar para build (game-milestones)" if feito or not tarefas else "Passar phase para build (game-maestro)"
     elif fase == "build":
-        passo = "Dá para jogar do início ao fim? Se sim, playtest completo e phase release. Se não, novas tarefas (game-milestones)"
+        passo = "Dá para jogar do início ao fim? Se sim, uma rodada completa (game-test-rounds), playtest e phase release. Se não, novas tarefas (game-milestones)"
     elif fase == "release":
         publicada = lanc.exists() and cabecalho(lanc).get("status") == "published"
-        passo = "Abrir a próxima versão com project.py version e mudar phase para live (game-maestro)" if publicada else "Preparar e publicar a versão (game-release)"
+        passo = "Abrir a próxima versão com project.py version e mudar phase para live (game-maestro)" if publicada else "Rodada release no jogo gerado, antes de publicar (game-test-rounds)" if lanc.exists() and not passou else "Preparar e publicar a versão (game-release)"
     else:
         passo = "Escolher o que entra na próxima versão (game-improve)"
     if fase == "plan" and passo.startswith(("Fazer", "Preparar")):
@@ -432,6 +447,10 @@ def situacao(a, raiz):
     for nome, lista in (("Tarefas", tarefas), ("Correções", corr)):
         cont = [f"{e} {n}" for e in EST_TRABALHO if (n := sum(i["status"] == e for i in lista))]
         print(f"{nome}: {', '.join(cont) or 'none'}")
+    if fase in ("build", "release", "live") and not (versao(raiz) / "test-plan.md").exists():
+        print("Testes: esta versão não tem plano (game-test-rounds)")
+    if it["round"]:
+        print("Rodadas: " + ", ".join(f"{r['id']} {r.get('result', r['status'])}" for r in it["round"]))
     for e in entregas:
         ts = [t for t in tarefas if t.get("milestone") == e["id"] and t["status"] != "cancelled"]
         print(f"  {e['titulo']} [{e['status']}] {sum(t['status'] == 'done' for t in ts)}/{len(ts)} tarefas")
@@ -462,7 +481,7 @@ def main():
     i.add_argument("--track", dest="trilha", choices=["fast", "full"], default="fast")
     i.add_argument("--engine", default="to define")
     n = s.add_parser("new")
-    n.add_argument("tipo", choices=list(TIPOS))
+    n.add_argument("tipo", choices=[t for t in TIPOS if t != "round"])
     n.add_argument("nome")
     n.add_argument("--milestone", dest="entrega")
     n.add_argument("--severity", dest="gravidade", choices=GRAVIDADES, default="medium")

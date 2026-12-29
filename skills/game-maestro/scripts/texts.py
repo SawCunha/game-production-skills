@@ -65,7 +65,40 @@ Funcionou:
 Atrapalhou:
 Próxima entrega muda:
 """,
+    "round": """## Objetivo
+O que esta rodada precisa responder:
+
+## Preparação
+Máquina, cena, save de teste, semente e comandos de teste:
+
+## Casos
+| Case | Who | From | Steps | Expected | Result | Evidence | Fix |
+|---|---|---|---|---|---|---|---|
+{casos}
+## Observações
+O que foi notado fora dos casos:
+""",
 },
+    "test_plan": """---
+version: {versao}
+created: {hoje}
+---
+# Plano de testes da {versao}
+
+## O que a pesquisa mostrou
+Padrões que o projeto já segue, ferramentas e o que costuma quebrar neste tipo de jogo, com a fonte:
+
+## Testes
+| Test | What | Risk | Type | Who | When | How | Expected | Where |
+|---|---|---|---|---|---|---|---|---|
+{linhas}
+## Fora do plano
+O que não será testado, e por quê:
+""",
+    "smoke": [("Abrir o jogo e começar uma partida", "A partida começa e os comandos respondem"),
+              ("Jogar até o fim, ganhando ou perdendo, e recomeçar", "O fim aparece e a nova partida começa limpa"),
+              ("Pausar no meio da ação e voltar", "Nada anda na pausa e tudo continua de onde parou"),
+              ("Ler o Console ou o Output Log da sessão inteira", "Nenhum erro novo")],
     "plan": """---
 id: {id}
 created: {hoje}
@@ -93,7 +126,8 @@ O que um pacote usa do outro, com a assinatura exata: classe, método, tipos, ev
 - files: `Assets/Example.cs`
 - depends on: none
 - editor: no
-- skills: none
+- skills: ___
+- used:
 - acceptance: A1
 
 **O quê:** ___
@@ -206,7 +240,40 @@ Worked:
 Got in the way:
 The next milestone changes:
 """,
+    "round": """## Goal
+What this round must answer:
+
+## Setup
+Machine, scene, test save, seed and test commands:
+
+## Cases
+| Case | Who | From | Steps | Expected | Result | Evidence | Fix |
+|---|---|---|---|---|---|---|---|
+{casos}
+## Notes
+What was noticed outside the cases:
+""",
 },
+    "test_plan": """---
+version: {versao}
+created: {hoje}
+---
+# Test plan of {versao}
+
+## What the research showed
+Patterns the project already follows, tools and what usually breaks in this kind of game, with the source:
+
+## Tests
+| Test | What | Risk | Type | Who | When | How | Expected | Where |
+|---|---|---|---|---|---|---|---|---|
+{linhas}
+## Out of the plan
+What will not be tested, and why:
+""",
+    "smoke": [("Open the game and start a match", "The match starts and the controls respond"),
+              ("Play to the end, winning or losing, and restart", "The end shows and the new match starts clean"),
+              ("Pause in the middle of the action and resume", "Nothing moves while paused and everything continues from where it was"),
+              ("Read the Console or Output Log of the whole session", "No new error")],
     "plan": """---
 id: {id}
 created: {hoje}
@@ -234,7 +301,8 @@ What one package uses from another, with the exact signature: class, method, typ
 - files: `Assets/Example.cs`
 - depends on: none
 - editor: no
-- skills: none
+- skills: ___
+- used:
 - acceptance: A1
 
 **What:** ___
@@ -299,6 +367,7 @@ TITULOS = {
     "O que vai ser desenvolvido": "What will be developed", "Como está hoje": "Current state", "Como será": "How it will be", "Decisões": "Decisions", "Contratos": "Contracts",
     "Diagrama": "Diagram", "Pacotes": "Packages", "Como será testado": "How it will be tested", "Critério de aceite": "Acceptance criteria", "Riscos": "Risks",
     "Fora do plano": "Out of the plan", "Perguntas": "Questions", "O quê": "What", "Como": "How", "Como testar": "How to test", "Cuidado": "Watch out",
+    "Objetivo": "Goal", "Preparação": "Setup", "Casos": "Cases", "Observações": "Notes",
 }
 
 

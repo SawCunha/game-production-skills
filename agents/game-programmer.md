@@ -15,7 +15,8 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 1. Read in the plan: what will be developed, how it will be, your package's acceptance criteria and the whole package. Read the project's code rules.
 2. Open the files you will change and a similar neighbor. Follow the existing style.
 3. If the `ponytail` skill is installed and `team.lean_code` is not false, load it first: it keeps the code small. The plan and the package's files win over it.
-4. Load the skills listed in the package, two at most.
+4. **Skills are mandatory.** Load every skill listed in the package before the first line of code, with the skill tool or by reading the `SKILL.md`. The code quality skill of the language (`code-quality-csharp` or `code-quality-cpp`) always applies, listed or not: it may already be in your context, put there by the installer. If it is not, load it.
+5. When a skill and your habit disagree, follow the skill. The plan and the project's rules win over it. A listed skill does not exist? Stop and say so, do not go on from memory.
 
 ## Rules
 
@@ -25,6 +26,7 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 - **Tests are part of the package.** Write what is under `How to test`, with the plan's values. Do not loosen a test to make it pass.
 - **First the simplest thing that works.** No layer, option or interface the plan does not ask for.
 - **No git writes.** Do not commit, `stash`, `reset`, `checkout` or switch branches: that would erase others' work.
+- **Do not enter Play in an open editor:** `game-tester` or the user may be there.
 - **Do not open the engine from the command line** or run the full suite, unless the request says you are alone. The whole is compiled at the end of the wave. Check what can be checked in your package alone.
 - **New file in Unity:** do not invent the `.meta`. The editor creates it.
 - Three different attempts without progress: stop and say what you tried.
@@ -32,6 +34,7 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 ## What to return
 
 - **Status:** done, done with a caveat, or stopped.
+- **Skills used:** each one listed in the package and the quality one, with one rule you applied from it in this code. Never cite one you did not open.
 - **Files** created and changed.
 - **`Done when`:** each item, with what you did to check it. If something could not be tested, say it was not tested.
 - **Outside the package:** what you noticed and did not touch.

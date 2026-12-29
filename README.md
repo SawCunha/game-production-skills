@@ -1,10 +1,10 @@
 # Skills para criar jogos na Unity e na Unreal
 
-São 61 skills que acompanham um jogo do começo ao fim, e depois dele: ideia, plano, construção, publicação, correções e melhorias. Cada uma cuida de um objetivo só. A `game-maestro` descobre em que ponto o projeto está e indica a próxima.
+São 62 skills que acompanham um jogo do começo ao fim, e depois dele: ideia, plano, construção, publicação, correções e melhorias. Cada uma cuida de um objetivo só. A `game-maestro` descobre em que ponto o projeto está e indica a próxima.
 
 Você pede em português comum. As instruções e os nomes das skills estão em inglês, no padrão da Anthropic, mas elas respondem e escrevem os documentos no seu idioma.
 
-**Ir direto para:** [instalar](#1-instalar) · [como funciona](#2-como-funciona) · [projeto do zero](#projeto-do-zero) · [projeto que já existe](#projeto-que-já-existe) · [melhoria](#melhoria) · [correção de bug](#correção-de-bug) · [configuração](#configuração-do-projeto) · [as 61 skills](#7-as-61-skills)
+**Ir direto para:** [instalar](#1-instalar) · [como funciona](#2-como-funciona) · [projeto do zero](#projeto-do-zero) · [projeto que já existe](#projeto-que-já-existe) · [melhoria](#melhoria) · [correção de bug](#correção-de-bug) · [rodada de teste](#rodada-de-teste-no-jogo-ao-vivo) · [configuração](#configuração-do-projeto) · [as 62 skills](#7-as-62-skills)
 
 ## 1. Instalar
 
@@ -159,6 +159,41 @@ flowchart TD
 - **Defeito que trava ou apaga progresso** passa na frente de tudo.
 - **Funciona como foi escrito, mas é ruim?** Não é bug, é design. A maestro manda para a skill certa.
 
+### Rodada de teste no jogo ao vivo
+
+**Diga:** "Faz uma rodada de teste no jogo." ou "Testa a venda de torre com o jogo rodando."
+
+```mermaid
+flowchart TD
+    A["Rodada nova<br>até 15 casos, em uma versão só do jogo"] --> B{"Os 4 casos básicos passam?"}
+    B -->|"Não"| F
+    B -->|"Sim"| C["A IA joga os casos de regra<br>game-tester"]
+    B -->|"Sim"| D["Você joga os de sensação<br>som, controle, ritmo"]
+    C --> E{"Tudo passou?"}
+    D --> E
+    E -->|"Não"| F["Cada falha vira uma correção<br>game-fix"]
+    F --> G["Rodada seguinte repete o que falhou<br>e os casos básicos"]
+    G --> B
+    E -->|"Sim"| H["Fecha a rodada<br>com a prova de cada caso"]
+```
+
+**Antes da primeira rodada, o plano de testes.** Diga "faz o plano de testes desta versão". A IA pesquisa como o projeto já escreve testes, o que a engine oferece e o que costuma quebrar nesse tipo de jogo. Depois escreve `docs/versions/v0.1.0/test-plan.md`, e um script confere se todo teste tem dono:
+
+| Quem | Executa | Fica anotado em |
+|---|---|---|
+| Programador (IA) | Teste automático das regras | Arquivo de teste |
+| Testador (IA) | Caso de regra com o jogo rodando | Rodada |
+| Você | Som, controle, leitura, ritmo | Rodada e correções |
+| Jogadores de fora | Se é claro e divertido | `docs/design/playtests/` |
+
+**Anotar jogando, na Unity.** Diga "instala o painel de anotações". Com o jogo rodando, aperte **F8**, escreva o que aconteceu e dê Enter. Vira uma ficha de correção em `docs/`, com imagem, cena, commit, máquina e erros do log, sem a IA aberta. Funciona no editor e no **jogo compilado**, se a build for feita com *Development Build* marcado. Depois diga "conserta o que anotei".
+
+- **Você decide:** o que testar e se a sensação está boa. A IA diz se funciona, não se é divertido.
+- **Sai disso:** `docs/versions/v0.1.0/rounds/R01-nome.md`, com passos, esperado, resultado e prova.
+- **Regra:** nada é consertado no meio da rodada, e "ok" não vale como prova. Depois de 3 rodadas sem passar, a IA para e pergunta.
+- **Precisa:** do editor aberto e conectado. Na Unity 6 ou mais nova, pela CLI oficial; na Unreal 5.8 ou mais nova, pelo MCP da Epic. Sem conexão, a IA guia e você joga.
+- **Não achei comando oficial de apertar tecla** nas duas engines. Na Unity, a IA usa o Input System; na Unreal, o jogo precisa de um pequeno comando de teste.
+
 ### Configuração do projeto
 
 No estilo do BMAD, dois arquivos dizem como a IA pensa, responde e escreve código. O instalador cria os dois e faz três perguntas: nome, idioma e experiência. Se o projeto já usa o BMAD, ele aproveita nome, idiomas e nível de lá.
@@ -186,6 +221,7 @@ O padrão é **pensar em inglês, responder em português e escrever todo o cód
 | `diagrams` | `systems` | Diagrama Mermaid no plano: `none`, `systems` (sistema ou fluxo novo), `always` |
 | `user_skill_level` | `intermediate` | `beginner`, `intermediate`, `expert` |
 | `max_programmers`, `review_rounds` | 4 e 3 | Programadores ao mesmo tempo e idas e voltas com o revisor |
+| `test_rounds` | 3 | Rodadas de teste seguidas sem passar antes de parar e perguntar |
 | `lean_code` | `true` | Usar o `ponytail` |
 | `partners` | `latest` | Skills de outros autores: `latest`, a última publicada, ou `checked`, a conferida |
 | `list` | `short` | Lista de skills curta, para gastar menos tokens, ou `full` |
@@ -231,7 +267,9 @@ flowchart TD
     W -->|"Sim"| O
     W -->|"Não"| R["game-reviewer procura defeito<br>Sonnet, esforço alto"]
     R -->|"Achou"| O
-    R -->|"Aprovado"| J["Você joga e confere<br>o critério de aceite"]
+    R -->|"Aprovado"| X["game-tester joga e registra a prova<br>Sonnet, esforço alto"]
+    X -->|"Falhou"| O
+    X -->|"Passou"| J["Você confere a sensação<br>e aceita"]
 ```
 
 | Subagente | Modelo | Faz |
@@ -240,6 +278,7 @@ flowchart TD
 | `game-planner` | Opus | Escreve o plano detalhado em `docs/versions/v0.1.0/plans/T012.md` |
 | `game-programmer` | Sonnet, esforço alto | Faz um pacote do plano, sem tocar no arquivo dos outros |
 | `game-reviewer` | Sonnet, esforço alto | Procura defeito no resultado, sem ter visto a construção |
+| `game-tester` | Sonnet, esforço alto | Testa o jogo rodando e anota o que viu. Um por vez, porque o editor é um só |
 
 Se a parceira [`ponytail`](https://github.com/DietrichGebert/ponytail) estiver instalada, o planejador e o programador a usam para escrever só o código necessário, e o revisor para apontar o que sobra.
 
@@ -260,6 +299,16 @@ Onda 2: 1 programador(es)
 ```
 
 Cada plano é de uma funcionalidade. Aqui, atirar (T012) e vender (T013) andam juntos. Ele recusa plano com mais de 3 pacotes ou 10 critérios, critério sem teste, critério que nenhum pacote entrega ou dependência em círculo. Dois pacotes no mesmo arquivo, ou dois no editor, nunca caem na mesma onda.
+
+### Usar as skills é obrigatório
+
+- **Regra do projeto:** o `CLAUDE.md` e o `AGENTS.md` mandam abrir a maestro antes de começar e a skill do assunto antes de cada trabalho. Só você pode dispensar, dizendo na conversa.
+- **Dentro do subagente:** no Claude Code, o programador e o revisor já recebem a skill de qualidade da linguagem, e o testador, a de rodadas. Não depende de ele lembrar. O Antigravity recebe a mesma lista, mas a documentação dele não diz se o conteúdo entra sozinho. O OpenCode não tem esse recurso, então vale o texto do subagente.
+- **No plano:** todo pacote diz qual skill usar. O `plan.py` recusa pacote sem skill, `none` sem motivo e nome que não está instalado.
+- **No fim:** um pacote só fica pronto com a skill anotada em `used`, e o revisor confere o código pelas regras dela.
+- **Exceções:** pergunta ou conversa, e assunto sem skill nenhuma, com o motivo escrito.
+
+Isso obriga pelo texto e pelos scripts. Nenhuma ferramenta garante que um modelo siga cada linha do que leu, e é por isso que há um revisor.
 
 **Trocar o modelo:** edite `model:` no arquivo do subagente. O instalador não desfaz a sua troca.
 
@@ -328,27 +377,27 @@ Dentro do Claude Code, um comando instala para todos os seus projetos. O plugin 
 /plugin install game --marketplace SawCunha/skills-jogo
 ```
 
-As 61 skills entram com o prefixo do plugin, como `/game:gd-idea`. O Claude Code corta descrições quando a lista é longa: se ele não achar uma skill sozinho, chame pelo nome ou ponha `"skillListingBudgetFraction": 0.05` no `settings.json`. As skills de outros autores não vêm no plugin, só no instalador. Escolha um dos dois, para não ter duas maestros.
+As 62 skills entram com o prefixo do plugin, como `/game:gd-idea`. O Claude Code corta descrições quando a lista é longa: se ele não achar uma skill sozinho, chame pelo nome ou ponha `"skillListingBudgetFraction": 0.05` no `settings.json`. As skills de outros autores não vêm no plugin, só no instalador. Escolha um dos dois, para não ter duas maestros.
 
 ### O que ele põe no projeto
 
 | Lugar | O quê |
 |---|---|
 | `.claude/skills/`, `.agents/skills/` | Todas as skills, na pasta de cada agente escolhido |
-| `.claude/agents/`, `.opencode/agents/`, `.agents/agents/` | Os 4 subagentes, no formato de cada agente |
+| `.claude/agents/`, `.opencode/agents/`, `.agents/agents/` | Os 5 subagentes, no formato de cada agente |
 | `CLAUDE.md`, `AGENTS.md` | Um bloco marcado que aponta para a maestro. O resto do arquivo não muda |
 | `.claude/settings.json` | Só no Claude Code: `skillListingBudgetFraction`, para nenhuma descrição ser cortada da lista |
 | `.skills-jogo/install.json` | Versão e escolhas. Vai no git |
 | `.skills-jogo/config.toml` | Idiomas, código e equipe. Vai no git |
 | `.skills-jogo/config.user.toml` | As suas preferências. Não vai no git |
 | `.skills-jogo/licenses/` | A licença de cada pacote de outro autor. Vai no git |
-| `.gitignore` | Duas linhas |
+| `.gitignore` | Três linhas |
 
 Ele não toca em `Assets/`, `Content/`, `Source/` nem `ProjectSettings/`. O uv e o Python ficam na sua pasta pessoal.
 
 ### Skills de outros autores
 
-Na Unity são 13 pacotes com 88 skills; na Unreal, 15 com 106. Das 61 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
+Na Unity são 13 pacotes com 88 skills; na Unreal, 15 com 106. Das 62 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
 
 | Pacote | De quem | Engine | Para |
 |---|---|---|---|
@@ -386,7 +435,7 @@ Na Unity são 13 pacotes com 88 skills; na Unreal, 15 com 106. Das 61 deste conj
 - Do `ponytail` entram 4 das 7. Os subagentes o chamam pelo nome, porque ele não costuma se ativar sozinho quando é instalado só como arquivo. Fica de fora a `ponytail-task-to-pr`, que envia código para o GitHub por conta própria.
 - `router` e `game-loop`, do `gamedev`, ficam de fora: elas também conduzem o projeto e brigariam com a maestro.
 
-**Custo:** a lista de nomes e descrições entra em toda conversa. O instalador encurta as descrições, menos as de 9 skills de entrada, e a lista fica com cerca de 4 mil tokens na Unity e 5 mil na Unreal. Sem isso seriam 16 e 21 mil. Nada é escondido: todas continuam instaladas e chamáveis pelo nome, e a busca da maestro lê a descrição inteira. Em troca, o agente acerta menos sozinho, sem a maestro. Para voltar atrás, ponha `list = "full"` em `.skills-jogo/config.toml` e rode o instalador de novo.
+**Custo:** a lista de nomes e descrições entra em toda conversa. O instalador encurta as descrições, menos as de 10 skills de entrada, e a lista fica com cerca de 5 mil tokens, tanto na Unity quanto na Unreal. Sem isso seriam 16 e 21 mil. Nada é escondido: todas continuam instaladas e chamáveis pelo nome, e a busca da maestro lê a descrição inteira. Em troca, o agente acerta menos sozinho, sem a maestro. Para voltar atrás, ponha `list = "full"` em `.skills-jogo/config.toml` e rode o instalador de novo.
 
 ### Ligar o Claude ao editor
 
@@ -399,7 +448,7 @@ Isto o instalador **não** faz, porque muda programas e o projeto. Peça: *"Conf
 
 ### No app do Claude
 
-No Claude pela web, no celular ou no computador, use **um** arquivo: [`game-maestro.skill`](https://github.com/SawCunha/skills-jogo/releases/latest/download/game-maestro.skill). Ele traz as 61 skills dentro de uma só, como guias, e ocupa uma linha na lista. Se você já tem a `jogo-maestro` antiga ali, apague-a: o nome mudou e as duas ficariam juntas.
+No Claude pela web, no celular ou no computador, use **um** arquivo: [`game-maestro.skill`](https://github.com/SawCunha/skills-jogo/releases/latest/download/game-maestro.skill). Ele traz as 62 skills dentro de uma só, como guias, e ocupa uma linha na lista. Se você já tem a `jogo-maestro` antiga ali, apague-a: o nome mudou e as duas ficariam juntas.
 
 Peça do mesmo jeito: "tive uma ideia de jogo, já existe?", "revisa esse código C#". O Claude abre só o guia daquele assunto.
 
@@ -419,7 +468,7 @@ uv run .claude/skills/game-maestro/scripts/route.py search "salvar progresso" --
 
 Ele devolve até 3 opções. A escolhida vai para `skills:` na ficha da tarefa, e a próxima conversa não procura de novo. A economia que mais pesa é sua: **uma tarefa por conversa**, porque o que foi lido fica no contexto até o fim.
 
-## 7. As 61 skills
+## 7. As 62 skills
 
 **Condução e processo**
 - `game-maestro`: situação, próximo passo e skill certa
@@ -428,6 +477,7 @@ Ele devolve até 3 opções. A escolhida vai para `skills:` na ficha da tarefa, 
 - `game-architecture`: base técnica e regras do código
 - `game-milestones`: divide o plano em entregas e tarefas
 - `game-task`: faz uma tarefa, do preparo à evidência
+- `game-test-rounds`: plano de testes com dono, rodadas com o jogo rodando, até uma passar
 - `game-fix`: conserta um defeito e evita que volte
 - `game-change`: muda o rumo sem perder o fio
 - `game-release`: prepara e publica uma versão
@@ -496,6 +546,8 @@ meu-jogo/
 │           ├── tasks/            T001-...md
 │           ├── fixes/            C001-...md
 │           ├── changes/          M001-...md
+│           ├── test-plan.md      o que testar, quem, quando e onde fica anotado
+│           ├── rounds/           R01-...md, rodadas de teste
 │           ├── plans/            T001.md, o plano dos subagentes
 │           └── release.md
 └── Assets/ (Unity) ou Content/ (Unreal)
@@ -540,6 +592,8 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 |---|---|
 | `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
 | `game-maestro/scripts/plan.py` | Confere o plano e mostra o que pode ser feito ao mesmo tempo |
+| `game-maestro/scripts/rounds.py` | Cria e confere o plano de testes; cria, registra e fecha as rodadas |
+| `game-test-rounds/scripts/panel.py` | Põe e tira o painel de anotações da Unity |
 | `game-maestro/scripts/config.py` | Mostra e confere a configuração |
 | `game-maestro/scripts/route.py` | Acha a skill certa |
 | `game-adopt/scripts/adopt.py` | Analisa e converte um projeto |
@@ -557,6 +611,7 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 - Pesquisado em **28/12/2026**: Unity 6.7 LTS e 6.3 LTS, Unreal 5.8 e 5.9. Gráficos e regras de loja mudam rápido: cada skill manda conferir antes de agir.
 - Os scripts foram testados em projetos de exemplo. As skills **não** foram executadas dentro da Unity ou da Unreal, nem em um envio real a loja, nem em um headset. Dos programas de arte, só o AniCraft foi testado. Os exemplos de C# e C++ não foram compilados.
 - A parceria com o `ponytail` foi avaliada pela leitura das skills e por testes de terceiros, nenhum deles com jogos. O ganho aqui ainda não foi medido.
+- O painel de anotações foi compilado com as bibliotecas da Unity 2021, e a parte que grava as fichas foi testada. Ainda não rodou dentro de um editor ou de uma build.
 - O fluxo de subagentes foi conferido nos formatos e nos scripts. Ainda não foi usado para construir um jogo de verdade.
 - O instalador foi testado com o Claude Code e o OpenCode. No Antigravity, segue as pastas da documentação oficial, sem teste no programa.
 - O GitHub Actions testa o instalador no Windows, no macOS e no Linux a cada mudança.

@@ -136,3 +136,15 @@ raytracing ray tracing rtx path megalights reflexo reflexos raios,todas,graphics
 custo gpu profile nsight passe,unreal,ue-profile-gpu
 streamline dlss codigo engine,unreal,integrate-dlss-sr
 placa video gpu nvidia amd intel radeon geforce arc suporte,todas,graphics-raytracing
+rodada testar jogo vivo rodando qa smoke regressao exploratorio live test round running game,todas,game-test-rounds
+rodada rodadas teste testes round rounds,todas,game-test-rounds
+plano de testes quem testa responsavel estrategia test plan strategy,todas,game-test-rounds
+anotar problema jogando painel f8 build compilada note bug while playing,unity,game-test-rounds
+plano planejamento testes teste quem executa documentar,todas,game-test-rounds
+maquete blockout prototipo fase 3d cenario,unity,unity-editor-blockout
+maquete blockout prototipo fase 3d cenario,unreal,unreal-editor-blockout
+visual scripting grafo sem codigo,unity,unity-editor-visual-scripting
+desenho fase nivel 3d layout ritmo,todas,gd-level-design
+mudar decisao mudanca rumo,todas,game-change
+publicar lancar versao release,todas,game-release
+dividir quebrar tarefas entregas marcos,todas,game-milestones

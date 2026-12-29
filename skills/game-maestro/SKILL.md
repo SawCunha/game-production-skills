@@ -15,7 +15,7 @@ Script commands, file and folder names in `docs/`, frontmatter keys and states (
 
 ## Development always uses subagents
 
-You coordinate. Subagents research, plan, program and review, several at once when the work splits:
+You coordinate. Subagents research, plan, program, review and test, several at once when the work splits:
 
 | Role | Subagent | Model |
 |---|---|---|
@@ -23,6 +23,7 @@ You coordinate. Subagents research, plan, program and review, several at once wh
 | Detailed plan in a file | `game-planner` | Opus |
 | Code and editor | `game-programmer` | Sonnet, high effort |
 | Review | `game-reviewer` | Sonnet, high effort |
+| Test in the running game | `game-tester` | Sonnet, high effort |
 
 Read `references/team.md` before starting any work on code, scenes or assets. If you are already a subagent, do what was asked directly.
 
@@ -44,21 +45,26 @@ The suggested next step is only a suggestion. If the user asked for something el
 |---|---|---|---|---|
 | **Start** | `idea` | Is it worth making? | `gd-idea`, `gd-concept`, `gd-core-loop`, prototype, `gd-playtest` | Outsiders played the prototype and the killer question was answered |
 | **Start** | `plan` | What will we make, in what order? | `gd-scope`, `game-architecture`, `game-milestones` and the system `gd-` skills | A first playable milestone exists, broken into tasks |
-| **Middle** | `build` | What is missing for a complete game? | `game-task`, `game-milestones`, editor skills, partner code skills | The game plays from start to finish and no fix is blocking |
+| **Middle** | `build` | What is missing for a complete game? | `game-task`, `game-milestones`, editor skills, partner code skills | The game plays from start to finish in a test round that passed (`game-test-rounds`) and no fix is blocking |
 | **End** | `release` | Can it go public? | `game-release` | Version published and checked by someone who downloaded it from the store |
 | **After** | `live` | What should improve now? | `game-improve`, `game-fix`, `game-release` | Never ends: each loop produces a version |
 | **After** | `closed` | What must be kept? | this skill (below) | Closing document written |
 
-Valid in any phase: `game-fix` (defect), `game-change` (the plan no longer works) and `gd-playtest`.
+Valid in any phase: `game-fix` (defect), `game-change` (the plan no longer works), `game-test-rounds` (does it work, with the game running) and `gd-playtest` (is it good, with players).
 
 If the folder holds a game but no `docs/STATUS.md`, use `game-adopt`, which converts the project to this structure. If it has `docs/ESTADO.md`, it is from before version 1.2.0: commit and run `project.py migrate`.
+
+**Using the skill of the subject is mandatory**, for you and for the subagents. Do not start from memory because the task looks simple. Exceptions and how it is checked: `references/team.md`, "Skills are mandatory".
 
 Skills by subject:
 
 - **Machine and editor connection:** `game-tools`
+- **Design:** `gd-economy`, `gd-balancing`, `gd-difficulty`, `gd-tutorial`, `gd-level-design`, `gd-narrative`
+- **Unity editor:** `unity-editor-scene-prefabs`, `unity-editor-blockout`, `unity-editor-terrain`, `unity-editor-lighting`, `unity-editor-camera`, `unity-editor-timeline`, `unity-editor-ai-behavior`, `unity-editor-visual-scripting`
+- **Unreal editor:** `unreal-editor-world`, `unreal-editor-blockout`, `unreal-editor-landscape`, `unreal-editor-lighting`, `unreal-editor-sequencer`, `unreal-editor-pcg`, `unreal-editor-data`
 - **Graphics:** `graphics-upscaling` (DLSS, FSR and others), `graphics-raytracing`, `graphics-directx12`, `graphics-vulkan`
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
-- **2D art:** eight `art-` skills, from `art-direction-2d` to `art-import-2d`, using free programs
+- **2D art:** `art-direction-2d`, `art-tools-2d`, `art-pixel`, `art-painting-2d`, `art-animation-2d`, `art-background-2d`, `art-ui-2d`, `art-import-2d`, using free programs
 - **Story and 2D levels:** `gd-story`, `gd-levels-2d`
 - **VR and AR:** `xr-vr`, `xr-ar`
 - **Stores:** `store-steam`, `store-epic`, `store-xbox`

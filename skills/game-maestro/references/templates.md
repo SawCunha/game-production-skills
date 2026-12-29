@@ -31,6 +31,8 @@ docs/
 │       ├── tasks/            T001-name.md
 │       ├── fixes/            C001-name.md
 │       ├── changes/          M001-name.md
+│       ├── test-plan.md      what is tested, by whom, when and where
+│       ├── rounds/           R01-name.md, live test rounds
 │       ├── plans/            T001.md, the subagents' plan
 │       └── release.md
 └── closing.md
@@ -106,8 +108,9 @@ Every file in a version folder starts with frontmatter that the script reads.
 |---|---|---|
 | Milestone (`milestone`) | id, status | `backlog`, `doing`, `done`, `cancelled` |
 | Task (`task`) | id, status, milestone, skills | `backlog`, `ready`, `doing`, `review`, `done`, `cancelled` |
-| Fix (`fix`) | id, status, severity | same as task |
+| Fix (`fix`) | id, status, severity, skills | same as task |
 | Change (`change`) | id, status | `proposed`, `accepted`, `refused` |
+| Test round | id, status, kind, build, after, result | `doing`, `done`, `cancelled`. Only `rounds.py` creates and closes it |
 
 - `backlog`: only the idea. `ready`: file complete, ready to start. `doing`: in progress. `review`: built, still to be checked in the game. `done`: done with evidence.
 - Severity (`severity`): `blocker` (cannot play, or loses progress), `high`, `medium`, `low`.

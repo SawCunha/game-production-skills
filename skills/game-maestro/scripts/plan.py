@@ -20,11 +20,13 @@ import sys
 
 sys.dont_write_bytecode = True
 import project  # noqa: E402
+import route  # noqa: E402
 import texts  # noqa: E402
 
 SECOES = ["What will be developed", "Current state", "How it will be", "Packages", "How it will be tested", "Acceptance criteria", "Risks", "Out of the plan", "Questions"]
 GUIAS = {x.strip() for t in (texts.EN, texts.EM_PT) for x in texts.padrao(t["plan"]).splitlines() if x.strip()}
 VAGO = re.compile(r"\b(TBD|TODO|to be defined|to be decided|if needed|a definir|a decidir|ver depois|se necess[aá]rio)\b", re.I)
+MAX_SKILLS = 2  # além das que o subagente já recebe: mais que isso e nenhuma é seguida direito
 MAX_PACOTES, MAX_CRITERIOS = 3, 10  # acima disso não é uma funcionalidade só
 NADA = {"", "none", "-", "no", "nenhum", "nenhuma", "não", "nao"}
 
@@ -48,6 +50,32 @@ def secoes(texto):
 
 def lista(valor):
     return [x.strip().strip("`").strip() for x in re.split(r"[,;]", valor) if x.strip().strip("`").strip().lower() not in NADA]
+
+
+def raiz_do_jogo(caminho):
+    return next((p.parent for p in caminho.resolve().parents if p.name == "docs"), pathlib.Path.cwd())
+
+
+def conferir_skills(chave, campos, arqs, feito, existem, erros, avisos):
+    """Skill é obrigatória: o pacote diz qual ou por que nenhuma serve, e só fica pronto se ela foi usada."""
+    valor = campos.get("skills", "")
+    if re.match(r"(none|nenhuma?)\b", valor, re.I) or not valor.strip():
+        motivo = re.sub(r"^(none|nenhuma?)\b[\s:,.-]*", "", valor, flags=re.I).strip()
+        if len(motivo) < 10:
+            (avisos if feito else erros).append(f"{chave}: diga em 'skills' qual usar (ache com route.py search), ou 'none: motivo' se nenhuma serve")
+        return []
+    nomes = lista(valor)
+    if faltam := [n for n in nomes if n.split(":")[-1] not in existem]:
+        (avisos if feito else erros).append(f"{chave}: a skill {', '.join(faltam)} não está instalada. Confira o nome com route.py search")
+    if len(nomes) > MAX_SKILLS:
+        erros.append(f"{chave}: {len(nomes)} skills, e o máximo é {MAX_SKILLS}. Fique com as do assunto principal, ou divida o pacote")
+    if any(re.search(r"(^|/)tests?/|tests?\.(cs|cpp)$", a, re.I) for a in arqs) and not any("test" in n for n in nomes):
+        avisos.append(f"{chave}: escreve teste sem uma skill de teste (code-tests-unity ou code-tests-unreal)")
+    if feito and "used" not in campos:
+        avisos.append(f"{chave}: plano antigo, sem 'used'. Não dá para saber se as skills foram usadas")
+    elif feito and (sem := [n for n in nomes if n not in lista(campos["used"])]):
+        erros.append(f"{chave}: está done, mas 'used' não tem {', '.join(sem)}. Peça ao programador que confira o pacote com ela, e só então anote")
+    return nomes
 
 
 def ler(caminho, erros, avisos):
@@ -78,6 +106,7 @@ def ler(caminho, erros, avisos):
             erros.append(f"{ident}: {c} não aparece em 'How it will be tested'")
     cobertos = set()
     pacotes = {}
+    existem = set(route.coletar(raiz_do_jogo(caminho))) | route.CONDUTORAS
     partes = re.split(r"^### +(P\d+)\b[ .:-]*(.*)$", s.get("Packages", ""), flags=re.M)
     for num, nome, corpo in zip(partes[1::3], partes[2::3], partes[3::3]):
         chave = f"{ident}-{num}"
@@ -104,7 +133,7 @@ def ler(caminho, erros, avisos):
         if estado not in ("backlog", "done"):
             erros.append(f"{chave}: status é 'backlog' ou 'done', não '{estado}'")
         pacotes[chave] = {"nome": nome.strip(), "arquivos": arqs, "dep": dep, "done": estado == "done",
-                          "editor": campos.get("editor", "no").lower().startswith("yes"), "skills": lista(campos.get("skills", ""))}
+                          "editor": campos.get("editor", "no").lower().startswith("yes"), "skills": conferir_skills(chave, campos, arqs, estado == "done", existem, erros, avisos)}
     for c in criterios:
         if c not in cobertos:
             erros.append(f"{ident}: nenhum pacote entrega o {c}. Ponha em 'acceptance:' do pacote")
@@ -192,7 +221,7 @@ def conferir(a):
         print(f"\nOnda {k}: {len(onda)} programador(es)" + (" ao mesmo tempo" if len(onda) > 1 else ""))
         for n in onda:
             p = pacotes[n]
-            print(f"  {n}  {p['nome']}" + ("  [editor]" if p["editor"] else "") + (f"  ({motivos[n]})" if n in motivos else ""))
+            print(f"  {n}  {p['nome']}" + ("  [editor]" if p["editor"] else "") + (f"  ({motivos[n]})" if n in motivos else "") + (f"\n      skills: {', '.join(p['skills'])}" if p["skills"] else ""))
 
 
 def main():

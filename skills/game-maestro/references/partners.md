@@ -52,6 +52,7 @@ With a terminal, prefer `route.py search`: it returns only the line that matters
 | Code quality | `code-quality-csharp`, `unity-coder`, `csharp-refactoring` | `code-quality-cpp`, `coding-guidance-cpp` | |
 | Crashes | `code-quality-csharp` (il2cpp.md, this set) | `code-quality-cpp` (crashes.md, this set), `ue-live-debugging` (Rider) | `windbg-user-exception-triage` (Windows) |
 | Lean code | | | `ponytail` (the subagents load it), `ponytail-review`, `ponytail-audit`, `ponytail-debt` |
+| Live testing | `game-test-rounds` (this set), `using-unity` (unity-cli) | `game-test-rounds` (this set), `unreal-mcp`, `ue-run` (Windows) | |
 | Testing | `code-tests-unity`, `unity-tests-write`, `unity-testing` | `code-tests-unreal`, `ue-testing-debugging` | `cpp-testing` (outside the engine) |
 | Performance | `using-unity` (analyze-profiler-captures), `unity-performance`, `unity-ecs-dots` | `ue-testing-debugging`, `ue-mass-entity` | `code-performance`, `performance-optimization`, `game-perf-profiling` |
 | Code documentation | `csharp-docs` | | `code-documentation`, `documentation-and-adrs` |

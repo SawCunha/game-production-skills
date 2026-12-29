@@ -118,6 +118,19 @@ class Padrao(unittest.TestCase):
                     with self.subTest(f"{f.relative_to(S)} -> {c}"):
                         self.assertTrue((d / c).exists())
 
+    def test_toda_skill_e_alcancavel(self):
+        """Skill obrigatória que ninguém acha não é usada: a maestro cita todas, e a busca as encontra por pedidos comuns."""
+        maestro = (S / "game-maestro/SKILL.md").read_text(encoding="utf-8")
+        self.assertEqual([n for n in SKILLS if n != "game-maestro" and f"`{n}`" not in maestro], [])
+        pedidos = {"maquete da fase": ("unity-editor-blockout", "unreal-editor-blockout"), "desenho de fase 3d": ("gd-level-design",) * 2, "publicar versao": ("game-release",) * 2,
+                   "mudar decisao": ("game-change",) * 2, "plano de testes": ("game-test-rounds",) * 2, "teste automatizado": ("code-tests-unity", "code-tests-unreal"),
+                   "iluminacao cena": ("unity-editor-lighting", "unreal-editor-lighting"), "economia moedas": ("gd-economy",) * 2, "raytracing": ("graphics-raytracing",) * 2, "dlss": ("graphics-upscaling",) * 2}
+        for q, certas in pedidos.items():
+            for engine, certa in zip(("unity", "unreal"), certas):
+                with self.subTest(f"{q} {engine}"):
+                    r = subprocess.run([sys.executable, str(S / "game-maestro/scripts/route.py"), "search", q, "--engine", engine], capture_output=True, text=True, encoding="utf-8")
+                    self.assertIn(certa, re.findall(r"^(?:call|read)  (\S+)", r.stdout, re.M))
+
     def test_exemplo_de_plano_passa(self):
         t = (S / "game-maestro/references/plan-example.md").read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as d:

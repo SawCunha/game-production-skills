@@ -49,9 +49,10 @@ VERSAO = (AQUI / "VERSION").read_text(encoding="utf-8").strip()
 INICIO, FIM = "<!-- skills-jogo:inicio -->", "<!-- skills-jogo:fim -->"
 BLOCO = f"""{INICIO}
 ## Game skills
-For any task on this game, follow the `game-maestro` skill. The project state is in `docs/`.
+**Using these skills is mandatory** for any work on this game: idea, design, code, editor, art, test, fix, release. Before the first action, load `game-maestro`, and before each subject, the skill for it. Your own knowledge completes a skill and does not replace it. Only the user can waive this, by saying so. A question or a chat needs no skill. If none exists for the subject, say so and go on.
+The project state is in `docs/`.
 Development always uses subagents: `game-researcher` researches, `game-planner` writes the plan, `game-programmer`
-builds each package (several at once) and `game-reviewer` reviews. How: `PASTA/game-maestro/references/team.md`.
+builds each package (several at once), `game-reviewer` reviews and `game-tester` tests the running game. How: `PASTA/game-maestro/references/team.md`.
 Unsure which skill to use: `uv run PASTA/game-maestro/scripts/route.py search "subject" --engine ENGINE`.
 The skill list shows shortened descriptions, so search when a name looks close.
 
@@ -72,9 +73,9 @@ MODELOS_OPENCODE = {"haiku": "anthropic/claude-haiku-5-5", "sonnet": "anthropic/
 # Fração do contexto para a lista de skills. O padrão do Claude Code é 0.01 e corta descrições com mais de cem skills.
 AJUSTE, LISTA = "skillListingBudgetFraction", 0.12
 COMENTARIO = "# Skills de jogo: refaça com o instalador"
-IGNORAR = [".skills-jogo/previous/", ".skills-jogo/config.user.toml"]
+IGNORAR = [".skills-jogo/previous/", ".skills-jogo/evidence/", ".skills-jogo/config.user.toml"]
 # Continuam com a descrição inteira na lista: são a porta de entrada. As outras ficam com o começo dela
-FRENTE = {"game-maestro", "game-adopt", "game-task", "game-fix", "game-improve", "game-change", "game-release", "game-tools", "gd-idea"}
+FRENTE = {"game-maestro", "game-adopt", "game-task", "game-fix", "game-improve", "game-change", "game-release", "game-test-rounds", "game-tools", "gd-idea"}
 ANTIGAS = [".skills-jogo/biblioteca/"]  # linha que versões antigas punham
 PULAR = {"Library", "Temp", "Intermediate", "Saved", "Binaries", "DerivedDataCache", "node_modules"}
 
@@ -288,10 +289,21 @@ def modelos_opencode(raiz):
     return {f: achados[f][1] if f in achados else padrao for f, padrao in MODELOS_OPENCODE.items()}, set(MODELOS_OPENCODE) - set(achados)
 
 
-def subagente(texto, ferramenta, modelos):
+# O que cada subagente já recebe por inteiro ao começar, sem depender de ele lembrar de abrir. LANG vira a linguagem da engine
+OBRIGATORIAS = {"game-planner": ["ponytail"], "game-programmer": ["code-quality-LANG", "ponytail"],
+                "game-reviewer": ["code-quality-LANG", "ponytail-review"], "game-tester": ["game-test-rounds"]}
+
+
+def obrigatorias(nome, engine, tem, enxuto):
+    lingua = {"unity": "csharp", "unreal": "cpp"}[engine]
+    return [s for s in (x.replace("LANG", lingua) for x in OBRIGATORIAS.get(nome, [])) if s in tem and (enxuto or not s.startswith("ponytail"))]
+
+
+def subagente(texto, ferramenta, modelos, skills=()):
     """Os arquivos em agents/ estão no formato do Claude Code. Traduz o cabeçalho para as outras ferramentas."""
+    # O Claude Code põe o conteúdo destas skills no contexto do subagente. O OpenCode não tem isso: lá vale o texto do arquivo
     if ferramenta == "claude":
-        return texto
+        return texto.replace("\n---\n", "\nskills:\n" + "".join(f"  - {s}\n" for s in skills) + "---\n", 1) if skills else texto
     _, topo, corpo = texto.split("---\n", 2)
     c = dict(x.split(": ", 1) for x in topo.splitlines())
     novo = [f"name: {c['name']}", f"description: {c['description']}"]
@@ -301,6 +313,7 @@ def subagente(texto, ferramenta, modelos):
         novo += ["permission:", "  task: deny"] + (["  edit: deny"] if so_le else [])
     else:  # o Antigravity só aceita níveis, não nome de modelo nem esforço
         novo += [f"model: {'flash' if c['model'] == 'haiku' else 'pro'}", "subagent: true", "mainAgent: false"]
+        novo += ["skills:"] + [f"  - ../skills/{s}" for s in skills] if skills else []
     return "---\n" + "\n".join(novo) + "\n---\n" + corpo
 
 
@@ -507,13 +520,14 @@ class Instalador:
             if not self.simular and p.is_dir() and not any(p.iterdir()):
                 p.rmdir()
 
-    def por_subagentes(self, para):
+    def por_subagentes(self, para, engine="unity"):
         """Põe os subagentes no formato de cada ferramenta. O que a pessoa editou fica como está: é onde ela troca o modelo."""
         modelos, faltam = modelos_opencode(self.raiz) if "opencode" in para else ({}, set())
-        novos = {}
+        novos, enxuto = {}, config.ler(self.raiz)[0]["team.lean_code"]
         for ferramenta in para:
+            tem = set(self.instaladas.get(AGENTES[ferramenta][1], {}))
             for f in sorted(SUBAGENTES.glob("*.md")):
-                novos[f"{PASTA_SUB[ferramenta]}/{f.name}"] = subagente(f.read_text(encoding="utf-8"), ferramenta, modelos)
+                novos[f"{PASTA_SUB[ferramenta]}/{f.name}"] = subagente(f.read_text(encoding="utf-8"), ferramenta, modelos, obrigatorias(f.stem, engine, tem, enxuto))
         for alvo in sorted(set(self.subagentes) | set(novos)):
             p, meu = self.raiz / alvo, self.subagentes.get(alvo)
             atual = resumo(ler(p)[0]) if p.exists() else None
@@ -828,7 +842,7 @@ def main():
                 i.copiar(onde, {})
 
     print("\n3. Projeto")
-    i.por_subagentes(para)
+    i.por_subagentes(para, engine)
     for onde, arquivo in dict.fromkeys(v[1:] for v in AGENTES.values()):
         i.instrucao(arquivo, engine if onde in destinos else None, onde)
     ajuste = i.ajustes("claude" in para)

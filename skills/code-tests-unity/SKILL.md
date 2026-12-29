@@ -1,6 +1,6 @@
 ---
 name: code-tests-unity
-description: Decides what to test and writes automated C# tests in Unity with the Unity Test Framework, in EditMode and PlayMode, with coverage and CI runs. Use when the user mentions unit tests, NUnit, EditMode, PlayMode, UnityTest, TDD, coverage, a flaky test or testing the game's C#. Not for tests with players (gd-playtest), measuring performance (code-performance) or Unreal (code-tests-unreal).
+description: Decides what to test and writes automated C# tests in Unity with the Unity Test Framework, in EditMode and PlayMode, with coverage and CI runs. Use when the user mentions unit tests, NUnit, EditMode, PlayMode, UnityTest, TDD, coverage, a flaky test or testing the game's C#. Not for testing the running game (game-test-rounds), tests with players (gd-playtest), measuring performance (code-performance) or Unreal (code-tests-unreal).
 ---
 
 # Automated tests in Unity

@@ -1,6 +1,6 @@
 ---
 name: gd-playtest
-description: Plans, runs and analyzes playtests, from hypothesis to script, neutral questions, a record of what was seen and the decision on what to change. Use when the user mentions a playtest, testing with players, feedback, a questionnaire, whether the game is fun, game metrics or interpreting comments from people who played. Not for automated testing or bug hunting (partners web-game-playtest, ue-testing-debugging).
+description: Plans, runs and analyzes playtests, from hypothesis to script, neutral questions, a record of what was seen and the decision on what to change. Use when the user mentions a playtest, testing with players, feedback, a questionnaire, whether the game is fun, game metrics or interpreting comments from people who played. Not for checking whether the game works or hunting bugs (game-test-rounds) or automated tests (code-tests-unity, code-tests-unreal).
 ---
 
 # Playtest
@@ -22,7 +22,7 @@ Read the documents of the stretch to be tested and `references/research.md`. Loo
 1. **One question per test**, with a prediction: "8 of 10 place the first tower within 30 s without help".
 2. **Choose who.** The target audience and people who never saw the game. Friends help show where people get stuck, not whether it is good.
 3. **Start with 5 people per round.** Big problems appear quickly. To compare numbers (how many pass, which version wins), 5 is too few: gather more or do not conclude.
-4. **Prepare the build** with the right stretch, screen recording and a way to restart.
+4. **Prepare the build**, after a test round that passed (`game-test-rounds`): a defect ruins the session. With the right stretch, screen recording and a way to restart.
 
 ## Run
 
