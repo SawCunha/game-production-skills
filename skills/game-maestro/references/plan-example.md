@@ -52,6 +52,7 @@ sequenceDiagram
 - depends on: none
 - editor: no
 - skills: code-tests-unity
+- used:
 - acceptance: A2, A3
 
 **What:** the drone loses health and dies.
@@ -73,6 +74,7 @@ sequenceDiagram
 - depends on: none
 - editor: no
 - skills: code-tests-unity
+- used:
 - acceptance: A1, A3
 
 **What:** the tower chooses a target and shoots.
@@ -94,6 +96,7 @@ sequenceDiagram
 - depends on: P1, P2
 - editor: yes
 - skills: unity-editor-scene-prefabs
+- used:
 - acceptance: A1
 
 **What:** the prefab gets the `Tower` component.

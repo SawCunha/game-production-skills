@@ -139,6 +139,7 @@ def nova(a, raiz):
         campos.append("skills: to choose")
     if a.tipo == "fix":
         campos.append(f"severity: {a.gravidade}")
+        campos.append("skills: to choose")
     campos.append(f"created: {datetime.date.today().isoformat()}")
     escrever(pasta(raiz, a.tipo) / f"{ident}-{limpo}.md",
              "---\n" + "\n".join(campos) + f"\n---\n# {ident} {nome}\n\n" + texts.de(raiz)["models"][a.tipo])
@@ -351,6 +352,8 @@ def situacao(a, raiz):
             avisos.append(f"{i['id']} está feita sem evidência")
         if i["status"] in ("ready", "doing", "review") and "___" in i["texto"]:
             avisos.append(f"{i['id']} está em '{i['status']}' com a ficha incompleta")
+        if i["status"] in ("ready", "doing", "review") and i.get("skills", "").strip() in ("to choose", "none", "nenhuma"):
+            avisos.append(f"{i['id']} está em '{i['status']}' sem skill escolhida. Ache com route.py search e anote em skills, ou 'none: motivo'")
     ids = {e["id"]: e for e in entregas}
     for t in tarefas:
         e = t.get("milestone", "none")

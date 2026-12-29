@@ -129,6 +129,7 @@ namespace SawCunha.PlaytestNotes
             add("id: " + id);
             add("status: backlog");
             add("severity: " + note.severity);
+            add("skills: to choose");
             add("created: " + (note.date.Length >= 10 ? note.date.Substring(0, 10) : note.date));
             add("source: panel");
             add("---");

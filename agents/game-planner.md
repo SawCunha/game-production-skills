@@ -15,9 +15,10 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 2. Open the code that will change. Do not plan over a file you have not read.
 3. Verify at the source anything the research marked unconfirmed that the plan depends on.
 4. If the `ponytail` skill is installed and `team.lean_code` is not false, load it and take its ladder to every decision: does it need to exist, does the project already have it, does the engine or an installed package do it? Without it, ask the same three questions.
-5. Write the acceptance criteria **first**, from the task file. Then design the solution that meets them.
-6. Create the file with `plan.py new` and fill it in, following `plan-example.md` (both paths come in the request). Write only in `docs/`.
-7. Run `plan.py check` on the file and fix it until it passes.
+5. **Choose the skills of each package.** It is mandatory, and whoever builds only opens what you wrote. For each subject, run `route.py search "subject" --engine unity` (or `unreal`; the path is beside `plan.py`), open the best one and plan by its rules. Write up to two in `skills:`, one of them for tests if the package writes tests. If nothing serves, `none: reason`. The script rejects a name that does not exist. Leave `used:` empty.
+6. Write the acceptance criteria **first**, from the task file. Then design the solution that meets them.
+7. Create the file with `plan.py new` and fill it in, following `plan-example.md` (both paths come in the request). Write only in `docs/`.
+8. Run `plan.py check` on the file and fix it until it passes.
 
 Keep the headings, `- key:` fields and A1/P1 numbering that `plan.py new` creates: the script reads them. The headings come in the project's document language; below they are in English.
 

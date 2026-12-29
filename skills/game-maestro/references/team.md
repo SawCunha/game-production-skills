@@ -7,6 +7,7 @@ All development goes through subagents. The main conversation **coordinates**: i
 ## Contents
 - Who does what
 - The workflow
+- Skills are mandatory
 - Lean code with ponytail
 - Team size
 - How to brief
@@ -41,11 +42,28 @@ The gain comes from two things: research and packages run at the same time, and 
    Read the design decisions, the acceptance criteria and the questions. Show the user the criteria in a few lines together with the questions, all at once. A bad plan multiplied by four programmers is four mistakes.
 4. **Commit** what exists, as a point to return to.
 5. **Build by wave.** One `game-programmer` per package in the wave, **all in the same message**, up to `team.max_programmers`. Wait for all of them.
-6. **Close the wave.** Read the reports. Check `git status` for edits outside a package. Compile and run the tests **once**, here. Set `status: done` on each finished package in the plan. Commit with the id: `T012-P1 P2 Tower and projectile`.
+6. **Close the wave.** Read the reports. Check `git status` for edits outside a package. Compile and run the tests **once**, here. Set `status: done` and `used:` on each finished package in the plan. Commit with the id: `T012-P1 P2 Tower and projectile`.
 7. **Next wave:** `plan.py check` shows what is left. Repeat.
 8. **Review.** Call `game-reviewer` with the plan and the commit from before the first wave. Defects go back to a `game-programmer` with the reviewer's text. At most `team.review_rounds` rounds (3 by default); after that the problem is the plan.
 9. **Test live.** Send `game-tester` the criteria that need playing. For a medium or large task, or several together, open a round (`game-test-rounds`): cases, evidence, fixes between rounds, until one passes. Nothing else touches the editor meanwhile.
 10. **Accept.** Tick each acceptance criterion with its evidence. What depends on feel belongs to the user. A criterion that could not be tested stays unticked, and the task stays in `review`.
+
+## Skills are mandatory
+
+| Who | Uses | How it is checked |
+|---|---|---|
+| You, coordinating | `game-maestro`, then the skill of the step (`game-task`, `game-fix`...) | `project.py status` warns about work in progress without a chosen skill |
+| Researcher | The skill of the subject, before the web | Cites its name as the source |
+| Planner | `route.py search` for each package | `plan.py check` rejects an empty `skills:`, `none` without a reason and a name that is not installed |
+| Programmer | Those of the package, plus the quality one of the language | `used:` is filled in by you from the report. A `done` package without it is rejected |
+| Reviewer | The same as the programmer | Judges the code by their rules |
+| Tester | `game-test-rounds` | The round only closes with evidence |
+
+In Claude Code the installer also puts the fixed ones inside each subagent, so they do not depend on being remembered. In the others, the text of the subagent asks for it.
+
+- **Fill in `used:`** only with what the report shows, with the rule that was applied. The programmer did not open one? Send the package back.
+- **Exceptions:** the user said to do without; a question or chat; no skill for the subject, and then `none: reason`. A partner skill that is not installed is not an excuse: look for another.
+- **Small change without a plan:** still one skill, in `skills:` of the task or fix file.
 
 ## Lean code with ponytail
 

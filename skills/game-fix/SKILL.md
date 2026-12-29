@@ -35,12 +35,13 @@ One defect per file. A report with three defects becomes three fixes, each repro
 5. **Ask what changed.** If the suspect part was built in an earlier version, `uv run ../game-maestro/scripts/project.py search "words" --root .` finds its file without opening the rest. Did it work before? Find the commit with `git bisect`.
 6. **Crash, or only in the packaged game?** Unreal: `../code-quality-cpp/references/crashes.md`. Unity: `../code-quality-csharp/references/il2cpp.md`.
 7. **Research:** the exact error message, the engine version and the official issue record (Unity Issue Tracker, Unreal forums). It may be an engine defect.
-8. **Find the cause, with proof.** Separate what you saw from what you think. One test that should fail if the hypothesis is right is worth more than three changes in the dark.
-9. **Fix the cause with the smallest change.** A null check that hides the error is not a fix; sometimes it is an acceptable patch, and then record it as a patch.
-10. **Look for siblings:** the same mistake elsewhere in the code.
-11. **Prove it:** repeat the original steps, play one full loop and, for a pure rule, create a test that fails without the fix.
-12. **Came from a test round?** Leave it in `review`. The next round (`game-test-rounds`) repeats the case, and passing there is the evidence.
-13. **Close it:** cause, fix and evidence in the file, a line in `CHANGELOG.md`, commit with the id.
+8. **Choose the skill** of the subject with `route.py search` and write it in `skills:`. It is mandatory: whoever repairs follows its rules.
+9. **Find the cause, with proof.** Separate what you saw from what you think. One test that should fail if the hypothesis is right is worth more than three changes in the dark.
+10. **Fix the cause with the smallest change.** A null check that hides the error is not a fix; sometimes it is an acceptable patch, and then record it as a patch.
+11. **Look for siblings:** the same mistake elsewhere in the code.
+12. **Prove it:** repeat the original steps, play one full loop and, for a pure rule, create a test that fails without the fix.
+13. **Came from a test round?** Leave it in `review`. The next round (`game-test-rounds`) repeats the case, and passing there is the evidence.
+14. **Close it:** cause, fix and evidence in the file, a line in `CHANGELOG.md`, commit with the id.
 
 States are the same as a task's: `backlog`, `ready`, `doing`, `review`, `done`.
 

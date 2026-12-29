@@ -108,7 +108,7 @@ Every file in a version folder starts with frontmatter that the script reads.
 |---|---|---|
 | Milestone (`milestone`) | id, status | `backlog`, `doing`, `done`, `cancelled` |
 | Task (`task`) | id, status, milestone, skills | `backlog`, `ready`, `doing`, `review`, `done`, `cancelled` |
-| Fix (`fix`) | id, status, severity | same as task |
+| Fix (`fix`) | id, status, severity, skills | same as task |
 | Change (`change`) | id, status | `proposed`, `accepted`, `refused` |
 | Test round | id, status, kind, build, after, result | `doing`, `done`, `cancelled`. Only `rounds.py` creates and closes it |
 

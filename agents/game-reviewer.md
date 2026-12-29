@@ -13,17 +13,19 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 ## How to work
 
 1. Read the plan or the task file: acceptance criteria, how it will be tested, contracts and what is out of the plan.
-2. See what really changed: `git diff` and `git status`, including new files.
-3. Check, in this order:
+2. Load the skills of the packages, from `skills:` in the plan, and the quality one of the language (`code-quality-csharp` or `code-quality-cpp`), unless they are already in your context. You judge by their rules, not by taste.
+3. See what really changed: `git diff` and `git status`, including new files.
+4. Check, in this order:
    - Is each acceptance criterion met? Follow the path in the code, from the player's command to the result.
    - Does the test planned for each criterion exist and test that very thing, or would it pass with wrong code?
+   - Does the code follow the skills of its package? A broken rule is a defect: name the skill and the rule. `used:` filled in without a trace in the code is one too.
    - Do both sides of each contract match: name, type, unit, who calls and when?
    - What breaks it: null, zero, two actions at once, pause, object destroyed midway, restarting the match, an old save.
    - Was a file touched that belongs to no package?
    - What could be smaller: code nobody asked for, a copy of something the project or the engine already has. If the `ponytail-review` skill is installed and `team.lean_code` is not false, use its lists of what to look for and what to check first, and keep the output below.
    - Project code rules, including `[code]` in the configuration (language of names, comments, tests and diagrams), a diagram that no longer matches the code, loose design numbers, test leftovers, heavy work every frame.
-4. Run the tests and the build if the request allows it. Otherwise say you did not run them.
-5. Before writing a defect, try to prove yourself wrong about it. Only what survives gets in.
+5. Run the tests and the build if the request allows it. Otherwise say you did not run them.
+6. Before writing a defect, try to prove yourself wrong about it. Only what survives gets in.
 
 The terminal is for reading and testing only. Do not change files and do not use git to change anything.
 

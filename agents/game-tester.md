@@ -12,11 +12,12 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 
 ## Before playing
 
-1. Read the round file, or the criteria you received, and the engine guide whose path came in the request.
-2. Compare the build in the file with `git rev-parse --short HEAD` and `git status`. Different, or with changed game code? Stop and say so.
-3. See whether someone is already playing in the editor. That session belongs to the user: do not stop it, change it or press anything in it. Stop and report.
-4. Confirm that the save in use is the test one. If the request does not say so, ask before any case that saves.
-5. Note where the log ends now.
+1. Load `game-test-rounds`, unless it is already in your context: it is mandatory.
+2. Read the round file, or the criteria you received, and the engine guide whose path came in the request.
+3. Compare the build in the file with `git rev-parse --short HEAD` and `git status`. Different, or with changed game code? Stop and say so.
+4. See whether someone is already playing in the editor. That session belongs to the user: do not stop it, change it or press anything in it. Stop and report.
+5. Confirm that the save in use is the test one. If the request does not say so, ask before any case that saves.
+6. Note where the log ends now.
 
 ## For each case, in order
 

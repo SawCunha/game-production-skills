@@ -238,6 +238,12 @@ class Teste(unittest.TestCase):
         self.assertIn("model: opus", le(".claude/agents/game-planner.md"))
         self.assertIn("model: sonnet\neffort: high", le(".claude/agents/game-programmer.md"))
         o = le(".opencode/agents/game-programmer.md")
+        # As obrigatórias já vão dentro do subagente, conforme a engine e o que foi instalado
+        self.assertIn("skills:\n  - code-quality-csharp\n---\n", le(".claude/agents/game-programmer.md"))
+        self.assertIn("skills:\n  - ../skills/game-test-rounds\n---\n", le(".agents/agents/game-tester.md"))
+        self.assertTrue((self.jogo / ".agents/agents/../skills/game-test-rounds/SKILL.md").is_file())
+        self.assertNotIn("skills:\n", le(".claude/agents/game-researcher.md"))
+        self.assertIn("mandatory", (self.jogo / "CLAUDE.md").read_text(encoding="utf-8"))
         self.assertRegex(o, r"model: \S+/\S*sonnet\S*\nvariant: high")
         self.assertNotIn("edit: deny", o)
         self.assertNotIn("edit: deny", le(".opencode/agents/game-planner.md"))
@@ -275,7 +281,7 @@ class Teste(unittest.TestCase):
         f = self.jogo / "docs/versions/v0.1.0/plans/T001.md"
         self.script("plan.py", "check", f, ok=False)  # o modelo em branco não passa
         self.assertIn("## Critério de aceite", f.read_text(encoding="utf-8"))
-        pac = "### {0} X\n- files: `{1}`\n- depends on: {2}\n- editor: {3}\n- acceptance: {4}\n\n**{What}:** a\n\n**{How}:** b\n\n**{How to test}:** c\n\n**{Done when}**\n- [ ] d\n\n"
+        pac = "### {0} X\n- files: `{1}`\n- depends on: {2}\n- editor: {3}\n- skills: code-quality-csharp\n- used:\n- acceptance: {4}\n\n**{What}:** a\n\n**{How}:** b\n\n**{How to test}:** c\n\n**{Done when}**\n- [ ] d\n\n"
         import texts
         ingles = {v: v for v in texts.TITULOS.values()}
         portugues = {v: k for k, v in texts.TITULOS.items()}
@@ -294,6 +300,22 @@ class Teste(unittest.TestCase):
         self.assertIn("círculo", monta([("P1", "a", "P2", "no", "A1"), ("P2", "b", "P1", "no", "")])[1])
         self.assertIn("A1 não aparece", monta([("P1", "a", "none", "no", "A1")], teste="nada")[1])
         self.assertIn("nenhum pacote entrega", monta([("P1", "a", "none", "no", "")])[1])
+        # Skill é obrigatória: existe, ou há motivo, e o pacote só fica pronto se ela foi usada
+        def com(de, para):
+            monta([("P1", "a.cs", "none", "no", "A1")])
+            f.write_text(f.read_text(encoding="utf-8").replace(de, para), encoding="utf-8")
+            r = subprocess.run([sys.executable, str(AQUI / "skills/game-maestro/scripts/plan.py"), "check", str(f)], capture_output=True, text=True, encoding="utf-8")
+            return r.returncode, r.stdout + r.stderr
+        s = "- skills: code-quality-csharp"
+        for ruim, diz in (("- skills: none", "none: motivo"), ("- skills:", "none: motivo"), ("- skills: code-inventada", "não está instalada"), (s + ", code-tests-unity, gd-economy", "o máximo é 2")):
+            cod, saida = com(s, ruim)
+            self.assertEqual(cod, 1, saida)
+            self.assertIn(diz, saida)
+        self.assertEqual(com(s, "- skills: none: só troca um número, sem código")[0], 0)
+        pronto = com("- depends on", "- status: done\n- depends on")
+        self.assertIn("'used' não tem code-quality-csharp", pronto[1])
+        self.assertEqual(com("- used:", "- status: done\n- used: code-quality-csharp")[0], 0)
+        self.assertEqual(com("- used:\n", "- status: done\n")[0], 0)  # plano da 1.2 já pronto só avisa
         # Uma funcionalidade por tarefa: plano grande não passa, mas dois pequenos andam juntos
         self.assertIn("máximo é 3", monta([(f"P{k}", f"{k}.cs", "none", "no", "A1") for k in range(1, 5)])[1])
         dez = " ".join(f"A{k}" for k in range(1, 11))

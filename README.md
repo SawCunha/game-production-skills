@@ -300,6 +300,16 @@ Onda 2: 1 programador(es)
 
 Cada plano é de uma funcionalidade. Aqui, atirar (T012) e vender (T013) andam juntos. Ele recusa plano com mais de 3 pacotes ou 10 critérios, critério sem teste, critério que nenhum pacote entrega ou dependência em círculo. Dois pacotes no mesmo arquivo, ou dois no editor, nunca caem na mesma onda.
 
+### Usar as skills é obrigatório
+
+- **Regra do projeto:** o `CLAUDE.md` e o `AGENTS.md` mandam abrir a maestro antes de começar e a skill do assunto antes de cada trabalho. Só você pode dispensar, dizendo na conversa.
+- **Dentro do subagente:** no Claude Code, o programador e o revisor já recebem a skill de qualidade da linguagem, e o testador, a de rodadas. Não depende de ele lembrar. O Antigravity recebe a mesma lista, mas a documentação dele não diz se o conteúdo entra sozinho. O OpenCode não tem esse recurso, então vale o texto do subagente.
+- **No plano:** todo pacote diz qual skill usar. O `plan.py` recusa pacote sem skill, `none` sem motivo e nome que não está instalado.
+- **No fim:** um pacote só fica pronto com a skill anotada em `used`, e o revisor confere o código pelas regras dela.
+- **Exceções:** pergunta ou conversa, e assunto sem skill nenhuma, com o motivo escrito.
+
+Isso obriga pelo texto e pelos scripts. Nenhuma ferramenta garante que um modelo siga cada linha do que leu, e é por isso que há um revisor.
+
 **Trocar o modelo:** edite `model:` no arquivo do subagente. O instalador não desfaz a sua troca.
 
 - **OpenCode:** o instalador pergunta ao próprio OpenCode quais modelos você tem e usa o mais novo de cada família.

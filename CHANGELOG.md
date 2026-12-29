@@ -5,6 +5,8 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 ## 1.3.0 (2026-12-29)
 
 - **Rodadas de teste com o jogo rodando**, na skill nova `game-test-rounds`. A IA joga os casos de regra, você joga os de sensação, cada falha vira uma correção e a rodada seguinte repete o que falhou, até uma passar.
+- **Usar as skills virou obrigatório.** O plano sem skill escolhida, com `none` sem motivo ou com nome que não existe não passa, e um pacote só fica pronto com a skill anotada em `used`. No Claude Code, a skill de qualidade da linguagem e a de rodadas já entram no contexto do subagente.
+- A maestro cita todas as skills, e a busca acha melhor maquete, fase, mudança de rumo e publicação.
 - **Plano de testes da versão**, em `test-plan.md`: a IA pesquisa os padrões do projeto, da engine e do gênero, e cada teste diz quem executa, quando e onde fica anotado. O `rounds.py check-plan` recusa teste sem dono.
 - **Painel de anotações para a Unity:** F8 com o jogo rodando, no editor ou em um Development Build, cria a ficha da correção em `docs/`, com imagem, cena, commit e erros do log. Instala com `panel.py`, só se você pedir.
 - **Subagente novo `game-tester`** (Sonnet, esforço alto): testa no editor aberto, anota a prova e não conserta nada.

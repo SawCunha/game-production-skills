@@ -126,7 +126,8 @@ O que um pacote usa do outro, com a assinatura exata: classe, método, tipos, ev
 - files: `Assets/Example.cs`
 - depends on: none
 - editor: no
-- skills: none
+- skills: ___
+- used:
 - acceptance: A1
 
 **O quê:** ___
@@ -300,7 +301,8 @@ What one package uses from another, with the exact signature: class, method, typ
 - files: `Assets/Example.cs`
 - depends on: none
 - editor: no
-- skills: none
+- skills: ___
+- used:
 - acceptance: A1
 
 **What:** ___

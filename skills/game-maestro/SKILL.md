@@ -54,12 +54,17 @@ Valid in any phase: `game-fix` (defect), `game-change` (the plan no longer works
 
 If the folder holds a game but no `docs/STATUS.md`, use `game-adopt`, which converts the project to this structure. If it has `docs/ESTADO.md`, it is from before version 1.2.0: commit and run `project.py migrate`.
 
+**Using the skill of the subject is mandatory**, for you and for the subagents. Do not start from memory because the task looks simple. Exceptions and how it is checked: `references/team.md`, "Skills are mandatory".
+
 Skills by subject:
 
 - **Machine and editor connection:** `game-tools`
+- **Design:** `gd-economy`, `gd-balancing`, `gd-difficulty`, `gd-tutorial`, `gd-level-design`, `gd-narrative`
+- **Unity editor:** `unity-editor-scene-prefabs`, `unity-editor-blockout`, `unity-editor-terrain`, `unity-editor-lighting`, `unity-editor-camera`, `unity-editor-timeline`, `unity-editor-ai-behavior`, `unity-editor-visual-scripting`
+- **Unreal editor:** `unreal-editor-world`, `unreal-editor-blockout`, `unreal-editor-landscape`, `unreal-editor-lighting`, `unreal-editor-sequencer`, `unreal-editor-pcg`, `unreal-editor-data`
 - **Graphics:** `graphics-upscaling` (DLSS, FSR and others), `graphics-raytracing`, `graphics-directx12`, `graphics-vulkan`
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
-- **2D art:** eight `art-` skills, from `art-direction-2d` to `art-import-2d`, using free programs
+- **2D art:** `art-direction-2d`, `art-tools-2d`, `art-pixel`, `art-painting-2d`, `art-animation-2d`, `art-background-2d`, `art-ui-2d`, `art-import-2d`, using free programs
 - **Story and 2D levels:** `gd-story`, `gd-levels-2d`
 - **VR and AR:** `xr-vr`, `xr-ar`
 - **Stores:** `store-steam`, `store-epic`, `store-xbox`
