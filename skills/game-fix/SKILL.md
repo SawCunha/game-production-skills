@@ -44,6 +44,10 @@ One defect per file. A report with three defects becomes three fixes, each repro
 
 States are the same as a task's: `backlog`, `ready`, `doing`, `review`, `done`.
 
+## Notes from the F8 panel
+
+Fixes with `source: panel` were written by the user in the middle of the game. Before starting, merge repeats and fill in what is missing: `../game-test-rounds/references/notes-panel.md`.
+
 ## Urgent fix in a published game
 
 1. Start from the **published version**, not from work in progress. The fix file goes to the current version, and the release gets its own folder: `docs/versions/v1.2.1/release.md`, listing the fix id.

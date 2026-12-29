@@ -3,9 +3,11 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Cria, registra e fecha as rodadas de teste com o jogo rodando.
+"""Cria o plano de testes da versão e cria, registra e fecha as rodadas com o jogo rodando.
 
-  uv run rounds.py new "First loop" --kind smoke|feature|regression|explore|release --build a1b2c3d --root . [--plan T012]
+  uv run rounds.py plan --root .                       cria docs/versions/vX.Y.Z/test-plan.md, com os testes da versão anterior
+  uv run rounds.py check-plan --root .                 confere quem faz cada teste, quando, como e onde fica anotado
+  uv run rounds.py new "First loop" --kind smoke|feature|regression|explore|release --build a1b2c3d --root . [--plan T012] [--test-plan]
   uv run rounds.py add R01 --who ai|human --from C003 --steps "..." --expected "..." --root .
   uv run rounds.py result R01 K2 pass|fail|blocked --evidence "..." [--fix C004] --root .
   uv run rounds.py check R01 --root .                  o que falta e o resultado até aqui
@@ -28,6 +30,11 @@ import texts  # noqa: E402
 TIPOS = ["smoke", "feature", "regression", "explore", "release"]
 RESULTADOS = ["pass", "fail", "blocked"]
 COLUNAS = ["caso", "quem", "de", "passos", "esperado", "resultado", "prova", "conserto"]
+# Do plano de testes: o tipo diz quem pode executar
+QUEM = {"automatic": ["programmer"], "live": ["ai", "human"], "playtest": ["players"]}
+QUANDO = ["commit", *TIPOS]
+RISCOS = ["high", "medium", "low"]
+COL_PLANO = ["teste", "o que", "risco", "tipo", "quem", "quando", "como", "esperado", "onde"]
 MAX_CASOS = 15  # acima disso ninguém confere com atenção: abra outra rodada
 GRAVES = {"blocker", "high"}
 # Não é prova: não diz o que foi visto
@@ -93,6 +100,70 @@ def do_plano(raiz, ident):
     return casos
 
 
+def linhas_do_plano(texto):
+    return [dict(zip(COL_PLANO, p + [""] * (len(COL_PLANO) - len(p)))) for x in texto.splitlines() if re.match(r"\|\s*V\d+\s*\|", x)
+            for p in [[y.strip() for y in x.strip().strip("|").split("|")]]]
+
+
+def quando(v):
+    return [x.strip() for x in v["quando"].split(",") if x.strip()]
+
+
+def planejar(a, raiz):
+    pasta = project.versao(raiz)
+    f = pasta / "test-plan.md"
+    if f.exists():
+        sys.exit(f"Erro: {f} já existe. Edite esse arquivo.")
+    num = lambda p: tuple(map(int, project.NUMERO.fullmatch(p.name).groups()))
+    antes = sorted((p for p in (raiz / "docs/versions").iterdir() if project.NUMERO.fullmatch(p.name) and num(p) < num(pasta) and (p / "test-plan.md").exists()), key=num) if (raiz / "docs/versions").is_dir() else []
+    velhas = [x for x in (antes[-1] / "test-plan.md").read_text(encoding="utf-8-sig").splitlines() if re.match(r"\|\s*V\d+\s*\|", x)] if antes else []
+    project.escrever(f, texts.de(raiz)["test_plan"].format(versao=pasta.name, hoje=datetime.date.today().isoformat(), linhas="".join(x + "\n" for x in velhas)))
+    print(f"{len(velhas)} teste(s) vieram da {antes[-1].name}. Tire o que não vale mais." if velhas else "Preencha a tabela e rode 'check-plan'.")
+
+
+def conferir_plano(a, raiz):
+    f = project.versao(raiz) / "test-plan.md"
+    if not f.exists():
+        sys.exit("Erro: não há test-plan.md nesta versão. Crie com 'rounds.py plan'.")
+    linhas, erros, vistos = linhas_do_plano(f.read_text(encoding="utf-8-sig")), [], set()
+    for v in linhas:
+        i = v["teste"]
+        if i in vistos:
+            erros.append(f"{i}: número repetido")
+        vistos.add(i)
+        for campo in ("o que", "como", "esperado", "onde"):
+            if not v[campo] or "___" in v[campo]:
+                erros.append(f"{i}: falta '{campo}'")
+        if v["risco"] not in RISCOS:
+            erros.append(f"{i}: risco é {', '.join(RISCOS)}")
+        if v["tipo"] not in QUEM:
+            erros.append(f"{i}: tipo é {', '.join(QUEM)}")
+        elif v["quem"] not in QUEM[v["tipo"]]:
+            erros.append(f"{i}: um teste {v['tipo']} é feito por {' ou '.join(QUEM[v['tipo']])}, não por '{v['quem']}'")
+        if not quando(v) or [x for x in quando(v) if x not in QUANDO]:
+            erros.append(f"{i}: quando é {', '.join(QUANDO)}, separados por vírgula")
+    if not linhas:
+        erros.append("nenhum teste. A linha começa com '| V1 |'")
+    if erros:
+        sys.exit("Erros:\n" + "\n".join(f"  - {x}" for x in erros))
+    print(f"Plano de testes certo: {len(linhas)} teste(s).")
+    for q in dict.fromkeys(x for g in QUEM.values() for x in g):
+        meus = [v for v in linhas if v["quem"] == q]
+        if meus:
+            print(f"  {q:<10} {len(meus):>2}: " + ", ".join(v["teste"] for v in meus))
+    if frageis := [v["teste"] for v in linhas if v["risco"] == "high" and "release" not in quando(v) and "commit" not in quando(v)]:
+        print(f"Aviso: {', '.join(frageis)} têm risco alto e não são refeitos antes de publicar.")
+
+
+def da_versao(raiz, tipo):
+    """Os testes ao vivo que o plano da versão pede para este tipo de rodada."""
+    f = project.versao(raiz) / "test-plan.md"
+    if not f.exists():
+        sys.exit("Erro: não há test-plan.md nesta versão. Crie com 'rounds.py plan'.")
+    return [{"quem": v["quem"], "de": v["teste"], "passos": v["como"], "esperado": v["esperado"]}
+            for v in linhas_do_plano(f.read_text(encoding="utf-8-sig")) if v["tipo"] == "live" and tipo in quando(v)]
+
+
 def criar(raiz, nome, tipo, build, casos, depois=None):
     if len(casos) > MAX_CASOS:
         sys.exit(f"Erro: {len(casos)} casos, e o máximo é {MAX_CASOS}. Divida em rodadas menores.")
@@ -116,6 +187,8 @@ def novo(a, raiz):
     casos = [{"quem": "ai", "de": "smoke", "passos": p, "esperado": e} for p, e in texts.de(raiz)["smoke"]]
     for p in a.plano:
         casos += do_plano(raiz, p)
+    if a.da_versao:
+        casos += da_versao(raiz, a.tipo)
     ident = criar(raiz, a.nome.strip(), a.tipo, a.build, casos)
     print(f"{ident}: {len(casos)} caso(s), {len(texts.de(raiz)['smoke'])} deles básicos. Acrescente os outros com 'rounds.py add {ident}'.")
 
@@ -240,10 +313,12 @@ def main():
         x.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="acao", required=True)
+    pl, cp = s.add_parser("plan"), s.add_parser("check-plan")
     n, ad, re_, ck, nx, cl = (s.add_parser(x) for x in ("new", "add", "result", "check", "next", "close"))
     n.add_argument("nome")
     n.add_argument("--kind", dest="tipo", choices=TIPOS, default="feature")
     n.add_argument("--plan", dest="plano", action="append", default=[])
+    n.add_argument("--test-plan", dest="da_versao", action="store_true", help="traz os testes ao vivo do test-plan.md marcados para este tipo de rodada")
     for x in (n, nx):
         x.add_argument("--build", required=True, help="commit ou número do jogo gerado que está sendo testado")
     for x in (ad, re_, ck, nx, cl):
@@ -257,10 +332,10 @@ def main():
     re_.add_argument("--evidence", dest="prova", default="")
     re_.add_argument("--fix", dest="conserto")
     nx.add_argument("--more", dest="mais", action="store_true", help="passa do limite team.test_rounds, só com o sim do usuário")
-    for x in (n, ad, re_, ck, nx, cl):
+    for x in (pl, cp, n, ad, re_, ck, nx, cl):
         x.add_argument("--root", dest="raiz", default=".")
     a = p.parse_args()
-    {"new": novo, "add": acrescentar, "result": registrar, "check": conferir, "next": seguinte, "close": fechar}[a.acao](a, pathlib.Path(a.raiz))
+    {"plan": planejar, "check-plan": conferir_plano, "new": novo, "add": acrescentar, "result": registrar, "check": conferir, "next": seguinte, "close": fechar}[a.acao](a, pathlib.Path(a.raiz))
 
 
 if __name__ == "__main__":

@@ -1,15 +1,26 @@
 ---
 name: game-test-rounds
-description: Runs live test rounds on the running game in Unity or Unreal, by the AI, by the user or both, with numbered cases, evidence, defects recorded as fixes and a new round until it passes. Use when the user mentions testing the game live, a test round, QA, smoke, regression or exploratory testing, "play it and see if it works", checking acceptance criteria in the running game or testing a build before release. Not for whether the game is fun (gd-playtest), automated test code (code-tests-unity, code-tests-unreal) or repairing one defect (game-fix).
+description: Researches testing patterns, writes the test plan of a version (what, who, when, where) and runs live rounds on the running game, by the AI, the user or both, with evidence and defects recorded, until one passes. Use when the user mentions testing the game live, a test plan, a test round, who tests what, QA, noting problems while playing (F8 panel), smoke, regression or exploratory testing, "play it and see if it works", checking acceptance criteria in the running game or testing a build before release. Not for whether the game is fun (gd-playtest), automated test code (code-tests-unity, code-tests-unreal) or repairing one defect (game-fix).
 ---
 
 # Test rounds on the running game
 
-**Single goal:** find out what breaks while the game runs, round after round, until a round passes.
+**Single goal:** know what will be tested and by whom, then find out what breaks while the game runs, round after round, until one passes.
 
 A round is a short list of cases on **one** build. Nothing is repaired during a round: repairs come between rounds, and the next one proves them.
 
-**Team:** you coordinate and `game-tester` (Sonnet) plays and records, one at a time, because there is a single open editor. Defects go to `game-fix`. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do only what was asked.
+**Team:** you coordinate, `game-researcher` (Haiku) researches, `game-planner` (Opus) writes the test plan and `game-tester` (Sonnet) plays and records, one at a time, because there is a single open editor. Defects go to `game-fix`. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do only what was asked.
+
+## The test plan of the version
+
+One file per version, `docs/versions/v0.1.0/test-plan.md`. Make it before the first round, and again only when the version's content changes. A small fix does not need one.
+
+1. **Research**, with one `game-researcher` per question, all in the same message: how this project already writes tests, what the engine offers, what usually breaks in this genre and in what this version changes. The questions and the known patterns are in `references/planning.md`.
+2. **Create the file.** `uv run ../game-maestro/scripts/rounds.py plan --root .` brings the tests of the previous version.
+3. **`game-planner` fills it in**, with the research, the tasks of the version and `references/planning.md`. Each test says what, risk, type, **who** executes it, **when**, how, what is expected and **where** it is written down.
+4. **Check:** `uv run ../game-maestro/scripts/rounds.py check-plan --root .` refuses a test without an owner and shows how many each one has.
+5. **Show the user** how much work is theirs and what will not be tested.
+6. **Distribute.** `automatic` tests become part of the tasks, written by `game-programmer` with `code-tests-unity` or `code-tests-unreal`. `live` ones enter the rounds. `playtest` ones go to `gd-playtest`.
 
 ## Who tests what
 
@@ -45,7 +56,7 @@ A minimal or small task does not need a round file: the tester checks its criter
    uv run P add R01 --who human --from explore --steps "Play three waves with sound" --expected "The shot and the hit are easy to tell apart" --root .
    ```
 
-   At most 15 cases. Ideas in `references/cases.md`. Fill in the goal and the setup.
+   `--test-plan` brings the live tests that the version's plan marks for this kind of round. At most 15 cases. Ideas in `references/cases.md`. Fill in the goal and the setup.
 4. **Show the user** in a few lines: the goal, the cases, which ones are theirs and whether you will take over the editor. Wait only if something is theirs or the editor is in use.
 5. **Run the `ai` cases.** Call `game-tester` with the round path, the case numbers, the engine guide (`references/unity.md` or `references/unreal.md`) and the full path of `P`. Basic cases first: if one fails, stop the round.
 6. **Run the `human` cases** with the user, one at a time: what to do, what to observe, then wait. Record what they say they saw, in their words. Do not suggest the answer.
@@ -69,6 +80,10 @@ A minimal or small task does not need a round file: the tester checks its criter
 - Every case passed, or failed only with a `medium` or `low` defect recorded for later.
 - No case missing and none `blocked`.
 - After 3 rounds in a row without passing (`team.test_rounds`), stop and talk to the user: the plan or the scope may be the problem. `--more` only with their yes.
+
+## Notes while playing, in the editor or in the compiled game
+
+In Unity, the user can press **F8** in the running game and write the problem. It becomes a fix in `docs/`, with image, scene, commit and log, without the AI open. Offer it when the user is going to play: `references/notes-panel.md` has the installation and what to do with the notes. In Unreal it does not exist yet: the user tells you in the conversation and you record it.
 
 ## Without a connected editor
 
@@ -95,6 +110,8 @@ How many passed, failed and were blocked, the most serious failure with its evid
 
 ## References
 
+- `references/planning.md`: research questions, testing patterns, who does what and an example of a plan. Read before the test plan.
+- `references/notes-panel.md`: the F8 panel for Unity.
 - `references/unity.md`: entering Play, proving that it runs, input, capture, log and packaged build in Unity.
 - `references/unreal.md`: the same in Unreal.
 - `references/cases.md`: case ideas by genre, exploration missions and test commands inside the game.

@@ -177,6 +177,17 @@ flowchart TD
     E -->|"Sim"| H["Fecha a rodada<br>com a prova de cada caso"]
 ```
 
+**Antes da primeira rodada, o plano de testes.** Diga "faz o plano de testes desta versão". A IA pesquisa como o projeto já escreve testes, o que a engine oferece e o que costuma quebrar nesse tipo de jogo. Depois escreve `docs/versions/v0.1.0/test-plan.md`, e um script confere se todo teste tem dono:
+
+| Quem | Executa | Fica anotado em |
+|---|---|---|
+| Programador (IA) | Teste automático das regras | Arquivo de teste |
+| Testador (IA) | Caso de regra com o jogo rodando | Rodada |
+| Você | Som, controle, leitura, ritmo | Rodada e correções |
+| Jogadores de fora | Se é claro e divertido | `docs/design/playtests/` |
+
+**Anotar jogando, na Unity.** Diga "instala o painel de anotações". Com o jogo rodando, aperte **F8**, escreva o que aconteceu e dê Enter. Vira uma ficha de correção em `docs/`, com imagem, cena, commit, máquina e erros do log, sem a IA aberta. Funciona no editor e no **jogo compilado**, se a build for feita com *Development Build* marcado. Depois diga "conserta o que anotei".
+
 - **Você decide:** o que testar e se a sensação está boa. A IA diz se funciona, não se é divertido.
 - **Sai disso:** `docs/versions/v0.1.0/rounds/R01-nome.md`, com passos, esperado, resultado e prova.
 - **Regra:** nada é consertado no meio da rodada, e "ok" não vale como prova. Depois de 3 rodadas sem passar, a IA para e pergunta.
@@ -456,7 +467,7 @@ Ele devolve até 3 opções. A escolhida vai para `skills:` na ficha da tarefa, 
 - `game-architecture`: base técnica e regras do código
 - `game-milestones`: divide o plano em entregas e tarefas
 - `game-task`: faz uma tarefa, do preparo à evidência
-- `game-test-rounds`: rodadas de teste com o jogo rodando, até uma passar
+- `game-test-rounds`: plano de testes com dono, rodadas com o jogo rodando, até uma passar
 - `game-fix`: conserta um defeito e evita que volte
 - `game-change`: muda o rumo sem perder o fio
 - `game-release`: prepara e publica uma versão
@@ -525,6 +536,7 @@ meu-jogo/
 │           ├── tasks/            T001-...md
 │           ├── fixes/            C001-...md
 │           ├── changes/          M001-...md
+│           ├── test-plan.md      o que testar, quem, quando e onde fica anotado
 │           ├── rounds/           R01-...md, rodadas de teste
 │           ├── plans/            T001.md, o plano dos subagentes
 │           └── release.md
@@ -570,7 +582,8 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 |---|---|
 | `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
 | `game-maestro/scripts/plan.py` | Confere o plano e mostra o que pode ser feito ao mesmo tempo |
-| `game-maestro/scripts/rounds.py` | Cria, registra e fecha as rodadas de teste |
+| `game-maestro/scripts/rounds.py` | Cria e confere o plano de testes; cria, registra e fecha as rodadas |
+| `game-test-rounds/scripts/panel.py` | Põe e tira o painel de anotações da Unity |
 | `game-maestro/scripts/config.py` | Mostra e confere a configuração |
 | `game-maestro/scripts/route.py` | Acha a skill certa |
 | `game-adopt/scripts/adopt.py` | Analisa e converte um projeto |
@@ -588,6 +601,7 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 - Pesquisado em **28/12/2026**: Unity 6.7 LTS e 6.3 LTS, Unreal 5.8 e 5.9. Gráficos e regras de loja mudam rápido: cada skill manda conferir antes de agir.
 - Os scripts foram testados em projetos de exemplo. As skills **não** foram executadas dentro da Unity ou da Unreal, nem em um envio real a loja, nem em um headset. Dos programas de arte, só o AniCraft foi testado. Os exemplos de C# e C++ não foram compilados.
 - A parceria com o `ponytail` foi avaliada pela leitura das skills e por testes de terceiros, nenhum deles com jogos. O ganho aqui ainda não foi medido.
+- O painel de anotações foi compilado com as bibliotecas da Unity 2021, e a parte que grava as fichas foi testada. Ainda não rodou dentro de um editor ou de uma build.
 - O fluxo de subagentes foi conferido nos formatos e nos scripts. Ainda não foi usado para construir um jogo de verdade.
 - O instalador foi testado com o Claude Code e o OpenCode. No Antigravity, segue as pastas da documentação oficial, sem teste no programa.
 - O GitHub Actions testa o instalador no Windows, no macOS e no Linux a cada mudança.

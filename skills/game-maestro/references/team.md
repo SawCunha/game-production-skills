@@ -80,6 +80,7 @@ uv run scripts/plan.py check docs/versions/v0.1.0/plans/T012.md docs/versions/v0
 Brief and receive reports in `response.working_language` (English by default), then tell the user in theirs. A subagent starts from zero: it has not seen the conversation. Always send:
 
 - **Researcher:** the question, the engine and version, where to look first and what is already known.
+- **Planner, for a test plan:** the paths of `test-plan.md`, `planning.md` and `rounds.py`, the research and the task files of the version.
 - **Planner:** the path to the task file, the full research answers, decisions the user already made, the full paths of `plan.py` and `plan-example.md`, and the document language.
 - **Programmer:** the plan path, the package number and whether it is alone. *"Do package P2 of docs/versions/v0.1.0/plans/T012.md. Two others are working now, on P1 and P3."* Do not summarize the plan in the request: summary and plan can diverge.
 - **Reviewer:** the plan path, the earlier commit and whether it may compile.

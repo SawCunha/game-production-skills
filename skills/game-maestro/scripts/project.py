@@ -444,6 +444,8 @@ def situacao(a, raiz):
     for nome, lista in (("Tarefas", tarefas), ("Correções", corr)):
         cont = [f"{e} {n}" for e in EST_TRABALHO if (n := sum(i["status"] == e for i in lista))]
         print(f"{nome}: {', '.join(cont) or 'none'}")
+    if fase in ("build", "release", "live") and not (versao(raiz) / "test-plan.md").exists():
+        print("Testes: esta versão não tem plano (game-test-rounds)")
     if it["round"]:
         print("Rodadas: " + ", ".join(f"{r['id']} {r.get('result', r['status'])}" for r in it["round"]))
     for e in entregas:

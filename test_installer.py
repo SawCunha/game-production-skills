@@ -387,6 +387,28 @@ class Teste(unittest.TestCase):
         self.script("project.py", "version", "v0.2.0")
         self.assertEqual([x[:-3][-10:] for x in self.achar("versions/v0.2.0/rounds/*.md")], [x[:-3][-10:] for x in self.achar("versions/*/rounds/R05*.md")])
 
+    def test_plano_de_testes(self):
+        """Todo teste tem dono, momento e lugar, e os ao vivo entram na rodada certa."""
+        self.script("project.py", "init")
+        self.script("rounds.py", "check-plan", ok=False)
+        self.script("rounds.py", "plan")
+        self.script("rounds.py", "check-plan", ok=False)  # vazio não passa
+        f = self.jogo / "docs/versions/v0.1.0/test-plan.md"
+        base = f.read_text(encoding="utf-8")
+        self.assertIn("# Plano de testes da v0.1.0", base)
+        poe = lambda linhas: f.write_text(base.replace("|---|---|---|---|---|---|---|---|---|\n", "|---|---|---|---|---|---|---|---|---|\n" + linhas), encoding="utf-8")
+        exemplo = (AQUI / "skills/game-test-rounds/references/planning.md").read_text(encoding="utf-8").split("```markdown")[1].split("```")[0]
+        linhas = "\n".join(x for x in exemplo.splitlines() if x.startswith("| V")) + "\n"
+        poe(linhas)
+        self.assertRegex(self.script("rounds.py", "check-plan"), r"(?s)4 teste.*programmer\s+1: V1.*players\s+1: V4")
+        poe(linhas.replace("| live | ai |", "| live | |"))
+        self.assertIn("V2: um teste live é feito por ai ou human", self.script("rounds.py", "check-plan", ok=False))
+        poe(linhas)
+        self.assertIn("5 caso(s)", self.script("rounds.py", "new", "Tudo", "--kind", "regression", "--build", "aaa", "--test-plan"))
+        self.script("project.py", "version", "v0.2.0")
+        self.assertIn("4 teste(s) vieram da v0.1.0", self.script("rounds.py", "plan"))
+        self.script("rounds.py", "check-plan")
+
     def test_avisos_curtos(self):
         self.script("project.py", "init")
         for n in range(1, 31):

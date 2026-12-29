@@ -71,6 +71,7 @@ This check avoids discovering a hole midway:
 ## Pitfalls
 
 - **Closing without a test round.** The tasks passed one by one, and together they break. Run a `regression` round with `game-test-rounds`.
+- **No test plan.** Splitting the version is the moment to decide who tests what: `game-test-rounds`.
 - **Pure infrastructure milestone.** If nobody can play anything new, join it with something visible.
 - **Meetings and ceremony.** For one person, closing a milestone takes 15 minutes.
 - **A task called "improve the game".** Without a visible result, it never ends.

@@ -44,3 +44,4 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           uv run --python 3.13 test_skills.py
           uv run --python 3.13 test_installer.py
+          uv run --python 3.13 test_panel.py

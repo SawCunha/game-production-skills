@@ -31,6 +31,7 @@ docs/
 │       ├── tasks/            T001-name.md
 │       ├── fixes/            C001-name.md
 │       ├── changes/          M001-name.md
+│       ├── test-plan.md      what is tested, by whom, when and where
 │       ├── rounds/           R01-name.md, live test rounds
 │       ├── plans/            T001.md, the subagents' plan
 │       └── release.md

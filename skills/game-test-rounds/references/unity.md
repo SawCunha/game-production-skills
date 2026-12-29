@@ -71,7 +71,7 @@ Reading the value is better evidence than looking at the picture. For something 
 
 ## Packaged build
 
-A Development Build can answer the same commands with `--runtime PROCESS_NAME`, if *Project Settings > Pipeline > Runtime > Enable in Development & Profiled Builds* is on. The final build does not answer: there, the user plays and the log is read afterwards (`Player.log`).
+A Development Build can answer the same commands with `--runtime PROCESS_NAME`, if *Project Settings > Pipeline > Runtime > Enable in Development & Profiled Builds* is on. The final build does not answer: there, the user plays, with the F8 panel in a Development Build (`notes-panel.md`), and the log is read afterwards (`Player.log`).
 
 In IL2CPP builds, failures that do not exist in the editor: `../../code-quality-csharp/references/il2cpp.md`.
 

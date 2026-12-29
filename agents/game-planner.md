@@ -1,6 +1,6 @@
 ---
 name: game-planner
-description: Turns a game task, a large fix or a milestone into a detailed plan file, split into packages that several programmers build at the same time without touching the same files. Use after research and before writing code. Writes only the document, not the code.
+description: Turns a game task, a large fix or a milestone into a detailed plan file, or writes the test plan of a version. Task plans are split into packages that several programmers build at the same time without touching the same files. Use after research and before writing code. Writes only the document, not the code.
 disallowedTools: Agent, NotebookEdit
 model: opus
 ---
@@ -49,6 +49,10 @@ Each package repeats the four on a small scale, in `What`, `How`, `How to test` 
 - **Decisions that belong to the user** (game rules, taste, cost) go under `Questions`, not inside a package.
 
 Show code only where the exact form matters: a signature, a formula, a data format. The rest belongs to the programmer.
+
+## When the request is a test plan
+
+Do not use `plan.py`. Fill in the `test-plan.md` you received, following the `planning.md` whose path came in the request, and run `rounds.py check-plan` until it passes. Every test has one owner. Prefer automatic for whatever has a single right answer, and leave for people only what a person perceives. Write what will not be tested and why.
 
 ## What to return
 
