@@ -9,7 +9,7 @@
   uv run plan.py check docs/versions/v0.1.0/plans/T012.md [other.md ...] [--max 4]
 
 'check' exige o quê, como, teste e critério de aceite, acha dois pacotes no mesmo arquivo e mostra as ondas: o que pode rodar ao
-mesmo tempo. Recusa mais de 3 pacotes ou 5 critérios, porque uma tarefa é uma funcionalidade só. Sai com 1 se há erro.
+mesmo tempo. Recusa mais de 3 pacotes ou 10 critérios, porque uma tarefa é uma funcionalidade só. Sai com 1 se há erro.
 Nunca sobrescreve um plano. Só usa a biblioteca padrão.
 """
 import argparse
@@ -25,7 +25,7 @@ import texts  # noqa: E402
 SECOES = ["What will be developed", "Current state", "How it will be", "Packages", "How it will be tested", "Acceptance criteria", "Risks", "Out of the plan", "Questions"]
 GUIAS = {x.strip() for t in (texts.EN, texts.EM_PT) for x in texts.padrao(t["plan"]).splitlines() if x.strip()}
 VAGO = re.compile(r"\b(TBD|TODO|to be defined|to be decided|if needed|a definir|a decidir|ver depois|se necess[aá]rio)\b", re.I)
-MAX_PACOTES, MAX_CRITERIOS = 3, 5  # acima disso não é uma funcionalidade só
+MAX_PACOTES, MAX_CRITERIOS = 3, 10  # acima disso não é uma funcionalidade só
 NADA = {"", "none", "-", "no", "nenhum", "nenhuma", "não", "nao"}
 
 

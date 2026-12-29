@@ -24,7 +24,7 @@ Update `status` in the file at every step. That is what lets work stop midway an
 
    - The title needs "and", or lists things.
    - Part of it could be delivered and tested without the rest.
-   - It needs more than 5 acceptance criteria or more than 3 packages. `plan.py` refuses these.
+   - It needs more than 10 acceptance criteria or more than 3 packages. `plan.py` refuses these.
    - It does not fit one session.
 
    "Tower shoots, upgrades and can be sold" is three tasks: shoot, upgrade, sell. Create the others in `backlog`, tell the user how you split it and start with the first. A request with several features is never built as one.

@@ -41,7 +41,7 @@ Each package repeats the four on a small scale, in `What`, `How`, `How to test` 
 - **A diagram when parts talk to each other.** Follow `code.diagrams` (by default, for a new system or a changed flow): Mermaid under `How it will be`, with the real class and event names and labels in `code.diagram_language`.
 - **Contracts before packages.** Everything one package uses from another is written with its exact signature: class, method, types, event, asset name, field, unit. That is what allows working at the same time.
 - **Each file has one owner.** Two packages on the same file do not run together. If everyone needs a common file, make a first package just for it.
-- **One feature per plan.** At most 3 packages and 5 acceptance criteria. If it does not fit, or part of it could be tested without the rest, stop and return a proposed split into tasks instead of a bigger plan.
+- **One feature per plan.** At most 3 packages and 10 acceptance criteria. If it does not fit, or part of it could be tested without the rest, stop and return a proposed split into tasks instead of a bigger plan.
 - **Small, complete packages.** 1 to 5 files, with a result that can be checked. Say what to do, in what order, the cases that break (null, zero, pause, destroyed object) and what not to touch.
 - **Wide, not deep.** Prefer packages side by side to packages in line. Do not invent a split: if the work is one piece, make one package.
 - **The editor is one at a time.** Scenes, prefabs, Blueprints and other binary or engine files cannot be merged later. Mark `editor: yes`.

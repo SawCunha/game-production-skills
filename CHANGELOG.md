@@ -10,7 +10,7 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 - **As 60 skills e os 4 subagentes reescritos em inglês**, seguindo o guia de autoria da Anthropic. Eles respondem e escrevem os documentos no seu idioma.
 - **Nomes das skills em inglês**, como `gd-idea` e `game-task`. Rodar o instalador de novo tira as antigas, e a busca aceita os nomes velhos que ficaram nas fichas. No Claude Code, o plugin se chama `game`.
 - **Configuração do projeto no estilo do BMAD**, em `.skills-jogo/config.toml` e `config.user.toml`: idioma do raciocínio, das respostas, dos documentos e do código, tamanho da resposta, quanto código mostrar e tamanho da equipe. O padrão é pensar em inglês, responder em português e escrever código, comentários, testes e diagramas em inglês.
-- **Cada tarefa é uma funcionalidade só, pequena e testável.** O `plan.py` recusa plano com mais de 3 pacotes ou 5 critérios de aceite, e pedido grande vira várias tarefas.
+- **Cada tarefa é uma funcionalidade só, pequena e testável.** O `plan.py` recusa plano com mais de 3 pacotes ou 10 critérios de aceite, e pedido grande vira várias tarefas.
 - O texto do jogo segue os idiomas do próprio jogo, e as mensagens de commit são em inglês.
 - **Uma pasta por versão** em `docs/versions/`. Só a atual é lida; `project.py search` procura nas anteriores quando precisa. `project.py version` fecha uma e abre outra.
 - **Pastas, arquivos, chaves e estados de `docs/` em inglês**, com o texto no idioma da configuração. `project.py migrate` converte projetos da 1.0.0.

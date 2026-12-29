@@ -256,7 +256,10 @@ class Teste(unittest.TestCase):
         self.assertIn("nenhum pacote entrega", monta([("P1", "a", "none", "no", "")])[1])
         # Uma funcionalidade por tarefa: plano grande não passa, mas dois pequenos andam juntos
         self.assertIn("máximo é 3", monta([(f"P{k}", f"{k}.cs", "none", "no", "A1") for k in range(1, 5)])[1])
-        self.assertIn("6 critérios de aceite", monta([("P1", "a.cs", "none", "no", "A1")], n=6)[1])
+        dez = " ".join(f"A{k}" for k in range(1, 11))
+        cod, saida = monta([("P1", "a.cs", "none", "no", dez)], teste=dez, n=10)
+        self.assertEqual(cod, 0, saida)
+        self.assertIn("11 critérios de aceite", monta([("P1", "a.cs", "none", "no", dez)], n=11)[1])
         monta([("P1", "a.cs", "none", "no", "A1"), ("P2", "b.cs", "none", "no", "")])
         g = f.with_name("T002.md")
         g.write_text(f.read_text(encoding="utf-8").replace("T001", "T002").replace("b.cs", "c.cs"), encoding="utf-8")

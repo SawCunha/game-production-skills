@@ -53,7 +53,7 @@ Se a maestro não for chamada, use `/game-maestro` (no OpenCode, diga "usa a ski
 
 ## 3. O que fazer em cada situação
 
-**Cada pedido vira uma funcionalidade por vez, pequena e testável.** "A torre atira, melhora e pode ser vendida" vira três tarefas: atirar, melhorar e vender. O script recusa plano com mais de 3 pacotes ou 5 critérios de aceite. Tarefas pequenas que não dependem umas das outras podem ser feitas ao mesmo tempo.
+**Cada pedido vira uma funcionalidade por vez, pequena e testável.** "A torre atira, melhora e pode ser vendida" vira três tarefas: atirar, melhorar e vender. O script recusa plano com mais de 3 pacotes ou 10 critérios de aceite. Tarefas pequenas que não dependem umas das outras podem ser feitas ao mesmo tempo.
 
 ### Projeto do zero
 
@@ -247,7 +247,7 @@ Onda 2: 1 programador(es)
   T013-P1  Venda da torre  (mexe em Assets/Torre/Torre.cs, que é de T012-P2)
 ```
 
-Cada plano é de uma funcionalidade. Aqui, atirar (T012) e vender (T013) andam juntos. Ele recusa plano com mais de 3 pacotes ou 5 critérios, critério sem teste, critério que nenhum pacote entrega ou dependência em círculo. Dois pacotes no mesmo arquivo, ou dois no editor, nunca caem na mesma onda.
+Cada plano é de uma funcionalidade. Aqui, atirar (T012) e vender (T013) andam juntos. Ele recusa plano com mais de 3 pacotes ou 10 critérios, critério sem teste, critério que nenhum pacote entrega ou dependência em círculo. Dois pacotes no mesmo arquivo, ou dois no editor, nunca caem na mesma onda.
 
 **Trocar o modelo:** edite `model:` no arquivo do subagente. O instalador não desfaz a sua troca.
 
