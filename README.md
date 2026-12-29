@@ -435,7 +435,7 @@ Na Unity são 13 pacotes com 88 skills; na Unreal, 15 com 106. Das 62 deste conj
 - Do `ponytail` entram 4 das 7. Os subagentes o chamam pelo nome, porque ele não costuma se ativar sozinho quando é instalado só como arquivo. Fica de fora a `ponytail-task-to-pr`, que envia código para o GitHub por conta própria.
 - `router` e `game-loop`, do `gamedev`, ficam de fora: elas também conduzem o projeto e brigariam com a maestro.
 
-**Custo:** a lista de nomes e descrições entra em toda conversa. O instalador encurta as descrições, menos as de 10 skills de entrada, e a lista fica com cerca de 4 mil tokens na Unity e 5 mil na Unreal. Sem isso seriam 16 e 21 mil. Nada é escondido: todas continuam instaladas e chamáveis pelo nome, e a busca da maestro lê a descrição inteira. Em troca, o agente acerta menos sozinho, sem a maestro. Para voltar atrás, ponha `list = "full"` em `.skills-jogo/config.toml` e rode o instalador de novo.
+**Custo:** a lista de nomes e descrições entra em toda conversa. O instalador encurta as descrições, menos as de 10 skills de entrada, e a lista fica com cerca de 5 mil tokens, tanto na Unity quanto na Unreal. Sem isso seriam 16 e 21 mil. Nada é escondido: todas continuam instaladas e chamáveis pelo nome, e a busca da maestro lê a descrição inteira. Em troca, o agente acerta menos sozinho, sem a maestro. Para voltar atrás, ponha `list = "full"` em `.skills-jogo/config.toml` e rode o instalador de novo.
 
 ### Ligar o Claude ao editor
 
