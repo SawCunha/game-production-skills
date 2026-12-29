@@ -460,7 +460,7 @@ Ele devolve até 3 opções. A escolhida vai para `skills:` na ficha da tarefa, 
 
 **Gráficos**
 - `graphics-upscaling`: DLSS, FSR, XeSS, TSR, STP, MetalFX e geração de quadros
-- `graphics-raytracing`: o que vale ligar, custo, ruído, limites por plataforma e alternativa para quem não tem a placa
+- `graphics-raytracing`: o que vale ligar, custo, ruído, diferenças entre NVIDIA, AMD, Intel e outras placas, e alternativa para quem não tem
 - `graphics-directx12`: Agility SDK, Shader Model 6.10, DXR 1.2, fim do engasgo de shader
 - `graphics-vulkan`: Linux, Steam Deck, Android e recursos do Vulkan 1.4
 

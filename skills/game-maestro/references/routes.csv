@@ -135,3 +135,4 @@ rider breakpoint depurar debug,unreal,ue-live-debugging
 raytracing ray tracing rtx path megalights reflexo reflexos raios,todas,graphics-raytracing
 custo gpu profile nsight passe,unreal,ue-profile-gpu
 streamline dlss codigo engine,unreal,integrate-dlss-sr
+placa video gpu nvidia amd intel radeon geforce arc suporte,todas,graphics-raytracing

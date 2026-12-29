@@ -11,7 +11,7 @@ description: Uses Vulkan in Unity or Unreal games for Linux, Android, Steam Deck
 
 ## Research before changing anything
 
-1. **How it works:** `references/status.md` (a dated snapshot) and the notes of this engine version.
+1. **How it works:** `references/status.md` (a dated snapshot) and the notes of this engine version. What each card maker supports: `../graphics-raytracing/references/gpus.md`.
 2. **How it is applied:** does the feature exist in the engine **on Vulkan**? Many arrive on DirectX first.
 3. **What is expected:** which devices? Steam Deck, desktop Linux and Android are three different games in performance.
 

@@ -11,7 +11,7 @@ description: Uses DirectX 12 in Unity or Unreal games on Windows, with current f
 
 ## Research before changing anything
 
-1. **How it works:** read `references/status.md` (a dated snapshot) and the Agility SDK page. A new version comes out every few weeks.
+1. **How it works:** read `references/status.md` (a dated snapshot) and the Agility SDK page. A new version comes out every few weeks. What each card maker supports: `../graphics-raytracing/references/gpus.md`.
 2. **How it is applied:** does the engine **expose** the feature? Existing in DirectX does not mean existing in Unity or Unreal.
 3. **What is expected:** which minimum card is promised?
 

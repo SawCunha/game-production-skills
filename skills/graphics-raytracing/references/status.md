@@ -14,10 +14,11 @@
 |---|---|---|
 | Windows | DirectX 12 only | DirectX 12 with SM6. Vulkan experimental |
 | Native Linux | No | Vulkan, experimental |
+| Mac | No | Experimental |
 | PS5, Xbox Series | Yes | Yes |
 | URP, mobile, VR | No effects in URP | Lumen does not support VR, forward shading or the mobile renderer |
 
-Cards: NVIDIA RTX 2000, AMD RX 6000, Intel Arc A or newer.
+Cards: NVIDIA RTX 2000, AMD RX 6000, Intel Arc A or newer. By maker: `gpus.md`.
 
 In Unity, URP has no ray-traced effects. *Surface Cache Diffuse Lighting* is its realtime global illumination, accelerated by the hardware on Windows and consoles.
 

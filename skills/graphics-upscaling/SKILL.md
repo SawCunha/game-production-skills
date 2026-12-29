@@ -13,7 +13,7 @@ description: Chooses, enables and tests upscaling and frame generation in Unity 
 
 This subject changes every few months. `references/status.md` holds a dated snapshot. **Check again** if it is over two months old:
 
-1. **How it works:** current SDK and plugin version, on the maker's page.
+1. **How it works:** current SDK and plugin version, on the maker's page. What each card maker supports: `../graphics-raytracing/references/gpus.md`.
 2. **How it is applied:** does the plugin exist for **this** engine version? It usually lags behind.
 3. **What is expected:** the audience's cards and the frame target.
 
