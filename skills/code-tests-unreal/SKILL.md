@@ -1,6 +1,6 @@
 ---
 name: code-tests-unreal
-description: Chooses the right type of automated test in Unreal and writes it in C++, among Low-Level Tests, Automation, Spec, CQTest, Functional Test and Gauntlet, with command line and CI runs. Use when the user mentions testing Unreal C++, an automation test, CQTest, functional test, Gauntlet, Catch2, GoogleTest or a test report. Not for tests with players (gd-playtest), measuring performance (code-performance) or Unity (code-tests-unity).
+description: Chooses the right type of automated test in Unreal and writes it in C++, among Low-Level Tests, Automation, Spec, CQTest, Functional Test and Gauntlet, with command line and CI runs. Use when the user mentions testing Unreal C++, an automation test, CQTest, functional test, Gauntlet, Catch2, GoogleTest or a test report. Not for testing the running game (game-test-rounds), tests with players (gd-playtest), measuring performance (code-performance) or Unity (code-tests-unity).
 ---
 
 # Automated tests in Unreal

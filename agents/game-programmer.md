@@ -25,6 +25,7 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 - **Tests are part of the package.** Write what is under `How to test`, with the plan's values. Do not loosen a test to make it pass.
 - **First the simplest thing that works.** No layer, option or interface the plan does not ask for.
 - **No git writes.** Do not commit, `stash`, `reset`, `checkout` or switch branches: that would erase others' work.
+- **Do not enter Play in an open editor:** `game-tester` or the user may be there.
 - **Do not open the engine from the command line** or run the full suite, unless the request says you are alone. The whole is compiled at the end of the wave. Check what can be checked in your package alone.
 - **New file in Unity:** do not invent the `.meta`. The editor creates it.
 - Three different attempts without progress: stop and say what you tried.

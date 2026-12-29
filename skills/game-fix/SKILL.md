@@ -39,7 +39,8 @@ One defect per file. A report with three defects becomes three fixes, each repro
 9. **Fix the cause with the smallest change.** A null check that hides the error is not a fix; sometimes it is an acceptable patch, and then record it as a patch.
 10. **Look for siblings:** the same mistake elsewhere in the code.
 11. **Prove it:** repeat the original steps, play one full loop and, for a pure rule, create a test that fails without the fix.
-12. **Close it:** cause, fix and evidence in the file, a line in `CHANGELOG.md`, commit with the id.
+12. **Came from a test round?** Leave it in `review`. The next round (`game-test-rounds`) repeats the case, and passing there is the evidence.
+13. **Close it:** cause, fix and evidence in the file, a line in `CHANGELOG.md`, commit with the id.
 
 States are the same as a task's: `backlog`, `ready`, `doing`, `review`, `done`.
 

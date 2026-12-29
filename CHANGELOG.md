@@ -2,6 +2,15 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.3.0 (2026-12-29)
+
+- **Rodadas de teste com o jogo rodando**, na skill nova `game-test-rounds`. A IA joga os casos de regra, você joga os de sensação, cada falha vira uma correção e a rodada seguinte repete o que falhou, até uma passar.
+- **Subagente novo `game-tester`** (Sonnet, esforço alto): testa no editor aberto, anota a prova e não conserta nada.
+- **Script `rounds.py`:** traz os critérios do plano, recusa "ok" como prova, não deixa abrir a rodada seguinte com defeito grave aberto e só fecha a que passou.
+- O `project.py status` mostra as rodadas e o próximo passo delas. Antes de publicar, ele pede uma rodada `release` no jogo gerado.
+- Configuração nova: `team.test_rounds`, quantas rodadas seguidas sem passar antes de parar e perguntar. O padrão é 3.
+- As imagens e registros dos testes ficam em `.skills-jogo/evidence/`, fora do git.
+
 ## 1.2.1 (2026-12-29)
 
 - **O instalador usa sempre a última versão publicada**, mesmo rodando de um clone. Antes, do clone, ele instalava os arquivos do repositório.

@@ -52,7 +52,7 @@ For a minimal change (color, number, text), the task file can have three lines (
 
 ### 3. Review (review)
 
-Call `game-reviewer`, which did not see the construction: whoever built it sees what they meant to build. Defects go back to a programmer. Then check in the game yourself:
+Call `game-reviewer`, which did not see the construction: whoever built it sees what they meant to build. Defects go back to a programmer. Then send `game-tester` to check in the running game. For a medium or large task, or several together, do it as a round with `game-test-rounds`. What depends on feel goes to the user. The task passes when:
 
 - [ ] Each acceptance criterion was tested **in the running game**, one by one.
 - [ ] I tried to break it: two actions at once, zero resources, pause, target that vanishes, restarting the match.

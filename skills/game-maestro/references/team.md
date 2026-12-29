@@ -22,8 +22,9 @@ All development goes through subagents. The main conversation **coordinates**: i
 | `game-planner` | Opus | The detailed document in `docs/versions/v0.1.0/plans/` | 1 per task |
 | `game-programmer` | Sonnet, high effort | One package of the plan | 1 per package in the wave, up to 4 together |
 | `game-reviewer` | Sonnet, high effort | Looks for defects in the result | 1, or 2 with different focuses |
+| `game-tester` | Sonnet, high effort | Plays the running game and records what was seen | 1, because there is one open editor |
 
-Antigravity does not accept model names, only tiers: the researcher uses `flash`; planner, programmer and reviewer use `pro`.
+Antigravity does not accept model names, only tiers: the researcher uses `flash`; planner, programmer, reviewer and tester use `pro`.
 
 The gain comes from two things: research and packages run at the same time, and the main conversation does not fill up with code. Each subagent spends its own tokens, so the total may go up. What goes down is the wait.
 
@@ -43,7 +44,8 @@ The gain comes from two things: research and packages run at the same time, and 
 6. **Close the wave.** Read the reports. Check `git status` for edits outside a package. Compile and run the tests **once**, here. Set `status: done` on each finished package in the plan. Commit with the id: `T012-P1 P2 Tower and projectile`.
 7. **Next wave:** `plan.py check` shows what is left. Repeat.
 8. **Review.** Call `game-reviewer` with the plan and the commit from before the first wave. Defects go back to a `game-programmer` with the reviewer's text. At most `team.review_rounds` rounds (3 by default); after that the problem is the plan.
-9. **Accept.** Follow the plan's test section in the running game and tick each acceptance criterion. This belongs to the main conversation or the user. A criterion that could not be tested stays unticked, and the task stays in `review`.
+9. **Test live.** Send `game-tester` the criteria that need playing. For a medium or large task, or several together, open a round (`game-test-rounds`): cases, evidence, fixes between rounds, until one passes. Nothing else touches the editor meanwhile.
+10. **Accept.** Tick each acceptance criterion with its evidence. What depends on feel belongs to the user. A criterion that could not be tested stays unticked, and the task stays in `review`.
 
 ## Lean code with ponytail
 
@@ -81,6 +83,7 @@ Brief and receive reports in `response.working_language` (English by default), t
 - **Planner:** the path to the task file, the full research answers, decisions the user already made, the full paths of `plan.py` and `plan-example.md`, and the document language.
 - **Programmer:** the plan path, the package number and whether it is alone. *"Do package P2 of docs/versions/v0.1.0/plans/T012.md. Two others are working now, on P1 and P3."* Do not summarize the plan in the request: summary and plan can diverge.
 - **Reviewer:** the plan path, the earlier commit and whether it may compile.
+- **Tester:** the round file or the criteria, the commit under test, the engine guide and the full path of `rounds.py`, which save to use and whether the user is in the editor.
 
 In Claude Code, names carry a prefix when they come from the plugin: `game:game-planner`.
 

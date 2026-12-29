@@ -136,3 +136,5 @@ raytracing ray tracing rtx path megalights reflexo reflexos raios,todas,graphics
 custo gpu profile nsight passe,unreal,ue-profile-gpu
 streamline dlss codigo engine,unreal,integrate-dlss-sr
 placa video gpu nvidia amd intel radeon geforce arc suporte,todas,graphics-raytracing
+rodada testar jogo vivo rodando qa smoke regressao exploratorio live test round running game,todas,game-test-rounds
+rodada rodadas teste testes round rounds,todas,game-test-rounds

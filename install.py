@@ -51,7 +51,7 @@ BLOCO = f"""{INICIO}
 ## Game skills
 For any task on this game, follow the `game-maestro` skill. The project state is in `docs/`.
 Development always uses subagents: `game-researcher` researches, `game-planner` writes the plan, `game-programmer`
-builds each package (several at once) and `game-reviewer` reviews. How: `PASTA/game-maestro/references/team.md`.
+builds each package (several at once), `game-reviewer` reviews and `game-tester` tests the running game. How: `PASTA/game-maestro/references/team.md`.
 Unsure which skill to use: `uv run PASTA/game-maestro/scripts/route.py search "subject" --engine ENGINE`.
 The skill list shows shortened descriptions, so search when a name looks close.
 
@@ -72,9 +72,9 @@ MODELOS_OPENCODE = {"haiku": "anthropic/claude-haiku-5-5", "sonnet": "anthropic/
 # Fração do contexto para a lista de skills. O padrão do Claude Code é 0.01 e corta descrições com mais de cem skills.
 AJUSTE, LISTA = "skillListingBudgetFraction", 0.12
 COMENTARIO = "# Skills de jogo: refaça com o instalador"
-IGNORAR = [".skills-jogo/previous/", ".skills-jogo/config.user.toml"]
+IGNORAR = [".skills-jogo/previous/", ".skills-jogo/evidence/", ".skills-jogo/config.user.toml"]
 # Continuam com a descrição inteira na lista: são a porta de entrada. As outras ficam com o começo dela
-FRENTE = {"game-maestro", "game-adopt", "game-task", "game-fix", "game-improve", "game-change", "game-release", "game-tools", "gd-idea"}
+FRENTE = {"game-maestro", "game-adopt", "game-task", "game-fix", "game-improve", "game-change", "game-release", "game-test-rounds", "game-tools", "gd-idea"}
 ANTIGAS = [".skills-jogo/biblioteca/"]  # linha que versões antigas punham
 PULAR = {"Library", "Temp", "Intermediate", "Saved", "Binaries", "DerivedDataCache", "node_modules"}
 

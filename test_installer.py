@@ -243,6 +243,7 @@ class Teste(unittest.TestCase):
         self.assertNotIn("edit: deny", le(".opencode/agents/game-planner.md"))
         self.assertIn("edit: deny", le(".opencode/agents/game-researcher.md"))
         self.assertIn("edit: deny", le(".opencode/agents/game-reviewer.md"))
+        self.assertIn("edit: deny", le(".opencode/agents/game-tester.md"))
         self.assertIn("model: flash", le(".agents/agents/game-researcher.md"))
         self.assertIn("model: pro", le(".agents/agents/game-planner.md"))
         # quem troca o modelo não perde a troca ao atualizar
@@ -323,6 +324,68 @@ class Teste(unittest.TestCase):
         self.script("project.py", "version", "v0.1.0", ok=False)
         self.script("project.py", "version", "v1.0.0", "--rename")
         self.assertIn("versão: v1.0.0", self.script("project.py", "status"))
+
+    def test_rodadas(self):
+        """Da rodada que falha à que passa: prova obrigatória, defeito com ficha e repetição do que falhou."""
+        self.script("project.py", "init")
+        self.script("project.py", "new", "task", "Mira")
+        r = lambda *a, **k: self.script("rounds.py", *a, **k)
+        planos = self.jogo / "docs/versions/v0.1.0/plans"
+        planos.mkdir()
+        (planos / "T001.md").write_text("---\nid: T001\n---\n## Como será testado\n| C | T | Como | R |\n|---|---|---|---|\n| A1 | automático | nunit | ok |\n| A2 | jogando | vender | metade |\n\n## Riscos\n", encoding="utf-8")
+        self.assertIn("R01: 5 caso(s)", r("new", "Torre atira", "--build", "aaa", "--plan", "T001"))
+        r("new", "Outra", "--build", "aaa", ok=False)  # uma por vez
+        f = next(self.jogo.glob("docs/versions/v0.1.0/rounds/R01*"))
+        self.assertIn("## Casos", f.read_text(encoding="utf-8"))
+        self.assertIn("T001-A2", f.read_text(encoding="utf-8"))
+        r("add", "R01", "--who", "human", "--from", "explore", "--steps", "ouvir a|b", "--expected", "claro")
+        self.assertIn("Continuar a rodada R01", self.script("project.py", "status"))
+        for vazia in ("", "ok", "Passou."):
+            r("result", "R01", "K1", "pass", "--evidence", vazia, ok=False)
+        for k in (1, 2, 3, 4, 6):
+            r("result", "R01", f"K{k}", "pass", "--evidence", f"vida {k}")
+        r("result", "R01", "K5", "fail", "--evidence", "voltou 100", "--fix", "C009", ok=False)
+        r("result", "R01", "K5", "fail", "--evidence", "voltou 100")
+        self.assertIn("Criar a ficha de K5", self.script("project.py", "status"))
+        self.script("project.py", "new", "fix", "Venda errada", "--severity", "high")
+        r("result", "R01", "K5", "fail", "--fix", "C001")
+        self.assertIn("voltou 100", f.read_text(encoding="utf-8"))
+        r("close", "R01", ok=False)
+        r("next", "R01", "--build", "bbb", ok=False)  # defeito grave ainda aberto
+        self.assertIn("Consertar C001", self.script("project.py", "status"))
+        c = next(self.jogo.glob("docs/versions/v0.1.0/fixes/C001*"))
+        c.write_text(c.read_text(encoding="utf-8").replace("status: backlog", "status: review"), encoding="utf-8")
+        self.assertIn("R02: repete K5", r("next", "R01", "--build", "bbb"))
+        self.assertIn("result: failed", f.read_text(encoding="utf-8"))
+        r("result", "R01", "K5", "pass", "--evidence", "mudei", ok=False)  # fechada não muda
+        g = next(self.jogo.glob("docs/versions/v0.1.0/rounds/R02*"))
+        self.assertEqual(g.read_text(encoding="utf-8").count("| K"), 5)
+        r("result", "R02", "K1", "blocked", "--evidence", "editor fechado")
+        for k in (2, 3, 4):
+            r("result", "R02", f"K{k}", "pass", "--evidence", f"vida {k}")
+        self.assertIn("fechar a ficha", r("result", "R02", "K5", "pass", "--evidence", "voltou 50"))
+        r("close", "R02", ok=False)  # bloqueado não é passou
+        r("next", "R02", "--build", "bbb")
+        r("result", "R03", "K1", "blocked", "--evidence", "editor fechado")
+        for k in (2, 3, 4):
+            r("result", "R03", f"K{k}", "pass", "--evidence", f"vida {k}")
+        r("next", "R03", "--build", "bbb", ok=False)  # três seguidas: pergunta antes
+        self.assertIn("Já foram 3 rodadas", self.script("project.py", "status"))
+        r("result", "R03", "K1", "pass", "--evidence", "menu abriu em 2 s")
+        r("close", "R03")
+        self.assertIn("R01 failed, R02 failed, R03 passed", self.script("project.py", "status"))
+        # Um bloqueio para a rodada, e o que não foi testado passa para a seguinte
+        r("new", "Loja", "--build", "ccc")
+        r("add", "R04", "--steps", "comprar", "--expected", "sai o dinheiro")
+        self.script("project.py", "new", "fix", "Não abre", "--severity", "blocker")
+        r("result", "R04", "K1", "fail", "--evidence", "tela preta", "--fix", "C002")
+        self.assertIn("Consertar", self.script("project.py", "status"))
+        c = next(self.jogo.glob("docs/versions/v0.1.0/fixes/C002*"))
+        c.write_text(c.read_text(encoding="utf-8").replace("status: backlog", "status: review"), encoding="utf-8")
+        self.assertIn("K5", r("next", "R04", "--build", "ddd"))
+        # Aberta, a rodada passa para a versão nova; fechada, fica
+        self.script("project.py", "version", "v0.2.0")
+        self.assertEqual([x[:-3][-10:] for x in self.achar("versions/v0.2.0/rounds/*.md")], [x[:-3][-10:] for x in self.achar("versions/*/rounds/R05*.md")])
 
     def test_avisos_curtos(self):
         self.script("project.py", "init")
