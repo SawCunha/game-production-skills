@@ -1,110 +1,112 @@
 ---
 name: xr-vr
-description: Projeta e configura jogo de realidade virtual na Unity ou na Unreal com OpenXR, para Quest, PC VR, Steam Frame e Android XR, cuidando de conforto, locomoção, alcance, texto, desempenho e teste sem o aparelho. Use quando falarem em VR, realidade virtual, headset, Quest, SteamVR, OpenXR, XR Interaction Toolkit, enjoo, teleporte, mãos ou controle de movimento. Não use para realidade aumentada ou mista (xr-ra) nem para lentidão comum (codigo-desempenho).
+description: Designs and configures virtual reality games in Unity or Unreal with OpenXR, for Quest, PC VR, Steam Frame and Android XR, covering comfort, locomotion, reach, text, performance and testing without the device. Use when the user mentions VR, virtual reality, a headset, Quest, SteamVR, OpenXR, XR Interaction Toolkit, motion sickness, teleport, hands or motion controllers. Not for augmented or mixed reality (xr-ar) or ordinary slowness (code-performance).
 ---
 
-# Realidade virtual
+# Virtual reality
 
-**Objetivo único:** um jogo de VR confortável, que roda na taxa do aparelho e que se joga sentado ou em pé.
+**Single goal:** a comfortable VR game that runs at the device's rate and can be played seated or standing.
 
-## Antes de escrever, pesquise
+**Team:** device and SDK research with `game-researcher` (Haiku), plan with `game-planner` (Opus), changes with `game-programmer` (Sonnet). Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-1. **Como funciona:** `references/estado.md` tem o retrato de 28/12/2026. Aparelho, SDK e nome de pacote mudam todo ano.
-2. **Como é aplicado:** jogue 3 jogos de VR do gênero, prestando atenção em como andam e pegam.
-3. **O que se espera:** qual aparelho é o mínimo? Ele decide tudo.
+## Research before writing
 
-## A pergunta que vem antes
+1. **How it works:** `references/status.md` holds a dated snapshot. Devices, SDKs and package names change every year.
+2. **How it is applied:** play 3 VR games of the genre, noticing how players move and grab.
+3. **What is expected:** which device is the minimum? It decides everything.
 
-**Por que em VR?** O que as mãos, a escala ou a presença fazem que a tela não faz? Sem resposta, o jogo custa o dobro e alcança menos gente. Volte à `gd-conceito`.
+## The question that comes first
 
-## Escolha
+**Why in VR?** What do hands, scale or presence do that a screen does not? Without an answer, the game costs double and reaches fewer people. Go back to `gd-concept`.
 
-| Situação | Comece com |
+## Choose
+
+| Situation | Start with |
 |---|---|
-| Equipe pequena, primeiro VR | **Unity + OpenXR**, em um Quest. Mais guias e skills oficiais |
-| Já usa Unreal | VR Template com OpenXR. Para Quest, o renderizador móvel |
-| PC VR | O mesmo projeto por OpenXR, testado em SteamVR |
-| Vision Pro | Só com motivo forte: exige plano pago da Unity e outro modelo de entrada |
+| Small team, first VR | **Unity + OpenXR**, on a Quest. More guides and official skills |
+| Already uses Unreal | VR Template with OpenXR. For Quest, the mobile renderer |
+| PC VR | The same project through OpenXR, tested on SteamVR |
+| Vision Pro | Only with a strong reason: requires a paid Unity plan and another input model |
 
-**Um aparelho até a fatia vertical.** OpenXR facilita levar para outros, mas controle, desempenho e loja se testam um por um.
+**One device until the vertical slice.** OpenXR makes it easier to reach others, but controls, performance and store are tested one by one.
 
-## Configurar
+## Configure
 
 **Unity**
-1. *XR Plug-in Management* com **OpenXR** e o pacote do aparelho (Quest: *Unity OpenXR: Meta*). O pacote *Oculus* é obsoleto.
-2. **XR Interaction Toolkit** para pegar, apontar e andar. **XR Hands** se houver mãos.
-3. Quest: URP, Vulkan, cor linear, renderização em passe único, MSAA 4x, foveated ligado. Sem SSAO, e HDR só se precisar.
-4. Deixe o Package Manager escolher a versão dos pacotes.
-5. O plugin oficial tem o guia `create-xr`.
+1. *XR Plug-in Management* with **OpenXR** and the device's package (Quest: *Unity OpenXR: Meta*). The *Oculus* package is obsolete.
+2. **XR Interaction Toolkit** to grab, point and move. **XR Hands** if there are hands.
+3. Quest: URP, Vulkan, linear color, single-pass rendering, MSAA 4x, foveation on. No SSAO, and HDR only if needed.
+4. Let the Package Manager choose package versions.
+5. The official plugin has the `create-xr` guide.
 
 **Unreal**
-1. Comece do **VR Template**. O plugin OpenXR atende os headsets sem código por aparelho.
-2. Quest: *Forward Shading*, MSAA 4x, *Instanced Stereo*, *Mobile Multi-View*, Vulkan. **Sem Lumen nem Nanite.**
-3. Entrada pelo Enhanced Input.
+1. Start from the **VR Template**. The OpenXR plugin serves headsets without per-device code.
+2. Quest: *Forward Shading*, MSAA 4x, *Instanced Stereo*, *Mobile Multi-View*, Vulkan. **No Lumen or Nanite.**
+3. Input through Enhanced Input.
 
-## Regras de conforto
+## Comfort rules
 
-| Regra | Número |
+| Rule | Number |
 |---|---|
-| A cabeça manda na câmera | **Nunca** mova, trema ou gire a câmera sozinha |
-| Taxa de quadros | Cravada. Queda em VR é enjoo, não feiura |
-| Locomoção padrão | Teleporte e giro em passos de 30 a 45° |
-| Movimento contínuo | Opção de quem joga, com vinheta |
-| Interface | De 1 a 2 m, presa ao mundo ou ao pulso, nunca à cabeça |
-| Nada para tocar | A menos de 0,5 m |
-| Texto | Pelo menos 1° de visão: 17,5 mm de altura a 1 m |
-| O que importa | Até 30° do centro |
-| Alvo | 48 mm com controle, 64 mm com mãos |
+| The head controls the camera | **Never** move, shake or turn the camera by itself |
+| Frame rate | Locked. A drop in VR is nausea, not ugliness |
+| Default locomotion | Teleport and turning in steps of 30 to 45° |
+| Continuous movement | The player's option, with a vignette |
+| Interface | 1 to 2 m away, fixed to the world or wrist, never to the head |
+| Nothing to touch | Closer than 0.5 m |
+| Text | At least 1° of view: 17.5 mm tall at 1 m |
+| What matters | Within 30° of the center |
+| Target | 48 mm with a controller, 64 mm with hands |
 
-Cutscene: escureça, mude de lugar e clareie. Quem conduz a câmera é sempre quem joga.
+Cutscene: fade out, change place and fade in. The camera is always driven by the player.
 
-## Projetar para corpos diferentes
+## Design for different bodies
 
-- Joga-se **sentado** (alcance perto de 0,6 m), com **uma mão** e em sala pequena.
-- Botão de recentrar e ajustar a altura, sempre à mão.
-- Nada essencial no chão ou acima da cabeça sem alternativa, como pegar à distância.
-- Mão esquerda e direita trocáveis.
-- Nem todo aparelho novo traz controles. Se dá, planeje entrada por mãos.
-- Sessão curta: ponto de parada a cada 10 a 15 minutos.
+- Playable **seated** (reach around 0.6 m), with **one hand** and in a small room.
+- A button to recenter and adjust height, always at hand.
+- Nothing essential on the floor or above the head without an alternative, such as grabbing from a distance.
+- Left and right hand swappable.
+- Not every new device ships controllers. If possible, plan hand input.
+- Short sessions: a stopping point every 10 to 15 minutes.
 
-## Desempenho
+## Performance
 
-| Tela | Por quadro |
+| Display | Per frame |
 |---|---|
-| 72 Hz | 13,9 ms |
-| 90 Hz | 11,1 ms |
-| 120 Hz | 8,3 ms |
+| 72 Hz | 13.9 ms |
+| 90 Hz | 11.1 ms |
+| 120 Hz | 8.3 ms |
 
-São **dois olhos** nesse tempo. Transparência e pós-processo são os primeiros a cortar. Meça no aparelho depois de 15 minutos, com `codigo-desempenho`.
+That time covers **two eyes**. Transparency and post-processing are the first to cut. Measure on the device after 15 minutes, with `code-performance`.
 
-*Application SpaceWarp* renderiza metade dos quadros e completa o resto. Pede vetores de movimento corretos e estraga texto fino e ação rápida. É reserva, não plano.
+*Application SpaceWarp* renders half the frames and fills in the rest. It needs correct motion vectors and spoils thin text and fast action. It is a reserve, not a plan.
 
-## Testar
+## Test
 
-| Sem o aparelho | No aparelho |
+| Without the device | On the device |
 |---|---|
-| Lógica, menus, fluxo | Conforto, escala, texto, alcance, desempenho |
+| Logic, menus, flow | Comfort, scale, text, reach, performance |
 
-- **Meta XR Simulator**: completo no Windows, limitado no macOS. Não conte com ele no Linux sem testar.
-- **XR Device Simulator** do Interaction Toolkit: teclado e mouse no editor.
+- **Meta XR Simulator**: complete on Windows, limited on macOS. Do not count on it on Linux without testing.
+- The Interaction Toolkit's **XR Device Simulator**: keyboard and mouse in the editor.
 
-**Playtest em VR** (`gd-playtest`): pelo menos 3 pessoas que não jogam VR. Pergunte sobre enjoo a cada 5 minutos e pare no primeiro sinal, sem insistir. Quem desenvolve fica imune e não serve de medida.
+**VR playtest** (`gd-playtest`): at least 3 people who do not play VR. Ask about nausea every 5 minutes and stop at the first sign, without insisting. Developers grow immune and are no measure.
 
-## Conferir
+## Check
 
-- [ ] Taxa cravada no aparelho mais fraco, na pior cena
-- [ ] Do início ao fim sentado
-- [ ] Menu pausa quando o headset sai da cabeça
-- [ ] Opções de conforto antes do primeiro movimento
-- [ ] Texto lido **no headset**
-- [ ] Requisitos da loja (`references/estado.md`)
+- [ ] Locked rate on the weakest device, in the worst scene
+- [ ] Start to finish seated
+- [ ] The menu pauses when the headset comes off
+- [ ] Comfort options before the first movement
+- [ ] Text read **in the headset**
+- [ ] Store requirements (`references/status.md`)
 
-## Armadilhas
+## Pitfalls
 
-- **Portar jogo de tela.** Interface, ritmo e câmera precisam ser refeitos.
-- **Validar no monitor.** Texto e escala só enganam ali.
-- **Agarrar tudo.** Cada objeto que se pega precisa responder bem. Dez ótimos valem mais que cem.
+- **Porting a screen game.** Interface, pacing and camera must be redone.
+- **Validating on the monitor.** Text and scale are misleading there.
+- **Grabbing everything.** Each grabbable object must respond well. Ten excellent ones beat a hundred.
 
-## Skills para usar junto
+## Skills to combine
 
-`create-xr` (Unity), `hz-immersive-designer`, `hz-unity-code-review`, `hz-new-project-creation` (tem o guia de Unreal), `hz-xr-simulator-install-and-configure`, `hz-store-submit`.
+`create-xr` (Unity), `hz-immersive-designer`, `hz-unity-code-review`, `hz-new-project-creation` (has the Unreal guide), `hz-xr-simulator-install-and-configure`, `hz-store-submit`.

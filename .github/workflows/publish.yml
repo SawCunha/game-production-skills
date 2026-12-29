@@ -1,0 +1,48 @@
+# Publica uma versão quando o número em VERSION muda na main.
+# Testa nos três sistemas, gera os pacotes, cria a marca vX.Y.Z e a página da versão com os arquivos.
+# Se a versão já foi publicada, só testa.
+name: Publicar versão
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publicar
+jobs:
+  testes:
+    uses: ./.github/workflows/tests.yml
+  publicar:
+    needs: testes
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: A versão já foi publicada?
+        id: versao
+        run: |
+          marca="v$(tr -d '[:space:]' < VERSION)"
+          echo "marca=$marca" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GH_REPO/releases/tags/$marca" --silent 2>/dev/null; then
+            echo "nova=nao" >> "$GITHUB_OUTPUT"
+            echo "$marca já foi publicada. Para publicar outra, mude VERSION e CHANGELOG.md." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "nova=sim" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Gerar os pacotes
+        if: steps.versao.outputs.nova == 'sim'
+        run: python3 package.py
+      - name: Publicar
+        if: steps.versao.outputs.nova == 'sim'
+        env:
+          MARCA: ${{ steps.versao.outputs.marca }}
+        run: |
+          gh release create "$MARCA" --target "$GITHUB_SHA" --title "$MARCA" --notes-file dist/NOTES.md \
+            dist/skills-jogo.zip dist/skills-jogo.tar.gz dist/game-maestro.skill dist/separate-skills.zip dist/SHA256SUMS
+          echo "Publicada: $MARCA" >> "$GITHUB_STEP_SUMMARY"

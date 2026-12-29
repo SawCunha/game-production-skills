@@ -1,0 +1,17 @@
+{
+  "name": "skills-jogo",
+  "description": "Skills para criar jogos na Unity e na Unreal, da ideia à publicação",
+  "owner": {
+    "name": "SawCunha",
+    "url": "https://github.com/SawCunha"
+  },
+  "plugins": [
+    {
+      "name": "game",
+      "description": "Conduz um jogo na Unity ou na Unreal da ideia à publicação.",
+      "source": "./",
+      "strict": false,
+      "homepage": "https://github.com/SawCunha/skills-jogo"
+    }
+  ]
+}

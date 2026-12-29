@@ -1,0 +1,39 @@
+# O que mudou
+
+Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
+
+## 1.2.0 (2026-12-29)
+
+- **Desenvolvimento sempre com subagentes.** Quatro papéis, com o modelo certo para cada um: `game-researcher` (Haiku), `game-planner` (Opus), `game-programmer` e `game-reviewer` (Sonnet, esforço alto).
+- **Plano detalhado em arquivo** antes do código: o que vai ser desenvolvido, como será, como será testado e o critério de aceite, dividido em pacotes.
+- **Trabalho em paralelo.** O `plan.py` confere o plano e mostra quais pacotes podem ser feitos ao mesmo tempo, sem dois no mesmo arquivo.
+- **As 60 skills e os 4 subagentes reescritos em inglês**, seguindo o guia de autoria da Anthropic. Eles respondem e escrevem os documentos no seu idioma.
+- **Nomes das skills em inglês**, como `gd-idea` e `game-task`. Rodar o instalador de novo tira as antigas, e a busca aceita os nomes velhos que ficaram nas fichas. No Claude Code, o plugin se chama `game`.
+- **Configuração do projeto no estilo do BMAD**, em `.skills-jogo/config.toml` e `config.user.toml`: idioma do raciocínio, das respostas, dos documentos e do código, tamanho da resposta, quanto código mostrar e tamanho da equipe. O padrão é pensar em inglês, responder em português e escrever código, comentários, testes e diagramas em inglês.
+- **Cada tarefa é uma funcionalidade só, pequena e testável.** O `plan.py` recusa plano com mais de 3 pacotes ou 5 critérios de aceite, e pedido grande vira várias tarefas.
+- O texto do jogo segue os idiomas do próprio jogo, e as mensagens de commit são em inglês.
+- **Uma pasta por versão** em `docs/versions/`. Só a atual é lida; `project.py search` procura nas anteriores quando precisa. `project.py version` fecha uma e abre outra.
+- **Pastas, arquivos, chaves e estados de `docs/` em inglês**, com o texto no idioma da configuração. `project.py migrate` converte projetos da 1.0.0.
+- Os scripts, comandos e arquivos do conjunto também têm nomes em inglês, como `install.sh` e `project.py`.
+- O `status` junta avisos repetidos e avisa quando um arquivo lido toda hora passa de 200 linhas.
+- O planejador inclui um diagrama Mermaid quando a tarefa cria um sistema ou muda um fluxo.
+- **Lista de skills 4 vezes menor.** O instalador encurta as descrições e deixa de fora as skills da outra engine. Todas continuam chamáveis pelo nome.
+- **Nova parceira: `ponytail`**, para escrever só o código necessário. O planejador, o programador e o revisor a chamam pelo nome.
+- A pesquisa sempre pergunta o que o projeto, a engine ou um pacote instalado já tem.
+- README com um gráfico do fluxo para cada situação: projeto do zero, projeto que já existe, melhoria e correção de bug.
+- A busca de skills entende português e inglês. Corrigido: ela apontava para as skills do Pixelorama pelo nome antigo.
+- Novo `test_skills.py`, que confere as skills contra esse padrão a cada mudança.
+- O instalador põe os subagentes no Claude Code, no OpenCode e no Antigravity.
+- Versões publicadas pelo GitHub Actions, com os pacotes prontos para baixar. O instalador usa a última versão publicada.
+
+## 1.1.0 (2026-12-28)
+
+- Instalação com um comando, sem clonar, para Claude Code, OpenCode e Antigravity.
+- Todas as skills, inclusive as de outros autores, na pasta padrão de cada agente.
+- O instalador mostra as skills de outros autores antes de baixar e deixa escolher.
+- Novos `--conferir` e `--remover`. Rodar de novo atualiza e mantém as escolhas.
+- Instalação como plugin do Claude Code.
+
+## 1.0.0 (2026-12-28)
+
+- Primeiro conjunto, com 60 skills.

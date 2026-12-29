@@ -1,65 +1,67 @@
 ---
 name: unity-editor-camera
-description: Configura câmeras de jogo no Editor da Unity 6 com Cinemachine 3, como seguir personagem, 2D com limites, terceira pessoa, órbita livre, vista de cima, grupo e tremor. Use quando falarem em Cinemachine, CinemachineCamera, câmera que segue, dead zone, câmera atravessando parede, confiner, Virtual Camera ou Cinemachine Brain. Não use para sequência de cutscene (unity-editor-timeline) nem para programar câmera própria (parceira camera-systems).
+description: Configures game cameras in the Unity 6 Editor with Cinemachine 3, such as following a character, 2D with limits, third person, free orbit, top-down, group and shake. Use when the user mentions Cinemachine, CinemachineCamera, a follow camera, dead zone, a camera going through walls, confiner, Virtual Camera or Cinemachine Brain. Not for cutscene sequences (unity-editor-timeline) or programming a custom camera (partner camera-systems).
 ---
 
-# Câmera na Unity com Cinemachine
+# Camera in Unity with Cinemachine
 
-**Objetivo único:** fazer a câmera mostrar o que o jogador precisa ver para decidir, sem chamar atenção.
+**Single goal:** make the camera show what the player needs to see to decide, without drawing attention.
 
-## Antes de mexer, pesquise
+**Team:** one `game-programmer` (Sonnet) builds, only one at a time in the editor. Scripts the scene uses can go to another, at the same time. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-1. **Versão:** `com.unity.cinemachine` em `Packages/manifest.json`. A 3 mudou os nomes da 2: *Virtual Camera* virou **Cinemachine Camera**. Não misture tutoriais.
-2. **Como funciona e como é aplicado:** `references/pesquisa.md`.
-3. **O que se espera:** em `docs/design/`, o que o jogador precisa ver no pior momento (inimigo atrás, próxima plataforma, mapa inteiro)?
+## Research before changing anything
 
-## Passos
+1. **Version:** `com.unity.cinemachine` in `Packages/manifest.json`. Version 3 renamed parts of 2: *Virtual Camera* became **Cinemachine Camera**. Do not mix tutorials.
+2. **How it works and is applied:** `references/research.md`.
+3. **What is expected:** in `docs/design/`, what must the player see at the worst moment (enemy behind, next platform, whole map)?
 
-1. **Garanta o trio:** uma única Unity Camera, com **Cinemachine Brain**, e uma ou mais **Cinemachine Cameras** em objetos separados. Nunca uma dentro da outra.
-2. **Comece por uma câmera pronta:** clique com o botão direito no alvo, *Cinemachine*, e escolha. O alvo já entra em **Tracking Target**.
+## Steps
 
-   | Jogo | Menu | Peça principal |
+1. **Ensure the trio:** a single Unity Camera, with **Cinemachine Brain**, and one or more **Cinemachine Cameras** on separate objects. Never one inside the other.
+2. **Start from a ready-made camera:** right-click the target, *Cinemachine*, and choose. The target already enters **Tracking Target**.
+
+   | Game | Menu | Main piece |
    |---|---|---|
    | 2D | Targeted Cameras > 2D Camera | Position Composer |
-   | Personagem 3D | Targeted Cameras > Follow Camera | Follow e Rotation Composer |
-   | Órbita com mouse ou analógico | Targeted Cameras > FreeLook Camera | Orbital Follow |
-   | Mira sobre o ombro | Targeted Cameras > Third Person Aim Camera | Third Person Follow |
-   | Vários alvos | Targeted Cameras > Target Group Camera | Group Framing |
-   | Trilho | Dolly Camera with Spline | Spline Dolly |
+   | 3D character | Targeted Cameras > Follow Camera | Follow and Rotation Composer |
+   | Orbit with mouse or stick | Targeted Cameras > FreeLook Camera | Orbital Follow |
+   | Over-the-shoulder aim | Targeted Cameras > Third Person Aim Camera | Third Person Follow |
+   | Several targets | Targeted Cameras > Target Group Camera | Group Framing |
+   | Rail | Dolly Camera with Spline | Spline Dolly |
 
-3. **Ajuste nesta ordem:** distância e lente, posição na tela, **Dead Zone**, **Damping**, e só então **Lookahead**. Cada um depende do anterior.
-4. **Evite obstáculos e limites:**
-   - 3D: extensão **Deoccluder**. Os obstáculos precisam de colisor e camada própria.
-   - 2D: extensão **Confiner 2D** com um polígono.
-5. **Transições:** uma câmera por situação, e a de maior **Priority** ativa assume. Ajuste a mistura em **Default Blend** no Brain.
-6. **Tremor:** **Impulse Source** em quem causa e **Impulse Listener** na câmera. Ofereça opção de desligar.
-7. **Ajuste jogando:** marque **Save During Play** em qualquer Cinemachine Camera. O que você mexer em Play fica salvo.
+3. **Adjust in this order:** distance and lens, position on screen, **Dead Zone**, **Damping**, and only then **Lookahead**. Each depends on the previous.
+4. **Avoid obstacles and set limits:**
+   - 3D: **Deoccluder** extension. Obstacles need a collider and their own layer.
+   - 2D: **Confiner 2D** extension with a polygon.
+5. **Transitions:** one camera per situation; the active one with the highest **Priority** takes over. Adjust the blend in **Default Blend** on the Brain.
+6. **Shake:** **Impulse Source** on the cause and **Impulse Listener** on the camera. Offer an option to turn it off.
+7. **Tune while playing:** tick **Save During Play** on any Cinemachine Camera. What changes in Play stays saved.
 
-## Pontos de partida
+## Starting points
 
-| Situação | Dead Zone | Damping | Observação |
+| Situation | Dead Zone | Damping | Note |
 |---|---|---|---|
-| Plataforma 2D | pequena na horizontal, maior na vertical | baixo na horizontal | câmera não pula a cada pulo |
-| Vista de cima parada | sem seguir | não se aplica | mostre o mapa inteiro, se couber |
-| Ação em 3ª pessoa | pequena | baixo a médio | damping alto dá sensação de atraso |
+| 2D platformer | small horizontally, larger vertically | low horizontally | camera does not jump on each jump |
+| Still top-down view | no following | not applicable | show the whole map, if it fits |
+| Third-person action | small | low to medium | high damping feels like lag |
 
-São direções, não valores: ajuste com o personagem na velocidade máxima.
+These are directions, not values: tune with the character at top speed.
 
-## Conferir
+## Check
 
-- Na velocidade máxima, dá para ver o perigo com tempo de reagir. Meça os segundos.
-- Encostado na parede, a câmera não entra na geometria.
-- Troca de câmera durante o controle não inverte a direção do jogador.
-- Testado em 16:9 e na proporção mais estreita que o jogo aceita.
-- **Show Debug Text** no Brain confirma qual câmera está ativa.
+- At top speed, danger is visible with time to react. Measure the seconds.
+- Against a wall, the camera does not enter the geometry.
+- Switching cameras while in control does not reverse the player's direction.
+- Tested at 16:9 and at the narrowest ratio the game accepts.
+- **Show Debug Text** on the Brain confirms which camera is active.
 
-## Armadilhas
+## Pitfalls
 
-- **Tremedeira:** alvo movido por física e câmera atualizada em outro ritmo. Reveja **Update Method** no Brain e a interpolação do Rigidbody. Lookahead alto também amplifica ruído.
-- **Vista reta de cima gira sozinha:** use **World Up Override** no Brain.
-- **Confiner 2D não atualiza** ao mudar pontos do polígono ou o zoom: limpe o cache no componente ou por script. Para várias áreas, use uma câmera por área e misture.
-- **Timeline manda mais que Priority** enquanto toca.
+- **Jitter:** target moved by physics and camera updated at another rate. Review **Update Method** on the Brain and the Rigidbody's interpolation. High Lookahead also amplifies noise.
+- **A straight-down view spins by itself:** use **World Up Override** on the Brain.
+- **Confiner 2D does not update** when polygon points or zoom change: clear the cache on the component or by script. For several areas, use one camera per area and blend.
+- **Timeline outranks Priority** while playing.
 
-## Skills de código para usar junto
+## Code skills to combine
 
 `camera-systems`, `game-feel`, `unity-input-system`.

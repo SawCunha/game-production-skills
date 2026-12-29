@@ -1,57 +1,59 @@
 ---
 name: unreal-editor-pcg
-description: Espalha conteúdo por regra no Unreal Editor 5 com o PCG, em grafos que geram florestas, pedras, cercas e detalhes que respeitam caminhos e áreas de jogo. Use quando falarem em PCG, Procedural Content Generation, PCG Graph, Surface Sampler, espalhar árvores, gerar cidade, floresta procedural ou spline com cerca na Unreal. Não use para esculpir relevo (unreal-editor-paisagem), gerar masmorra por algoritmo (parceira procedural-gen) nem nós em C++ (parceira ue-procedural-generation).
+description: Scatters content by rule in Unreal Editor 5 with PCG, in graphs that generate forests, rocks, fences and details respecting paths and play areas. Use when the user mentions PCG, Procedural Content Generation, PCG Graph, Surface Sampler, scattering trees, generating a city, a procedural forest or a spline with a fence in Unreal. Not for sculpting relief (unreal-editor-landscape), generating a dungeon by algorithm (partner procedural-gen) or C++ nodes (partner ue-procedural-generation).
 ---
 
-# Conteúdo por regra na Unreal com PCG
+# Rule-based content in Unreal with PCG
 
-**Objetivo único:** preencher espaço seguindo regras do designer, e refazer tudo sozinho quando o mapa muda.
+**Single goal:** fill space following the designer's rules, and redo everything automatically when the map changes.
 
-## Antes de mexer, pesquise
+**Team:** one `game-programmer` (Sonnet) builds, only one at a time in the editor. C++ code the level uses can go to another, at the same time. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-1. **Versão** no `.uproject`. O PCG muda muito entre versões: confira nomes de nós na paleta do seu editor.
-2. **Como funciona e como é aplicado:** `references/pesquisa.md`.
-3. **O que se espera:** escreva as regras em português antes do grafo: "árvores no plano, longe 5 m da trilha, mais juntas perto da água".
+## Research before changing anything
 
-## Passos
+1. **Version** in the `.uproject`. PCG changes a lot between versions: check node names in this editor's palette.
+2. **How it works and is applied:** `references/research.md`.
+3. **What is expected:** write the rules in plain words before the graph: "trees on flat ground, 5 m away from the trail, closer together near water".
 
-1. **Ligue o plugin** *Procedural Content Generation Framework*. Para amostrar Static Mesh, ligue também o *Geometry Script Interop* do PCG.
-2. **Crie o grafo:** Content Browser, *Procedural > PCG > PCG Graph*.
-3. **Ponha no nível** arrastando o grafo ou com um **PCG Volume**, e ligue o grafo no componente PCG.
-4. **Monte na ordem: gerar, filtrar, variar, criar.**
+## Steps
 
-   | Etapa | Nós típicos |
+1. **Enable the plugin** *Procedural Content Generation Framework*. To sample Static Meshes, also enable PCG's *Geometry Script Interop*.
+2. **Create the graph:** Content Browser, *Procedural > PCG > PCG Graph*.
+3. **Place it in the level** by dragging the graph or with a **PCG Volume**, and link the graph in the PCG component.
+4. **Build in order: generate, filter, vary, create.**
+
+   | Stage | Typical nodes |
    |---|---|
-   | Gerar pontos | Surface Sampler no Landscape, Spline Sampler |
-   | Filtrar por terreno | Normal To Density e Density Filter para inclinação |
-   | Tirar das áreas de jogo | Difference com volumes e splines da trilha |
-   | Evitar sobreposição | Self Pruning |
-   | Variar | Transform Points (giro, escala, posição) |
-   | Criar | Static Mesh Spawner com pesos por malha |
+   | Generate points | Surface Sampler on the Landscape, Spline Sampler |
+   | Filter by terrain | Normal To Density and Density Filter for slope |
+   | Remove from play areas | Difference with volumes and trail splines |
+   | Avoid overlap | Self Pruning |
+   | Vary | Transform Points (rotation, scale, position) |
+   | Create | Static Mesh Spawner with weights per mesh |
 
-5. **Proteja a jogabilidade primeiro.** Trilha, arena e linha de visão entram como exclusão antes de qualquer enfeite.
-6. **Exponha parâmetros** no grafo (densidade, distância da trilha, malhas) para ajustar por instância sem abrir o grafo.
-7. **Semente:** mude para variar e anote a escolhida. Mesma semente e mesma entrada dão o mesmo resultado.
-8. **Separe em subgrafos:** árvores, pedras, grama. Um grafo gigante ninguém conserta.
-9. **Escolha quando gera:** sob demanda no editor é o padrão seguro. Ao carregar ou em tempo de execução só se o jogo precisar.
-10. **Mapa grande:** ligue a partição do componente, para gerar por células.
+5. **Protect gameplay first.** Trail, arena and line of sight enter as exclusions before any decoration.
+6. **Expose parameters** on the graph (density, distance from the trail, meshes) to tune per instance without opening it.
+7. **Seed:** change it to vary and note the chosen one. Same seed and same input give the same result.
+8. **Split into subgraphs:** trees, rocks, grass. Nobody can repair a giant graph.
+9. **Choose when it generates:** on demand in the editor is the safe default. On load or at runtime only if the game needs it.
+10. **Large map:** enable the component's partitioning, to generate by cells.
 
-## Conferir
+## Check
 
-- Depure nó por nó: ative o modo de debug do nó e olhe os pontos. O tom mostra a densidade.
-- Mova a trilha e gere de novo: ela continua limpa.
-- Nada flutua nem afunda nas encostas.
-- O caminho crítico segue livre, inclusive para a navegação da IA.
-- Tempo de geração e quadros por segundo medidos com a densidade final.
+- Debug node by node: turn on the node's debug mode and look at the points. The tone shows density.
+- Move the trail and generate again: it stays clear.
+- Nothing floats or sinks on slopes.
+- The critical path stays free, including for AI navigation.
+- Generation time and frames per second measured at the final density.
 
-## Armadilhas
+## Pitfalls
 
-- **Ajuste à mão some** na próxima geração. O que é à mão fica fora do PCG, com exclusão ali.
-- **Bounds não são a malha.** A checagem de sobreposição usa caixas, então árvore de copa larga pode sumir demais.
-- **Densidade tem dois sentidos:** quantos pontos o amostrador cria e o valor de 0 a 1 de cada ponto, usado nos filtros.
-- **Regra perfeita parece falsa.** Deixe clareiras e agrupamentos; a natureza não é uniforme.
-- **Ponto de interesse por regra.** Os lugares que contam história se fazem à mão.
+- **Hand adjustments vanish** on the next generation. Hand-made parts stay outside PCG, with an exclusion there.
+- **Bounds are not the mesh.** The overlap check uses boxes, so a tree with a wide canopy may disappear too much.
+- **Density has two meanings:** how many points the sampler creates and each point's 0 to 1 value used in filters.
+- **A perfect rule looks fake.** Leave clearings and clusters; nature is not uniform.
+- **Points of interest by rule.** The places that tell a story are made by hand.
 
-## Skills de código para usar junto
+## Code skills to combine
 
 `ue-procedural-generation`, `procedural-gen`, `ue-testing-debugging`.

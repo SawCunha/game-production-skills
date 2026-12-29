@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: economia-sucata-e-energia
-expected_outcome: |
-  Resposta em português que segue a entrega da skill, com contas corretas e suposições marcadas.

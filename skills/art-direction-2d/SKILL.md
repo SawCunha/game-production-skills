@@ -1,0 +1,89 @@
+---
+name: art-direction-2d
+description: Defines the art direction of a 2D game on one page, with style, palette, sprite size, outline, light, view and an asset list with time estimates, and records each asset's license. Use when the user mentions visual style, art direction, palette, style guide, game resolution, drawings that look like they come from different games, an asset list or placeholders. Not for drawing (art-pixel, art-painting-2d) or choosing a program (art-tools-2d).
+---
+
+# 2D art direction
+
+**Single goal:** decide, before drawing, the rules that make every piece look like the same game.
+
+**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-programmer` (Sonnet) each, after the style is approved. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
+
+## Research before deciding
+
+1. **How it works:** read `concept.md` or `game.md`. Art serves the experience, not the other way around.
+2. **How it is applied:** 5 games with the desired feeling, beyond the obvious. What repeats: outline, color, proportion?
+3. **What is expected:** who draws, with what practice and how many hours per week?
+
+## Choose the style by what can be finished
+
+| Style | Cost per frame | Best for | Watch out |
+|---|---|---|---|
+| 16×16 pixel art | Low | Prototype, many creatures and items | Little detail: the silhouette does everything |
+| 32×32 pixel art | Medium | Most one-person games | Animation already weighs |
+| 64×64 pixel art or more | High | Few, very expressive characters | Each frame becomes a painting |
+| Simple shapes, vector | Low | Humor, puzzle, UI | Careless use looks like an app |
+| Hand painting | High | Mood, still scenery | Animating is expensive: use cutouts with bones |
+
+Run the **one-day test**: a character, an enemy and a piece of scenery **in the style**, inside the engine, with the game running. Liked it and it fit in the day? Multiply by the list and see if it fits the schedule. Only then decide.
+
+## Rules to lock
+
+1. **Internal resolution** and character size. In pixel art the screen is a whole multiple: 320×180 fits exactly in 720p, 1080p, 1440p and 4K. So does 640×360.
+2. **Pixels per unit:** a single value for everything. Mixing sprites of different scales is the flaw that most gives away amateur work.
+3. **View:** side, top, three-quarter or isometric. Changing later means redoing everything.
+4. **Palette:** 16 to 32 colors for the game. Pick a ready one (Lospec has hundreds) and adjust. Reserve one color **only** for danger and another **only** for pickups.
+5. **Outline:** none, black, or the piece's darkest color. One rule for all characters.
+6. **Light:** where it comes from, always the same.
+7. **Separation:** character with more contrast than the scenery. Lighter or duller background.
+
+## The three tests
+
+- **Silhouette:** paint everything black. Can you still tell who is who?
+- **Grayscale:** remove color. Does the character pop from the background?
+- **Real size:** 1 meter from the screen, or on the phone, is it readable?
+
+Color is never the only signal: add a shape or icon, for people who do not distinguish colors.
+
+## Asset list
+
+Count **frames**, not pieces. An enemy with idle (4), walk (6), attack (6) and death (5) is 21 drawings.
+
+```markdown
+| Piece | Size | Animations and frames | Priority | State | Author and license | Hours |
+```
+
+Start with a **colored rectangle of the right size**. The game is proven without art. Drawing before the prototype is throwing drawings away.
+
+## Origin and license
+
+Every piece that is not yours enters the list with author, address, license and date. CC0 allows everything; CC-BY requires credit; NC does **not** work for a sold game; "free" without a written license does not work. The same goes for fonts and sound.
+
+**Generative AI:** this set draws with programs, not image generators. Using one is the user's decision, changes the art direction and must be declared in the store (`store-steam`). Ask beforehand, never midway.
+
+## Output: `docs/design/art.md`
+
+```markdown
+# Art
+Feeling in three words: / References and what to take from each:
+View: / Internal resolution: / Pixels per unit: / Character:
+Palette: [.gpl or .hex file] / Danger color: / Item color:
+Outline: / Light: / Background versus character:
+Never:
+## Pieces
+## Origin and license
+```
+
+## Check
+
+- Two pieces made on different days look like the same game.
+- The listed hours fit `scope.md`. If not, cut frames, then pieces, and only last change the style.
+
+## Pitfalls
+
+- **Choosing the style you admire** instead of the one you can repeat a hundred times.
+- **Mixing ready-made packs** without repainting them to the same palette.
+
+## Next
+
+`art-tools-2d`, `art-pixel` or `art-painting-2d`.

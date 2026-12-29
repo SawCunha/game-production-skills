@@ -1,0 +1,817 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
+"""Instala o conjunto de skills de jogo em um projeto, para Claude Code, OpenCode e Antigravity (agy).
+
+  sh install.sh                                    no projeto da pasta atual
+  sh install.sh PASTA_DO_JOGO                      em outra pasta
+  sh install.sh PASTA_DO_JOGO --para claude,agy    escolhe os agentes
+  sh install.sh PASTA_DO_JOGO --parceiras          lista as skills de outros autores e sai
+  sh install.sh PASTA_DO_JOGO --simular            só mostra o que faria
+  sh install.sh PASTA_DO_JOGO --conferir           diz se está tudo certo, sem mudar nada
+  sh install.sh PASTA_DO_JOGO --remover            desfaz a instalação
+
+Rodar de novo atualiza e mantém as escolhas da última vez.
+
+O que ele faz, tudo dentro do projeto:
+  .claude/skills/ e CLAUDE.md      as skills (deste conjunto e de outros autores) e um bloco de instrução, para o Claude Code
+  .agents/skills/ e AGENTS.md      o mesmo, para OpenCode e Antigravity
+  .claude/agents/, .opencode/agents/, .agents/agents/
+                                   os subagentes que pesquisam, planejam, programam e revisam
+  .claude/settings.json            no Claude Code, aumenta o espaço da lista de skills
+  .skills-jogo/install.json     versão e escolhas, para atualizar e remover direito
+  .skills-jogo/config.toml         idiomas, código e equipe; config.user.toml guarda as suas preferências
+  .skills-jogo/licenses/           a licença de cada pacote de outro autor
+  .gitignore                       deixa fora do git as cópias das skills que você editou
+
+Não mexe em Assets/, Content/, Source/ nem ProjectSettings/.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+AQUI = pathlib.Path(__file__).resolve().parent
+ORIGEM = AQUI / "skills"
+SUBAGENTES = AQUI / "agents"
+VERSAO = (AQUI / "VERSION").read_text(encoding="utf-8").strip()
+INICIO, FIM = "<!-- skills-jogo:inicio -->", "<!-- skills-jogo:fim -->"
+BLOCO = f"""{INICIO}
+## Game skills
+For any task on this game, follow the `game-maestro` skill. The project state is in `docs/`.
+Development always uses subagents: `game-researcher` researches, `game-planner` writes the plan, `game-programmer`
+builds each package (several at once) and `game-reviewer` reviews. How: `PASTA/game-maestro/references/team.md`.
+Unsure which skill to use: `uv run PASTA/game-maestro/scripts/route.py search "subject" --engine ENGINE`.
+The skill list shows shortened descriptions, so search when a name looks close.
+
+How to reason, reply, document and write code comes from the configuration below. `config.user.toml` wins over `config.toml`, and what the user asks in the conversation wins over both.
+CONFIG
+Meaning of each key: `PASTA/game-maestro/references/configuration.md`. File names, frontmatter keys and states are always in English, as the skills show. In `docs/versions/`, read only the current version (`working_version` in `docs/STATUS.md`): `project.py search` looks into earlier ones when needed.EXTRA
+{FIM}
+"""
+# OpenCode e Antigravity leem .agents/skills no projeto; o Claude Code só lê .claude/skills
+AGENTES = {
+    "claude": ("Claude Code", ".claude/skills", "CLAUDE.md"),
+    "opencode": ("OpenCode", ".agents/skills", "AGENTS.md"),
+    "agy": ("Antigravity (agy)", ".agents/skills", "AGENTS.md"),
+}
+PASTA_SUB = {"claude": ".claude/agents", "opencode": ".opencode/agents", "agy": ".agents/agents"}
+# Usados se o OpenCode não responder na hora de instalar
+MODELOS_OPENCODE = {"haiku": "anthropic/claude-haiku-5-5", "sonnet": "anthropic/claude-sonnet-5-6", "opus": "anthropic/claude-opus-5-6"}
+# Fração do contexto para a lista de skills. O padrão do Claude Code é 0.01 e corta descrições com mais de cem skills.
+AJUSTE, LISTA = "skillListingBudgetFraction", 0.12
+COMENTARIO = "# Skills de jogo: refaça com o instalador"
+IGNORAR = [".skills-jogo/previous/", ".skills-jogo/config.user.toml"]
+# Continuam com a descrição inteira na lista: são a porta de entrada. As outras ficam com o começo dela
+FRENTE = {"game-maestro", "game-adopt", "game-task", "game-fix", "game-improve", "game-change", "game-release", "game-tools", "gd-idea"}
+ANTIGAS = [".skills-jogo/biblioteca/"]  # linha que versões antigas punham
+PULAR = {"Library", "Temp", "Intermediate", "Saved", "Binaries", "DerivedDataCache", "node_modules"}
+
+
+def detectar(pasta):
+    if (pasta / "ProjectSettings" / "ProjectVersion.txt").is_file():
+        return "unity"
+    if any(pasta.glob("*.uproject")):
+        return "unreal"
+    return None
+
+
+def perguntar(texto):
+    """Pergunta mesmo com 'curl | sh', em que a entrada padrão é o próprio script. None se não há terminal."""
+    try:
+        if sys.stdin and sys.stdin.isatty():
+            return input(texto).strip()
+        if os.name == "posix":
+            with open("/dev/tty", "r+b", buffering=0) as t:
+                t.write(texto.encode())
+                return t.readline().decode(errors="ignore").strip()
+    except (OSError, EOFError):
+        pass
+    return None
+
+
+def escolher(titulo, opcoes):
+    print(titulo)
+    for n, o in enumerate(opcoes, 1):
+        print(f"  {n}. {o}")
+    while (r := perguntar(f"Número (1 a {len(opcoes)}, Enter cancela): ")) is not None:
+        if not r:
+            sys.exit("Cancelado. Nada foi mudado.")
+        if r.isdigit() and 1 <= int(r) <= len(opcoes):
+            return int(r) - 1
+    return None
+
+
+def agentes(texto):
+    nomes = list(AGENTES) if texto.strip() == "todos" else [x.strip().lower() for x in texto.split(",") if x.strip()]
+    if not nomes or set(nomes) - set(AGENTES):
+        raise argparse.ArgumentTypeError(f"use {', '.join(AGENTES)} ou todos, separados por vírgula")
+    return [n for n in AGENTES if n in nomes]
+
+
+def escolher_agentes(raiz, sim):
+    """Sugere os que estão no computador ou já usados no projeto e deixa a pessoa trocar."""
+    pistas = {"claude": (".claude", "CLAUDE.md"), "opencode": (".opencode", "opencode.json", "opencode.jsonc"), "agy": (".agents", "GEMINI.md")}
+    achados = [n for n in AGENTES if shutil.which(n) or any((raiz / x).exists() for x in pistas[n])] or ["claude"]
+    if sim:
+        return achados
+    print("\nPara quais agentes instalar?")
+    for n, (nome, (titulo, pasta, *_)) in enumerate(AGENTES.items(), 1):
+        print(f"  {n}. {titulo:<18} {pasta}{'   (achei aqui)' if nome in achados else ''}")
+    padrao = ",".join(str(list(AGENTES).index(x) + 1) for x in achados)
+    while r := perguntar(f"Números separados por vírgula (Enter = {padrao}): "):
+        ns = r.replace(",", " ").split()
+        if all(x.isdigit() and 1 <= int(x) <= len(AGENTES) for x in ns):
+            return [x for n, x in enumerate(AGENTES, 1) if str(n) in ns]
+    return achados
+
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ORIGEM / "game-maestro" / "scripts"))
+import config  # noqa: E402
+import route as rota  # noqa: E402
+
+MAESTROS = ("game-maestro", "jogo-maestro")  # o segundo é o nome de antes da 1.2.0
+
+
+def pacotes(engine):
+    return [n for n, _ in rota.do_grupo([engine])]
+
+
+COMO = """
+Como elas entram:
+  - Na pasta de skills do agente, junto das outras. Você chama qualquer uma pelo nome.
+  - Baixadas com git, do repositório do autor, na versão conferida, não na mais nova.
+  - Só as pastas das skills são copiadas: nenhum plugin ou gancho é ativado.
+  - Quando uma tem erro conhecido, entra uma nota no começo do SKILL.md dela."""
+
+
+def encurtar(fontes, pasta):
+    """Copia as skills com a descrição curta. A inteira fica num comentário do cabeçalho, onde a busca lê."""
+    saida = {}
+    for n, fonte in fontes.items():
+        c = rota.cabecalho(fonte / "SKILL.md")
+        curta = c and rota.resumir(c[1])
+        if n in FRENTE or not c or curta == c[1]:
+            saida[n] = fonte
+            continue
+        saida[n] = pasta / n
+        shutil.copytree(fonte, saida[n], ignore=shutil.ignore_patterns("__pycache__"))
+        s = saida[n] / "SKILL.md"
+        t = s.read_bytes().decode("utf-8")
+        novo = f"description: {json.dumps(curta, ensure_ascii=False)}\n{rota.INTEIRA} {c[1]}\n"
+        s.write_bytes(re.sub(r"^description:.*?\n(?=\S)", lambda _: novo, t, count=1, flags=re.M | re.S).encode("utf-8"))
+    return saida
+
+
+def git(*args):
+    r = subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return r.returncode == 0, (r.stdout or r.stderr).strip()
+
+
+def baixar(nome, r, tmp):
+    """Baixa o repositório na versão fixa e monta as skills como vão ficar. Devolve ({nome: pasta}, erro)."""
+    d, pronto = tmp / nome, tmp / f"{nome}.pronto"
+    passos = [("init", "-q", str(d)), ("-C", str(d), "config", "core.longpaths", "true"), ("-C", str(d), "remote", "add", "origin", r["url"])]
+    if r.get("pastas"):
+        passos.append(("-C", str(d), "sparse-checkout", "set", *r["pastas"]))
+    passos += [("-C", str(d), "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", r["commit"]), ("-C", str(d), "checkout", "-q", "--detach", "FETCH_HEAD")]
+    for x in passos:
+        ok, msg = git(*x)
+        if not ok:
+            return {}, msg[:200]
+    return montar(d, pronto, r), None
+
+
+def montar(d, pronto, r):
+    prefixo, quais, saida = r.get("prefixo", ""), set(r["skills"]), {}
+    for f in sorted(d.rglob("SKILL.md")):
+        c = rota.cabecalho(f)
+        if not c or prefixo + c[0] not in quais or prefixo + c[0] in saida:
+            continue
+        nome = prefixo + c[0]
+        alvo = saida[nome] = pronto / nome
+        shutil.copytree(f.parent, alvo, ignore=shutil.ignore_patterns("__pycache__", ".git"))
+        for x in r.get("copiar", {}).get(nome, []):
+            shutil.copytree(d / x, alvo / pathlib.PurePosixPath(x).name, dirs_exist_ok=True)
+        for m in alvo.rglob("*.md") if r.get("trocas") else []:
+            t = novo = m.read_bytes().decode("utf-8")
+            for a, b in r["trocas"]:
+                novo = novo.replace(a, b)
+            if novo != t:
+                m.write_bytes(novo.encode("utf-8"))
+        s = alvo / "SKILL.md"
+        t = novo = s.read_bytes().decode("utf-8")
+        if prefixo:
+            novo = re.sub(r"^name:.*?$", f"name: {nome}", novo, count=1, flags=re.M)
+        if nome in rota.AVISOS:
+            fim = re.match(r"---\r?\n.*?\r?\n---[ \t]*\r?\n", novo, re.S).end()
+            novo = novo[:fim] + f"\n> **Note from skills-jogo, not from the author:** {rota.AVISOS[nome]}\n" + novo[fim:]
+        if novo != t:
+            s.write_bytes(novo.encode("utf-8"))
+    for nome, itens in r.get("apoio", {}).items():
+        saida[nome] = pronto / nome
+        saida[nome].mkdir(parents=True)
+        for x in itens:
+            (shutil.copytree if (d / x).is_dir() else shutil.copy)(d / x, saida[nome] / x)
+    return saida
+
+
+def modelos_opencode(raiz):
+    """O nome do modelo muda com o provedor da pessoa: pergunta ao próprio OpenCode e pega o mais novo de cada família."""
+    achados, exe = {}, shutil.which("opencode")
+    if exe:
+        try:
+            saida = subprocess.run([exe, "models"], cwd=raiz if raiz.is_dir() else None, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=40).stdout
+        except (OSError, subprocess.TimeoutExpired):
+            saida = ""
+        for linha in saida.split():
+            if m := re.fullmatch(r"([\w-]+)/(?:[\w-]+/)?claude-(haiku|sonnet|opus)-(\d{1,2})(?:[-.](\d{1,2}))?", linha):
+                nota = (m[1] == "anthropic", int(m[3]), int(m[4] or 0))
+                achados[m[2]] = max(achados.get(m[2], (nota, linha)), (nota, linha))
+    return {f: achados[f][1] if f in achados else padrao for f, padrao in MODELOS_OPENCODE.items()}, set(MODELOS_OPENCODE) - set(achados)
+
+
+def subagente(texto, ferramenta, modelos):
+    """Os arquivos em agents/ estão no formato do Claude Code. Traduz o cabeçalho para as outras ferramentas."""
+    if ferramenta == "claude":
+        return texto
+    _, topo, corpo = texto.split("---\n", 2)
+    c = dict(x.split(": ", 1) for x in topo.splitlines())
+    novo = [f"name: {c['name']}", f"description: {c['description']}"]
+    if ferramenta == "opencode":
+        novo += ["mode: subagent", f"model: {modelos[c['model']]}"] + ([f"variant: {c['effort']}"] if "effort" in c else [])
+        so_le = "Edit" in c.get("disallowedTools", "").split(", ") or ("tools" in c and "Edit" not in c["tools"].split(", "))
+        novo += ["permission:", "  task: deny"] + (["  edit: deny"] if so_le else [])
+    else:  # o Antigravity só aceita níveis, não nome de modelo nem esforço
+        novo += [f"model: {'flash' if c['model'] == 'haiku' else 'pro'}", "subagent: true", "mainAgent: false"]
+    return "---\n" + "\n".join(novo) + "\n---\n" + corpo
+
+
+def resumo(texto):
+    return hashlib.sha256(texto.replace("\r\n", "\n").encode("utf-8")).hexdigest()[:16]
+
+
+def so_skills(nomes):
+    """Conta sem as pastas de apoio, que não são skills."""
+    apoio = {n for r in rota.REPOS.values() for n in r.get("apoio", {})}
+    return sum(n not in apoio for n in nomes)
+
+
+def para_engine(nomes, engine):
+    return [n for n in nomes if rota.serve(n, engine)]
+
+
+def escolher_pacotes(engine, sim):
+    """Mostra o que vem de outros autores e devolve os pacotes a pular."""
+    print("\nSkills de outros autores")
+    rota.parceiras(argparse.Namespace(grupos=[engine], nomes=False))
+    print(COMO)
+    nomes = pacotes(engine)
+    if sim:
+        return []
+    while r := perguntar("\nEnter instala todas. Para deixar de fora, os números; para nenhuma, 0: "):
+        ns = r.replace(",", " ").split()
+        if ns == ["0"]:
+            return nomes
+        if all(x.isdigit() and 1 <= int(x) <= len(nomes) for x in ns):
+            return [nomes[int(x) - 1] for x in ns]
+    return []
+
+
+def achar_projeto(pasta):
+    """Procura o projeto na pasta, nas de cima (a pessoa pode estar em Assets/) e até dois níveis abaixo."""
+    if detectar(pasta):
+        return pasta
+    casa = pathlib.Path.home()
+    for p in pasta.parents:
+        if p == casa:
+            break
+        if detectar(p):
+            return p
+    achados = []
+    for padrao in ("*", "*/*"):
+        try:
+            achados += [p for p in sorted(pasta.glob(padrao)) if p.is_dir() and not any(x.startswith(".") or x in PULAR for x in p.relative_to(pasta).parts) and detectar(p)]
+        except OSError:
+            pass
+    if not achados:
+        return None
+    n = escolher(f"Achei projeto dentro de {pasta}. Em qual instalar?", [f"{p.relative_to(pasta).as_posix()} ({detectar(p)})" for p in achados])
+    if n is None:
+        sys.exit("Erro: há projeto dentro desta pasta. Indique qual:\n" + "\n".join(f"  {p}" for p in achados))
+    return achados[n]
+
+
+def ler(p):
+    """Texto com o fim de linha que a pessoa usa, para não reescrever o arquivo inteiro no git."""
+    if not p.exists():
+        return "", "\n"
+    t = p.read_bytes().decode("utf-8")
+    return t.replace("\r\n", "\n"), "\r\n" if "\r\n" in t else "\n"
+
+
+def impressao(pasta):
+    """Resumo do conteúdo. Ignora CRLF, porque o git do Windows troca o fim de linha ao clonar."""
+    h = hashlib.sha256()
+    for f in sorted((f for f in pasta.rglob("*") if f.is_file() and "__pycache__" not in f.parts), key=lambda f: f.relative_to(pasta).as_posix()):
+        h.update(f.relative_to(pasta).as_posix().encode() + b"\0")
+        h.update(hashlib.sha256(f.read_bytes().replace(b"\r\n", b"\n")).digest())
+    return h.hexdigest()[:16]
+
+
+def apagar(pasta):
+    def solta(funcao, caminho, _):  # no Windows, os arquivos do git são só de leitura
+        os.chmod(caminho, stat.S_IWRITE)
+        funcao(caminho)
+    shutil.rmtree(pasta, onerror=solta)
+
+
+class Instalador:
+    def __init__(self, raiz, simular):
+        self.raiz, self.simular = raiz, simular
+        self.base = raiz / ".skills-jogo"
+        self.licencas = self.base / "licenses"
+        self.anterior = self.base / "previous" / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        self.ficha = self.base / "install.json"
+        self.antes = {}
+        if self.ficha.exists():
+            try:
+                d = json.loads(self.ficha.read_text(encoding="utf-8"))
+                self.antes = d if isinstance(d, dict) and isinstance(d.get("skills", {}), dict) else {}
+            except ValueError:
+                print(f"  Aviso: {self.rel(self.ficha)} está ilegível. Vou tratar como primeira instalação.")
+        self.instaladas = {p: dict(s) for p, s in self.antes.get("skills", {}).items()}
+        self.pacotes = dict(self.antes.get("pacotes", {}))
+        self.subagentes = dict(self.antes.get("subagentes", {}))
+
+    def pastas(self):
+        """Onde há skills nossas. Sem ficha (antes da 1.1.0), só podia ser no Claude Code."""
+        return list(self.instaladas) or ([".claude/skills"] if any((self.raiz / ".claude" / "skills" / n).is_dir() for n in MAESTROS) else [])
+
+    def diz(self, acao, alvo):
+        print(f"  {'faria: ' if self.simular else ''}{acao:<10} {alvo}")
+
+    def rel(self, p):
+        return p.relative_to(self.raiz).as_posix()
+
+    def retirar(self, onde, nome, origem=None):
+        """Tira uma skill do projeto. Se a pessoa a editou, guarda em 'previous'."""
+        pasta = self.raiz / onde / nome
+        atual = impressao(pasta)
+        if atual == self.instaladas.get(onde, {}).get(nome) or (origem and atual == impressao(origem)):
+            if not self.simular:
+                apagar(pasta)
+            return
+        self.diz("guardada", f"{self.rel(pasta)}, que tinha mudanças (em {self.rel(self.anterior)})")
+        if not self.simular:
+            destino = self.anterior / self.rel(pasta)
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(pasta), str(destino))
+
+    def parceiras(self, quais, engine, destinos, tmp, lista):
+        """Baixa só o que mudou de versão ou não está inteiro. Devolve ({skill: pasta}, {skills a manter}, falhou)."""
+        fontes, manter, baixa, falhou = {}, set(), [], False
+        for nome in quais:
+            antes = self.pacotes.get(nome, {})
+            inteiro = antes.get("skills") and self.antes.get("lista") == lista and all(
+                (self.raiz / o / s).is_dir() and impressao(self.raiz / o / s) == self.instaladas.get(o, {}).get(s) for o in destinos for s in antes["skills"])
+            if inteiro and antes.get("commit") == rota.REPOS[nome]["commit"]:
+                manter |= set(antes["skills"])
+                print(f"  igual      {nome}  {so_skills(antes['skills'])} skill(s)")
+            else:
+                baixa.append(nome)
+        if self.simular:
+            for n in baixa:
+                print(f"  baixaria   {n}  {rota.REPOS[n]['url']}")
+            return fontes, manter, False
+        with ThreadPoolExecutor(4) as grupo:
+            for nome, (skills, erro) in zip(baixa, grupo.map(lambda n: baixar(n, rota.REPOS[n], tmp), baixa)):
+                if erro:
+                    falhou = True
+                    manter |= set(self.pacotes.get(nome, {}).get("skills", []))  # fica a versão que já estava
+                    print(f"  FALHOU     {nome}: {erro}")
+                    continue
+                skills = {n: skills[n] for n in para_engine(skills, engine)}
+                for n in [n for n in skills if (ORIGEM / n).is_dir() or n in fontes]:
+                    print(f"  Aviso: já existe outra skill '{n}'. A de {nome} ficou de fora.")
+                    del skills[n]
+                fontes |= skills
+                self.pacotes[nome] = {"commit": rota.REPOS[nome]["commit"], "skills": sorted(skills)}
+                self.licencas.mkdir(parents=True, exist_ok=True)
+                for x in sorted((tmp / nome).glob("LICEN[SC]E*"))[:1]:
+                    shutil.copy(x, self.licencas / f"{nome}.txt")
+                print(f"  baixada    {nome}  {so_skills(skills)} skill(s)  ({rota.REPOS[nome]['licenca']})")
+        return fontes, manter, falhou
+
+    def copiar(self, onde, fontes, manter=()):
+        """Deixa em 'onde' as skills de 'fontes', sem tocar nas de 'manter' nem nas que são da pessoa."""
+        alvo = self.raiz / onde
+        minhas = self.instaladas.get(onde, {})
+        deste = {d.name for d in ORIGEM.iterdir()} | (set() if self.antes else set(rota.ANTIGOS))
+        conta = {"nova": 0, "atualizada": 0, "igual": 0}
+        ficam = {n: minhas[n] for n in manter if n in minhas}
+        for n, fonte in fontes.items():
+            destino, novo = alvo / n, impressao(fonte)
+            if not destino.exists():
+                conta["nova"] += so_skills([n])
+            elif impressao(destino) == novo:
+                conta["igual"] += so_skills([n])
+                ficam[n] = novo
+                continue
+            elif n in minhas or n in deste:
+                self.retirar(onde, n)
+                conta["atualizada"] += so_skills([n])
+            else:
+                print(f"  Aviso: {onde}/{n} já existia e é sua. Não mexi.")
+                continue
+            ficam[n] = novo
+            if not self.simular:
+                shutil.copytree(fonte, destino, ignore=shutil.ignore_patterns("__pycache__"))
+        if fontes or ficam:
+            conta["igual"] += so_skills(n for n in manter if n in minhas)
+            self.diz("skills", f"{onde}: " + ", ".join(f"{q} {e}(s)" for e, q in conta.items() if q))
+        sobram = [n for n in sorted(set(minhas) | deste) if n not in ficam and n not in fontes and (alvo / n).is_dir()]
+        for n in sobram:
+            self.retirar(onde, n, ORIGEM / n if (ORIGEM / n).is_dir() else None)
+        if sobram:
+            self.diz("retirada", f"{len(sobram)} de {onde}")
+        self.instaladas[onde] = ficam
+        if not ficam:
+            del self.instaladas[onde]
+            self.limpar(alvo, alvo.parent)
+
+    def limpar(self, *pastas):
+        """Tira as pastas que ficaram vazias, da mais funda para a mais rasa."""
+        for p in pastas:
+            if not self.simular and p.is_dir() and not any(p.iterdir()):
+                p.rmdir()
+
+    def por_subagentes(self, para):
+        """Põe os subagentes no formato de cada ferramenta. O que a pessoa editou fica como está: é onde ela troca o modelo."""
+        modelos, faltam = modelos_opencode(self.raiz) if "opencode" in para else ({}, set())
+        novos = {}
+        for ferramenta in para:
+            for f in sorted(SUBAGENTES.glob("*.md")):
+                novos[f"{PASTA_SUB[ferramenta]}/{f.name}"] = subagente(f.read_text(encoding="utf-8"), ferramenta, modelos)
+        for alvo in sorted(set(self.subagentes) | set(novos)):
+            p, meu = self.raiz / alvo, self.subagentes.get(alvo)
+            atual = resumo(ler(p)[0]) if p.exists() else None
+            novo = novos.get(alvo)
+            if atual and atual != meu and (novo is None or atual != resumo(novo)):
+                self.diz("mantido", f"{alvo}, que {'você editou' if meu else 'já existia e é seu'}")
+                if novo is None:
+                    del self.subagentes[alvo]
+                continue
+            if novo is None:
+                if atual and not self.simular:
+                    p.unlink()
+                del self.subagentes[alvo]
+                self.limpar(p.parent, p.parent.parent)
+                continue
+            self.subagentes[alvo] = resumo(novo)
+            if atual != resumo(novo) and not self.simular:
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(novo, encoding="utf-8", newline="\n")
+        for ferramenta in para:
+            self.diz("subagentes", f"{PASTA_SUB[ferramenta]}: {len(list(SUBAGENTES.glob('*.md')))}")
+        if "opencode" in para:
+            print("             modelos no OpenCode: " + ", ".join(modelos.values()))
+            if faltam:
+                print(f"  Aviso: não achei {', '.join(sorted(faltam))} no seu OpenCode e usei o nome da Anthropic. Confira com 'opencode models' e, se preciso, troque a linha 'model:'.")
+
+    def texto(self, caminho, novo, fim="\n"):
+        velho, _ = ler(caminho)
+        if novo == velho:
+            if caminho.exists():
+                self.diz("igual", self.rel(caminho))
+            return
+        if not novo.strip():
+            self.diz("apagado", f"{self.rel(caminho)} (só tinha o que o instalador pôs)")
+            if not self.simular:
+                caminho.unlink()
+            return
+        self.diz("alterado" if velho else "criado", self.rel(caminho))
+        if not self.simular:
+            caminho.parent.mkdir(parents=True, exist_ok=True)
+            caminho.write_bytes(novo.replace("\n", fim).encode("utf-8"))
+
+    def instrucao(self, arquivo, engine, onde=None):
+        """Põe, troca ou (sem engine) tira o nosso bloco. O resto do arquivo não muda."""
+        p = self.raiz / arquivo
+        t, fim = ler(p)
+        i = t.find(INICIO)
+        f = t.find(FIM, i)
+        antes, depois = (t[:i], t[f + len(FIM):]) if i >= 0 and f >= 0 else (t, None)
+        bloco = ""
+        if engine:
+            # Com AGENTS.md na pasta, o OpenCode deixa de ler o CLAUDE.md: aponte para ele se há regras da pessoa lá
+            regras = ler(self.raiz / "CLAUDE.md")[0]
+            if INICIO in regras and FIM in regras:
+                regras = regras[: regras.index(INICIO)] + regras[regras.index(FIM) + len(FIM):]
+            extra = "\nThe other rules of this project are in `CLAUDE.md`. Read that file too." if arquivo == "AGENTS.md" and regras.strip() else ""
+            ficam = [config.PROJETO, config.PESSOA]
+            # O Claude Code traz o arquivo sozinho com @, também para os subagentes. Os outros precisam abrir
+            traz = "\n".join(f"@{x}" for x in ficam) if arquivo == "CLAUDE.md" else "Read before the first reply: " + " and ".join(f"`{x}`" for x in ficam) + "."
+            bloco = BLOCO.replace("CONFIG", traz).replace("ENGINE", engine).replace("PASTA", onde).replace("EXTRA", extra)
+        if depois is not None and engine:
+            t = antes + bloco.rstrip("\n") + depois
+        elif depois is not None:
+            t = "\n\n".join(x for x in (antes.rstrip("\n"), depois.strip("\n")) if x) + "\n"
+        elif engine:
+            t = (t.rstrip("\n") + "\n\n" if t.strip() else "") + bloco
+        self.texto(p, t, fim)
+
+    def ajustes(self, por):
+        """Devolve True se o valor em settings.json é do instalador."""
+        p = self.raiz / ".claude" / "settings.json"
+        meu = bool(self.antes.get("ajuste"))
+        try:
+            t, fim = ler(p)
+            d = json.loads(t.lstrip("\ufeff")) if t.strip() else {}
+            atual = d.get(AJUSTE, 0)
+            if not isinstance(atual, (int, float)):
+                raise ValueError
+        except (ValueError, AttributeError):
+            print(f"  Aviso: não entendi {self.rel(p)} e não mexi nele. " + (f'Acrescente à mão: "{AJUSTE}": {LISTA}' if por else f'Se quiser, tire "{AJUSTE}" à mão.'))
+            return meu
+        if por:
+            if atual >= LISTA:
+                self.diz("igual", self.rel(p))
+                return meu
+            d[AJUSTE] = LISTA
+        elif meu and atual == LISTA:
+            del d[AJUSTE]
+        else:
+            return False
+        self.texto(p, json.dumps(d, ensure_ascii=False, indent=2) + "\n" if d else "", fim)
+        return por
+
+    def gitignore(self, por):
+        p = self.raiz / ".gitignore"
+        t, fim = ler(p)
+        if por:
+            t = "".join(x for x in t.splitlines(True) if x.strip() not in ANTIGAS)
+            faltam = [x for x in IGNORAR if x not in t.splitlines()]
+            if faltam:
+                t = (t.rstrip("\n") + "\n\n" if t.strip() else "") + COMENTARIO + "\n" + "\n".join(faltam) + "\n"
+        elif any(x in t.splitlines() for x in IGNORAR + ANTIGAS):
+            t = "\n".join(x for x in t.splitlines() if x not in (*IGNORAR, *ANTIGAS, COMENTARIO)).rstrip("\n") + "\n"
+        self.texto(p, t, fim)
+
+    def configurar(self, respostas):
+        """Cria os arquivos de configuração que faltam. O que a pessoa já tem não muda."""
+        self.config = dict(self.antes.get("config", {}))
+        for nome, t in config.textos(respostas).items():
+            if not (self.raiz / nome).exists():
+                self.config[nome] = resumo(t)
+                self.texto(self.raiz / nome, t)
+
+    def anotar(self, engine, para, pular, ajuste, lista):
+        d = {"versao": VERSAO, "engine": engine, "para": para, "pular": pular, "ajuste": ajuste, "lista": lista, "config": self.config, "pacotes": self.pacotes, "subagentes": self.subagentes, "skills": self.instaladas}
+        self.texto(self.ficha, json.dumps(d, ensure_ascii=False, indent=1) + "\n", ler(self.ficha)[1])
+
+
+def perguntar_config(raiz, calado):
+    """Só na primeira vez. Parte do BMAD ou do git, se houver."""
+    r = config.do_bmad(raiz)
+    if "core.user_name" not in r:
+        ok, nome = git("config", "user.name")
+        r["core.user_name"] = nome if ok else ""
+    if calado or (raiz / config.PESSOA).exists():
+        return r
+    print("\nComo a IA deve trabalhar com você? Dá para mudar depois em .skills-jogo/config.user.toml")
+    for chave, texto in (("core.user_name", "Seu nome"), ("core.communication_language", "Idioma das respostas")):
+        padrao = r.get(chave, config.CHAVES[chave][0])
+        resposta = perguntar(f"  {texto}" + (f" (Enter = {padrao})" if padrao else "") + ": ")
+        if resposta is None:
+            return r
+        r[chave] = resposta or padrao
+    niveis = config.CHAVES["core.user_skill_level"][1]
+    n = perguntar("  Sua experiência com jogos: 1 iniciante, 2 intermediária, 3 alta (Enter = 2): ")
+    if n in ("1", "2", "3"):
+        r["core.user_skill_level"] = niveis[int(n) - 1]
+    return r
+
+
+def remover(i, sim):
+    deste = {d.name for d in ORIGEM.iterdir()} | set(rota.ANTIGOS)
+    presentes = [(o, n) for o in i.pastas() for n in sorted(set(i.instaladas.get(o, {})) or deste) if (i.raiz / o / n).is_dir()]
+    if not presentes and not i.base.exists():
+        sys.exit(f"Nada para remover: o conjunto não está instalado em {i.raiz}.")
+    print(f"Vou tirar de {i.raiz}: {len(presentes)} skills ({", ".join(i.pastas())}), os subagentes, o bloco do CLAUDE.md e do AGENTS.md, o ajuste do settings.json e as linhas do .gitignore.")
+    print("Ficam: docs/, CHANGELOG.md, todo o jogo e o que você editou (skills em .skills-jogo/previous).")
+    if not i.simular and not sim:
+        r = perguntar("Remover? (s/N): ")
+        if r is None:
+            sys.exit("Erro: sem terminal para confirmar. Acrescente --sim.")
+        if r.lower() not in ("s", "sim"):
+            sys.exit("Cancelado. Nada foi mudado.")
+    for o, n in presentes:
+        i.retirar(o, n, ORIGEM / n if (ORIGEM / n).is_dir() else None)
+    i.diz("retirada", f"{len(presentes)} skills")
+    for arquivo in ("CLAUDE.md", "AGENTS.md"):
+        i.instrucao(arquivo, None)
+    i.por_subagentes([])
+    i.ajustes(False)
+    i.gitignore(False)
+    if i.simular:
+        print("\nNada foi mudado. Rode sem --simular para remover.")
+        return
+    for p in (i.base / "biblioteca", i.licencas):
+        if p.exists():
+            apagar(p)
+    for nome, meu in i.antes.get("config", {}).items():
+        p = i.raiz / nome
+        if p.exists() and resumo(ler(p)[0]) == meu:
+            p.unlink()
+        elif p.exists():
+            i.diz("mantido", f"{nome}, que você editou")
+    i.ficha.unlink(missing_ok=True)
+    i.limpar(i.base, *(p for o in i.pastas() for p in (i.raiz / o, (i.raiz / o).parent)), i.raiz / ".claude")
+    print("\nRemovido. O uv e o Python continuam na sua pasta pessoal.")
+
+
+def conferir(i):
+    """Só lê. Sai com 1 se algo precisa de conserto."""
+    ruins = []
+
+    def ver(ok, certo, errado):
+        print(f"  [{'ok' if ok else 'falta'}] {certo if ok else errado}")
+        if not ok:
+            ruins.append(errado)
+
+    if not i.antes:
+        if not i.pastas():
+            sys.exit(f"O conjunto não está instalado em {i.raiz}.")
+        sys.exit("Instalação de antes da versão 1.1.0. Rode o instalador para atualizar.")
+    a = i.antes
+    print(f"Versão {a.get('versao')}, {a.get('engine')}, para {', '.join(AGENTES[x][0] for x in a['para'])}")
+    ver(a.get("versao") == VERSAO, "versão em dia com este instalador", f"este instalador tem a versão {VERSAO}")
+    for onde, skills in i.instaladas.items():
+        somem = [n for n in skills if not (i.raiz / onde / n).is_dir()]
+        ver(not somem, f"{so_skills(skills)} skill(s) em {onde}", f"skills que sumiram de {onde}: {', '.join(somem)}")
+        mudadas = [n for n, h in skills.items() if n not in somem and impressao(i.raiz / onde / n) != h]
+        if mudadas:
+            print(f"  [nota] editadas por você em {onde}: {', '.join(mudadas)}. Ao atualizar, a sua versão vai para .skills-jogo/previous")
+    fora = [n for n in pacotes(a["engine"]) if n not in a["pular"] and n not in i.pacotes]
+    ver(not fora, f"{len(i.pacotes)} pacotes de outros autores", f"pacotes que faltam: {', '.join(fora)}")
+    somem = [s for s in i.subagentes if not (i.raiz / s).is_file()]
+    ver(i.subagentes and not somem, f"{len(i.subagentes)} subagentes", f"subagentes que faltam: {', '.join(somem) or 'todos'}")
+    for arquivo in dict.fromkeys(AGENTES[x][2] for x in a["para"]):
+        ver(INICIO in ler(i.raiz / arquivo)[0], f"bloco no {arquivo}", f"o bloco do {arquivo} sumiu")
+    faltam, erros = [x for x in (config.PROJETO, config.PESSOA) if not (i.raiz / x).is_file()], config.ler(i.raiz)[1]
+    ver(not faltam, "arquivos de configuração", f"configuração que falta: {', '.join(faltam)}")
+    if erros:
+        ver(False, "", "erro na configuração, corrija à mão: " + "; ".join(erros))
+    if ruins:
+        sys.exit("\nRode o instalador de novo, sem --conferir, para consertar.")
+    print("\nTudo certo.")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="instalar", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("pasta", nargs="?", default=".", help="pasta do jogo (padrão: a atual)")
+    p.add_argument("--engine", choices=["unity", "unreal"], help="só é preciso em pasta nova")
+    p.add_argument("--para", type=agentes, metavar="AGENTES", help="claude, opencode, agy ou todos, separados por vírgula")
+    m = p.add_mutually_exclusive_group()
+    m.add_argument("--sem-parceiras", action="store_true", help="não baixa as skills de outros autores")
+    m.add_argument("--com-parceiras", action="store_true", help="baixa todas, mesmo as deixadas de fora antes")
+    m.add_argument("--pular", nargs="+", metavar="PACOTE", help="deixa de fora estes pacotes de outros autores")
+    m = p.add_mutually_exclusive_group()
+    m.add_argument("--conferir", action="store_true", help="diz se a instalação está certa, sem mudar nada")
+    m.add_argument("--remover", action="store_true", help="desfaz a instalação; docs/ e o jogo ficam")
+    m.add_argument("--parceiras", action="store_true", help="lista as skills de outros autores, uma por uma, e sai")
+    p.add_argument("--simular", action="store_true", help="mostra o que faria, sem mudar nada")
+    p.add_argument("--sim", action="store_true", help="não pergunta nada: usa as escolhas padrão")
+    p.add_argument("--version", action="version", version=VERSAO)
+    a = p.parse_args()
+    sys.stdout.reconfigure(line_buffering=True)
+
+    pedida = pathlib.Path(a.pasta).expanduser().resolve()
+    if not ORIGEM.is_dir():
+        sys.exit("Erro: a pasta 'skills' precisa estar ao lado do instalador. Extraia o zip inteiro.")
+    if pedida == AQUI or AQUI.is_relative_to(pedida / ".claude"):
+        sys.exit("Erro: indique a pasta do jogo, não a do instalador.")
+    if pedida == pathlib.Path.home():
+        sys.exit("Erro: vá para a pasta do jogo ou indique-a. Esta é a sua pasta pessoal.")
+    if pedida.exists() and not pedida.is_dir():
+        sys.exit(f"Erro: {pedida} é um arquivo.")
+    ja = (pedida / ".skills-jogo").is_dir() or any((pedida / d / "skills" / n).is_dir() for d in (".claude", ".agents") for n in MAESTROS)
+    raiz = pedida if ja or a.engine or not pedida.is_dir() else achar_projeto(pedida) or pedida
+    i = Instalador(raiz, a.simular)
+    if a.conferir:
+        return conferir(i)
+    if a.remover:
+        return remover(i, a.sim)
+
+    achada = detectar(raiz) if raiz.is_dir() else None
+    if achada and a.engine and achada != a.engine:
+        sys.exit(f"Erro: a pasta é de um projeto {achada}, mas você pediu {a.engine}.")
+    engine = achada or a.engine or i.antes.get("engine")
+    if not engine:
+        n = escolher(f"Não achei projeto Unity nem Unreal em {raiz}. Se é um jogo novo, qual engine?", ["Unity", "Unreal"])
+        if n is None:
+            sys.exit(f"Erro: não achei projeto Unity nem Unreal em {raiz}.\nSe a pasta é de um jogo novo, acrescente --engine unity ou --engine unreal.")
+        engine = ["unity", "unreal"][n]
+    if a.parceiras:
+        rota.parceiras(argparse.Namespace(grupos=[engine], nomes=True))
+        print(COMO)
+        return
+    if a.pular and (erradas := set(a.pular) - set(pacotes(engine))):
+        sys.exit(f"Erro: não conheço {', '.join(sorted(erradas))}. Os pacotes são: {', '.join(pacotes(engine))}")
+
+    de = i.antes.get("versao")
+    print(f"Projeto {engine} em {raiz}" + ("  (simulação)" if a.simular else ""))
+    calado = a.sim or a.simular
+    para = a.para or i.antes.get("para") or escolher_agentes(raiz, calado)
+    if a.sem_parceiras:
+        pular = pacotes(engine)
+    elif a.pular or a.com_parceiras:
+        pular = a.pular or []
+    elif "pular" in i.antes:
+        pular = i.antes["pular"]
+    else:
+        pular = escolher_pacotes(engine, calado)
+    baixa = [n for n in pacotes(engine) if n not in pular]
+    if baixa and not shutil.which("git"):
+        sys.exit("Erro: o git não está instalado. Instale-o (https://git-scm.com/downloads) ou use --sem-parceiras.")
+
+    print(f"\nVersão {de + ' -> ' if de and de != VERSAO else ''}{VERSAO}, para {', '.join(AGENTES[x][0] for x in para)}")
+    nomes = para_engine(sorted(d.name for d in ORIGEM.iterdir() if (d / "SKILL.md").exists()), engine)
+    vale, erros = config.ler(raiz)
+    lista = vale["skills.list"]
+    for e in erros:
+        print(f"  Aviso: ignorei {e}")
+    respostas = perguntar_config(raiz, calado)
+    destinos = {AGENTES[x][1]: AGENTES[x][2] for x in para}
+
+    with tempfile.TemporaryDirectory(prefix="sj-", ignore_cleanup_errors=True) as tmp:
+        print("\n1. Baixar as skills de outros autores")
+        for n in [n for n in i.pacotes if n not in baixa]:
+            del i.pacotes[n]
+            if not i.simular:
+                (i.licencas / f"{n}.txt").unlink(missing_ok=True)
+        fontes, manter, falhou = i.parceiras(baixa, engine, destinos, pathlib.Path(tmp), lista)
+        if pular:
+            print(f"  de fora    {', '.join(pular)}")
+
+        print("\n2. Pôr nas pastas dos agentes")
+        todas = {n: ORIGEM / n for n in nomes} | fontes
+        if lista == "short":
+            todas = encurtar(todas, pathlib.Path(tmp) / "curtas")
+        for onde in dict.fromkeys([*destinos, *i.pastas()]):
+            if onde in destinos:
+                i.copiar(onde, todas, manter)
+            else:
+                i.copiar(onde, {})
+
+    print("\n3. Projeto")
+    i.por_subagentes(para)
+    for onde, arquivo in dict.fromkeys(v[1:] for v in AGENTES.values()):
+        i.instrucao(arquivo, engine if onde in destinos else None, onde)
+    ajuste = i.ajustes("claude" in para)
+    i.limpar(raiz / ".claude", i.licencas)
+    i.gitignore(True)
+    i.configurar(respostas)
+    i.anotar(engine, para, pular, ajuste, lista)
+    if (i.base / "biblioteca").exists() and not a.simular:
+        apagar(i.base / "biblioteca")  # versões antigas guardavam as parceiras aqui
+
+    if a.simular:
+        print("\nNada foi mudado. Rode sem --simular para instalar.")
+        return
+    if not achada:
+        pedido = "Quero começar um jogo novo. Por onde começo?"
+    elif (raiz / "docs" / "STATUS.md").exists():
+        pedido = "Retoma o jogo. Qual é o próximo passo?"
+    else:
+        pedido = "Esse projeto já está começado. Adota ele para as skills."
+    print(f'\nPronto. Abra {" ou ".join(AGENTES[x][0] for x in para)} em {raiz} e diga:\n  "{pedido}"')
+    onde = next(iter(destinos))
+    total = [c for n in i.instaladas.get(onde, {}) if (c := rota.cabecalho(raiz / onde / n / "SKILL.md", na_lista=True))]
+    print(f"São {len(total)} skills. Chame qualquer uma pelo nome, como /gd-idea, ou só peça o que quer.")
+    tokens = round(sum(len(n) + len(d) for n, d in total) / 3500)
+    print(f"A lista de nomes e descrições usa cerca de {tokens} mil tokens por conversa." + ('' if lista == "short" else ' Para diminuir, ponha list = "short" em .skills-jogo/config.toml e rode de novo.'))
+    print("Idioma, tamanho das respostas e regras de código: .skills-jogo/config.toml (projeto) e config.user.toml (só você).")
+    print("Os subagentes usam Haiku para pesquisar, Opus para planejar e Sonnet para programar" + (" (no Antigravity, os níveis flash e pro)." if "agy" in para else "."))
+    print("Se já estava aberto, feche e abra de novo para ele ver as skills.")
+    if achada:
+        print('Para ligar o agente ao editor, peça: "Confere se o meu ambiente está pronto para este jogo."')
+    if falhou:
+        sys.exit("\nAviso: alguma skill de outro autor não foi baixada (veja o passo 1). Rode o instalador de novo para tentar outra vez.")
+
+
+if __name__ == "__main__":
+    main()

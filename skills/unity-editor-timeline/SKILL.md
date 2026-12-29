@@ -1,51 +1,53 @@
 ---
 name: unity-editor-timeline
-description: Monta cutscenes e sequências de gameplay no Editor da Unity 6 com Timeline, Playable Director, trilhas, sinais e tomadas de Cinemachine. Use quando falarem em Timeline, cutscene, cinemática, Playable Director, Signal Emitter, sequência de abertura, evento no tempo ou câmera de cena roteirizada na Unity. Não use para a câmera de jogo (unity-editor-camera), escrever a história (gd-narrativa) nem estados de animação (parceira unity-animation).
+description: Builds cutscenes and gameplay sequences in the Unity 6 Editor with Timeline, Playable Director, tracks, signals and Cinemachine shots. Use when the user mentions Timeline, a cutscene, cinematic, Playable Director, Signal Emitter, opening sequence, timed event or scripted scene camera in Unity. Not for the gameplay camera (unity-editor-camera), writing the story (gd-narrative) or animation states (partner unity-animation).
 ---
 
-# Sequências na Unity com Timeline
+# Sequences in Unity with Timeline
 
-**Objetivo único:** montar no tempo o que acontece em uma cena roteirizada e devolver o controle ao jogador sem sobressalto.
+**Single goal:** arrange in time what happens in a scripted scene and return control to the player smoothly.
 
-## Antes de mexer, pesquise
+**Team:** one `game-programmer` (Sonnet) builds, only one at a time in the editor. Scripts the scene uses can go to another, at the same time. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-1. **Versão** de `com.unity.timeline` em `Packages/manifest.json`.
-2. **Como funciona e como é aplicado:** `references/pesquisa.md`.
-3. **O que se espera:** leia a batida em `docs/design/narrativa.md`. O que o jogador precisa saber no fim? Se dá para mostrar jogando, não faça cutscene.
+## Research before changing anything
 
-## Passos
+1. **Version** of `com.unity.timeline` in `Packages/manifest.json`.
+2. **How it works and is applied:** `references/research.md`.
+3. **What is expected:** read the beat in `docs/design/narrative.md`. What must the player know at the end? If it can be shown through play, do not make a cutscene.
 
-1. **Rascunhe no papel:** tomada, duração, o que se vê, som. De 3 a 6 tomadas bastam para a maioria.
-2. **Crie:** objeto vazio `TL_NomeDaCena`, *Window > Sequencing > Timeline*, botão **Create**. Surgem o asset (trilhas e clipes) e o **Playable Director** (ligação com os objetos da cena).
-3. **Tranque a janela** no cadeado para ela não trocar quando você clicar em outra coisa.
-4. **Câmeras primeiro:** crie as Cinemachine Cameras das tomadas, arraste a câmera com o Brain para a Timeline, *Create Cinemachine Track*, e arraste cada câmera para a trilha. Clipes encostados fazem corte; sobrepostos fazem mistura.
-5. **Ação:** Animation Track para personagens, Activation Track para ligar e desligar, Control Track para partículas, prefabs e Timelines dentro de Timelines.
-6. **Som:** Audio Track. Corte pela batida do som, não pelo relógio.
-7. **Avise o jogo com sinais:** menu do cabeçalho da trilha, **Add Signal Emitter**, crie o Signal Asset e trate no **Signal Receiver** do objeto. Use para abrir porta, soltar inimigo ou devolver controle.
-8. **Defina início e fim:** desligue **Play On Awake** se ela depende de um gatilho e escolha o **Wrap Mode**.
-9. **Pular:** toda cena que se vê mais de uma vez precisa poder ser pulada, e pular tem de deixar o mundo no mesmo estado de assistir.
+## Steps
 
-## Entrada e saída do controle
+1. **Sketch on paper:** shot, duration, what is seen, sound. 3 to 6 shots are enough for most.
+2. **Create:** an empty object `TL_SceneName`, *Window > Sequencing > Timeline*, **Create** button. This makes the asset (tracks and clips) and the **Playable Director** (links to scene objects).
+3. **Lock the window** with the padlock so it does not switch when something else is clicked.
+4. **Cameras first:** create the Cinemachine Cameras for the shots, drag the camera with the Brain into the Timeline, *Create Cinemachine Track*, and drag each camera onto the track. Touching clips cut; overlapping clips blend.
+5. **Action:** Animation Track for characters, Activation Track to turn things on and off, Control Track for particles, prefabs and Timelines inside Timelines.
+6. **Sound:** Audio Track. Cut on the beat of the sound, not the clock.
+7. **Notify the game with signals:** track header menu, **Add Signal Emitter**, create the Signal Asset and handle it in the object's **Signal Receiver**. Use it to open a door, release an enemy or return control.
+8. **Define start and end:** turn off **Play On Awake** if it depends on a trigger and choose the **Wrap Mode**.
+9. **Skipping:** every scene seen more than once must be skippable, and skipping must leave the world in the same state as watching.
 
-- Desligue a entrada antes do primeiro corte.
-- Termine com o personagem na posição em que a câmera de jogo vai pegá-lo.
-- Misture para a câmera de jogo em vez de cortar.
-- Devolva o controle por sinal, não por tempo contado em outro script.
+## Taking and returning control
 
-## Conferir
+- Disable input before the first cut.
+- End with the character where the gameplay camera will pick them up.
+- Blend to the gameplay camera instead of cutting.
+- Return control by signal, not by time counted in another script.
 
-- Assistida inteira e pulada em 3 momentos diferentes: o estado final é igual.
-- Pausar o jogo pausa a cena, ou não, conforme decidido.
-- Nada fica preso: entrada, câmera, música, interface.
-- Funciona se o jogador chegar por um lado inesperado.
+## Check
 
-## Armadilhas
+- Watched in full and skipped at 3 different moments: the final state is the same.
+- Pausing the game pauses the scene, or not, as decided.
+- Nothing stays locked: input, camera, music, interface.
+- It works if the player arrives from an unexpected side.
 
-- **Editar o asset muda todos os usos dele.** A ligação é da cena; as trilhas são compartilhadas.
-- **Personagem volta à pose antiga** no fim: veja a extrapolação do clipe e o Wrap Mode.
-- **Sinal pulado:** ao saltar o tempo, sinais podem não disparar. Aplique o estado final por código ao pular.
-- **Timeline em Game Time para com o tempo do jogo.** Para tocar com o jogo pausado, use Unscaled Game Time.
+## Pitfalls
 
-## Skills de código para usar junto
+- **Editing the asset changes all its uses.** The binding belongs to the scene; the tracks are shared.
+- **The character returns to the old pose** at the end: see the clip's extrapolation and the Wrap Mode.
+- **Skipped signals:** jumping in time may not fire signals. Apply the final state by code when skipping.
+- **A Timeline in Game Time stops with the game's time.** To play while paused, use Unscaled Game Time.
+
+## Code skills to combine
 
 `unity-csharp-scripting`, `unity-animation`, `dialogue-systems`.
