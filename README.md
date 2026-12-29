@@ -347,7 +347,7 @@ Ele não toca em `Assets/`, `Content/`, `Source/` nem `ProjectSettings/`. O uv e
 
 ### Skills de outros autores
 
-Na Unity são 12 pacotes com 86 skills; na Unreal, 11 com 97. Das 60 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
+Na Unity são 13 pacotes com 88 skills; na Unreal, 13 com 100. Das 60 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
 
 | Pacote | De quem | Engine | Para |
 |---|---|---|---|
@@ -365,6 +365,8 @@ Na Unity são 12 pacotes com 86 skills; na Unreal, 11 com 97. Das 60 deste conju
 | `cpp-revisao` | n-n-code | Unreal | revisão de C++ |
 | `cpp-testes` | affaan-m | Unreal | testes em C++ |
 | `cpp-analise` | mohitmishra786 | Unreal | análise estática e sanitizers em C++ |
+| `microsoft-windbg` | **Microsoft, oficial** | as duas | ler o arquivo de travamento do Windows com o WinDbg |
+| `jetbrains-rider` | **JetBrains, oficial** | Unreal | depurar pelo Rider, com o jogo rodando |
 | `meta-xr-oficial` | **Meta, oficial** | as duas | VR e realidade mista no Quest |
 | `pixel-pixelorama` | dollarplanet | as duas | pixel art no Pixelorama |
 | `unity-2d` | claude-dev-suite | Unity | animação, luz e câmera 2D na Unity |
@@ -372,7 +374,7 @@ Na Unity são 12 pacotes com 86 skills; na Unreal, 11 com 97. Das 60 deste conju
 **Como entram:**
 
 - Na pasta de skills do agente, junto das outras. Você chama qualquer uma pelo nome.
-- São baixadas com git, na **última versão que o autor publicou**. Rodar o instalador de novo atualiza. Quase metade dos autores não publica versões: destes, vem o estado atual do repositório.
+- São baixadas com git, na **última versão que o autor publicou**. Rodar o instalador de novo atualiza. Dez dos 19 pacotes não publicam versões que sirvam: destes, vem o estado atual do repositório.
 - Se a versão nova não baixar ou perder alguma skill, entra a que este conjunto conferiu, e o instalador avisa.
 - Texto novo de outro autor entra sem ter sido lido antes, e a IA o segue como instrução. Para usar só as versões conferidas, ponha `partners = "checked"` em `.skills-jogo/config.toml` e rode o instalador.
 - Só as pastas das skills são copiadas: nenhum plugin ou gancho é ativado.
@@ -429,7 +431,7 @@ Ele devolve até 3 opções. A escolhida vai para `skills:` na ficha da tarefa, 
 - `game-improve`: escolhe o que melhorar
 
 **Código**
-- `code-quality-csharp`, `code-quality-cpp`: convenção, revisão e análise automática
+- `code-quality-csharp`, `code-quality-cpp`: convenção, revisão, análise automática, travamentos e defeito que só aparece no jogo empacotado
 - `code-tests-unity`, `code-tests-unreal`: o que testar, qual tipo de teste e como rodar
 - `code-performance`: meta em milissegundos, gargalo e comparação antes e depois
 - `code-documentation`: comentário, README e registro de decisão

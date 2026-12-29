@@ -8,6 +8,9 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 - O `install.sh` e o `install.ps1` vêm na página da versão, e os comandos do README apontam para lá.
 - Funciona com o repositório privado, pelo login do GitHub CLI (`gh`).
 - **As skills de outros autores vêm na última versão publicada por eles.** Quem não publica versões vem no estado atual. Se a nova falhar, entra a conferida. Para só usar as conferidas: `partners = "checked"`.
+- **Travamentos na Unreal**, em `code-quality-cpp`: onde fica o relatório, como ler a pilha, corrupção de memória e defeito só no Shipping.
+- **Defeito que só aparece no jogo gerado da Unity**, em `code-quality-csharp`: código removido pelo IL2CPP, `link.xml`, plugin nativo e símbolos.
+- **Novas parceiras:** duas skills da Microsoft para ler travamentos com o WinDbg e uma da JetBrains para depurar a Unreal pelo Rider.
 - Para experimentar mudanças do clone: `SKILLS_JOGO_VERSAO=local`.
 
 ## 1.2.0 (2026-12-29)

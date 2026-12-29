@@ -1,6 +1,6 @@
 ---
 name: code-quality-csharp
-description: Keeps the C# code of a Unity game healthy, with conventions, review, language limits per version, Roslyn analyzers, asmdef and engine pitfalls. Use when the user mentions reviewing C#, code review, conventions, .editorconfig, analyzers, Roslyn, asmdef, refactoring, messy code, record or a new C# feature in Unity. Not for writing tests (code-tests-unity), slowness (code-performance) or C++ (code-quality-cpp).
+description: Keeps the C# code of a Unity game healthy, with conventions, review, language limits per version, Roslyn analyzers, asmdef and engine pitfalls. Use when the user mentions reviewing C#, code review, conventions, .editorconfig, analyzers, Roslyn, asmdef, refactoring, messy code, IL2CPP, code stripping, link.xml, a defect only in the build, a native plugin, record or a new C# feature in Unity. Not for writing tests (code-tests-unity), slowness (code-performance) or C++ (code-quality-cpp).
 ---
 
 # C# code quality in Unity
@@ -35,6 +35,10 @@ description: Keeps the C# code of a Unity game healthy, with conventions, review
 | Event without unsubscribing | `OnEnable` subscribes, `OnDisable` unsubscribes | Leaks and calls on destroyed objects |
 | Static without reset | Reset in `RuntimeInitializeOnLoadMethod` | Without domain reload, the value survives between runs |
 | Game rule inside a `MonoBehaviour` | A plain C# class it calls | Testable without opening a scene |
+
+## Works in the editor, breaks in the build
+
+Read `references/il2cpp.md` when the defect appears only in an IL2CPP build, when a library uses reflection, when there is a native plugin or when a stack comes with addresses only. The usual cause is code removed by stripping, kept with `[Preserve]` or `link.xml`.
 
 ## Set up automatic checks
 

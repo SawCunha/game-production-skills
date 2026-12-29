@@ -33,12 +33,13 @@ One defect per file. A report with three defects becomes three fixes, each repro
 3. **Reproduce the defect.** Note version, platform and steps. Without reproducing it, there is no way to know it was fixed. Cannot? Ask for a recording, log or save file, and add logging at the suspect point.
 4. **Reduce:** smaller scene, fewer objects, fewer steps. What remains points to the cause.
 5. **Ask what changed.** If the suspect part was built in an earlier version, `uv run ../game-maestro/scripts/project.py search "words" --root .` finds its file without opening the rest. Did it work before? Find the commit with `git bisect`.
-6. **Research:** the exact error message, the engine version and the official issue record (Unity Issue Tracker, Unreal forums). It may be an engine defect.
-7. **Find the cause, with proof.** Separate what you saw from what you think. One test that should fail if the hypothesis is right is worth more than three changes in the dark.
-8. **Fix the cause with the smallest change.** A null check that hides the error is not a fix; sometimes it is an acceptable patch, and then record it as a patch.
-9. **Look for siblings:** the same mistake elsewhere in the code.
-10. **Prove it:** repeat the original steps, play one full loop and, for a pure rule, create a test that fails without the fix.
-11. **Close it:** cause, fix and evidence in the file, a line in `CHANGELOG.md`, commit with the id.
+6. **Crash, or only in the packaged game?** Unreal: `../code-quality-cpp/references/crashes.md`. Unity: `../code-quality-csharp/references/il2cpp.md`.
+7. **Research:** the exact error message, the engine version and the official issue record (Unity Issue Tracker, Unreal forums). It may be an engine defect.
+8. **Find the cause, with proof.** Separate what you saw from what you think. One test that should fail if the hypothesis is right is worth more than three changes in the dark.
+9. **Fix the cause with the smallest change.** A null check that hides the error is not a fix; sometimes it is an acceptable patch, and then record it as a patch.
+10. **Look for siblings:** the same mistake elsewhere in the code.
+11. **Prove it:** repeat the original steps, play one full loop and, for a pure rule, create a test that fails without the fix.
+12. **Close it:** cause, fix and evidence in the file, a line in `CHANGELOG.md`, commit with the id.
 
 States are the same as a task's: `backlog`, `ready`, `doing`, `review`, `done`.
 
