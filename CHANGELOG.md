@@ -2,6 +2,13 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.2.1 (2026-12-29)
+
+- **O instalador usa sempre a última versão publicada**, mesmo rodando de um clone. Antes, do clone, ele instalava os arquivos do repositório.
+- O `install.sh` e o `install.ps1` vêm na página da versão, e os comandos do README apontam para lá.
+- Funciona com o repositório privado, pelo login do GitHub CLI (`gh`).
+- Para experimentar mudanças do clone: `SKILLS_JOGO_VERSAO=local`.
+
 ## 1.2.0 (2026-12-29)
 
 - **Desenvolvimento sempre com subagentes.** Quatro papéis, com o modelo certo para cada um: `game-researcher` (Haiku), `game-planner` (Opus), `game-programmer` e `game-reviewer` (Sonnet, esforço alto).

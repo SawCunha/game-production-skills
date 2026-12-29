@@ -13,16 +13,26 @@ Funciona com **Claude Code**, **OpenCode** e **Antigravity** (`agy`). Precisa s�
 **Linux e macOS**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.sh | sh
+curl -fsSL https://github.com/SawCunha/skills-jogo/releases/latest/download/install.sh | sh
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
-irm https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.ps1 | iex
+irm https://github.com/SawCunha/skills-jogo/releases/latest/download/install.ps1 | iex
 ```
 
-Ele acha o projeto, pergunta para quais agentes instalar, mostra as skills de outros autores e só então começa. Depois, abra o agente na pasta do jogo e diga o que quer.
+**Com o repositório privado**, os dois comandos acima dão "404". Instale o [GitHub CLI](https://cli.github.com), rode `gh auth login` uma vez e use:
+
+```bash
+gh release download --repo SawCunha/skills-jogo --pattern install.sh --output - | sh
+```
+
+```powershell
+gh release download --repo SawCunha/skills-jogo --pattern install.ps1 --output - | Out-String | iex
+```
+
+O instalador sempre baixa a **última versão publicada**, nunca o que está no repositório. Ele acha o projeto, pergunta para quais agentes instalar, mostra as skills de outros autores e só então começa. Depois, abra o agente na pasta do jogo e diga o que quer.
 
 Todas ficam na pasta padrão de skills. Você chama qualquer uma pelo nome, como `/gd-idea` ou `/tower-defense`, com ou sem a maestro. Opções, plugin, app do Claude e skills parceiras estão em [Detalhes da instalação](#5-detalhes-da-instalação).
 
@@ -274,11 +284,11 @@ OpenCode e Antigravity dividem a mesma pasta de skills. Se o seu projeto já tem
 Sem opções, ele pergunta. Para já dizer tudo, ponha as opções no fim:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.sh | sh -s -- --para claude,agy
+curl -fsSL https://github.com/SawCunha/skills-jogo/releases/latest/download/install.sh | sh -s -- --para claude,agy
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.ps1))) --para claude,agy
+& ([scriptblock]::Create((irm https://github.com/SawCunha/skills-jogo/releases/latest/download/install.ps1))) --para claude,agy
 ```
 
 | Opção | Faz |
@@ -294,20 +304,15 @@ curl -fsSL https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.s
 | `--remover` | Desfaz a instalação. `docs/` e o jogo ficam |
 | `--sim` | Não pergunta nada |
 
-Ele baixa a última [versão publicada](https://github.com/SawCunha/skills-jogo/releases). Para outra, defina `SKILLS_JOGO_VERSAO=v1.2.0`, ou `main` para o que ainda não foi publicado.
+Ele baixa sempre a última [versão publicada](https://github.com/SawCunha/skills-jogo/releases), mesmo rodando de um clone. Para outra versão publicada, defina `SKILLS_JOGO_VERSAO=v1.2.0`.
 
 **Atualizar** é rodar o mesmo comando de novo. Ele lembra as escolhas. Skill que você editou vai para `.skills-jogo/previous/`, nunca é apagada.
 
-Prefere ler o código antes? Clone e rode do clone:
-
-```bash
-git clone https://github.com/SawCunha/skills-jogo.git
-sh skills-jogo/install.sh ~/projetos/meu-jogo
-```
+Prefere ler o código antes? Baixe o `skills-jogo.zip` na [página da versão](https://github.com/SawCunha/skills-jogo/releases/latest).
 
 ### Só as deste conjunto, com o `npx skills`
 
-Se você já usa o instalador comum de skills, este repositório funciona com ele. As de outros autores não vêm junto:
+Se você já usa o instalador comum de skills, este repositório funciona com ele. Ele lê o repositório, não a versão publicada, e as de outros autores não vêm junto:
 
 ```bash
 npx skills add SawCunha/skills-jogo -a claude-code -a opencode -a antigravity
@@ -315,7 +320,7 @@ npx skills add SawCunha/skills-jogo -a claude-code -a opencode -a antigravity
 
 ### Só no Claude Code: como plugin
 
-Dentro do Claude Code, um comando instala para todos os seus projetos:
+Dentro do Claude Code, um comando instala para todos os seus projetos. O plugin também lê o repositório, não a versão publicada:
 
 ```
 /plugin install game --marketplace SawCunha/skills-jogo
@@ -551,7 +556,13 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 
 ## 12. Mudar uma skill
 
-Edite em `skills/NOME/` ou `agents/` e rode o instalador a partir do clone, no projeto do jogo, para experimentar. Escreva em inglês e rode `uv run test_skills.py`, que confere o padrão da Anthropic. Mexeu no instalador ou no `plan.py`? Rode também `uv run test_installer.py`.
+Edite em `skills/NOME/` ou `agents/`. Para experimentar antes de publicar, rode do clone com `SKILLS_JOGO_VERSAO=local`:
+
+```bash
+SKILLS_JOGO_VERSAO=local sh install.sh ~/projetos/meu-jogo
+```
+
+Sem isso, até do clone ele instala a última versão publicada. Escreva em inglês e rode `uv run test_skills.py`, que confere o padrão da Anthropic. Mexeu no instalador ou no `plan.py`? Rode também `uv run test_installer.py`.
 
 ### Publicar uma versão
 
