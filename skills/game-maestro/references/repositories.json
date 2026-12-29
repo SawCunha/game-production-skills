@@ -652,5 +652,65 @@
   "skills": [
    "ue-live-debugging"
   ]
+ },
+ "nvidia-unreal": {
+  "url": "https://github.com/NVIDIA/skills.git",
+  "commit": "6082b69f5fc93f713e7a5a59f6a54708e34bb82d",
+  "grupos": [
+   "unreal"
+  ],
+  "licenca": "CC-BY-4.0 e Apache-2.0",
+  "pastas": [
+   "skills/ue-profile-gpu",
+   "skills/ue-run"
+  ],
+  "avisos": {
+   "ue-profile-gpu": "live capture only on Windows, with the game opened by ue-run. Reading a saved log works anywhere. Changes some console settings: check that they were restored.",
+   "ue-run": "only on Windows. It opens and closes Unreal and turns on Remote Control for that session, on this computer only. Save the work in the editor before using it."
+  },
+  "autor": "NVIDIA",
+  "oficial": true,
+  "para": "medir o custo de GPU na Unreal e abrir o jogo para testar",
+  "skills": [
+   "ue-profile-gpu",
+   "ue-run"
+  ]
+ },
+ "nvidia-dlss": {
+  "url": "https://github.com/nvidia-rtx/streamline.git",
+  "commit": "625db07d4bca5abc67d781c42af7e7fb0761f1b6",
+  "grupos": [
+   "unreal"
+  ],
+  "licenca": "MIT",
+  "pastas": [
+   "plugins/streamline-agent-skills/skills/integrate-dlss-sr",
+   "plugins/streamline-agent-skills/skills/integrate-dlss-fg",
+   "plugins/streamline-agent-skills/skills/integrate-dlss-rr",
+   "plugins/streamline-agent-skills/skills/integrate-reflex-pcl"
+  ],
+  "so_com": [
+   "dlss",
+   "streamline",
+   "reflex",
+   "reconstruction",
+   "rtx"
+  ],
+  "avisos": {
+   "integrate-dlss-sr": "for changing the source code of the engine or a renderer of your own. With the ready-made NVIDIA plugin, use graphics-upscaling instead.",
+   "integrate-dlss-fg": "for changing the source code of the engine or a renderer of your own. With the ready-made NVIDIA plugin, use graphics-upscaling instead.",
+   "integrate-dlss-rr": "for changing the source code of the engine or a renderer of your own. With the ready-made NVIDIA plugin, use graphics-upscaling instead.",
+   "integrate-reflex-pcl": "for changing the source code of the engine or a renderer of your own. With the ready-made NVIDIA plugin, use graphics-upscaling instead."
+  },
+  "autor": "NVIDIA",
+  "oficial": true,
+  "para": "pôr DLSS e Reflex no código da engine",
+  "skills": [
+   "integrate-dlss-fg",
+   "integrate-dlss-rr",
+   "integrate-dlss-sr",
+   "integrate-reflex-pcl"
+  ],
+  "tag": "v2.14.16"
  }
 }

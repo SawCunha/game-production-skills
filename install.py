@@ -458,8 +458,9 @@ class Instalador:
                 fontes |= skills
                 self.pacotes[nome] = {"commit": commit, "skills": sorted(skills)}
                 self.licencas.mkdir(parents=True, exist_ok=True)
-                for x in sorted((tmp / nome).glob("LICEN[SC]E*"))[:1]:
-                    shutil.copy(x, self.licencas / f"{nome}.txt")
+                textos = [x.read_text(encoding="utf-8", errors="replace") for x in sorted((tmp / nome).iterdir()) if x.is_file() and re.match(r"licen[sc]e", x.name, re.I)]
+                if textos:  # alguns autores usam mais de uma licença
+                    (self.licencas / f"{nome}.txt").write_text("\n\n".join(textos), encoding="utf-8")
                 print(f"  baixada    {nome}  {so_skills(skills)} skill(s)  ({rota.REPOS[nome]['licenca']})" + (f"  {recado}" if recado else ""))
         return fontes, manter, falhou
 

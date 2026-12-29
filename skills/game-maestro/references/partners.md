@@ -48,7 +48,7 @@ With a terminal, prefer `route.py search`: it returns only the line that matters
 | Story and 2D levels | | | `gd-story`, `gd-levels-2d` (this set) |
 | Art and style | | | `create-game-assets` (careful: also covers AI generation) |
 | Genre rules | | | `tower-defense`, `roguelike`, `platformer`, `puzzle`, `card-game`, `rpg`, `fps-shooter`, `survival-crafting`, `visual-novel` |
-| Graphics | `graphics-upscaling`, `graphics-directx12`, `graphics-vulkan` (this set) | same | |
+| Graphics | `graphics-raytracing`, `graphics-upscaling`, `graphics-directx12`, `graphics-vulkan` (this set) | same, plus `ue-profile-gpu` and, in engine code, the `integrate-dlss-` skills (NVIDIA) | |
 | Code quality | `code-quality-csharp`, `unity-coder`, `csharp-refactoring` | `code-quality-cpp`, `coding-guidance-cpp` | |
 | Crashes | `code-quality-csharp` (il2cpp.md, this set) | `code-quality-cpp` (crashes.md, this set), `ue-live-debugging` (Rider) | `windbg-user-exception-triage` (Windows) |
 | Lean code | | | `ponytail` (the subagents load it), `ponytail-review`, `ponytail-audit`, `ponytail-debt` |

@@ -132,3 +132,6 @@ dump dmp minidump windbg travamento crash,todas,windbg-user-exception-triage
 travamento trava crash shipping stompmalloc,unreal,code-quality-cpp
 il2cpp stripping link preserve reflexao reflection plugin nativo native,unity,code-quality-csharp
 rider breakpoint depurar debug,unreal,ue-live-debugging
+raytracing ray tracing rtx path megalights reflexo reflexos raios,todas,graphics-raytracing
+custo gpu profile nsight passe,unreal,ue-profile-gpu
+streamline dlss codigo engine,unreal,integrate-dlss-sr

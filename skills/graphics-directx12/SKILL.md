@@ -1,6 +1,6 @@
 ---
 name: graphics-directx12
-description: Uses DirectX 12 in Unity or Unreal games on Windows, with current features (Agility SDK, Shader Model 6.9 and 6.10, DXR 1.2, work graphs, advanced shader delivery), removal of shader stutter and diagnosis. Use when the user mentions DirectX 12, DX12, D3D12, DXR, ray tracing, Agility SDK, Shader Model, PSO, stutter the first time something appears, PIX or device removed. Not for Linux or Android (graphics-vulkan), DLSS and FSR (graphics-upscaling) or lighting a scene (lighting skills).
+description: Uses DirectX 12 in Unity or Unreal games on Windows, with current features (Agility SDK, Shader Model 6.9 and 6.10, DXR 1.2, work graphs, advanced shader delivery), removal of shader stutter and diagnosis. Use when the user mentions DirectX 12, DX12, D3D12, DXR, Agility SDK, Shader Model, PSO, stutter the first time something appears, PIX or device removed. Not for Linux or Android (graphics-vulkan), ray-traced effects (graphics-raytracing), DLSS and FSR (graphics-upscaling) or lighting a scene (lighting skills).
 ---
 
 # DirectX 12
@@ -55,10 +55,7 @@ Having the feature in the API is not having **acceleration** on the card. Query 
 
 ## Ray tracing
 
-1. Define what it solves in the game: a reflection that shows the enemy, a shadow that orients. "It looks nice" is expensive.
-2. Start with **one** thing (reflection or shadow), with limited distance.
-3. Off-screen objects count in the cost. Use a simple mesh for rays.
-4. Always optional in the menu.
+To choose, enable and optimize effects in Unity or Unreal: `graphics-raytracing`. Here, only what belongs to the API: DXR version, Agility SDK, Shader Execution Reordering and Opacity Micromaps.
 
 ## Diagnosis
 

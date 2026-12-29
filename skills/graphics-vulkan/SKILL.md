@@ -1,6 +1,6 @@
 ---
 name: graphics-vulkan
-description: Uses Vulkan in Unity or Unreal games for Linux, Android, Steam Deck and Windows, with current features (Vulkan 1.4, descriptor heap, ray tracing), validation, device profiles and the choice between a native build and Proton. Use when the user mentions Vulkan, Linux, Steam Deck, Proton, Android, SPIR-V, validation layers, VK_ERROR_DEVICE_LOST or RenderDoc. Not for DirectX (graphics-directx12), upscalers (graphics-upscaling) or making the build (partners unity-build-pipeline, unreal-packaging).
+description: Uses Vulkan in Unity or Unreal games for Linux, Android, Steam Deck and Windows, with current features (Vulkan 1.4, descriptor heap, ray tracing), validation, device profiles and the choice between a native build and Proton. Use when the user mentions Vulkan, Linux, Steam Deck, Proton, Android, SPIR-V, validation layers, VK_ERROR_DEVICE_LOST or RenderDoc. Not for DirectX (graphics-directx12), ray-traced effects (graphics-raytracing), upscalers (graphics-upscaling) or making the build (partners unity-build-pipeline, unreal-packaging).
 ---
 
 # Vulkan
