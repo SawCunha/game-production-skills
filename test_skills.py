@@ -9,6 +9,7 @@ https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
 """
 import csv
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -76,6 +77,16 @@ class Padrao(unittest.TestCase):
             for k in re.findall(r"`((?:core|code|team|response|skills)\.\w+)`", f.read_text(encoding="utf-8")):
                 with self.subTest(f"{f.name} -> {k}"):
                     self.assertIn(k, config.CHAVES)
+
+    def test_acentos_no_windows(self):
+        """Com a saída em cp1252, como no Windows, todo script ainda escreve em UTF-8."""
+        for f in [AQUI / "install.py", *S.glob("*/scripts/*.py")]:
+            if f.name in ("texts.py", "sheet.py"):  # um não roda sozinho; o outro precisa do Pillow
+                continue
+            with self.subTest(f.name):
+                r = subprocess.run([sys.executable, str(f), "--help"], capture_output=True, env={**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"})
+                self.assertEqual(r.returncode, 0, r.stderr)
+                r.stdout.decode("utf-8")
 
     def test_nomes_em_ingles(self):
         """Nada nas skills cita pasta, estado, comando ou arquivo com o nome antigo."""

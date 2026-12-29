@@ -681,6 +681,8 @@ def conferir(i):
 
 
 def main():
+    for x in (sys.stdout, sys.stderr):
+        x.reconfigure(encoding="utf-8", line_buffering=True)
     p = argparse.ArgumentParser(prog="instalar", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("pasta", nargs="?", default=".", help="pasta do jogo (padrão: a atual)")
     p.add_argument("--engine", choices=["unity", "unreal"], help="só é preciso em pasta nova")
@@ -697,7 +699,6 @@ def main():
     p.add_argument("--sim", action="store_true", help="não pergunta nada: usa as escolhas padrão")
     p.add_argument("--version", action="version", version=VERSAO)
     a = p.parse_args()
-    sys.stdout.reconfigure(line_buffering=True)
 
     pedida = pathlib.Path(a.pasta).expanduser().resolve()
     if not ORIGEM.is_dir():

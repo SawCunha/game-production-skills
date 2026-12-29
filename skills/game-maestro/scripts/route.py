@@ -189,6 +189,8 @@ def listar(a):
 
 
 def main():
+    for x in (sys.stdout, sys.stderr):
+        x.reconfigure(encoding="utf-8")  # no Windows, a saída lida por outro programa viria em cp1252
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="acao", required=True)
     b = s.add_parser("search")

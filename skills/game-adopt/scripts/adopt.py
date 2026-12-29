@@ -307,6 +307,8 @@ def importar_bmad(f, raiz, projeto):
 
 
 def main():
+    for x in (sys.stdout, sys.stderr):
+        x.reconfigure(encoding="utf-8")  # no Windows, a saída lida por outro programa viria em cp1252
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("acao", choices=["analyze", "apply"])
     p.add_argument("--root", dest="raiz", default=".")

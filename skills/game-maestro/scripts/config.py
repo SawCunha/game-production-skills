@@ -147,12 +147,12 @@ def textos(valores=None):
 
 
 def main():
+    for s in (sys.stdout, sys.stderr):
+        s.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("acao", choices=["show", "check", "create"])
     p.add_argument("--root", dest="raiz", default=".")
     a = p.parse_args()
-    for s in (sys.stdout, sys.stderr):
-        s.reconfigure(encoding="utf-8")
     raiz = pathlib.Path(a.raiz)
     if not raiz.is_dir():
         sys.exit(f"Erro: a pasta {raiz} não existe.")
