@@ -13,6 +13,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      SKILLS_JOGO_VERSAO: local   # testa o que está aqui, não a última publicada
     steps:
       - uses: actions/checkout@v7
       - name: Projeto de mentira

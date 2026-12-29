@@ -2,6 +2,19 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.2.1 (2026-12-29)
+
+- **O instalador usa sempre a última versão publicada**, mesmo rodando de um clone. Antes, do clone, ele instalava os arquivos do repositório.
+- O `install.sh` e o `install.ps1` vêm na página da versão, e os comandos do README apontam para lá.
+- Funciona com o repositório privado, pelo login do GitHub CLI (`gh`).
+- **As skills de outros autores vêm na última versão publicada por eles.** Quem não publica versões vem no estado atual. Se a nova falhar, entra a conferida. Para só usar as conferidas: `partners = "checked"`.
+- **Travamentos na Unreal**, em `code-quality-cpp`: onde fica o relatório, como ler a pilha, corrupção de memória e defeito só no Shipping.
+- **Defeito que só aparece no jogo gerado da Unity**, em `code-quality-csharp`: código removido pelo IL2CPP, `link.xml`, plugin nativo e símbolos.
+- **Nova skill `graphics-raytracing`**, para Unity e Unreal: qual efeito ligar, custo, ruído, limites por plataforma e o que oferecer a quem não tem a placa. Traz uma referência por fabricante (NVIDIA, AMD, Intel, Apple, Qualcomm e Arm), usada também pelas outras skills de gráficos.
+- **Parceiras oficiais da NVIDIA**, na Unreal: medir o custo de GPU (`ue-profile-gpu`, `ue-run`) e pôr DLSS e Reflex no código da engine.
+- **Outras novas parceiras:** duas skills da Microsoft para ler travamentos com o WinDbg e uma da JetBrains para depurar a Unreal pelo Rider.
+- Para experimentar mudanças do clone: `SKILLS_JOGO_VERSAO=local`.
+
 ## 1.2.0 (2026-12-29)
 
 - **Desenvolvimento sempre com subagentes.** Quatro papéis, com o modelo certo para cada um: `game-researcher` (Haiku), `game-planner` (Opus), `game-programmer` e `game-reviewer` (Sonnet, esforço alto).

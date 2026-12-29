@@ -55,4 +55,4 @@ Switching midway through production redoes the lighting of every level.
 
 ## Code skills to combine
 
-`using-unity` (urp-postprocessing, craft-game-floors, migrate-birp-to-urp, analyze-profiler-captures), `game-visuals`, `performance-optimization`.
+`graphics-raytracing`, `using-unity` (urp-postprocessing, craft-game-floors, migrate-birp-to-urp, analyze-profiler-captures), `game-visuals`, `performance-optimization`.

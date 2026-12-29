@@ -11,7 +11,8 @@
   "para": "guia oficial da Unity: índice com 38 assuntos de código, física, build e editor",
   "skills": [
    "using-unity"
-  ]
+  ],
+  "tag": "v0.1.10-beta"
  },
  "epic-oficial": {
   "url": "https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin.git",
@@ -134,7 +135,8 @@
   "fora": [
    "router",
    "game-loop"
-  ]
+  ],
+  "tag": "v3.1.0"
  },
  "dotnet-oficial": {
   "url": "https://github.com/dotnet/skills.git",
@@ -205,7 +207,8 @@
     "`../..`",
     "`.`"
    ]
-  ]
+  ],
+  "tag": "release-2026-12-29-4"
  },
  "unity-profundo": {
   "url": "https://github.com/nice-wolf-studio/unity-claude-skills.git",
@@ -261,7 +264,8 @@
    "game-perf-profiling",
    "unity-test-framework",
    "unreal-automation-system"
-  ]
+  ],
+  "tag": "v4.0.0"
  },
  "docs-csharp": {
   "url": "https://github.com/github/awesome-copilot.git",
@@ -295,7 +299,8 @@
   "para": "documentação e registro de decisões",
   "skills": [
    "documentation-and-adrs"
-  ]
+  ],
+  "tag": "0.6.21"
  },
  "cpp-revisao": {
   "url": "https://github.com/n-n-code/n-n-code-skills.git",
@@ -335,7 +340,8 @@
   "para": "testes em C++",
   "skills": [
    "cpp-testing"
-  ]
+  ],
+  "tag": "v2.2.3"
  },
  "cpp-analise": {
   "url": "https://github.com/mohitmishra786/low-level-dev-skills.git",
@@ -426,7 +432,8 @@
    "hz-unity-meta-quest-ui",
    "hz-unity-passthrough-camera-access",
    "hz-xr-simulator-install-and-configure"
-  ]
+  ],
+  "tag": "v1.12.1"
  },
  "pixel-pixelorama": {
   "url": "https://github.com/dollarplanet/pixelorama-mcp-skills.git",
@@ -548,7 +555,8 @@
    "unity-2d-animation",
    "unity-2d-cameras",
    "unity-2d-lighting"
-  ]
+  ],
+  "tag": "v1.19.0"
  },
  "ponytail": {
   "url": "https://github.com/DietrichGebert/ponytail.git",
@@ -576,6 +584,133 @@
    "ponytail-audit",
    "ponytail-debt",
    "ponytail-review"
+  ],
+  "tag": "v5.4.0"
+ },
+ "microsoft-windbg": {
+  "url": "https://github.com/microsoft/win-dev-skills.git",
+  "commit": "36b01adac2bb2b552d84261730c1420a04ec2a78",
+  "grupos": [
+   "comum"
+  ],
+  "licenca": "MIT",
+  "pastas": [
+   "plugins/windbg/skills/windbg-diagnostic-method",
+   "plugins/windbg/skills/windbg-user-exception-triage"
+  ],
+  "so_com": [
+   "windbg",
+   "dump",
+   "dmp",
+   "minidump",
+   "crash",
+   "travamento",
+   "trava",
+   "travou",
+   "access",
+   "violation"
+  ],
+  "avisos": {
+   "windbg-diagnostic-method": "only for Windows, with WinDbg installed. Do not turn off WinDbg protections to connect it. Never open a public issue or send a dump without the user saying yes: it may hold personal data.",
+   "windbg-user-exception-triage": "only for Windows, with WinDbg installed. Other windbg-* skills it mentions are not installed. For Unreal, read crashes.md of code-quality-cpp first; for Unity, il2cpp.md of code-quality-csharp. Never send a dump without the user saying yes."
+  },
+  "autor": "Microsoft",
+  "oficial": true,
+  "para": "ler o arquivo de travamento do Windows (.dmp) com o WinDbg",
+  "skills": [
+   "windbg-diagnostic-method",
+   "windbg-user-exception-triage"
   ]
+ },
+ "jetbrains-rider": {
+  "url": "https://github.com/JetBrains/rider-skills.git",
+  "commit": "ce970d40a329112fe1a1e7063f6066c07d4ff609",
+  "grupos": [
+   "unreal"
+  ],
+  "licenca": "Apache-2.0",
+  "pastas": [
+   "skills/ue-live-debugging"
+  ],
+  "so_com": [
+   "rider",
+   "breakpoint",
+   "depurar",
+   "debug",
+   "debugging",
+   "crash",
+   "travamento",
+   "trava",
+   "travou"
+  ],
+  "avisos": {
+   "ue-live-debugging": "worth it only with Rider open and its MCP server connected. Its examples store raw pointers in UPROPERTY: use TObjectPtr. It can run Python in the editor: commit first."
+  },
+  "autor": "JetBrains",
+  "oficial": true,
+  "para": "depurar C++ da Unreal pelo Rider, com o jogo rodando",
+  "skills": [
+   "ue-live-debugging"
+  ]
+ },
+ "nvidia-unreal": {
+  "url": "https://github.com/NVIDIA/skills.git",
+  "commit": "6082b69f5fc93f713e7a5a59f6a54708e34bb82d",
+  "grupos": [
+   "unreal"
+  ],
+  "licenca": "CC-BY-4.0 e Apache-2.0",
+  "pastas": [
+   "skills/ue-profile-gpu",
+   "skills/ue-run"
+  ],
+  "avisos": {
+   "ue-profile-gpu": "live capture only on Windows, with the game opened by ue-run. Reading a saved log works anywhere. Changes some console settings: check that they were restored.",
+   "ue-run": "only on Windows. It opens and closes Unreal and turns on Remote Control for that session, on this computer only. Save the work in the editor before using it."
+  },
+  "autor": "NVIDIA",
+  "oficial": true,
+  "para": "medir o custo de GPU na Unreal e abrir o jogo para testar",
+  "skills": [
+   "ue-profile-gpu",
+   "ue-run"
+  ]
+ },
+ "nvidia-dlss": {
+  "url": "https://github.com/nvidia-rtx/streamline.git",
+  "commit": "625db07d4bca5abc67d781c42af7e7fb0761f1b6",
+  "grupos": [
+   "unreal"
+  ],
+  "licenca": "MIT",
+  "pastas": [
+   "plugins/streamline-agent-skills/skills/integrate-dlss-sr",
+   "plugins/streamline-agent-skills/skills/integrate-dlss-fg",
+   "plugins/streamline-agent-skills/skills/integrate-dlss-rr",
+   "plugins/streamline-agent-skills/skills/integrate-reflex-pcl"
+  ],
+  "so_com": [
+   "dlss",
+   "streamline",
+   "reflex",
+   "reconstruction",
+   "rtx"
+  ],
+  "avisos": {
+   "integrate-dlss-sr": "for changing the source code of the engine or a renderer of your own. With the ready-made NVIDIA plugin, use graphics-upscaling instead.",
+   "integrate-dlss-fg": "for changing the source code of the engine or a renderer of your own. With the ready-made NVIDIA plugin, use graphics-upscaling instead.",
+   "integrate-dlss-rr": "for changing the source code of the engine or a renderer of your own. With the ready-made NVIDIA plugin, use graphics-upscaling instead.",
+   "integrate-reflex-pcl": "for changing the source code of the engine or a renderer of your own. With the ready-made NVIDIA plugin, use graphics-upscaling instead."
+  },
+  "autor": "NVIDIA",
+  "oficial": true,
+  "para": "pôr DLSS e Reflex no código da engine",
+  "skills": [
+   "integrate-dlss-fg",
+   "integrate-dlss-rr",
+   "integrate-dlss-sr",
+   "integrate-reflex-pcl"
+  ],
+  "tag": "v2.14.16"
  }
 }

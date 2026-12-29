@@ -28,7 +28,7 @@ uv run scripts/route.py search "save progress" --engine unity
 uv run scripts/route.py partners unity         # which ones, by whom and what for
 ```
 
-The set's installer installs, updates and removes (`game-tools`). Skills from other authors come at a fixed, verified commit, listed in `repositories.json`.
+The set's installer installs, updates and removes (`game-tools`). Skills from other authors come in the latest version each one published, or in the verified commit listed in `repositories.json` if the new one breaks.
 
 ## The protocol
 

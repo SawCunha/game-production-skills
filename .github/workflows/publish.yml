@@ -44,5 +44,6 @@ jobs:
           MARCA: ${{ steps.versao.outputs.marca }}
         run: |
           gh release create "$MARCA" --target "$GITHUB_SHA" --title "$MARCA" --notes-file dist/NOTES.md \
-            dist/skills-jogo.zip dist/skills-jogo.tar.gz dist/game-maestro.skill dist/separate-skills.zip dist/SHA256SUMS
+            dist/skills-jogo.zip dist/skills-jogo.tar.gz dist/game-maestro.skill dist/separate-skills.zip dist/SHA256SUMS \
+            install.sh install.ps1
           echo "Publicada: $MARCA" >> "$GITHUB_STEP_SUMMARY"

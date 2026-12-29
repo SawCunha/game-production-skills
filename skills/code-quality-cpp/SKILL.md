@@ -1,6 +1,6 @@
 ---
 name: code-quality-cpp
-description: Keeps the C++ code of an Unreal game healthy, with Epic's standard, review, memory and garbage collection, static analysis through UBT, sanitizers and includes. Use when the user mentions reviewing C++, Epic's coding standard, clang-tidy, static analysis, ASan, a random crash, pointers, UPROPERTY, a collected UObject or refactoring C++. Not for writing tests (code-tests-unreal), slowness (code-performance) or C# (code-quality-csharp).
+description: Keeps the C++ code of an Unreal game healthy, with Epic's standard, review, memory and garbage collection, static analysis through UBT, sanitizers and includes. Use when the user mentions reviewing C++, Epic's coding standard, clang-tidy, static analysis, ASan, a crash or dump, a defect only in Shipping, pointers, UPROPERTY, a collected UObject or refactoring C++. Not for writing tests (code-tests-unreal), slowness (code-performance) or C# (code-quality-csharp).
 ---
 
 # C++ code quality in Unreal
@@ -49,10 +49,14 @@ description: Keeps the C++ code of an Unreal game healthy, with Epic's standard,
 ## Automatic checks
 
 1. **Static analysis** at compile time through UBT: `-StaticAnalyzer=Default` (also `VisualCpp`, `PVSStudio` or `Clang`). With Clang, add `-DisableUnity`.
-2. **Sanitizers** for crashes nobody reproduces, on Linux and Android: `-EnableASan` (memory), `-EnableTSan` (thread races, not on Android), `-EnableUBSan` (undefined behavior). The game runs 2 to 15 times slower: use the smallest scene that repeats the defect, one sanitizer at a time.
+2. **Sanitizers** for crashes nobody reproduces, on Linux and Android: `-EnableASan` (memory; on Android, deprecated since version 14, so `-EnableHWASan`), `-EnableTSan` (thread races, not on Android), `-EnableUBSan` (undefined behavior). The game runs 2 to 15 times slower: use the smallest scene that repeats the defect, one sanitizer at a time.
 3. **Without unity build** now and then (`-DisableUnity`): it finds missing includes.
 4. **clang-tidy** only in a library separate from the engine. It is not part of Epic's documented flow.
 5. **`.clang-format`**: if the project has none, do not format whole files. It hides the change.
+
+## Crashes
+
+Read `references/crashes.md` when there is a crash, a `.dmp`, a stack that changes every time or a defect that only appears in the packaged game. In short: use the symbols of that very build, find the first function of the project, and for corruption run with `-stompmalloc`.
 
 ## Review
 
@@ -73,6 +77,6 @@ Each finding has **severity, place, consequence and fix**.
 
 ## Skills to combine
 
-`ue-cpp-foundations`, `ue-testing-debugging`, `coding-guidance-cpp`, `static-analysis` and `sanitizers` (the last two for C++ outside the engine).
+`ue-cpp-foundations`, `ue-testing-debugging`, `coding-guidance-cpp`, `static-analysis` and `sanitizers` (these two for C++ outside the engine). For crashes: `windbg-user-exception-triage` (Windows with WinDbg) and `ue-live-debugging` (Rider).
 
 Sources in `references/research.md`.

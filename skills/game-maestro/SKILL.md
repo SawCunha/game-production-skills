@@ -56,7 +56,7 @@ If the folder holds a game but no `docs/STATUS.md`, use `game-adopt`, which conv
 Skills by subject:
 
 - **Machine and editor connection:** `game-tools`
-- **Graphics:** `graphics-upscaling` (DLSS, FSR and others), `graphics-directx12`, `graphics-vulkan`
+- **Graphics:** `graphics-upscaling` (DLSS, FSR and others), `graphics-raytracing`, `graphics-directx12`, `graphics-vulkan`
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
 - **2D art:** eight `art-` skills, from `art-direction-2d` to `art-import-2d`, using free programs
 - **Story and 2D levels:** `gd-story`, `gd-levels-2d`

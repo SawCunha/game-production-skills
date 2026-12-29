@@ -53,4 +53,4 @@ description: Lights levels in Unreal Editor 5 with Environment Light Mixer, Lume
 
 ## Code skills to combine
 
-`ue-materials-rendering`, `game-visuals`, `ue-testing-debugging`, `performance-optimization`.
+`graphics-raytracing`, `ue-materials-rendering`, `game-visuals`, `ue-testing-debugging`, `performance-optimization`.

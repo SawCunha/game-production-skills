@@ -35,6 +35,7 @@ CHAVES = {
     "team.review_rounds": (3, (1, 5)),
     "team.lean_code": (True, bool),
     "skills.list": ("short", ["short", "full"]),
+    "skills.partners": ("latest", ["latest", "checked"]),
     "core.user_name": ("", None),
     "core.communication_language": (IDIOMA, None),
     "core.user_skill_level": ("intermediate", ["beginner", "intermediate", "expert"]),
@@ -67,6 +68,7 @@ lean_code = {team.lean_code}  # usa a parceira ponytail, se instalada
 
 [skills]
 list = {skills.list}  # short gasta menos tokens; full mostra a descrição inteira. Depois de mudar, rode o instalador
+partners = {skills.partners}  # skills de outros autores: latest pega a última publicada; checked, a que foi conferida
 """
 TEXTO_PESSOA = """# As suas preferências. Este arquivo não vai para o git.
 # Dá para repetir aqui qualquer chave de config.toml: a sua vence.

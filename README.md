@@ -1,10 +1,10 @@
 # Skills para criar jogos na Unity e na Unreal
 
-São 60 skills que acompanham um jogo do começo ao fim, e depois dele: ideia, plano, construção, publicação, correções e melhorias. Cada uma cuida de um objetivo só. A `game-maestro` descobre em que ponto o projeto está e indica a próxima.
+São 61 skills que acompanham um jogo do começo ao fim, e depois dele: ideia, plano, construção, publicação, correções e melhorias. Cada uma cuida de um objetivo só. A `game-maestro` descobre em que ponto o projeto está e indica a próxima.
 
 Você pede em português comum. As instruções e os nomes das skills estão em inglês, no padrão da Anthropic, mas elas respondem e escrevem os documentos no seu idioma.
 
-**Ir direto para:** [instalar](#1-instalar) · [como funciona](#2-como-funciona) · [projeto do zero](#projeto-do-zero) · [projeto que já existe](#projeto-que-já-existe) · [melhoria](#melhoria) · [correção de bug](#correção-de-bug) · [configuração](#configuração-do-projeto) · [as 60 skills](#7-as-60-skills)
+**Ir direto para:** [instalar](#1-instalar) · [como funciona](#2-como-funciona) · [projeto do zero](#projeto-do-zero) · [projeto que já existe](#projeto-que-já-existe) · [melhoria](#melhoria) · [correção de bug](#correção-de-bug) · [configuração](#configuração-do-projeto) · [as 61 skills](#7-as-61-skills)
 
 ## 1. Instalar
 
@@ -13,16 +13,26 @@ Funciona com **Claude Code**, **OpenCode** e **Antigravity** (`agy`). Precisa s�
 **Linux e macOS**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.sh | sh
+curl -fsSL https://github.com/SawCunha/skills-jogo/releases/latest/download/install.sh | sh
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
-irm https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.ps1 | iex
+irm https://github.com/SawCunha/skills-jogo/releases/latest/download/install.ps1 | iex
 ```
 
-Ele acha o projeto, pergunta para quais agentes instalar, mostra as skills de outros autores e só então começa. Depois, abra o agente na pasta do jogo e diga o que quer.
+**Com o repositório privado**, os dois comandos acima dão "404". Instale o [GitHub CLI](https://cli.github.com), rode `gh auth login` uma vez e use:
+
+```bash
+gh release download --repo SawCunha/skills-jogo --pattern install.sh --output - | sh
+```
+
+```powershell
+gh release download --repo SawCunha/skills-jogo --pattern install.ps1 --output - | Out-String | iex
+```
+
+O instalador sempre baixa a **última versão publicada**, nunca o que está no repositório. Ele acha o projeto, pergunta para quais agentes instalar, mostra as skills de outros autores e só então começa. Depois, abra o agente na pasta do jogo e diga o que quer.
 
 Todas ficam na pasta padrão de skills. Você chama qualquer uma pelo nome, como `/gd-idea` ou `/tower-defense`, com ou sem a maestro. Opções, plugin, app do Claude e skills parceiras estão em [Detalhes da instalação](#5-detalhes-da-instalação).
 
@@ -177,6 +187,7 @@ O padrão é **pensar em inglês, responder em português e escrever todo o cód
 | `user_skill_level` | `intermediate` | `beginner`, `intermediate`, `expert` |
 | `max_programmers`, `review_rounds` | 4 e 3 | Programadores ao mesmo tempo e idas e voltas com o revisor |
 | `lean_code` | `true` | Usar o `ponytail` |
+| `partners` | `latest` | Skills de outros autores: `latest`, a última publicada, ou `checked`, a conferida |
 | `list` | `short` | Lista de skills curta, para gastar menos tokens, ou `full` |
 
 Edite o arquivo ou peça na conversa: "quero respostas mais longas", "comentários em português". O que você pede na hora sempre vence. O idioma do raciocínio é uma instrução: o modelo costuma seguir, mas não há como obrigar.
@@ -192,6 +203,7 @@ Edite o arquivo ou peça na conversa: "quero respostas mais longas", "comentári
 | Fazer a arte | "Faz uma moeda girando no AniCraft e a folha de sprites." |
 | Revisar código | "Revisa o código da torre e escreve os testes." |
 | Enxugar código | "O que dá para tirar desse código?" |
+| Ligar raytracing | "Vale a pena raytracing neste jogo? Liga nos reflexos." |
 | Ganhar desempenho com IA | "Coloca DLSS e FSR com menu de opções." |
 | Fazer em VR ou RA | "Quero levar esse jogo para o Quest." |
 | Publicar | "Quero lançar na Steam em março. Dá tempo?" |
@@ -274,11 +286,11 @@ OpenCode e Antigravity dividem a mesma pasta de skills. Se o seu projeto já tem
 Sem opções, ele pergunta. Para já dizer tudo, ponha as opções no fim:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.sh | sh -s -- --para claude,agy
+curl -fsSL https://github.com/SawCunha/skills-jogo/releases/latest/download/install.sh | sh -s -- --para claude,agy
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.ps1))) --para claude,agy
+& ([scriptblock]::Create((irm https://github.com/SawCunha/skills-jogo/releases/latest/download/install.ps1))) --para claude,agy
 ```
 
 | Opção | Faz |
@@ -294,20 +306,15 @@ curl -fsSL https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.s
 | `--remover` | Desfaz a instalação. `docs/` e o jogo ficam |
 | `--sim` | Não pergunta nada |
 
-Ele baixa a última [versão publicada](https://github.com/SawCunha/skills-jogo/releases). Para outra, defina `SKILLS_JOGO_VERSAO=v1.2.0`, ou `main` para o que ainda não foi publicado.
+Ele baixa sempre a última [versão publicada](https://github.com/SawCunha/skills-jogo/releases), mesmo rodando de um clone. Para outra versão publicada, defina `SKILLS_JOGO_VERSAO=v1.2.0`.
 
 **Atualizar** é rodar o mesmo comando de novo. Ele lembra as escolhas. Skill que você editou vai para `.skills-jogo/previous/`, nunca é apagada.
 
-Prefere ler o código antes? Clone e rode do clone:
-
-```bash
-git clone https://github.com/SawCunha/skills-jogo.git
-sh skills-jogo/install.sh ~/projetos/meu-jogo
-```
+Prefere ler o código antes? Baixe o `skills-jogo.zip` na [página da versão](https://github.com/SawCunha/skills-jogo/releases/latest).
 
 ### Só as deste conjunto, com o `npx skills`
 
-Se você já usa o instalador comum de skills, este repositório funciona com ele. As de outros autores não vêm junto:
+Se você já usa o instalador comum de skills, este repositório funciona com ele. Ele lê o repositório, não a versão publicada, e as de outros autores não vêm junto:
 
 ```bash
 npx skills add SawCunha/skills-jogo -a claude-code -a opencode -a antigravity
@@ -315,13 +322,13 @@ npx skills add SawCunha/skills-jogo -a claude-code -a opencode -a antigravity
 
 ### Só no Claude Code: como plugin
 
-Dentro do Claude Code, um comando instala para todos os seus projetos:
+Dentro do Claude Code, um comando instala para todos os seus projetos. O plugin também lê o repositório, não a versão publicada:
 
 ```
 /plugin install game --marketplace SawCunha/skills-jogo
 ```
 
-As 60 skills entram com o prefixo do plugin, como `/game:gd-idea`. O Claude Code corta descrições quando a lista é longa: se ele não achar uma skill sozinho, chame pelo nome ou ponha `"skillListingBudgetFraction": 0.05` no `settings.json`. As skills de outros autores não vêm no plugin, só no instalador. Escolha um dos dois, para não ter duas maestros.
+As 61 skills entram com o prefixo do plugin, como `/game:gd-idea`. O Claude Code corta descrições quando a lista é longa: se ele não achar uma skill sozinho, chame pelo nome ou ponha `"skillListingBudgetFraction": 0.05` no `settings.json`. As skills de outros autores não vêm no plugin, só no instalador. Escolha um dos dois, para não ter duas maestros.
 
 ### O que ele põe no projeto
 
@@ -341,7 +348,7 @@ Ele não toca em `Assets/`, `Content/`, `Source/` nem `ProjectSettings/`. O uv e
 
 ### Skills de outros autores
 
-Na Unity são 12 pacotes com 86 skills; na Unreal, 11 com 97. Das 60 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
+Na Unity são 13 pacotes com 88 skills; na Unreal, 15 com 106. Das 61 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
 
 | Pacote | De quem | Engine | Para |
 |---|---|---|---|
@@ -359,6 +366,10 @@ Na Unity são 12 pacotes com 86 skills; na Unreal, 11 com 97. Das 60 deste conju
 | `cpp-revisao` | n-n-code | Unreal | revisão de C++ |
 | `cpp-testes` | affaan-m | Unreal | testes em C++ |
 | `cpp-analise` | mohitmishra786 | Unreal | análise estática e sanitizers em C++ |
+| `nvidia-unreal` | **NVIDIA, oficial** | Unreal | medir o custo de GPU e abrir o jogo para testar, no Windows |
+| `nvidia-dlss` | **NVIDIA, oficial** | Unreal | pôr DLSS e Reflex no código da engine |
+| `microsoft-windbg` | **Microsoft, oficial** | as duas | ler o arquivo de travamento do Windows com o WinDbg |
+| `jetbrains-rider` | **JetBrains, oficial** | Unreal | depurar pelo Rider, com o jogo rodando |
 | `meta-xr-oficial` | **Meta, oficial** | as duas | VR e realidade mista no Quest |
 | `pixel-pixelorama` | dollarplanet | as duas | pixel art no Pixelorama |
 | `unity-2d` | claude-dev-suite | Unity | animação, luz e câmera 2D na Unity |
@@ -366,7 +377,9 @@ Na Unity são 12 pacotes com 86 skills; na Unreal, 11 com 97. Das 60 deste conju
 **Como entram:**
 
 - Na pasta de skills do agente, junto das outras. Você chama qualquer uma pelo nome.
-- São baixadas com git, do repositório do autor, na versão que foi conferida, não na mais nova. Quando este conjunto confere uma versão nova, rodar o instalador troca.
+- São baixadas com git, na **última versão que o autor publicou**. Rodar o instalador de novo atualiza. Onze dos 21 pacotes não publicam versões que sirvam: destes, vem o estado atual do repositório.
+- Se a versão nova não baixar ou perder alguma skill, entra a que este conjunto conferiu, e o instalador avisa.
+- Texto novo de outro autor entra sem ter sido lido antes, e a IA o segue como instrução. Para usar só as versões conferidas, ponha `partners = "checked"` em `.skills-jogo/config.toml` e rode o instalador.
 - Só as pastas das skills são copiadas: nenhum plugin ou gancho é ativado.
 - Quando uma tem erro conhecido, entra uma nota no começo do `SKILL.md` dela.
 - As do Pixelorama ganham o prefixo `pixelorama-`, porque os nomes originais (`fix`, `review`, `export`) se confundem com outros comandos.
@@ -386,7 +399,7 @@ Isto o instalador **não** faz, porque muda programas e o projeto. Peça: *"Conf
 
 ### No app do Claude
 
-No Claude pela web, no celular ou no computador, use **um** arquivo: [`game-maestro.skill`](https://github.com/SawCunha/skills-jogo/releases/latest/download/game-maestro.skill). Ele traz as 60 skills dentro de uma só, como guias, e ocupa uma linha na lista. Se você já tem a `jogo-maestro` antiga ali, apague-a: o nome mudou e as duas ficariam juntas.
+No Claude pela web, no celular ou no computador, use **um** arquivo: [`game-maestro.skill`](https://github.com/SawCunha/skills-jogo/releases/latest/download/game-maestro.skill). Ele traz as 61 skills dentro de uma só, como guias, e ocupa uma linha na lista. Se você já tem a `jogo-maestro` antiga ali, apague-a: o nome mudou e as duas ficariam juntas.
 
 Peça do mesmo jeito: "tive uma ideia de jogo, já existe?", "revisa esse código C#". O Claude abre só o guia daquele assunto.
 
@@ -406,7 +419,7 @@ uv run .claude/skills/game-maestro/scripts/route.py search "salvar progresso" --
 
 Ele devolve até 3 opções. A escolhida vai para `skills:` na ficha da tarefa, e a próxima conversa não procura de novo. A economia que mais pesa é sua: **uma tarefa por conversa**, porque o que foi lido fica no contexto até o fim.
 
-## 7. As 60 skills
+## 7. As 61 skills
 
 **Condução e processo**
 - `game-maestro`: situação, próximo passo e skill certa
@@ -421,7 +434,7 @@ Ele devolve até 3 opções. A escolhida vai para `skills:` na ficha da tarefa, 
 - `game-improve`: escolhe o que melhorar
 
 **Código**
-- `code-quality-csharp`, `code-quality-cpp`: convenção, revisão e análise automática
+- `code-quality-csharp`, `code-quality-cpp`: convenção, revisão, análise automática, travamentos e defeito que só aparece no jogo empacotado
 - `code-tests-unity`, `code-tests-unreal`: o que testar, qual tipo de teste e como rodar
 - `code-performance`: meta em milissegundos, gargalo e comparação antes e depois
 - `code-documentation`: comentário, README e registro de decisão
@@ -447,6 +460,7 @@ Ele devolve até 3 opções. A escolhida vai para `skills:` na ficha da tarefa, 
 
 **Gráficos**
 - `graphics-upscaling`: DLSS, FSR, XeSS, TSR, STP, MetalFX e geração de quadros
+- `graphics-raytracing`: o que vale ligar, custo, ruído, diferenças entre NVIDIA, AMD, Intel e outras placas, e alternativa para quem não tem
 - `graphics-directx12`: Agility SDK, Shader Model 6.10, DXR 1.2, fim do engasgo de shader
 - `graphics-vulkan`: Linux, Steam Deck, Android e recursos do Vulkan 1.4
 
@@ -551,7 +565,13 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 
 ## 12. Mudar uma skill
 
-Edite em `skills/NOME/` ou `agents/` e rode o instalador a partir do clone, no projeto do jogo, para experimentar. Escreva em inglês e rode `uv run test_skills.py`, que confere o padrão da Anthropic. Mexeu no instalador ou no `plan.py`? Rode também `uv run test_installer.py`.
+Edite em `skills/NOME/` ou `agents/`. Para experimentar antes de publicar, rode do clone com `SKILLS_JOGO_VERSAO=local`:
+
+```bash
+SKILLS_JOGO_VERSAO=local sh install.sh ~/projetos/meu-jogo
+```
+
+Sem isso, até do clone ele instala a última versão publicada. Escreva em inglês e rode `uv run test_skills.py`, que confere o padrão da Anthropic. Mexeu no instalador ou no `plan.py`? Rode também `uv run test_installer.py`.
 
 ### Publicar uma versão
 
