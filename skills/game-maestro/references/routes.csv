@@ -1,0 +1,130 @@
+termos,engine,skill
+ideia original existe parecido concorrente pesquisar mercado validar github idea exists similar competitor market research,todas,gd-idea
+conceito pilares gancho publico pitch concept pillars hook audience,todas,gd-concept
+direcao arte estilo paleta guia visual assets art direction style palette,todas,art-direction-2d
+artcraft craft anicraft photocraft vectorcraft krita pixelorama inkscape programa ferramenta desenho art program tool,todas,art-tools-2d
+pixel art sprite retro 16x16 32x32,todas,art-pixel
+pintar ilustracao vetor cartoon camadas psd personagem desenhar paint illustration vector character layers draw,todas,art-painting-2d
+animar animacao sprite spritesheet andar ataque quadros 2d animate animation walk attack frames,todas,art-animation-2d
+tile tileset autotile parallax fundo cenario 2d emenda background scenery seam,todas,art-background-2d
+icone botao painel moldura nine slice cursor fonte arte interface icon button panel frame font,todas,art-ui-2d
+importar sprite borrado atlas ppu paper2d aseprite folha import blurry sheet,todas,art-import-2d
+historia enredo trama personagem vilao roteiro final conto story plot character villain script ending,todas,gd-story
+fase 2d plataforma metroidvania pulo mapa checkpoint ldtk tiled level platformer jump map,todas,gd-levels-2d
+narrativa escolha lore ambiental narrative choice,todas,gd-narrative
+desenhar sprite pixel silhueta draw silhouette,todas,pixelorama-draw
+animar sprite pixel ciclo animate cycle,todas,pixelorama-animate
+sombra sprite pixel shade shadow,todas,pixelorama-shade
+paleta sprite pixel cores palette colors,todas,pixelorama-palette
+tileset pixel tile,todas,pixelorama-tileset
+ossos 2d esqueleto psd importer sprite bones skeleton,unity,unity-2d-animation
+luz 2d light,unity,unity-2d-lighting
+camera 2d,unity,unity-2d-cameras
+vr realidade virtual headset quest openxr enjoo teleporte reality sickness teleport,todas,xr-vr
+ra ar mr realidade aumentada mista passthrough arcore arkit ancora arfoundation augmented mixed reality anchor,todas,xr-ar
+vr xr projeto criar openxr headset project create,unity,create-xr
+vr conforto enjoo interface texto comfort,todas,hz-immersive-designer
+vr quest desempenho revisar performance review,unity,hz-unity-code-review
+vr simulador testar sem headset quest simulator test without,todas,hz-xr-simulator-install-and-configure
+vr meta horizon loja publicar quest store publish,todas,hz-store-submit
+vr quest projeto novo criar new project,unreal,hz-new-project-creation
+mr sala moveis mruk cena quest mista room furniture scene mixed,unity,hz-unity-meta-mixed-reality-utility-kit
+quest camera imagem visao passthrough image vision,unity,hz-unity-passthrough-camera-access
+revisar qualidade codigo convencao analisador roslyn editorconfig asmdef review quality code convention analyzer,unity,code-quality-csharp
+revisar qualidade codigo padrao epic estatica asan memoria ponteiro review quality code standard static memory pointer,unreal,code-quality-cpp
+teste automatizado unitario nunit cobertura tdd automated unit test coverage,unity,code-tests-unity
+teste automatizado automation cqtest gauntlet functional catch2 automated unit test,unreal,code-tests-unreal
+lento fps desempenho otimizar travada memoria benchmark alocacao slow performance optimize stutter memory,todas,code-performance
+documentar documentacao comentario xml readme adr doxygen docfx document documentation comment,todas,code-documentation
+escrever teste nunit playmode editmode write test,unity,unity-tests-write
+cobertura playmode editmode framework coverage,unity,unity-testing
+teste ruim fraco revisar testes bad weak review tests,unity,test-review
+refatorar renomear extrair refactor rename extract,unity,csharp-refactoring
+refatorar revisar cpp refactor review,unreal,coding-guidance-cpp
+convencao csharp classe script convention class,unity,unity-coder
+arquitetura asmdef projeto csharp architecture project,unity,unity-architect
+async awaitable await cancelar cancel,unity,unity-async-patterns
+ecs dots burst jobs entidade multidao entity crowd,unity,unity-ecs-dots
+mass multidao entidade crowd entity,unreal,ue-mass-entity
+alocacao garbage coletor pool allocation collector,unity,unity-performance
+regressao p99 desempenho ci barreira regression performance,todas,game-perf-profiling
+ciclo awake destroy onenable ordem cycle order,unity,unity-lifecycle
+comentario xml summary documentar comment document,unity,csharp-docs
+adr decisao readme documentacao decision documentation,todas,documentation-and-adrs
+googletest gmock biblioteca cpp library,unreal,cpp-testing
+clang tidy cppcheck,unreal,static-analysis
+sanitizer asan ubsan tsan relatorio report,unreal,sanitizers
+salvar salvamento progresso save slot autosave saving load progress,todas,save-systems
+salvar salvamento progresso save savegame saving load progress,unreal,ue-serialization-savegames
+interface hud menu tela botao ui screen button,unity,create-ui
+interface hud menu tela botao ui umg slate widget screen button,unreal,ue-ui-umg-slate
+interface hud menu tela ux acessibilidade screen accessibility,todas,game-ui-ux
+script csharp monobehaviour codigo componente code component,unity,unity-csharp-scripting
+codigo cpp uclass uproperty classe code class,unreal,ue-cpp-foundations
+blueprint bp no evento dispatcher node,unreal,unreal-blueprints
+dados scriptableobject asset configuracao data configuration,unity,unity-scriptableobjects
+dados tabela datatable dataasset data table,unreal,ue-data-assets-tables
+entrada controle teclado gamepad input tecla control controller keyboard key,unity,unity-input-system
+entrada controle teclado gamepad input tecla control controller keyboard key,unreal,ue-input-system
+fisica colisao trigger rigidbody atravessa physics collision,unity,fix-3d-physics-collisions
+fisica 2d colisao physics collision,unity,create-2d-physics
+fisica colisao trace overlap atravessa physics collision,unreal,ue-physics-collision
+navegacao navmesh caminho pathfinding rota agente navigation path agent,unity,initialize-ai-navigation
+navegacao navmesh caminho pathfinding ia navigation path,unreal,ue-ai-navigation
+ia inimigo comportamento statetree estado enemy behavior state,unreal,ue-state-trees
+ia inimigo comportamento decisao enemy behavior decision,todas,game-ai
+animacao animator personagem blend animation character,unity,unity-animation
+animacao montage animinstance personagem animation character,unreal,ue-animation-system
+particula efeito vfx niagara explosao particle effect explosion,unreal,ue-niagara-effects
+particula efeito visual brilho clima particle effect glow mood,todas,game-visuals
+som audio musica mixer volume sound music,todas,audio-design
+som audio musica metasound sound music,unreal,ue-audio-system
+som audio memoria import sound memory,unity,optimize-audio
+impacto tremor juice sensacao hitstop impact shake feel,todas,game-feel
+dialogo conversa escolha ramificado ink yarn dialogue conversation choice branching,todas,dialogue-systems
+lento fps desempenho travada engasgo profiler slow performance stutter,unity,analyze-profiler-captures
+lento fps desempenho travada engasgo insights slow performance stutter automated test,unreal,ue-testing-debugging
+lento fps desempenho otimizar slow performance optimize,todas,performance-optimization
+teste automatizado unitario automated test,unity,unity-pipeline
+teste automatizado automation slow performance stutter automated test,unreal,ue-testing-debugging
+build gerar player compilar ci compile,unity,unity-build-pipeline
+build empacotar cook shipping package,unreal,unreal-packaging
+tamanho build apk grande size large,unity,unity-build-size
+steam depot steamcmd vdf enviar upload,todas,steam-publish
+steam loja publicar pagina prazo wishlist store publish page deadline,todas,store-steam
+epic loja publicar egs buildpatchtool store publish,todas,store-epic
+xbox loja publicar certificacao gdk microsoft store publish certification,todas,store-xbox
+dlss fsr xess upscaling,todas,graphics-upscaling
+directx dx12 pso raytracing,todas,graphics-directx12
+vulkan linux proton deck,todas,graphics-vulkan
+itch loja publicar butler store publish,todas,itch-publish
+online multiplayer rede replicar servidor network replicate server,unity,build-multiplayer-game
+online multiplayer rede replicacao rpc network replication,unreal,ue-networking-replication
+traducao idioma localizar translation language localize,unity,localize-unity-project
+tile tilemap 2d mapa map,unity,create-tile-palette-or-rule-tiles
+pixel art pixelado borrado pixelated blurry,unity,configure-2d-pixel-perfect
+sprite arte estilo textura icone gerar art style texture icon generate,todas,create-game-assets
+shader material outline dissolver dissolve,todas,shader-programming
+posprocesso bloom volume cor postprocessing color,unity,urp-postprocessing
+terreno editar script terrain edit,unity,edit-terrain
+camera codigo seguir tremor follow shake,todas,camera-systems
+camera springarm terceira pessoa third person,unreal,ue-gameplay-cameras
+habilidade gas ability atributo attribute,unreal,ue-gameplay-abilities
+procedural gerar masmorra semente generate dungeon seed,todas,procedural-gen
+pcg node cpp procedural,unreal,ue-procedural-generation
+telemetria metrica analytics evento telemetry metric event,unity,instrument-game-telemetry
+compra anuncio loja iap purchase ad store,unity,implement-in-app-purchases
+editor aberto rodar comando cena automatizar open run command scene automate,unity,unity-cli
+editor aberto rodar comando cena automatizar mcp open run command scene automate,unreal,unreal-mcp
+torre onda defesa tower defense wave,todas,tower-defense
+plataforma pulo platformer platform jump,todas,platformer
+carta baralho deck card,todas,card-game
+roguelike run permadeath,todas,roguelike
+quebra-cabeca puzzle match,todas,puzzle
+rpg nivel equipamento quest level equipment,todas,rpg
+tiro fps arma recuo shooter weapon recoil,todas,fps-shooter
+visual novel romance escolha choice,todas,visual-novel
+simplificar enxugar excesso sobra complicado codigo simplify lean bloat overengineering,todas,ponytail-review
+auditar auditoria projeto inteiro codigo morto audit whole repo dead,todas,ponytail-audit
+divida tecnica atalho pendencia technical debt shortcut,todas,ponytail-debt
+corrigir conserto bug erro defeito trava fix error crash,todas,game-fix

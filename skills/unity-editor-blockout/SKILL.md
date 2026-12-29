@@ -1,70 +1,72 @@
 ---
 name: unity-editor-blockout
-description: Constrói o blockout de uma fase no Editor da Unity 6 com ProBuilder, grade, cores por função e peças com medida, pronto para jogar e entregar à arte. Use quando falarem em ProBuilder, blockout, greybox, whitebox, graybox, protótipo de fase, modelar parede ou escada na Unity ou exportar para FBX. Não use para decidir o layout (gd-level-design), terreno (unity-editor-terreno) nem fases 2D em tiles (parceira unity-tilemap-2d).
+description: Builds a level blockout in the Unity 6 Editor with ProBuilder, grid, colors by function and measured pieces, ready to play and hand to art. Use when the user mentions ProBuilder, blockout, greybox, whitebox, a level prototype, modeling walls or stairs in Unity or exporting to FBX. Not for deciding the layout (gd-level-design), terrain (unity-editor-terrain) or 2D tile levels (gd-levels-2d).
 ---
 
-# Blockout na Unity com ProBuilder
+# Blockout in Unity with ProBuilder
 
-**Objetivo único:** transformar a planta de `gd-level-design` em uma fase cinza jogável, com medidas certas.
+**Single goal:** turn the plan from `gd-level-design` into a playable gray level with correct measures.
 
-## Antes de mexer, pesquise
+**Team:** one `game-programmer` (Sonnet) builds, only one at a time in the editor. Scripts the scene uses can go to another, at the same time. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-1. **Versão:** veja `com.unity.probuilder` em `Packages/manifest.json`. **Na versão 6 a janela do ProBuilder não existe mais.** Tutoriais da 5, inclusive o e-book da Unity, mostram botões que mudaram de lugar.
-2. **Como funciona e como é aplicado:** `references/pesquisa.md` tem os caminhos da versão 6.
-3. **O que se espera:** leia as métricas e a lista de peças em `docs/design/niveis/`. Sem métricas, meça o personagem primeiro, porque um corredor bonito com a largura errada vai para o lixo.
+## Research before changing anything
 
-## Preparar
+1. **Version:** see `com.unity.probuilder` in `Packages/manifest.json`. **In version 6 the ProBuilder window no longer exists.** Tutorials for 5, including Unity's e-book, show buttons that moved.
+2. **How it works and is applied:** `references/research.md` has the version 6 paths.
+3. **What is expected:** read the metrics and piece list in `docs/design/levels/`. Without metrics, measure the character first, because a beautiful corridor of the wrong width goes to waste.
 
-1. *Window > Package Manager*: instale ProBuilder.
-2. Na página do pacote, em **Samples**, importe o suporte à **URP** ou **HDRP**. Sem ele, as cores de vértice não aparecem.
-3. Ligue a grade: overlay **Grid and Snap** com **Grid Snapping**, e em **Tool Settings** a rotação em **Global**. Use a unidade do kit (por exemplo, 1 m, com 0,25 m para detalhe).
-4. Ponha na cena um boneco com o tamanho do personagem. Ele fica em todas as telas como régua.
+## Prepare
 
-## Construir
+1. *Window > Package Manager*: install ProBuilder.
+2. On the package page, under **Samples**, import the **URP** or **HDRP** support. Without it, vertex colors do not appear.
+3. Turn on the grid: **Grid and Snap** overlay with **Grid Snapping**, and rotation on **Global** in **Tool Settings**. Use the kit's unit (for example 1 m, with 0.25 m for detail).
+4. Put a dummy the size of the character in the scene. It stays on every screen as a ruler.
 
-1. **Volumes grandes primeiro:** chão e massas. Overlay **Tools > New Shape** (clique longo escolhe a forma: Cube, Stairs, Arch, Door e outras). Digite as medidas em **Shape Settings** antes de desenhar.
-2. **Salas irregulares:** **New PolyShape**, desenhe o contorno e extrude.
-3. **Edite:** selecione o objeto, ative o contexto **ProBuilder** no overlay Tools e alterne vértice, aresta e face com **G**. **Esc** volta ao contexto GameObject. As ações ficam no botão direito.
-   - *Shift + arrastar* uma face ou aresta: extruda.
-   - *Alt + U*: Insert Edge Loop, para dividir uma parede e abrir porta.
-4. **Jogue já.** Com chão e caminho crítico prontos, entre em Play antes de fazer os desvios.
-5. **Cores por função**, sempre as mesmas no projeto: *Tools > ProBuilder > Editors > Open Vertex Color Editor*.
+## Build
 
-   | Cor | Função |
+1. **Large volumes first:** floor and masses. Overlay **Tools > New Shape** (a long click chooses the shape: Cube, Stairs, Arch, Door and others). Type the measures in **Shape Settings** before drawing.
+2. **Irregular rooms:** **New PolyShape**, draw the outline and extrude.
+3. **Edit:** select the object, activate the **ProBuilder** context in the Tools overlay and cycle vertex, edge and face with **G**. **Esc** returns to the GameObject context. Actions are on the right-click menu.
+   - *Shift + drag* a face or edge: extrudes.
+   - *Alt + U*: Insert Edge Loop, to split a wall and open a door.
+4. **Play now.** With floor and critical path ready, press Play before making detours.
+5. **Colors by function**, always the same in the project: *Tools > ProBuilder > Editors > Open Vertex Color Editor*.
+
+   | Color | Function |
    |---|---|
-   | Cinza | Estático |
-   | Azul | Interativo |
-   | Vermelho | Quebra ou machuca |
-   | Verde | Caminho crítico |
-   | Amarelo | Objetivo ou recompensa |
+   | Gray | Static |
+   | Blue | Interactive |
+   | Red | Breaks or hurts |
+   | Green | Critical path |
+   | Yellow | Goal or reward |
 
-   Some um sinal além da cor (forma ou texto) para quem não distingue cores.
-6. **Gatilhos:** *Tools > ProBuilder > Object > Set Trigger* cria o colisor de gatilho e some no Play.
-7. **Vire prefab** toda peça usada três vezes ou mais (`unity-editor-cena-prefabs`).
-8. **Anote na cena:** textos flutuantes com a intenção ("aqui o jogador vê a torre").
+   Add a signal besides color (shape or text) for people who do not distinguish colors.
+6. **Triggers:** *Tools > ProBuilder > Object > Set Trigger* creates the trigger collider and hides it in Play.
+7. **Turn into a prefab** every piece used three times or more (`unity-editor-scene-prefabs`).
+8. **Annotate the scene:** floating texts with the intention ("here the player sees the tower").
 
-## Entregar para a arte
+## Hand over to art
 
-1. Congele o layout depois do playtest, não antes.
-2. Exporte: botão direito na Hierarchy, **Export To FBX** (pacote FBX Exporter), ou *Tools > ProBuilder > Export* para OBJ, STL, PLY e Asset.
-3. Mande junto captura com medidas e a tabela de cores.
-4. Mantenha o blockout desligado na cena, como referência de colisão.
+1. Freeze the layout after the playtest, not before.
+2. Export: right-click in the Hierarchy, **Export To FBX** (FBX Exporter package), or *Tools > ProBuilder > Export* for OBJ, STL, PLY and Asset.
+3. Send a screenshot with measures and the color table along with it.
+4. Keep the blockout disabled in the scene, as a collision reference.
 
-## Conferir
+## Check
 
-- O caminho crítico foi jogado do início ao fim em Play.
-- Portas, vãos e coberturas batem com a tabela de métricas. Meça, não olhe.
-- A câmera não atravessa parede nos lugares apertados.
-- Não há frestas onde o personagem cai ou prende.
-- Uma pessoa de fora achou a saída sem ajuda.
+- The critical path was played from start to finish in Play.
+- Doors, gaps and covers match the metrics table. Measure, do not eyeball.
+- The camera does not go through walls in tight places.
+- There are no cracks where the character falls or gets stuck.
+- An outsider found the exit without help.
 
-## Armadilhas
+## Pitfalls
 
-- **Detalhar cedo.** Bisel e textura no blockout fazem a pessoa defender a sala em vez de mudá-la.
-- **Boolean, Bezier Shape e meshes como asset são experimentais** e vêm desligados (*Preferences > ProBuilder*). Podem gerar geometria ruim. Prefira dividir a face.
-- **Edge Loop para em triângulos.** Mantenha faces de quatro lados.
-- **Malha reimportada** não é mais ProBuilder. Use **ProBuilderize** se precisar editar.
+- **Detailing early.** Bevels and textures in the blockout make people defend the room instead of changing it.
+- **Boolean, Bezier Shape and meshes as assets are experimental** and off by default (*Preferences > ProBuilder*). They can generate bad geometry. Prefer splitting the face.
+- **Edge Loop stops at triangles.** Keep four-sided faces.
+- **A reimported mesh** is no longer ProBuilder. Use **ProBuilderize** if it must be edited.
 
-## Skills de código para usar junto
+## Code skills to combine
 
-`using-unity` (fix-3d-physics-collisions), `unity-navmesh`, `level-design` (checagem de trava).
+`using-unity` (fix-3d-physics-collisions), `unity-navmesh`, `level-design` (lock checks).

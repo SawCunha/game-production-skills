@@ -1,65 +1,67 @@
 ---
 name: gd-tutorial
-description: Projeta o ensino de um jogo e os primeiros minutos, fazendo o jogador aprender jogando, com poucas palavras e uma novidade por vez. Use quando falarem em tutorial, onboarding, primeira fase, primeiros 5 minutos, "ninguém entende como joga", "pulam o tutorial" ou ensinar uma mecânica nova. Não use para a curva de desafio do jogo inteiro (gd-dificuldade) nem para o desenho dos menus (parceira game-ui-ux).
+description: Designs how a game teaches and its first minutes, making the player learn by playing, with few words and one novelty at a time. Use when the user mentions a tutorial, onboarding, the first level, the first 5 minutes, nobody understanding how to play, people skipping the tutorial or teaching a new mechanic. Not for the challenge curve of the whole game (gd-difficulty) or menu design (partner game-ui-ux).
 ---
 
-# Tutorial e primeiros minutos
+# Tutorial and first minutes
 
-**Objetivo único:** fazer o jogador saber o que fazer, sem perceber que está sendo ensinado.
+**Single goal:** make the player know what to do without noticing they are being taught.
 
-## Antes de escrever, pesquise
+**Team:** research goes to `game-researcher` (Haiku), one per question, at the same time. The design decision stays in the conversation with the user. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-Leia `loop.md` e `references/pesquisa.md`. Procure:
+## Research before writing
 
-1. **Como funciona:** o que o público já sabe de outros jogos do gênero? Isso não precisa ser ensinado.
-2. **Como é aplicado:** assista aos 5 primeiros minutos de um jogo vizinho e anote o segundo em que cada coisa é ensinada.
-3. **O que se espera:** em quanto tempo o jogador deve usar o verbo principal sozinho?
+Read `loop.md` and `references/research.md`. Look for:
 
-## Passos
+1. **How it works:** what does the audience already know from other games of the genre? That does not need teaching.
+2. **How it is applied:** watch the first 5 minutes of a neighboring game and note the second at which each thing is taught.
+3. **What is expected:** how soon should the player use the main verb alone?
 
-1. **Liste tudo o que precisa ser sabido** e corte o que o público já sabe ou descobre sozinho.
-2. **Ordene por necessidade:** ensine na hora do uso. Explicação dada 3 minutos antes já foi esquecida.
-3. **Para cada item, siga quatro tempos:**
-   1. *Encontra*, em lugar onde errar não custa nada.
-   2. *Faz uma vez*, porque só dá para avançar fazendo.
-   3. *Usa* sob pressão leve.
-   4. *Combina* com algo que já sabia.
-4. **Escolha o meio mais discreto que funcione**, nesta ordem: espaço (uma porta, uma luz), objeto que convida, animação, ícone, texto curto, janela que para o jogo.
-5. **Limite o texto:** mire em até 8 palavras na tela. Se não couber, a mecânica pode estar complicada.
-6. **Ajude só quem precisa.** A dica aparece depois de um tempo parado ou de erros repetidos, e some para quem já fez.
-7. **Dê algo bom cedo.** O primeiro minuto deve ter o verbo principal e uma resposta gostosa, não história.
-8. **Permita rever.** Quem volta depois de um mês precisa achar os controles.
+## Steps
 
-## Entrega: `docs/design/tutorial.md`
+1. **List everything that must be known** and cut what the audience already knows or finds out alone.
+2. **Order by need:** teach at the moment of use. An explanation given 3 minutes earlier is already forgotten.
+3. **For each item, follow four beats:**
+   1. *Meets it*, where failing costs nothing.
+   2. *Does it once*, because it is the only way forward.
+   3. *Uses it* under light pressure.
+   4. *Combines it* with something already known.
+4. **Choose the most discreet means that works**, in this order: space (a door, a light), an inviting object, animation, icon, short text, a window that stops the game.
+5. **Limit text:** aim for up to 8 words on screen. If it does not fit, the mechanic may be complicated.
+6. **Help only those who need it.** The hint appears after some idle time or repeated mistakes, and disappears for those who already did it.
+7. **Give something good early.** The first minute should have the main verb and a satisfying response, not story.
+8. **Allow reviewing.** Someone returning after a month needs to find the controls.
+
+## Output: `docs/design/tutorial.md`
 
 ```markdown
-# Primeiros minutos
-Meta: aos ___ s o jogador faz ___ sem ajuda
-## Roteiro
-| Tempo | O jogador vê | Faz | Aprende | Meio usado | Se travar por ___ s |
-## O que não será ensinado (e por quê)
-## Dicas adaptáveis
-| Dica (até 8 palavras) | Aparece quando | Some quando |
+# First minutes
+Target: at ___ s the player does ___ without help
+## Script
+| Time | The player sees | Does | Learns | Means used | If stuck for ___ s |
+## What will not be taught (and why)
+## Adaptive hints
+| Hint (up to 8 words) | Appears when | Disappears when |
 ```
 
-### Exemplo
+### Example
 
-- Fraco: janela com "Bem-vindo! Use o botão esquerdo do mouse para selecionar torres e depois clique no espaço onde deseja construí-la."
-- Forte: um só espaço pisca, a única torre disponível brilha, o inimigo já vem vindo devagar. Texto: "Arraste a torre até a base."
+- Weak: a window with "Welcome! Use the left mouse button to select towers and then click the space where you want to build them."
+- Strong: a single space blinks, the only available tower glows, the enemy is already coming slowly. Text: "Drag the tower to the base."
 
-## Conferir
+## Check
 
-- Dá para passar sem ler nada? Teste com o texto desligado.
-- Há só uma novidade por vez.
-- Todo item essencial é *feito*, não só mostrado.
-- Quem já sabe jogar passa em menos da metade do tempo.
+- Can it be passed without reading anything? Test with text turned off.
+- There is only one novelty at a time.
+- Every essential item is *done*, not only shown.
+- Someone who already knows how to play gets through in under half the time.
 
-## Armadilhas
+## Pitfalls
 
-- **Tutorial feito por último.** Ele muda o desenho das primeiras fases, então deve nascer com elas.
-- **Tirar o controle do jogador** para mostrar algo. Uma vez pode; três vezes irrita.
-- **Testar com quem já jogou.** Para tutorial, cada pessoa só serve uma vez. Guarde gente nova.
+- **A tutorial made last.** It changes the design of the first levels, so it must be born with them.
+- **Taking control away** to show something. Once is fine; three times irritates.
+- **Testing with someone who already played.** For tutorials, each person is useful only once. Save new people.
 
-## Depois
+## Next
 
-`gd-level-design` monta o espaço e `gd-playtest` mede. Parceiras: `game-ui-ux`, `using-unity` (create-ui), `ue-ui-umg-slate`.
+`gd-level-design` builds the space and `gd-playtest` measures. Partners: `game-ui-ux`, `using-unity` (create-ui), `ue-ui-umg-slate`.

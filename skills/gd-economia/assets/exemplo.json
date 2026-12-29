@@ -1,9 +1,0 @@
-{
-  "recursos": {"sucata": {"inicial": 200, "teto": 1000}},
-  "fluxos": [
-    {"nome": "inimigos da onda", "recurso": "sucata", "valor": 60, "cresce_por_passo": 0.10, "variacao": 0.15},
-    {"nome": "conserto", "recurso": "sucata", "valor": -25, "cresce_por_passo": 0.08},
-    {"nome": "torre nova", "recurso": "sucata", "valor": -120, "se_saldo_minimo": 150},
-    {"nome": "bonus a cada 5 ondas", "recurso": "sucata", "valor": 100, "a_cada": 5}
-  ]
-}

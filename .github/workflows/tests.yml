@@ -1,0 +1,44 @@
+name: Testes
+on:
+  push:
+    branches-ignore: [main]   # na main, quem chama é o publish.yml
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  testar:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Projeto de mentira
+        shell: bash
+        run: |
+          mkdir -p ../jogo/ProjectSettings
+          echo 'm_EditorVersion: 6000.3.1f1' > ../jogo/ProjectSettings/ProjectVersion.txt
+      - name: Instalar de verdade, sem uv antes
+        if: runner.os != 'Windows'
+        run: sh install.sh ../jogo --para todos --sim && sh install.sh ../jogo --conferir
+      - name: Instalar de verdade, sem uv antes (Windows PowerShell 5)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy Bypass -File install.ps1 ..\jogo --para todos --sim
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          powershell -ExecutionPolicy Bypass -File install.ps1 ..\jogo --conferir
+          exit $LASTEXITCODE
+      - name: Gerar os pacotes
+        shell: bash
+        run: PATH="$HOME/.local/bin:$PATH" uv run --python 3.13 package.py
+      - name: Testes
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv run --python 3.13 test_skills.py
+          uv run --python 3.13 test_installer.py

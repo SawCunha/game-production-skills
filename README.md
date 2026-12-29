@@ -1,78 +1,383 @@
 # Skills para criar jogos na Unity e na Unreal
 
-São 60 skills que acompanham um jogo do começo ao fim, e depois dele: ideia, plano, construção, publicação, correções e melhorias. Cada uma cuida de um objetivo só. A `jogo-maestro` descobre em que ponto o projeto está e indica a próxima.
+São 60 skills que acompanham um jogo do começo ao fim, e depois dele: ideia, plano, construção, publicação, correções e melhorias. Cada uma cuida de um objetivo só. A `game-maestro` descobre em que ponto o projeto está e indica a próxima.
 
-Foi feito para uma pessoa ou equipe pequena. Tudo fica documentado em arquivos simples, sem papéis, reuniões ou cerimônias de equipe grande.
+Você pede em português comum. As instruções e os nomes das skills estão em inglês, no padrão da Anthropic, mas elas respondem e escrevem os documentos no seu idioma.
 
-**Em uma frase:** você pede em português, a maestro lê os documentos do jogo, escolhe uma skill, faz uma tarefa, registra e diz o próximo passo.
+**Ir direto para:** [instalar](#1-instalar) · [como funciona](#2-como-funciona) · [projeto do zero](#projeto-do-zero) · [projeto que já existe](#projeto-que-já-existe) · [melhoria](#melhoria) · [correção de bug](#correção-de-bug) · [configuração](#configuração-do-projeto) · [as 60 skills](#7-as-60-skills)
 
 ## 1. Instalar
 
-Precisa só de **git** (e git-lfs, para arquivos grandes). O instalador cuida do resto: uv, Python, este conjunto e as skills de outros autores, tudo dentro do projeto do jogo.
-
-```bash
-git clone https://github.com/SawCunha/skills-jogo.git
-cd skills-jogo
-```
-
-Rode o instalador nessa pasta. Se recebeu o zip, extraia tudo e rode na pasta extraída.
+Funciona com **Claude Code**, **OpenCode** e **Antigravity** (`agy`). Precisa só de **git** (e git-lfs, para arquivos grandes). Abra o terminal **na pasta do jogo** e rode:
 
 **Linux e macOS**
 
 ```bash
-sh instalar.sh ~/projetos/meu-jogo                    # projeto Unity ou Unreal que já existe
-sh instalar.sh ~/projetos/jogo-novo --engine unity    # pasta nova
+curl -fsSL https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.sh | sh
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File instalar.ps1 C:\projetos\meu-jogo
+irm https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.ps1 | iex
+```
+
+Ele acha o projeto, pergunta para quais agentes instalar, mostra as skills de outros autores e só então começa. Depois, abra o agente na pasta do jogo e diga o que quer.
+
+Todas ficam na pasta padrão de skills. Você chama qualquer uma pelo nome, como `/gd-idea` ou `/tower-defense`, com ou sem a maestro. Opções, plugin, app do Claude e skills parceiras estão em [Detalhes da instalação](#5-detalhes-da-instalação).
+
+## 2. Como funciona
+
+```mermaid
+flowchart TD
+    V["Você pede em português"] --> M["game-maestro<br>lê docs/ e vê em que fase o jogo está"]
+    M --> Q{"O que você tem?"}
+    Q -->|"Só uma ideia"| Z["Projeto do zero"]
+    Q -->|"Um jogo sem estas skills"| E["Projeto que já existe"]
+    Q -->|"Quer algo melhor"| L["Melhoria"]
+    Q -->|"Algo quebrou"| B["Correção de bug"]
+    Z --> T["Uma tarefa por funcionalidade,<br>pequena e testável"]
+    E --> T
+    L --> T
+    B --> F["Ficha do defeito"]
+    T --> S["Subagentes pesquisam, planejam,<br>programam e revisam"]
+    F --> S
+    S --> P["Você joga e confere"]
+    P --> D["docs/ guarda o que foi feito<br>e o próximo passo"]
+    D --> M
+```
+
+Tudo fica anotado em `docs/`. Por isso dá para fechar a conversa, voltar outro dia e dizer **"Retoma o jogo. Qual é o próximo passo?"**
+
+Se a maestro não for chamada, use `/game-maestro` (no OpenCode, diga "usa a skill game-maestro").
+
+## 3. O que fazer em cada situação
+
+**Cada pedido vira uma funcionalidade por vez, pequena e testável.** "A torre atira, melhora e pode ser vendida" vira três tarefas: atirar, melhorar e vender. O script recusa plano com mais de 3 pacotes ou 10 critérios de aceite. Tarefas pequenas que não dependem umas das outras podem ser feitas ao mesmo tempo.
+
+### Projeto do zero
+
+**Diga:** "Tive uma ideia: perder de propósito para um rei mimado. Já existe um jogo assim?" ou "Quero fazer um jogo de..."
+
+```mermaid
+flowchart TD
+    A["Ideia<br>gd-idea procura jogos parecidos"] --> B["Conceito e regras<br>gd-concept, gd-core-loop"]
+    B --> C["Protótipo feio e jogável<br>game-task"]
+    C --> D{"Quem testou gostou?<br>gd-playtest"}
+    D -->|"Não"| B
+    D -->|"Sim"| E["Escopo e base técnica<br>gd-scope, game-architecture"]
+    E --> F["Entregas e tarefas<br>game-milestones"]
+    F --> G["Construir uma tarefa por vez<br>game-task"]
+    G --> H{"Joga do começo ao fim?"}
+    H -->|"Ainda não"| G
+    H -->|"Sim"| I["Publicar<br>game-release, store-steam, store-epic, store-xbox"]
+    I --> J["Vida depois do lançamento<br>game-improve, game-fix"]
+```
+
+- **Você decide:** a ideia, o tempo que tem e o que muda depois do teste.
+- **Sai disso:** `docs/` criado, um protótipo cedo e o jogo em pedaços jogáveis.
+- **Dica:** não faça a arte antes de o protótipo ser aprovado. É o que mais causa retrabalho.
+
+### Projeto que já existe
+
+**Diga:** "Esse projeto já está começado. Adota ele para as skills."
+
+```mermaid
+flowchart TD
+    A["game-adopt analisa sem mudar nada<br>versão, cenas, código, testes, histórico"] --> B["Mostra o que achou<br>e pergunta o que você quer agora"]
+    B --> C["Cria docs/ com o survey<br>e o design que o jogo já tem"]
+    C --> D["Separa o que encontrou"]
+    D --> E["Pendência que ainda vale<br>vira tarefa"]
+    D --> F["Defeito<br>vira correção"]
+    D --> G["Ideia<br>vai para melhorias"]
+    E --> H["game-maestro indica o próximo passo"]
+    F --> H
+    G --> H
+```
+
+- **Você decide:** o que quer fazer com o jogo e se as deduções sobre o design estão certas.
+- **Sai disso:** `docs/technical/survey.md`, `docs/design/game.md` e as primeiras fichas.
+- **Seguro:** a adoção só escreve em `docs/` e no `CHANGELOG.md`. O jogo não muda.
+- **Opcional:** "Audita o código inteiro" usa a parceira `ponytail-audit` e lista o que está errado ou sobrando.
+
+### Melhoria
+
+**Diga:** "Lancei faz um mês. O que melhoro primeiro?" Se já sabe o que quer, diga direto: "Põe um botão de acelerar a onda."
+
+```mermaid
+flowchart TD
+    A{"Já sabe o que quer?"}
+    A -->|"Não"| B["game-improve junta avaliações,<br>testes, ideias e dívida técnica"]
+    B --> C["Nota por alcance,<br>efeito e esforço"]
+    C --> D["Escolhe pouco:<br>1 grande e 2 ou 3 pequenas"]
+    D --> M{"Mexe em pilar do jogo<br>ou nos saves?"}
+    A -->|"Sim"| M
+    M -->|"Sim"| X["game-change mede o impacto<br>e você confirma"]
+    X --> T["game-task<br>uma tarefa, com critério de aceite"]
+    M -->|"Não"| T
+    T --> S["Subagentes constroem e revisam"]
+    S --> R["game-release publica a versão"]
+    R --> V["Uma ou duas semanas depois:<br>funcionou? Comece outra volta"]
+```
+
+- **Você decide:** quais itens entram e como saber se deu certo.
+- **Sai disso:** `docs/improvements.md` com o que entra, o que fica para depois e o motivo.
+- **Assunto específico:** peça direto. "O jogo cai para 40 quadros na onda 10" vai para `code-performance`; "a torre laser é forte demais", para `gd-balancing`.
+
+### Correção de bug
+
+**Diga:** "O jogo trava quando vendo a torre durante a onda." Ajuda dizer a versão, os passos e a mensagem de erro.
+
+```mermaid
+flowchart TD
+    A["game-fix abre a ficha C001<br>e dá a gravidade"] --> B{"Consegue repetir o defeito?"}
+    B -->|"Não"| C["Pede vídeo, log ou save<br>e põe registro no ponto suspeito"]
+    C --> B
+    B -->|"Sim"| D["Um pesquisador por hipótese,<br>todos ao mesmo tempo"]
+    D --> E["Causa provada"]
+    E --> F["Menor conserto na causa,<br>com um teste que falha sem ele"]
+    F --> G["O revisor confere:<br>tratou a causa ou escondeu o sintoma?"]
+    G -->|"Escondeu"| D
+    G -->|"Tratou"| H["Repete os passos no jogo"]
+    H --> I{"Já está publicado<br>e é urgente?"}
+    I -->|"Sim"| J["Versão só com o conserto<br>game-release"]
+    I -->|"Não"| K["Entra na próxima versão"]
+```
+
+- **Você decide:** pouca coisa. Confere no jogo e, se for urgente, autoriza a publicação.
+- **Sai disso:** `docs/versions/v0.1.0/fixes/C001-...md`, com causa, conserto e prova.
+- **Defeito que trava ou apaga progresso** passa na frente de tudo.
+- **Funciona como foi escrito, mas é ruim?** Não é bug, é design. A maestro manda para a skill certa.
+
+### Configuração do projeto
+
+No estilo do BMAD, dois arquivos dizem como a IA pensa, responde e escreve código. O instalador cria os dois e faz três perguntas: nome, idioma e experiência. Se o projeto já usa o BMAD, ele aproveita nome, idiomas e nível de lá.
+
+| Arquivo | Guarda | Vai no git |
+|---|---|---|
+| `.skills-jogo/config.toml` | O que é do projeto: documentos, código e equipe | Sim |
+| `.skills-jogo/config.user.toml` | O que é só seu. Vence o do projeto | Não |
+
+O padrão é **pensar em inglês, responder em português e escrever todo o código em inglês**, com comentários, testes, diagramas e commits. O texto que o jogador lê segue o idioma do jogo:
+
+| Chave | Padrão | O que muda |
+|---|---|---|
+| `working_language` | English | Raciocínio, buscas e conversa entre subagentes |
+| `communication_language` | Português (Brasil) | O que a IA fala com você |
+| `document_output_language` | Português (Brasil) | Texto dos arquivos em `docs/`. Os nomes são sempre em inglês |
+| `identifier_language` | English | Nomes de classes, métodos e variáveis |
+| `comment_language`, `test_language`, `diagram_language` | English | Comentários, testes e textos dos diagramas |
+| `commit_language` | English | Mensagens de commit |
+| `game_text_language` | `project` | Textos que o jogador lê. Segue os idiomas do próprio jogo: arquivos de tradução, textos na tela ou o que o design diz |
+| `length` | `short` | Tamanho da resposta: `short`, `normal`, `detailed` |
+| `show_code` | `excerpt` | Código na resposta: `none`, `excerpt` (só o trecho), `full` |
+| `explain_code` | `why` | Explicação do código: `none`, `why`, `step-by-step` |
+| `comments` | `why` | Comentários: `none`, `why`, `all-public` |
+| `diagrams` | `systems` | Diagrama Mermaid no plano: `none`, `systems` (sistema ou fluxo novo), `always` |
+| `user_skill_level` | `intermediate` | `beginner`, `intermediate`, `expert` |
+| `max_programmers`, `review_rounds` | 4 e 3 | Programadores ao mesmo tempo e idas e voltas com o revisor |
+| `lean_code` | `true` | Usar o `ponytail` |
+| `list` | `short` | Lista de skills curta, para gastar menos tokens, ou `full` |
+
+Edite o arquivo ou peça na conversa: "quero respostas mais longas", "comentários em português". O que você pede na hora sempre vence. O idioma do raciocínio é uma instrução: o modelo costuma seguir, mas não há como obrigar.
+
+### Outros pedidos
+
+| Você quer | Diga |
+|---|---|
+| Continuar | "Retoma o jogo. Qual é o próximo passo?" |
+| Mudar de ideia | "Quero tirar o crafting e pôr cartas." |
+| Criar a história | "Cria uma história de uma hora para o jogo do rei mimado." |
+| Criar uma fase | "Faz a primeira fase e confere se dá para terminar." |
+| Fazer a arte | "Faz uma moeda girando no AniCraft e a folha de sprites." |
+| Revisar código | "Revisa o código da torre e escreve os testes." |
+| Enxugar código | "O que dá para tirar desse código?" |
+| Ganhar desempenho com IA | "Coloca DLSS e FSR com menu de opções." |
+| Fazer em VR ou RA | "Quero levar esse jogo para o Quest." |
+| Publicar | "Quero lançar na Steam em março. Dá tempo?" |
+
+### Duas trilhas
+
+- **Rápida**: jogo de dias ou semanas. O design inteiro cabe em `docs/design/game.md`, e as tarefas ficam soltas.
+- **Completa**: meses, ou muitos sistemas. Um documento por assunto, e tarefas agrupadas em entregas jogáveis.
+
+Dá para começar na rápida e passar para a completa.
+
+## 4. A equipe de subagentes
+
+A conversa principal coordena. Quem trabalha são os subagentes, vários ao mesmo tempo:
+
+```mermaid
+flowchart TD
+    A["Tarefa, correção ou melhoria"] --> P["game-researcher, até 4 juntos<br>Haiku"]
+    P --> L["game-planner escreve o plano<br>Opus"]
+    L --> C{"plan.py confere"}
+    C -->|"Falta algo"| L
+    C -->|"Certo"| O["Onda: até 4 game-programmer juntos<br>Sonnet, esforço alto"]
+    O --> T["Compila, testa e grava no git"]
+    T --> W{"Tem outra onda?"}
+    W -->|"Sim"| O
+    W -->|"Não"| R["game-reviewer procura defeito<br>Sonnet, esforço alto"]
+    R -->|"Achou"| O
+    R -->|"Aprovado"| J["Você joga e confere<br>o critério de aceite"]
+```
+
+| Subagente | Modelo | Faz |
+|---|---|---|
+| `game-researcher` | Haiku | Responde uma pergunta, com fonte. Uma delas é sempre: o que já existe para isso? |
+| `game-planner` | Opus | Escreve o plano detalhado em `docs/versions/v0.1.0/plans/T012.md` |
+| `game-programmer` | Sonnet, esforço alto | Faz um pacote do plano, sem tocar no arquivo dos outros |
+| `game-reviewer` | Sonnet, esforço alto | Procura defeito no resultado, sem ter visto a construção |
+
+Se a parceira [`ponytail`](https://github.com/DietrichGebert/ponytail) estiver instalada, o planejador e o programador a usam para escrever só o código necessário, e o revisor para apontar o que sobra.
+
+**O plano diz** o que vai ser desenvolvido, como será, como será testado e o critério de aceite. O trabalho é dividido em pacotes, cada um dono dos seus arquivos. Antes de construir, um script confere tudo e monta as ondas:
+
+```
+$ cd docs/versions/v0.1.0/plans
+$ uv run ../../../../.claude/skills/game-maestro/scripts/plan.py check T012.md T013.md
+Plano certo: 4 pacote(s), 0 feito(s).
+
+Onda 1: 3 programador(es) ao mesmo tempo
+  T012-P1  Vida do drone
+  T012-P2  Mira
+  T013-P2  Botão de vender
+
+Onda 2: 1 programador(es)
+  T013-P1  Venda da torre  (mexe em Assets/Torre/Torre.cs, que é de T012-P2)
+```
+
+Cada plano é de uma funcionalidade. Aqui, atirar (T012) e vender (T013) andam juntos. Ele recusa plano com mais de 3 pacotes ou 10 critérios, critério sem teste, critério que nenhum pacote entrega ou dependência em círculo. Dois pacotes no mesmo arquivo, ou dois no editor, nunca caem na mesma onda.
+
+**Trocar o modelo:** edite `model:` no arquivo do subagente. O instalador não desfaz a sua troca.
+
+- **OpenCode:** o instalador pergunta ao próprio OpenCode quais modelos você tem e usa o mais novo de cada família.
+- **Antigravity:** só aceita níveis, não nomes. Pesquisa usa `flash`; o resto, `pro`.
+- **Custo:** a espera diminui, mas o total de tokens pode subir, porque cada subagente lê o que precisa por conta própria.
+
+## 5. Detalhes da instalação
+
+O instalador cuida do uv, do Python e das skills, e leva poucos segundos.
+
+### Onde fica em cada agente
+
+| Agente | `--para` | Skills | Subagentes | Instruções |
+|---|---|---|---|---|
+| Claude Code | `claude` | `.claude/skills/` | `.claude/agents/` | `CLAUDE.md` |
+| OpenCode | `opencode` | `.agents/skills/` | `.opencode/agents/` | `AGENTS.md` |
+| Antigravity | `agy` | `.agents/skills/` | `.agents/agents/` | `AGENTS.md` |
+
+OpenCode e Antigravity dividem a mesma pasta de skills. Se o seu projeto já tem um `CLAUDE.md` com regras, o `AGENTS.md` manda ler esse arquivo também, porque o OpenCode ignora o `CLAUDE.md` quando existe um `AGENTS.md`.
+
+### Opções
+
+Sem opções, ele pergunta. Para já dizer tudo, ponha as opções no fim:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.sh | sh -s -- --para claude,agy
+```
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/SawCunha/skills-jogo/main/install.ps1))) --para claude,agy
 ```
 
 | Opção | Faz |
 |---|---|
-| `--simular` | Mostra o que faria, sem mudar nada. Bom para a primeira vez |
-| `--economico` | Deixa só a `jogo-maestro` na lista; ela acha as outras na biblioteca. Economiza perto de 8 mil tokens em toda conversa |
+| `PASTA` | Instala em outra pasta, e não na atual |
+| `--para claude,opencode,agy` | Escolhe os agentes. `todos` também vale |
+| `--engine unity` ou `unreal` | Para pasta nova, ainda sem projeto |
+| `--parceiras` | Lista cada skill de outros autores e sai |
+| `--pular PACOTE` | Deixa pacotes de fora |
 | `--sem-parceiras` | Não baixa nada de outros autores |
+| `--simular` | Mostra o que faria, sem mudar nada |
+| `--conferir` | Diz se está tudo certo, sem mudar nada |
+| `--remover` | Desfaz a instalação. `docs/` e o jogo ficam |
+| `--sim` | Não pergunta nada |
 
-Pode rodar de novo quando quiser: atualiza sem duplicar. Skill sua que foi alterada é guardada em `.skills-jogo/anterior/`, nunca apagada.
+Ele baixa a última [versão publicada](https://github.com/SawCunha/skills-jogo/releases). Para outra, defina `SKILLS_JOGO_VERSAO=v1.2.0`, ou `main` para o que ainda não foi publicado.
+
+**Atualizar** é rodar o mesmo comando de novo. Ele lembra as escolhas. Skill que você editou vai para `.skills-jogo/previous/`, nunca é apagada.
+
+Prefere ler o código antes? Clone e rode do clone:
+
+```bash
+git clone https://github.com/SawCunha/skills-jogo.git
+sh skills-jogo/install.sh ~/projetos/meu-jogo
+```
+
+### Só as deste conjunto, com o `npx skills`
+
+Se você já usa o instalador comum de skills, este repositório funciona com ele. As de outros autores não vêm junto:
+
+```bash
+npx skills add SawCunha/skills-jogo -a claude-code -a opencode -a antigravity
+```
+
+### Só no Claude Code: como plugin
+
+Dentro do Claude Code, um comando instala para todos os seus projetos:
+
+```
+/plugin install game --marketplace SawCunha/skills-jogo
+```
+
+As 60 skills entram com o prefixo do plugin, como `/game:gd-idea`. O Claude Code corta descrições quando a lista é longa: se ele não achar uma skill sozinho, chame pelo nome ou ponha `"skillListingBudgetFraction": 0.05` no `settings.json`. As skills de outros autores não vêm no plugin, só no instalador. Escolha um dos dois, para não ter duas maestros.
 
 ### O que ele põe no projeto
 
 | Lugar | O quê |
 |---|---|
-| `.claude/skills/` | As 60 skills deste conjunto. No modo econômico, só a `jogo-maestro` |
-| `.claude/settings.json` | Uma linha, `skillListingBudgetFraction`, que aumenta o espaço da lista de skills. Sem ela, o Claude Code corta descrições quando há muitas |
-| `.skills-jogo/biblioteca/` | As skills de outros autores, que a maestro acha quando precisa. Não aparecem em `/skills`. Fica fora do git |
-| `CLAUDE.md` | Um bloco marcado que aponta para a maestro. O resto do arquivo não muda |
+| `.claude/skills/`, `.agents/skills/` | Todas as skills, na pasta de cada agente escolhido |
+| `.claude/agents/`, `.opencode/agents/`, `.agents/agents/` | Os 4 subagentes, no formato de cada agente |
+| `CLAUDE.md`, `AGENTS.md` | Um bloco marcado que aponta para a maestro. O resto do arquivo não muda |
+| `.claude/settings.json` | Só no Claude Code: `skillListingBudgetFraction`, para nenhuma descrição ser cortada da lista |
+| `.skills-jogo/install.json` | Versão e escolhas. Vai no git |
+| `.skills-jogo/config.toml` | Idiomas, código e equipe. Vai no git |
+| `.skills-jogo/config.user.toml` | As suas preferências. Não vai no git |
+| `.skills-jogo/licenses/` | A licença de cada pacote de outro autor. Vai no git |
 | `.gitignore` | Duas linhas |
 
 Ele não toca em `Assets/`, `Content/`, `Source/` nem `ProjectSettings/`. O uv e o Python ficam na sua pasta pessoal.
 
 ### Skills de outros autores
 
-Cada uma é baixada em uma versão fixa, a que foi conferida, e não na mais nova:
+Na Unity são 12 pacotes com 86 skills; na Unreal, 11 com 97. Das 60 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
 
-| Pacote | De quem | Para |
-|---|---|---|
-| unity-agent-plugin | **Unity, oficial** | Unity: 38 guias de código e editor |
-| unreal-engine-skills-for-claude-code | **Epic, oficial** | Unreal: controle do editor por MCP |
-| dotnet/skills | **Microsoft, oficial** | Refatorar C# e revisar testes |
-| meta-quest/agentic-tools | **Meta, oficial** | VR e realidade mista |
-| quodsoler/unreal-engine-skills | Comunidade | 31 skills de C++ na Unreal |
-| awesome-gamedev-agent-skills | Comunidade | Interface, som, gêneros, salvamento, lojas |
-| unity-dev e unity-claude-skills | Comunidade | C#, testes, desempenho, ECS e Burst |
-| testland/qa | Comunidade | Testes e medição de jogos |
-| n-n-code, everything-claude-code, low-level-dev-skills | Comunidade | Revisão, testes e análise de C++ |
-| pixelorama-mcp-skills e claude-dev-suite | Comunidade | Pixel art e 2D na Unity |
-| awesome-copilot e agent-skills | Comunidade | Comentário XML e registro de decisão |
+| Pacote | De quem | Engine | Para |
+|---|---|---|---|
+| `unity-oficial` | **Unity, oficial** | Unity | guia oficial da Unity: índice com 38 assuntos de código, física, build e editor |
+| `epic-oficial` | **Epic Games, oficial** | Unreal | controlar o Unreal Editor por MCP |
+| `unreal-cpp` | quodsoler | Unreal | C++ na Unreal: jogabilidade, IA, rede, interface |
+| `gamedev` | gamedev-skills | as duas | gêneros de jogo, interface, som, salvamento e lojas |
+| `ponytail` | DietrichGebert | as duas | código enxuto, revisão do que sobra e lista de atalhos |
+| `dotnet-oficial` | **Microsoft, oficial** | Unity | refatorar C# e revisar testes |
+| `unity-csharp` | dmitriyyukhanov | Unity | escrever e testar C# na Unity |
+| `unity-profundo` | nice-wolf-studio | Unity | testes, desempenho, ECS e assíncrono na Unity |
+| `testes-jogos` | testland | as duas | testes de jogo e medição de desempenho |
+| `docs-csharp` | GitHub, awesome-copilot | Unity | comentários XML em C# |
+| `docs-decisoes` | addyosmani | as duas | documentação e registro de decisões |
+| `cpp-revisao` | n-n-code | Unreal | revisão de C++ |
+| `cpp-testes` | affaan-m | Unreal | testes em C++ |
+| `cpp-analise` | mohitmishra786 | Unreal | análise estática e sanitizers em C++ |
+| `meta-xr-oficial` | **Meta, oficial** | as duas | VR e realidade mista no Quest |
+| `pixel-pixelorama` | dollarplanet | as duas | pixel art no Pixelorama |
+| `unity-2d` | claude-dev-suite | Unity | animação, luz e câmera 2D na Unity |
 
-Quando uma delas tem um erro conhecido, o `rota.py` avisa na hora de indicar. Só as pastas de skills são usadas: nenhum plugin, gancho ou instalador desses pacotes é ativado.
+**Como entram:**
+
+- Na pasta de skills do agente, junto das outras. Você chama qualquer uma pelo nome.
+- São baixadas com git, do repositório do autor, na versão que foi conferida, não na mais nova. Quando este conjunto confere uma versão nova, rodar o instalador troca.
+- Só as pastas das skills são copiadas: nenhum plugin ou gancho é ativado.
+- Quando uma tem erro conhecido, entra uma nota no começo do `SKILL.md` dela.
+- As do Pixelorama ganham o prefixo `pixelorama-`, porque os nomes originais (`fix`, `review`, `export`) se confundem com outros comandos.
+- Do `ponytail` entram 4 das 7. Os subagentes o chamam pelo nome, porque ele não costuma se ativar sozinho quando é instalado só como arquivo. Fica de fora a `ponytail-task-to-pr`, que envia código para o GitHub por conta própria.
+- `router` e `game-loop`, do `gamedev`, ficam de fora: elas também conduzem o projeto e brigariam com a maestro.
+
+**Custo:** a lista de nomes e descrições entra em toda conversa. O instalador encurta as descrições, menos as de 9 skills de entrada, e a lista fica com cerca de 4 mil tokens na Unity e 5 mil na Unreal. Sem isso seriam 16 e 21 mil. Nada é escondido: todas continuam instaladas e chamáveis pelo nome, e a busca da maestro lê a descrição inteira. Em troca, o agente acerta menos sozinho, sem a maestro. Para voltar atrás, ponha `list = "full"` em `.skills-jogo/config.toml` e rode o instalador de novo.
 
 ### Ligar o Claude ao editor
 
-Isto o instalador **não** faz, porque muda programas e o projeto. Peça: *"Confere se o meu ambiente está pronto para este jogo."* A `jogo-ferramentas` mostra o que falta e o comando:
+Isto o instalador **não** faz, porque muda programas e o projeto. Peça: *"Confere se o meu ambiente está pronto para este jogo."* A `game-tools` mostra o que falta e o comando:
 
 | | O que precisa |
 |---|---|
@@ -81,159 +386,129 @@ Isto o instalador **não** faz, porque muda programas e o projeto. Peça: *"Conf
 
 ### No app do Claude
 
-No Claude pela web, no celular ou no computador, use **um** arquivo: `claude-web/jogo-maestro.skill`. Ele traz as 60 skills dentro de uma só, como guias, e ocupa uma linha na lista. Se você já tem a `jogo-maestro` instalada ali, ele fica no lugar dela.
+No Claude pela web, no celular ou no computador, use **um** arquivo: [`game-maestro.skill`](https://github.com/SawCunha/skills-jogo/releases/latest/download/game-maestro.skill). Ele traz as 60 skills dentro de uma só, como guias, e ocupa uma linha na lista. Se você já tem a `jogo-maestro` antiga ali, apague-a: o nome mudou e as duas ficariam juntas.
 
 Peça do mesmo jeito: "tive uma ideia de jogo, já existe?", "revisa esse código C#". O Claude abre só o guia daquele assunto.
 
 O que muda na web: o Claude não mexe no seu editor, então entrega passo a passo, scripts e arquivos para você levar ao projeto. E os arquivos de uma conversa não passam para outra: guarde a pasta `docs` e anexe de novo, ou coloque-a em um Projeto do Claude.
 
-Prefere skills separadas? Cada arquivo de `pacotes-skill` instala uma.
+Prefere skills separadas? Baixe [`separate-skills.zip`](https://github.com/SawCunha/skills-jogo/releases/latest/download/separate-skills.zip): cada `.skill` dentro dele instala uma.
 
-## 2. Usar
+## 6. Como a maestro escolhe a skill
 
-Peça em português comum. Se a skill não for chamada, use `/jogo-maestro`.
+O agente já vê o nome e a descrição de cada skill e pode chamar a certa sozinho. Você também: é só usar o nome.
 
-| Você quer | Diga |
-|---|---|
-| Pesquisar a ideia | "Tive uma ideia: perder de propósito para um rei mimado. Já existe?" |
-| Começar | "Quero fazer um jogo em que você perde de propósito para um rei mimado." |
-| Trazer um jogo que já existe | "Esse projeto já está começado. Adota ele para as skills." |
-| Continuar | "Retoma o jogo. Qual é o próximo passo?" |
-| Corrigir | "O jogo trava quando vendo a torre durante a onda." |
-| Mudar de ideia | "Quero tirar o crafting e pôr cartas." |
-| Melhorar | "Lancei faz um mês. O que melhoro primeiro?" |
-| Ganhar desempenho com IA | "Coloca DLSS e FSR com menu de opções." |
-| Criar a história | "Cria uma história de uma hora para o jogo do rei mimado." |
-| Criar uma fase | "Faz a primeira fase e confere se dá para terminar." |
-| Fazer a arte | "Faz uma moeda girando no AniCraft e a folha de sprites." |
-| Revisar código | "Revisa o código da torre e escreve os testes." |
-| Acelerar | "O jogo cai para 40 quadros na onda 10." |
-| Fazer em VR ou RA | "Quero levar esse jogo para o Quest." |
-| Publicar | "Quero lançar na Steam em março. Dá tempo?" |
-
-### O ciclo
-
-| | Fase | O que sai | Skills |
-|---|---|---|---|
-| **Início** | `ideia` | Conceito, loop e protótipo testado | `gd-ideia`, `gd-conceito`, `gd-loop-mecanicas`, `gd-playtest` |
-| | `plano` | Escopo, base técnica e entregas | `gd-escopo-producao`, `jogo-arquitetura`, `jogo-entregas` |
-| **Meio** | `construcao` | Uma tarefa por vez, com evidência | `jogo-tarefa` com as de design, editor, gráficos e código |
-| **Fim** | `lancamento` | Build conferido e publicado | `jogo-lancamento`, `loja-steam`, `loja-epic`, `loja-xbox` |
-| **Depois** | `evolucao` | Correções e melhorias em versões | `jogo-melhoria`, `jogo-correcao` |
-| | `encerrado` | Registro do que ficou | `jogo-maestro` |
-
-Correção (`jogo-correcao`) e mudança de rumo (`jogo-mudanca`) valem em qualquer fase.
-
-### Duas trilhas
-
-- **Rápida**: jogo de dias ou semanas. O design inteiro cabe em `docs/design/jogo.md`, e as tarefas ficam soltas.
-- **Completa**: meses, ou muitos sistemas. Um documento por assunto, e tarefas agrupadas em entregas jogáveis.
-
-Dá para começar na rápida e passar para a completa.
-
-## 3. Como fica o projeto
-
-```
-meu-jogo/
-├── CLAUDE.md
-├── .claude/skills/               as 60 skills
-├── .skills-jogo/                 biblioteca, fora do git
-├── CHANGELOG.md
-├── docs/
-│   ├── ESTADO.md                 fase, trilha e versão
-│   ├── design/                   jogo.md, ou um arquivo por assunto
-│   ├── tecnico/                  arquitetura.md e, se adotado, raio-x.md
-│   ├── producao/
-│   │   ├── entregas/             E01-...md
-│   │   ├── tarefas/              T001-...md
-│   │   ├── correcoes/            C001-...md
-│   │   └── mudancas/             M001-...md
-│   ├── lancamentos/              v1.0.0.md
-│   └── melhorias.md
-└── Assets/ (Unity) ou Content/ (Unreal)
-```
-
-Cada ficha tem o próprio estado. Não existe um quadro à parte para manter: o `projeto.py` lê as fichas e calcula a situação.
+Em dúvida, a maestro pergunta a um script, que lê os cabeçalhos no disco e responde em poucas linhas:
 
 ```bash
-uv run .claude/skills/jogo-maestro/scripts/projeto.py situacao
+uv run .claude/skills/game-maestro/scripts/route.py search "salvar progresso" --engine unity
 ```
 
-## 4. Como a maestro acha outras skills sem gastar tokens
+Ele devolve até 3 opções. A escolhida vai para `skills:` na ficha da tarefa, e a próxima conversa não procura de novo. A economia que mais pesa é sua: **uma tarefa por conversa**, porque o que foi lido fica no contexto até o fim.
 
-Ler todas as skills parceiras para escolher uma custaria centenas de milhares de tokens. Aqui, quem lê é um script, no disco:
-
-1. **Preparação da tarefa.** A maestro pergunta: `rota.py buscar "salvar progresso" --engine unity`.
-2. **Busca.** O script compara o assunto com o índice `rotas.csv` e com o cabeçalho de cada skill.
-3. **Resposta.** Até 3 opções, cada uma com nome, descrição curta e `chamar` (instalada) ou `ler` (na biblioteca, com o caminho).
-4. **Execução.** O Claude abre **só** a escolhida, no máximo duas por tarefa.
-5. **Registro.** O nome vai para `skills:` na ficha. A próxima conversa não procura de novo.
-
-Medido com as bibliotecas acima e este conjunto instalados (estimativa de 3,5 caracteres por token):
-
-| Forma | Tokens |
-|---|---|
-| Abrir todas as skills para escolher | cerca de 700 mil |
-| Ler só os cabeçalhos no contexto | cerca de 20 mil |
-| Resposta do `rota.py` | cerca de 70 a 250 |
-
-Depois vem o custo da skill escolhida, em geral de 2 a 10 mil. A outra metade da economia é sua: **uma tarefa por conversa**, porque o que foi lido fica no contexto até o fim.
-
-## 5. As 60 skills
+## 7. As 60 skills
 
 **Condução e processo**
-- `jogo-maestro`: situação, próximo passo e skill certa
-- `jogo-adotar`: analisa um projeto existente, inclusive vindo do BMAD, e o converte
-- `jogo-ferramentas`: prepara computador, editor e plugins
-- `jogo-arquitetura`: base técnica e regras do código
-- `jogo-entregas`: divide o plano em entregas e tarefas
-- `jogo-tarefa`: faz uma tarefa, do preparo à evidência
-- `jogo-correcao`: conserta um defeito e evita que volte
-- `jogo-mudanca`: muda o rumo sem perder o fio
-- `jogo-lancamento`: prepara e publica uma versão
-- `jogo-melhoria`: escolhe o que melhorar
+- `game-maestro`: situação, próximo passo e skill certa
+- `game-adopt`: analisa um projeto existente, inclusive vindo do BMAD, e o converte
+- `game-tools`: prepara computador, editor e plugins
+- `game-architecture`: base técnica e regras do código
+- `game-milestones`: divide o plano em entregas e tarefas
+- `game-task`: faz uma tarefa, do preparo à evidência
+- `game-fix`: conserta um defeito e evita que volte
+- `game-change`: muda o rumo sem perder o fio
+- `game-release`: prepara e publica uma versão
+- `game-improve`: escolhe o que melhorar
 
 **Código**
-- `codigo-qualidade-csharp`, `codigo-qualidade-cpp`: convenção, revisão e análise automática
-- `codigo-testes-unity`, `codigo-testes-unreal`: o que testar, qual tipo de teste e como rodar
-- `codigo-desempenho`: meta em milissegundos, gargalo e comparação antes e depois
-- `codigo-documentacao`: comentário, README e registro de decisão
+- `code-quality-csharp`, `code-quality-cpp`: convenção, revisão e análise automática
+- `code-tests-unity`, `code-tests-unreal`: o que testar, qual tipo de teste e como rodar
+- `code-performance`: meta em milissegundos, gargalo e comparação antes e depois
+- `code-documentation`: comentário, README e registro de decisão
 
 **VR e realidade aumentada**
 - `xr-vr`: conforto, locomoção, texto, desempenho e teste sem o aparelho
-- `xr-ra`: celular e headset com passthrough, superfície, âncora e privacidade da câmera
+- `xr-ar`: celular e headset com passthrough, superfície, âncora e privacidade da câmera
 
 **Lojas**
-- `loja-steam`, `loja-epic`, `loja-xbox`: cadastro, prazos, página, envio e revisão de cada uma
+- `store-steam`, `store-epic`, `store-xbox`: cadastro, prazos, página, envio e revisão de cada uma
 
 **Arte 2D**, com programas grátis
-- `arte-direcao-2d`: estilo, paleta, tamanhos e lista de peças
-- `arte-ferramentas-2d`: Craft Apps do ArtCraft, Krita, Pixelorama, LDtk e outros
-- `arte-pixel`, `arte-pintura-2d`: sprite em pixels, arte pintada e vetor
-- `arte-animacao-2d`: quadro a quadro e por peças
-- `arte-cenario-2d`, `arte-interface-2d`: tiles, fundos, ícones e painéis
-- `arte-importar-2d`: conferência, folha de sprites e importação
+- `art-direction-2d`: estilo, paleta, tamanhos e lista de peças
+- `art-tools-2d`: Craft Apps do ArtCraft, Krita, Pixelorama, LDtk e outros
+- `art-pixel`, `art-painting-2d`: sprite em pixels, arte pintada e vetor
+- `art-animation-2d`: quadro a quadro e por peças
+- `art-background-2d`, `art-ui-2d`: tiles, fundos, ícones e painéis
+- `art-import-2d`: conferência, folha de sprites e importação
 
 **História e fases 2D**
-- `gd-historia`: do problema do personagem às cenas por fase
-- `gd-fases-2d`: pulo, telas, segredos e simulador que diz se dá para terminar
+- `gd-story`: do problema do personagem às cenas por fase
+- `gd-levels-2d`: pulo, telas, segredos e simulador que diz se dá para terminar
 
 **Gráficos**
-- `grafico-upscaling`: DLSS, FSR, XeSS, TSR, STP, MetalFX e geração de quadros
-- `grafico-directx12`: Agility SDK, Shader Model 6.10, DXR 1.2, fim do engasgo de shader
-- `grafico-vulkan`: Linux, Steam Deck, Android e recursos do Vulkan 1.4
+- `graphics-upscaling`: DLSS, FSR, XeSS, TSR, STP, MetalFX e geração de quadros
+- `graphics-directx12`: Agility SDK, Shader Model 6.10, DXR 1.2, fim do engasgo de shader
+- `graphics-vulkan`: Linux, Steam Deck, Android e recursos do Vulkan 1.4
 
 **Game design**
-- `gd-ideia`: pesquisa se já existe algo parecido, em lojas, GitHub, jams e jogos em desenvolvimento, e constrói versões da ideia
-- `gd-conceito`, `gd-loop-mecanicas`, `gd-escopo-producao`, `gd-balanceamento`, `gd-economia`, `gd-dificuldade`, `gd-tutorial`, `gd-level-design`, `gd-narrativa`, `gd-playtest`
+- `gd-idea`: pesquisa se já existe algo parecido, em lojas, GitHub, jams e jogos em desenvolvimento, e constrói versões da ideia
+- `gd-concept`, `gd-core-loop`, `gd-scope`, `gd-balancing`, `gd-economy`, `gd-difficulty`, `gd-tutorial`, `gd-level-design`, `gd-narrative`, `gd-playtest`
 
 **Editor da Unity**
-- `unity-editor-cena-prefabs`, `-blockout`, `-terreno`, `-camera`, `-iluminacao`, `-timeline`, `-ia-comportamento`, `-visual-scripting`
+- `unity-editor-scene-prefabs`, `-blockout`, `-terrain`, `-camera`, `-lighting`, `-timeline`, `-ai-behavior`, `-visual-scripting`
 
 **Editor da Unreal**
-- `unreal-editor-blockout`, `-paisagem`, `-pcg`, `-mundo`, `-sequencer`, `-iluminacao`, `-dados`
+- `unreal-editor-blockout`, `-landscape`, `-pcg`, `-world`, `-sequencer`, `-lighting`, `-data`
 
-## 6. Publicar: quando começar
+## 8. Como fica o projeto
+
+```
+meu-jogo/
+├── CLAUDE.md, AGENTS.md          instruções de cada agente
+├── .claude/, .agents/, .opencode/   skills e subagentes
+├── .skills-jogo/                 configuração, escolhas da instalação e licenças
+├── CHANGELOG.md
+├── docs/
+│   ├── STATUS.md                 fase, versão atual e decisões que valem
+│   ├── improvements.md           ideias ainda não escolhidas
+│   ├── design/                   o que o jogo é hoje: game.md, ou um arquivo por assunto
+│   ├── technical/                como é feito hoje: architecture.md, decisions/, survey.md
+│   └── versions/                 o trabalho, uma pasta por versão
+│       ├── v1.0.0/               fechada: só se lê se precisar
+│       │   ├── summary.md        uma linha para cada coisa feita
+│       │   └── tasks/, fixes/, ...
+│       └── v1.1.0/               atual: a única que se lê
+│           ├── milestones/       E01-...md
+│           ├── tasks/            T001-...md
+│           ├── fixes/            C001-...md
+│           ├── changes/          M001-...md
+│           ├── plans/            T001.md, o plano dos subagentes
+│           └── release.md
+└── Assets/ (Unity) ou Content/ (Unreal)
+```
+
+Pastas, arquivos, chaves e estados têm sempre nome em inglês. O texto, com os títulos, segue o `document_output_language` da configuração.
+
+Cada ficha tem o próprio estado. Não existe um quadro à parte para manter: o `project.py` lê as fichas e calcula a situação.
+
+### Uma pasta por versão, para gastar menos
+
+A IA e os scripts leem só a versão atual. As anteriores ficam guardadas e só são consultadas quando a tarefa precisa. Os comandos abaixo a própria IA usa; você só pede.
+
+```bash
+P=.claude/skills/game-maestro/scripts/project.py      # ou .agents/skills/...
+uv run $P status                  # só a versão atual
+uv run $P version v1.2.0          # fecha a atual e abre outra
+uv run $P search "rota drone"     # procura nas anteriores, em poucas linhas
+```
+
+Ao abrir uma versão, o que terminou fica na pasta antiga, com um `summary.md`, e o que está aberto passa junto. O histórico de fases sai do `STATUS.md` e vai para esse resumo. O script também avisa quando um arquivo lido toda hora passa de 200 linhas.
+
+### Projeto com os nomes antigos
+
+Se o seu `docs/` tem `ESTADO.md`, ele é de antes da 1.2.0. Faça um commit e peça "converte o docs para o formato novo", ou rode `project.py migrate`. Ele troca pastas, nomes e estados e separa o que já foi publicado do que está aberto. O texto que você escreveu não muda.
+
+## 9. Publicar: quando começar
 
 | Loja | Comece antes | Taxa por jogo | Parte das vendas | O que não dá para apressar |
 |---|---|---|---|---|
@@ -243,51 +518,68 @@ Depois vem o custo da skill escolhida, em geral de 2 a 10 mil. A outra metade da
 
 Conta, contrato, dados fiscais, pagamento e o clique final são sempre seus.
 
-## 7. Scripts
+## 10. Scripts
 
-Todos rodam com `uv run`. Só o `folha.py` usa uma biblioteca (Pillow), que o uv baixa sozinho.
+Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv baixa sozinho.
 
 | Script | Faz |
 |---|---|
-| `jogo-maestro/scripts/projeto.py` | Cria fichas e mostra a situação |
-| `jogo-maestro/scripts/rota.py` | Acha a skill certa |
-| `jogo-adotar/scripts/adotar.py` | Analisa e converte um projeto |
-| `jogo-ferramentas/scripts/ferramentas.py` | Mostra o que falta instalar |
-| `gd-ideia/scripts/buscar_jogos.py` | Procura jogos parecidos na Steam, no GitHub e na App Store |
-| `gd-fases-2d/scripts/fase2d.py` | Mede o pulo e simula se a fase dá para terminar |
-| `arte-importar-2d/scripts/folha.py` | Confere sprite, monta folha e acha emenda em tile |
-| `codigo-desempenho/scripts/comparar_quadros.py` | Compara tempo por quadro e acusa piora |
-| `gd-balanceamento/scripts/curva_custo.py` | Aponta item forte ou fraco demais |
-| `gd-economia/scripts/simular_economia.py` | Simula sobra e falta de recursos |
-| `gd-level-design/scripts/conferir_ritmo.py` | Confere o ritmo de uma fase |
+| `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
+| `game-maestro/scripts/plan.py` | Confere o plano e mostra o que pode ser feito ao mesmo tempo |
+| `game-maestro/scripts/config.py` | Mostra e confere a configuração |
+| `game-maestro/scripts/route.py` | Acha a skill certa |
+| `game-adopt/scripts/adopt.py` | Analisa e converte um projeto |
+| `game-tools/scripts/tools.py` | Mostra o que falta instalar |
+| `gd-idea/scripts/search_games.py` | Procura jogos parecidos na Steam, no GitHub e na App Store |
+| `gd-levels-2d/scripts/level2d.py` | Mede o pulo e simula se a fase dá para terminar |
+| `art-import-2d/scripts/sheet.py` | Confere sprite, monta folha e acha emenda em tile |
+| `code-performance/scripts/compare_frames.py` | Compara tempo por quadro e acusa piora |
+| `gd-balancing/scripts/cost_curve.py` | Aponta item forte ou fraco demais |
+| `gd-economy/scripts/simulate_economy.py` | Simula sobra e falta de recursos |
+| `gd-level-design/scripts/check_pacing.py` | Confere o ritmo de uma fase |
 
-## 8. Limites
+## 11. Limites
 
 - Pesquisado em **28/12/2026**: Unity 6.7 LTS e 6.3 LTS, Unreal 5.8 e 5.9. Gráficos e regras de loja mudam rápido: cada skill manda conferir antes de agir.
 - Os scripts foram testados em projetos de exemplo. As skills **não** foram executadas dentro da Unity ou da Unreal, nem em um envio real a loja, nem em um headset. Dos programas de arte, só o AniCraft foi testado. Os exemplos de C# e C++ não foram compilados.
-- O `instalar.ps1` foi testado com PowerShell no Linux, não em um Windows de verdade.
+- A parceria com o `ponytail` foi avaliada pela leitura das skills e por testes de terceiros, nenhum deles com jogos. O ganho aqui ainda não foi medido.
+- O fluxo de subagentes foi conferido nos formatos e nos scripts. Ainda não foi usado para construir um jogo de verdade.
+- O instalador foi testado com o Claude Code e o OpenCode. No Antigravity, segue as pastas da documentação oficial, sem teste no programa.
+- O GitHub Actions testa o instalador no Windows, no macOS e no Linux a cada mudança.
 - Sem o editor ligado, as skills entregam o passo a passo, e quem clica é você.
 - O que veio de conhecimento geral, e não de documentação, está marcado nas fontes de cada skill.
 
-## 9. Mudar uma skill
+## 12. Mudar uma skill
 
-Edite em `skills/NOME/` e rode `uv run empacotar.py`, que refaz `claude-web` e `pacotes-skill`. Depois rode o instalador de novo no projeto do jogo.
+Edite em `skills/NOME/` ou `agents/` e rode o instalador a partir do clone, no projeto do jogo, para experimentar. Escreva em inglês e rode `uv run test_skills.py`, que confere o padrão da Anthropic. Mexeu no instalador ou no `plan.py`? Rode também `uv run test_installer.py`.
 
-## 10. Se algo não funcionar
+### Publicar uma versão
+
+1. Aumente o número em `VERSION`, como `1.3.0`.
+2. Escreva o que mudou no `CHANGELOG.md`, em `## 1.3.0 (data)`.
+3. Envie para a `main`, direto ou por pull request.
+
+O GitHub Actions testa no Windows, no macOS e no Linux, gera os pacotes, cria a marca `v1.3.0` e publica a página da versão com os arquivos. Se um teste falha, nada é publicado. Se o número não mudou, ele só testa. Os pacotes não ficam no repositório: para gerar no seu computador, `uv run package.py`, na pasta `dist/`.
+
+## 13. Se algo não funcionar
 
 | Problema | Tente |
 |---|---|
-| A skill não é usada | `/jogo-maestro`, com o Claude Code aberto na pasta do jogo |
-| Uma skill não aparece em `/skills` | `/reload-skills`. Só a maestro aparece? Rode o instalador de novo, sem `--economico` |
-| "Biblioteca vazia" ou download que falhou | Rode o instalador de novo |
-| Clonou o projeto em outra máquina | Rode o instalador nele: a biblioteca não vai no git |
+| Não sei o que está errado | Rode o instalador com `--conferir` |
+| A skill não é usada | `/game-maestro`, com o agente aberto na pasta do jogo |
+| Uma skill não aparece em `/skills` | `/reload-skills` no Claude Code, `/skills reload` no `agy`, ou abra de novo. |
+| Um download falhou | Rode o instalador de novo |
+| Clonou o projeto em outra máquina | As skills vêm no git. Só o uv precisa estar instalado, e o instalador cuida disso |
+| Aparecem skills repetidas, como `jogo-tarefa` e `game-task` | Os nomes mudaram na 1.2.0. Rode o instalador de novo: ele tira os antigos |
+| O `ponytail` corta demais | Diga "stop ponytail", ou instale com `--pular ponytail` |
 | Dois condutores ao mesmo tempo | Não instale `router` nem `game-loop` do pacote da comunidade, nem os agentes do BMAD, junto com a maestro |
-| O Claude não mexe no editor | "Confere o meu ambiente" (`jogo-ferramentas`) |
+| O Claude não mexe no editor | "Confere o meu ambiente" (`game-tools`) |
 | `uv: command not found` | Instale o uv e abra um terminal novo |
 
 ## Bases
 
 - https://github.com/gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0): formato e skills parceiras.
 - https://github.com/bmad-code-org/bmad-module-game-dev-studio (MIT): inspiração para o trabalho documentado e em fases, aqui simplificado. Nenhum texto foi copiado dos dois.
+- https://github.com/DietrichGebert/ponytail (MIT): skills parceiras de código enxuto.
 - https://unity.com/pt/blog/games/e-book-for-level-designers: processo de level design.
 - Documentação oficial de Unity, Epic, Microsoft, Khronos, NVIDIA, AMD, Intel e Valve, citada em cada skill.

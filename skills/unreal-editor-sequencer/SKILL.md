@@ -1,58 +1,60 @@
 ---
 name: unreal-editor-sequencer
-description: Monta cutscenes e sequências de gameplay no Unreal Editor 5 com Sequencer, Level Sequence, câmeras, trilhas, eventos e volta do controle ao jogador. Use quando falarem em Sequencer, Level Sequence, cutscene, cinemática, Cine Camera, Camera Cut, trilha de evento ou renderizar vídeo do jogo na Unreal. Não use para câmera de jogo (parceira ue-gameplay-cameras), escrever a história (gd-narrativa) nem tocar sequência por C++ (parceira ue-sequencer-cinematics).
+description: Builds cutscenes and gameplay sequences in Unreal Editor 5 with Sequencer, Level Sequence, cameras, tracks, events and the return of control to the player. Use when the user mentions Sequencer, Level Sequence, a cutscene, cinematic, Cine Camera, Camera Cut, event track or rendering a video of the game in Unreal. Not for the gameplay camera (partner ue-gameplay-cameras), writing the story (gd-narrative) or playing a sequence through C++ (partner ue-sequencer-cinematics).
 ---
 
-# Sequências na Unreal com Sequencer
+# Sequences in Unreal with Sequencer
 
-**Objetivo único:** montar no tempo o que acontece em uma cena roteirizada e devolver o controle ao jogador sem sobressalto.
+**Single goal:** arrange in time what happens in a scripted scene and return control to the player smoothly.
 
-## Antes de mexer, pesquise
+**Team:** one `game-programmer` (Sonnet) builds, only one at a time in the editor. C++ code the level uses can go to another, at the same time. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-1. **Versão** no `.uproject`. A 5.9 mudou o comportamento de tocar e arrastar o cursor.
-2. **Como funciona e como é aplicado:** `references/pesquisa.md`.
-3. **O que se espera:** a batida em `docs/design/narrativa.md`. Se dá para mostrar jogando, não faça cutscene.
+## Research before changing anything
 
-## Passos
+1. **Version** in the `.uproject`. 5.9 changed how playing and dragging the cursor behave.
+2. **How it works and is applied:** `references/research.md`.
+3. **What is expected:** the beat in `docs/design/narrative.md`. If it can be shown through play, do not make a cutscene.
 
-1. **Rascunhe no papel:** tomada, duração, o que se vê, som.
-2. **Crie:** ícone de cinemática na barra principal, **Add Level Sequence**, ou Content Browser, *Cinematics > Level Sequence*. Duplo clique abre o Sequencer.
-3. **Uma sequência por tomada**, montadas em uma principal com a trilha de Shots. Cena de uma tomada só dispensa isso.
-4. **Câmera:** crie uma Cine Camera pelo próprio Sequencer. A **Camera Cut Track** decide qual câmera aparece.
-5. **Escolha como cada ator entra:**
-   - **Possessable**: já existe no nível e continua lá depois.
-   - **Spawnable**: a sequência cria e destrói. Bom para figurante e objeto de cena.
-6. **Anime:** trilha de Transform, de animação do esqueleto e das propriedades. Poucas chaves primeiro, curva depois.
-7. **Som** em Audio Track. Corte pela batida do som.
-8. **Avise o jogo** com **Event Track**: abrir porta, soltar inimigo, devolver controle.
-9. **Decida o fim de cada trilha:** **Restore State** volta ao que era antes; **Keep State** mantém.
-10. **Pular:** pular tem de deixar o mundo no mesmo estado de assistir.
+## Steps
 
-## Entrada e saída do controle
+1. **Sketch on paper:** shot, duration, what is seen, sound.
+2. **Create:** cinematics icon on the main toolbar, **Add Level Sequence**, or Content Browser, *Cinematics > Level Sequence*. A double-click opens Sequencer.
+3. **One sequence per shot**, assembled in a main one with the Shots track. A single-shot scene does not need it.
+4. **Camera:** create a Cine Camera from Sequencer itself. The **Camera Cut Track** decides which camera shows.
+5. **Choose how each actor enters:**
+   - **Possessable**: already exists in the level and stays there afterwards.
+   - **Spawnable**: the sequence creates and destroys it. Good for extras and props.
+6. **Animate:** Transform, skeletal animation and property tracks. Few keys first, curves later.
+7. **Sound** in an Audio Track. Cut on the beat of the sound.
+8. **Notify the game** with an **Event Track**: open a door, release an enemy, return control.
+9. **Decide the end of each track:** **Restore State** returns to what it was; **Keep State** keeps it.
+10. **Skipping:** it must leave the world in the same state as watching.
 
-- No Level Sequence Actor, ajuste as opções que desligam a entrada e escondem personagem e interface durante a cena.
-- Termine perto de onde a câmera de jogo vai pegar o personagem e misture em vez de cortar.
-- Devolva o controle por evento, não por espera contada em outro Blueprint.
+## Taking and returning control
 
-## Renderizar vídeo
+- On the Level Sequence Actor, set the options that disable input and hide character and interface during the scene.
+- End near where the gameplay camera will pick up the character, and blend instead of cutting.
+- Return control by event, not by a wait counted in another Blueprint.
 
-Para trailer, use **Movie Render Graph**. A captura de tela perde quadros; ele renderiza cada um com calma.
+## Render video
 
-## Conferir
+For a trailer, use **Movie Render Graph**. Screen capture loses frames; it renders each one with care.
 
-- Assistida inteira e pulada em 3 momentos: o estado final é igual.
-- A câmera volta ao jogador. Se não volta, o corte está em Keep State.
-- Nada fica preso: entrada, interface, música.
-- Testada em Play com o personagem de verdade, não só no editor.
-- Em jogo online, testada com dois jogadores.
+## Check
 
-## Armadilhas
+- Watched in full and skipped at 3 moments: the final state is the same.
+- The camera returns to the player. If not, the cut is on Keep State.
+- Nothing stays locked: input, interface, music.
+- Tested in Play with the real character, not only in the editor.
+- In an online game, tested with two players.
 
-- **Editar Possessable muda o ator do nível** se o estado não for restaurado. Confira antes de salvar.
-- **Pular deixa ator no meio da pose.** Force a restauração ao parar, ou aplique o estado final.
-- **Corte de câmera não replica sozinho** em rede. Veja a parceira.
-- **Chaves demais.** Se a curva parece serra, apague metade.
+## Pitfalls
 
-## Skills de código para usar junto
+- **Editing a Possessable changes the level's actor** if the state is not restored. Check before saving.
+- **Skipping leaves an actor mid-pose.** Force restoration on stop, or apply the final state.
+- **Camera cuts do not replicate by themselves** over the network. See the partner skill.
+- **Too many keys.** If the curve looks like a saw, delete half.
+
+## Code skills to combine
 
 `ue-sequencer-cinematics`, `ue-gameplay-cameras`, `ue-animation-system`, `dialogue-systems`.

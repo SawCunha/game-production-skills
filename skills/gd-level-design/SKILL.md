@@ -1,81 +1,83 @@
 ---
 name: gd-level-design
-description: Planeja uma fase no papel antes do blockout, com métricas do personagem, caminho crítico, batidas, ritmo, marcos e encontros, e confere o ritmo com um script. Use quando falarem em level design, planejar mapa ou fase, layout, ritmo, beats, encontro, "os jogadores se perdem" ou "a fase está parada". Não use para fase 2D em tiles (gd-fases-2d), construir a geometria (unity-editor-blockout, unreal-editor-blockout) nem esculpir terreno.
+description: Plans a level on paper before the blockout, with character metrics, critical path, beats, pacing, landmarks and encounters, and checks the pacing with a script. Use when the user mentions level design, planning a map or level, layout, pacing, beats, encounters, players getting lost or a level that feels slow. Not for 2D tile levels (gd-levels-2d), building the geometry (unity-editor-blockout, unreal-editor-blockout) or sculpting terrain.
 ---
 
-# Level design no papel
+# Level design on paper
 
-**Objetivo único:** decidir a sequência de experiências de uma fase e o espaço que a produz, enquanto mudar ainda custa um rabisco.
+**Single goal:** decide a level's sequence of experiences and the space that produces it, while changing it still costs a sketch.
 
-## Antes de escrever, pesquise
+**Team:** research goes to `game-researcher` (Haiku), one per question, at the same time. The design decision stays in the conversation with the user. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-Leia `loop.md`, `dificuldade.md` e `references/pesquisa.md`. Procure:
+## Research before writing
 
-1. **Como funciona:** 5 a 10 referências do lugar (foto, planta, mapa) e de fases parecidas.
-2. **Como é aplicado:** a planta de uma fase admirada do gênero: onde estão o marco, o descanso e o atalho?
-3. **O que se espera:** duração, o que o jogador aprende e o que conta depois?
+Read `loop.md`, `difficulty.md` and `references/research.md`. Look for:
 
-## Passos
+1. **How it works:** 5 to 10 references of the place (photo, floor plan, map) and of similar levels.
+2. **How it is applied:** the plan of an admired level of the genre: where are the landmark, the rest and the shortcut?
+3. **What is expected:** length, what the player learns and what they tell afterwards?
 
-1. **Meça o personagem no jogo rodando:** velocidade, pulo (altura e distância), altura, largura, alcance da arma, distância de detecção do inimigo. Se ainda não há controle pronto, anote como suposição e meça depois. Câmera e controle fazem parte da fase: mudou um, meça de novo.
-2. **Escreva a intenção em uma frase** e o que é novo aqui.
-3. **Liste as batidas:** cada uma tem tipo (aprende, explora, combate, enigma, descanso, vista, clímax), intensidade de 0 a 1 e distância até a próxima.
-4. **Confira o ritmo:**
+## Steps
+
+1. **Measure the character in the running game:** speed, jump (height and distance), height, width, weapon range, enemy detection distance. If the controls are not ready, note assumptions and measure later. Camera and controls are part of the level: if one changes, measure again.
+2. **Write the intention in one sentence** and what is new here.
+3. **List the beats:** each has a type (learn, explore, combat, puzzle, rest, vista, climax), an intensity from 0 to 1 and the distance to the next.
+4. **Check the pacing:**
 
    ```bash
-   uv run scripts/conferir_ritmo.py assets/exemplo-fase.json
+   uv run scripts/check_pacing.py assets/example-level.json
    ```
 
-   O script calcula duração, trechos vazios e picos sem descanso.
-5. **Desenhe a planta** com caminho crítico (o mais curto), caminho dourado (o que a maioria fará), desvios que voltam ao caminho, marcos e linhas de visão.
-6. **Guie sem parede:** luz, contraste, linhas que apontam, movimento, marco visível de longe. Em cada bifurcação, diga o que atrai para o lado certo.
-7. **Escreva os encontros:** por onde o jogador entra, o que vê primeiro, quais opções tem, onde se protege, como termina.
-8. **Teste as travas:** toda chave é alcançável antes da porta dela? De todo ponto sem volta dá para terminar?
+   The script computes duration, empty stretches and peaks without rest.
+5. **Draw the plan** with the critical path (shortest), the golden path (what most people will do), detours that return to the path, landmarks and lines of sight.
+6. **Guide without walls:** light, contrast, lines that point, motion, a landmark visible from afar. At each fork, say what attracts to the right side.
+7. **Write the encounters:** where the player enters, what they see first, which options they have, where they take cover, how it ends.
+8. **Test the locks:** is every key reachable before its door? From every point of no return, can the level be finished?
 
-## Entrega: `docs/design/niveis/[nome].md`
+## Output: `docs/design/levels/[name].md`
 
 ```markdown
-# Fase: [nome]
-Intenção: ___ | Novidade: ___ | Duração-alvo: ___ min
-## Métricas usadas
-| Medida | Valor | Medido ou suposto |
-## Batidas
-| # | Lugar | Tipo | Intensidade | Distância | O que o jogador vê, decide e aprende |
-## Planta
-[desenho ou diagrama com caminho crítico, dourado e desvios]
-## Encontros
-## Travas e chaves
-| Trava | Chave | Onde está | Dá para travar? |
-## Lista para o blockout
-[peças com medidas, em metros]
+# Level: [name]
+Intention: ___ | Novelty: ___ | Target length: ___ min
+## Metrics used
+| Measure | Value | Measured or assumed |
+## Beats
+| # | Place | Type | Intensity | Distance | What the player sees, decides and learns |
+## Plan
+[drawing or diagram with critical path, golden path and detours]
+## Encounters
+## Locks and keys
+| Lock | Key | Where it is | Can the player get stuck? |
+## Blockout list
+[pieces with measures, in meters]
 ```
 
-## Medidas de partida
+## Starting measures
 
-Só enquanto não houver medida real. Troque logo.
+Only while there is no real measurement. Replace soon.
 
-| Elemento | Partida |
+| Element | Start |
 |---|---|
-| Porta | 1,5 vez a largura e 1,25 vez a altura do personagem |
-| Corredor de combate | 3 vezes a largura do personagem, ou mais |
-| Vão obrigatório | até 70% da distância máxima do pulo |
-| Vão opcional | até 95% |
+| Door | 1.5 times the character's width and 1.25 times the height |
+| Combat corridor | 3 times the character's width, or more |
+| Mandatory gap | up to 70% of the maximum jump distance |
+| Optional gap | up to 95% |
 
-Câmera em terceira pessoa pede mais espaço do que o personagem: o teto e a parede precisam caber a câmera.
+A third-person camera needs more space than the character: ceiling and walls must fit the camera.
 
-## Conferir
+## Check
 
-- O script não aponta pico sem descanso nem trecho vazio, ou cada aviso tem motivo escrito.
-- Cada bifurcação tem um atrativo identificado.
-- Todas as medidas da lista vêm da tabela de métricas.
-- Outra pessoa consegue montar o blockout só com este documento.
+- The script flags no peak without rest and no empty stretch, or each warning has a written reason.
+- Each fork has an identified attraction.
+- All measures in the list come from the metrics table.
+- Someone else can build the blockout with only this document.
 
-## Armadilhas
+## Pitfalls
 
-- **Realismo de planta.** Prédio real é confuso de jogar. Copie a impressão do lugar, não a planta.
-- **Simetria por reflexo.** Lados iguais tiram a orientação. Dê um marco a cada lado.
-- **Exceção ao blockout.** Se a graça vem do clima e da conversa, e não do movimento, o cinza não responde nada: teste um trecho pequeno já com arte, como fez Firewatch.
+- **Floor plan realism.** Real buildings are confusing to play. Copy the impression of the place, not its plan.
+- **Symmetry by reflex.** Equal sides remove orientation. Give each side a landmark.
+- **The exception to blockouts.** If the appeal comes from mood and conversation, not movement, gray boxes answer nothing: test a short stretch with art, as Firewatch did.
 
-## Depois
+## Next
 
-Blockout: `unity-editor-blockout` ou `unreal-editor-blockout`. Parceiras: `level-design` (checagem de trava em código), `procedural-gen`.
+Blockout: `unity-editor-blockout` or `unreal-editor-blockout`. Partners: `level-design` (lock checks in code), `procedural-gen`.

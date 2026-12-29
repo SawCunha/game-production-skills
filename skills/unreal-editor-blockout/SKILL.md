@@ -1,75 +1,77 @@
 ---
 name: unreal-editor-blockout
-description: Constrói o blockout de uma fase no Unreal Editor 5 com CubeGrid e Modeling Mode, com grade, medidas em centímetros, cores por função e colisão pronta para jogar. Use quando falarem em CubeGrid, Modeling Mode, blockout, greybox, whitebox, BSP, protótipo de fase ou modelar parede e escada na Unreal. Não use para decidir o layout (gd-level-design), terreno (unreal-editor-paisagem) nem organizar o mapa grande (unreal-editor-mundo).
+description: Builds a level blockout in Unreal Editor 5 with CubeGrid and Modeling Mode, with grid, measures in centimeters, colors by function and collision ready to play. Use when the user mentions CubeGrid, Modeling Mode, blockout, greybox, whitebox, BSP, a level prototype or modeling walls and stairs in Unreal. Not for deciding the layout (gd-level-design), terrain (unreal-editor-landscape) or organizing a large map (unreal-editor-world).
 ---
 
-# Blockout na Unreal
+# Blockout in Unreal
 
-**Objetivo único:** transformar a planta de `gd-level-design` em uma fase cinza jogável, com medidas certas.
+**Single goal:** turn the plan from `gd-level-design` into a playable gray level with correct measures.
 
-## Antes de mexer, pesquise
+**Team:** one `game-programmer` (Sonnet) builds, only one at a time in the editor. C++ code the level uses can go to another, at the same time. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-1. **Versão:** campo `EngineAssociation` do `.uproject`. Abra a documentação dessa versão em `dev.epicgames.com/documentation/unreal-engine/`.
-2. **Como funciona e como é aplicado:** `references/pesquisa.md`.
-3. **O que se espera:** métricas e lista de peças em `docs/design/niveis/`. **A unidade da Unreal é o centímetro:** 2 m na planta são 200 no editor.
+## Research before changing anything
 
-## Como agir
+1. **Version:** the `EngineAssociation` field in the `.uproject`. Open that version's documentation at `dev.epicgames.com/documentation/unreal-engine/`.
+2. **How it works and is applied:** `references/research.md`.
+3. **What is expected:** metrics and piece list in `docs/design/levels/`. **Unreal's unit is the centimeter:** 2 m in the plan is 200 in the editor.
 
-Se o editor está ligado ao Claude pelo plugin oficial da Epic (`unreal-mcp`), execute e confira com captura. Se não, entregue o passo a passo. Salve e faça commit antes de sessões longas.
+## How to act
 
-## Preparar
+If the editor is connected through Epic's official plugin (`unreal-mcp`), execute and check with a screenshot. If not, deliver the step-by-step. Save and commit before long sessions.
 
-1. Projeto a partir do modelo mais próximo (Third Person, First Person ou Top Down), para já ter personagem e câmera.
-2. Ligue o encaixe de grade no viewport. Use 100 para massas e 25 ou 10 para ajuste.
-3. Deixe um manequim na cena como régua.
+## Prepare
 
-## Construir com CubeGrid
+1. Start from the closest template (Third Person, First Person or Top Down), to already have a character and camera.
+2. Turn on grid snapping in the viewport. Use 100 for masses and 25 or 10 for adjustments.
+3. Leave a mannequin in the scene as a ruler.
 
-1. Seletor de modos, **Modeling**, categoria **Create**, **CubeGrid**.
-2. Escolha a saída no painel: **Static Mesh** (padrão), **Dynamic Mesh** ou **Volume**.
-3. Selecione e puxe:
+## Build with CubeGrid
 
-   | Ação | Comando |
+1. Mode selector, **Modeling**, **Create** category, **CubeGrid**.
+2. Choose the output in the panel: **Static Mesh** (default), **Dynamic Mesh** or **Volume**.
+3. Select and pull:
+
+   | Action | Command |
    |---|---|
-   | Selecionar área | Clique e arraste, ou Shift + clique |
-   | Puxar | **E** |
-   | Empurrar | **Q** |
-   | Puxar ou empurrar arrastando | Ctrl + arrastar |
-   | Aumentar ou diminuir a célula | Ctrl + E, Ctrl + Q |
-   | Mover a seleção uma célula | Shift + E, Shift + Q |
-   | Modo de cantos (rampas) | **Z**, escolher cantos, puxar, **Z** de novo |
-   | Mostrar o gizmo da grade | **R** |
+   | Select an area | Click and drag, or Shift + click |
+   | Pull | **E** |
+   | Push | **Q** |
+   | Pull or push by dragging | Ctrl + drag |
+   | Larger or smaller cell | Ctrl + E, Ctrl + Q |
+   | Move the selection one cell | Shift + E, Shift + Q |
+   | Corner mode (ramps) | **Z**, choose corners, pull, **Z** again |
+   | Show the grid gizmo | **R** |
 
-4. **Accept** para criar. Uma malha por ambiente ou por conjunto, não a fase inteira em uma peça: você vai querer mover salas.
-5. **Jogue já**, com o caminho crítico pronto.
-6. **Refine** com PolyEdit e com as formas prontas da mesma categoria Create (Box, Stairs e outras).
+4. **Accept** to create. One mesh per room or set, not the whole level in one piece: rooms will need to move.
+5. **Play now**, with the critical path ready.
+6. **Refine** with PolyEdit and the ready-made shapes in the same Create category (Box, Stairs and others).
 
-## Cores por função
+## Colors by function
 
-Crie um material mestre com cor em parâmetro e uma Material Instance por função. Use as mesmas cores em todo o projeto: cinza estático, azul interativo, vermelho quebra ou machuca, verde caminho crítico, amarelo objetivo. Some um sinal além da cor. **Text Render Actor** serve para anotar a intenção na cena.
+Create a master material with a color parameter and one Material Instance per function. Use the same colors across the project: gray static, blue interactive, red breaks or hurts, green critical path, yellow goal. Add a signal besides color. A **Text Render Actor** can annotate the intention in the scene.
 
-## Entregar para a arte
+## Hand over to art
 
-1. Congele depois do playtest.
-2. Exporte as malhas para FBX pelo Content Browser (*Asset Actions > Export*).
-3. Troque peça por peça, mantendo pivô e medida.
-4. Para conjuntos repetidos, passe a **Level Instance** (`unreal-editor-mundo`).
+1. Freeze after the playtest.
+2. Export the meshes to FBX from the Content Browser (*Asset Actions > Export*).
+3. Replace piece by piece, keeping pivot and measure.
+4. For repeated sets, move to a **Level Instance** (`unreal-editor-world`).
 
-## Conferir
+## Check
 
-- Caminho crítico jogado do início ao fim em Play In Editor.
-- Medidas iguais à tabela de métricas, em centímetros.
-- Colisão visível no viewport (*Show > Collision*): nada invisível no caminho.
-- A câmera não entra em parede nos lugares apertados.
-- Uma pessoa de fora achou a saída sem ajuda.
+- Critical path played from start to finish in Play In Editor.
+- Measures equal to the metrics table, in centimeters.
+- Collision visible in the viewport (*Show > Collision*): nothing invisible on the path.
+- The camera does not enter walls in tight places.
+- An outsider found the exit without help.
 
-## Armadilhas
+## Pitfalls
 
-- **Assets espalhados.** Cada Accept cria uma Static Mesh. Defina a pasta de destino no começo e nomeie na hora.
-- **Colisão simples em malha com buraco.** Porta aberta em uma malha só pode ficar tampada. Use a colisão complexa como simples no blockout e refaça na arte.
-- **BSP (Geometry Brushes) é o caminho antigo.** Prefira CubeGrid e Modeling Mode.
-- **Célula pequena desde o início.** Comece grande; detalhe cedo trava a mudança.
+- **Scattered assets.** Each Accept creates a Static Mesh. Set the destination folder at the start and name things immediately.
+- **Simple collision on a mesh with a hole.** An open door in a single mesh may be blocked. Use complex collision as simple in the blockout and redo it in art.
+- **BSP (Geometry Brushes) is the old path.** Prefer CubeGrid and Modeling Mode.
+- **Small cells from the start.** Begin large; early detail blocks change.
 
-## Skills de código para usar junto
+## Code skills to combine
 
 `unreal-blueprints`, `ue-physics-collision`, `ue-ai-navigation`, `level-design`.

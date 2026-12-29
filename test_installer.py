@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
+"""Testa o instalador em projetos de mentira. Sem internet:  uv run test_installer.py"""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+
+AQUI = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI / "skills" / "game-maestro" / "scripts"))
+sys.dont_write_bytecode = True
+import config  # noqa: E402
+import route as rota  # noqa: E402
+
+TOTAL = sum((d / "SKILL.md").exists() and rota.serve(d.name, "unity") for d in (AQUI / "skills").iterdir())
+
+
+class Teste(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(tmp.cleanup)
+        self.t = pathlib.Path(tmp.name).resolve()
+        self.jogo = self.t / "meu jogo ç"
+        (self.jogo / "ProjectSettings").mkdir(parents=True)
+        (self.jogo / "Assets").mkdir()
+        (self.jogo / "ProjectSettings" / "ProjectVersion.txt").write_text("m_EditorVersion: 6000.3.1f1\n")
+
+    def roda(self, *args, em=None, ok=True):
+        r = subprocess.run([sys.executable, str(AQUI / "install.py"), *map(str, args)], cwd=em or self.jogo, stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"}, start_new_session=True)
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout + r.stderr
+
+    def instala(self, *args, **k):
+        return self.roda("--sem-parceiras", *args, **k)
+
+    def skills(self, onde):
+        p = self.jogo / onde / "skills"
+        return len(list(p.glob("*/SKILL.md"))) if p.exists() else 0
+
+    def foto(self):
+        return {p.relative_to(self.jogo).as_posix(): p.read_bytes() for p in self.jogo.rglob("*") if p.is_file()}
+
+    def test_cada_agente_na_sua_pasta(self):
+        self.instala("--para", "claude")
+        self.assertEqual((self.skills(".claude"), self.skills(".agents")), (TOTAL, 0))
+        self.instala("--para", "opencode")
+        self.assertEqual((self.skills(".claude"), self.skills(".agents")), (0, TOTAL))
+        self.assertFalse((self.jogo / "CLAUDE.md").exists())
+        self.assertFalse((self.jogo / ".claude").exists())
+        self.assertIn(".agents/skills/game-maestro", (self.jogo / "AGENTS.md").read_text(encoding="utf-8"))
+        self.instala("--para", "claude,agy")
+        self.assertEqual((self.skills(".claude"), self.skills(".agents")), (TOTAL, TOTAL))
+        self.roda("--conferir")
+
+    def test_escolhas_ficam(self):
+        self.instala("--para", "todos")
+        antes = self.foto()
+        self.roda()
+        self.assertEqual(antes, self.foto())
+
+    def test_remover_devolve_o_projeto(self):
+        (self.jogo / "CLAUDE.md").write_bytes("# Regras\r\nção\r\n".encode())
+        (self.jogo / ".gitignore").write_bytes(b"Library/\r\n")
+        (self.jogo / ".claude").mkdir()
+        (self.jogo / ".claude" / "settings.json").write_text('{\n  "model": "opus"\n}\n', newline="\n")
+        antes = self.foto()
+        self.instala("--para", "todos")
+        self.assertNotIn(b"\n", (self.jogo / "CLAUDE.md").read_bytes().replace(b"\r\n", b""))
+        self.assertIn("CLAUDE.md", (self.jogo / "AGENTS.md").read_text(encoding="utf-8"))
+        self.roda("--remover", ok=False)
+        self.roda("--remover", "--sim")
+        self.assertEqual(antes, self.foto())
+
+    def test_skill_editada_e_guardada(self):
+        self.instala("--para", "agy")
+        s = self.jogo / ".agents" / "skills" / "gd-idea" / "SKILL.md"
+        s.write_text("minha", encoding="utf-8")
+        self.assertIn("gd-idea", self.roda("--conferir"))
+        self.roda()
+        guardadas = list((self.jogo / ".skills-jogo" / "previous").glob("*/.agents/skills/*/SKILL.md"))
+        self.assertEqual([g.read_text(encoding="utf-8") for g in guardadas], ["minha"])
+
+    def test_versao_antiga_sem_ficha(self):
+        self.instala("--para", "claude")
+        (self.jogo / ".skills-jogo" / "install.json").unlink()
+        self.roda("--conferir", ok=False)
+        self.instala("--para", "agy")
+        self.assertEqual((self.skills(".claude"), self.skills(".agents")), (0, TOTAL))
+
+    def test_nomes_antigos_saem(self):
+        """Quem tinha a 1.0.0 não fica com a skill repetida, em português e em inglês. O que não é nosso fica."""
+        s = self.jogo / ".claude" / "skills"
+        for n in ("jogo-maestro", "jogo-tarefa", "minha"):
+            (s / n).mkdir(parents=True)
+            (s / n / "SKILL.md").write_text(f"---\nname: {n}\ndescription: x\n---\n", encoding="utf-8")
+        self.instala("--para", "claude")
+        self.assertEqual(self.skills(".claude"), TOTAL + 1)
+        self.assertFalse((s / "jogo-tarefa").exists())
+        self.assertTrue((s / "minha").exists())
+        self.assertEqual(len(list((self.jogo / ".skills-jogo" / "previous").glob("*/.claude/skills/*/SKILL.md"))), 2)
+        r = subprocess.run([sys.executable, str(s / "game-maestro/scripts/route.py"), "search", "gd-economia", "--engine", "unity"], cwd=self.jogo, capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("call  gd-economy", r.stdout)
+
+    def test_lista_curta(self):
+        """A lista encolhe, a busca continua lendo a descrição inteira, e 'full' desfaz."""
+        def desc(n, **k):
+            return rota.cabecalho(self.jogo / ".agents/skills" / n / "SKILL.md", **k)[1]
+        self.instala("--para", "agy")
+        inteira = rota.cabecalho(AQUI / "skills/gd-economy/SKILL.md")[1]
+        self.assertLessEqual(len(desc("gd-economy", na_lista=True)), 80)
+        self.assertEqual(desc("gd-economy"), inteira)
+        self.assertGreater(len(desc("game-maestro", na_lista=True)), 200)
+        self.assertFalse((self.jogo / ".agents/skills/unreal-editor-pcg").exists())
+        c = self.jogo / config.PROJETO
+        c.write_text(c.read_text(encoding="utf-8").replace('list = "short"', 'list = "full"'), encoding="utf-8")
+        self.roda()
+        self.assertEqual(desc("gd-economy", na_lista=True), inteira)
+        self.assertFalse((self.jogo / ".skills-jogo/previous").exists())
+
+    def test_configuracao(self):
+        b = self.jogo / "_bmad"
+        b.mkdir()
+        (b / "config.toml").write_text('[core]\ndocument_output_language = "English"\n')
+        (b / "config.user.toml").write_text('[core]\nuser_name = "Saw"\nuser_skill_level = "expert"\n')
+        self.instala("--para", "todos")
+        vale, erros = config.ler(self.jogo)
+        self.assertEqual((erros, vale["core.user_name"], vale["core.user_skill_level"], vale["core.document_output_language"], vale["response.working_language"]), ([], "Saw", "expert", "English", "English"))
+        self.assertIn("\n@.skills-jogo/config.toml\n@.skills-jogo/config.user.toml\n", (self.jogo / "CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertIn("`.skills-jogo/config.user.toml`.", (self.jogo / "AGENTS.md").read_text(encoding="utf-8"))
+        self.assertIn(".skills-jogo/config.user.toml", (self.jogo / ".gitignore").read_text(encoding="utf-8").splitlines())
+        meu = self.jogo / config.PESSOA
+        meu.write_text('[response]\nlength = "detailed"\nshow_code = "tudo"\n[code]\ncomment_language = "Français"\n', encoding="utf-8")
+        self.roda()
+        vale, erros = config.ler(self.jogo)
+        self.assertEqual((vale["response.length"], vale["response.show_code"], vale["code.comment_language"], len(erros)), ("detailed", "excerpt", "Français", 1))
+        self.assertIn("show_code", self.roda("--conferir", ok=False))
+        self.assertIn("que você editou", self.roda("--remover", "--sim"))
+        self.assertTrue(meu.exists())
+        self.assertFalse((self.jogo / config.PROJETO).exists())
+
+    def test_pasta(self):
+        self.instala("--para", "claude", em=self.jogo / "Assets")
+        self.assertEqual(self.skills(".claude"), TOTAL)
+        self.assertIn("Indique qual", self.instala(em=self.t, ok=False))
+        novo = self.t / "novo"
+        self.instala(novo, ok=False)
+        self.instala(novo, "--engine", "unreal", "--para", "claude")
+        self.roda(novo, "--conferir")
+
+    def test_simular_e_listar_nao_mudam(self):
+        antes = self.foto()
+        self.roda("--simular")
+        saida = self.roda("--parceiras")
+        repos = json.loads((AQUI / "skills/game-maestro/references/repositories.json").read_text(encoding="utf-8"))
+        for n, r in repos.items():
+            self.assertEqual(f". {n}  (" in saida, bool({"unity", "comum"} & set(r["grupos"])), n)
+        self.assertEqual(antes, self.foto())
+
+    def test_skill_da_pessoa_com_outro_nome_fica(self):
+        minha = self.jogo / ".claude" / "skills" / "minha" / "SKILL.md"
+        minha.parent.mkdir(parents=True)
+        minha.write_text("minha", encoding="utf-8")
+        self.instala("--para", "claude")
+        self.roda("--remover", "--sim")
+        self.assertTrue(minha.exists())
+
+    def test_montar_parceira(self):
+        """Prefixo, pasta de apoio, trocas de caminho e nota entram na cópia, não no original."""
+        sys.path.insert(0, str(AQUI))
+        import install as instalar
+        r = instalar.rota.REPOS["pixel-pixelorama"]
+        d = self.t / "repo"
+        (d / "rules").mkdir(parents=True)
+        (d / "rules" / "01.md").write_text("regra")
+        (d / "README.md").write_text("leia")
+        (d / "fix").mkdir()
+        original = "---\nname: fix\ndescription: Fix art\n---\n\n# Fix\n\nVeja [r](../rules/01.md).\n"
+        (d / "fix" / "SKILL.md").write_text(original)
+        s = instalar.montar(d, self.t / "pronto", r)
+        self.assertEqual(set(s), {"pixelorama-fix", "pixelorama-regras"})
+        t = (s["pixelorama-fix"] / "SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue(t.startswith("---\nname: pixelorama-fix\ndescription: Fix art\n---\n"))
+        self.assertIn("Note from skills-jogo", t)
+        self.assertTrue((s["pixelorama-fix"] / "../pixelorama-regras/rules/01.md").resolve().exists())
+        self.assertIn("(../pixelorama-regras/rules/01.md)", t)
+        self.assertEqual((d / "fix" / "SKILL.md").read_text(), original)
+
+    def test_subagentes_no_formato_de_cada_um(self):
+        self.instala("--para", "todos")
+        le = lambda p: (self.jogo / p).read_text(encoding="utf-8")
+        self.assertIn("model: haiku", le(".claude/agents/game-researcher.md"))
+        self.assertIn("model: opus", le(".claude/agents/game-planner.md"))
+        self.assertIn("model: sonnet\neffort: high", le(".claude/agents/game-programmer.md"))
+        o = le(".opencode/agents/game-programmer.md")
+        self.assertRegex(o, r"model: \S+/\S*sonnet\S*\nvariant: high")
+        self.assertNotIn("edit: deny", o)
+        self.assertNotIn("edit: deny", le(".opencode/agents/game-planner.md"))
+        self.assertIn("edit: deny", le(".opencode/agents/game-researcher.md"))
+        self.assertIn("edit: deny", le(".opencode/agents/game-reviewer.md"))
+        self.assertIn("model: flash", le(".agents/agents/game-researcher.md"))
+        self.assertIn("model: pro", le(".agents/agents/game-planner.md"))
+        # quem troca o modelo não perde a troca ao atualizar
+        f = self.jogo / ".opencode/agents/game-programmer.md"
+        f.write_text(o.replace("variant: high", "variant: max"), encoding="utf-8")
+        self.assertIn("mantido", self.roda())
+        self.assertIn("variant: max", f.read_text(encoding="utf-8"))
+        self.roda("--conferir")
+        self.roda("--para", "claude")
+        self.assertTrue(f.exists())
+        self.assertFalse((self.jogo / ".agents").exists())
+
+    def script(self, nome, *a, ok=True):
+        r = subprocess.run([sys.executable, str(AQUI / "skills/game-maestro/scripts" / nome), *map(str, a)], cwd=self.jogo, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout + r.stderr
+
+    def achar(self, padrao):
+        return sorted(p.relative_to(self.jogo / "docs").as_posix() for p in (self.jogo / "docs").glob(padrao) if p.is_file())
+
+    def idioma(self, qual):
+        p = self.jogo / config.PROJETO
+        p.parent.mkdir(exist_ok=True)
+        p.write_text(f'[core]\ndocument_output_language = "{qual}"\n', encoding="utf-8")
+
+    def test_plano(self):
+        self.script("project.py", "init")
+        self.script("plan.py", "new", "T001", "Mira")
+        f = self.jogo / "docs/versions/v0.1.0/plans/T001.md"
+        self.script("plan.py", "check", f, ok=False)  # o modelo em branco não passa
+        self.assertIn("## Critério de aceite", f.read_text(encoding="utf-8"))
+        pac = "### {0} X\n- files: `{1}`\n- depends on: {2}\n- editor: {3}\n- acceptance: {4}\n\n**{What}:** a\n\n**{How}:** b\n\n**{How to test}:** c\n\n**{Done when}**\n- [ ] d\n\n"
+        import texts
+        ingles = {v: v for v in texts.TITULOS.values()}
+        portugues = {v: k for k, v in texts.TITULOS.items()}
+
+        def monta(pacotes, teste="| A1 | jogando | x | y |", n=1, em=ingles):
+            f.write_text("---\nid: T001\n---\n" + "".join(f"## {em[s]}\n{x}\n" for s, x in (("What will be developed", "x"), ("Current state", "x"), ("How it will be", "x"),
+                         ("Packages", "".join(pac.format(*p, **em) for p in pacotes)), ("How it will be tested", teste), ("Acceptance criteria", "\n".join(f"- [ ] A{k}: ok" for k in range(1, n + 1))),
+                         ("Risks", ""), ("Out of the plan", ""), ("Questions", "none"))), encoding="utf-8")
+            r = subprocess.run([sys.executable, str(AQUI / "skills/game-maestro/scripts/plan.py"), "check", str(f)], capture_output=True, text=True, encoding="utf-8")
+            return r.returncode, r.stdout + r.stderr
+        for em in (ingles, portugues):
+            cod, saida = monta([("P1", "a.cs", "none", "no", "A1"), ("P2", "b.cs", "none", "no", ""), ("P3", "A.cs", "P2", "no", "")], em=em)
+            self.assertEqual(cod, 0, saida)
+            self.assertRegex(saida, r"(?s)Onda 1: 2.*P1.*P2.*Onda 2: 1.*P3")
+        self.assertRegex(monta([("P1", "a.unity", "none", "yes", "A1"), ("P2", "b.unity", "none", "yes", "")])[1], r"(?s)Onda 1: 1.*Onda 2: 1")
+        self.assertIn("círculo", monta([("P1", "a", "P2", "no", "A1"), ("P2", "b", "P1", "no", "")])[1])
+        self.assertIn("A1 não aparece", monta([("P1", "a", "none", "no", "A1")], teste="nada")[1])
+        self.assertIn("nenhum pacote entrega", monta([("P1", "a", "none", "no", "")])[1])
+        # Uma funcionalidade por tarefa: plano grande não passa, mas dois pequenos andam juntos
+        self.assertIn("máximo é 3", monta([(f"P{k}", f"{k}.cs", "none", "no", "A1") for k in range(1, 5)])[1])
+        dez = " ".join(f"A{k}" for k in range(1, 11))
+        cod, saida = monta([("P1", "a.cs", "none", "no", dez)], teste=dez, n=10)
+        self.assertEqual(cod, 0, saida)
+        self.assertIn("11 critérios de aceite", monta([("P1", "a.cs", "none", "no", dez)], n=11)[1])
+        monta([("P1", "a.cs", "none", "no", "A1"), ("P2", "b.cs", "none", "no", "")])
+        g = f.with_name("T002.md")
+        g.write_text(f.read_text(encoding="utf-8").replace("T001", "T002").replace("b.cs", "c.cs"), encoding="utf-8")
+        self.assertRegex(self.script("plan.py", "check", f, g), r"(?s)Onda 1: 3.*T001-P1.*T001-P2.*T002-P2.*Onda 2: 1.*T002-P1.*de T001-P1")
+
+    def test_versoes(self):
+        """Só a versão atual é lida. O aberto passa para a próxima, o feito fica com um resumo, e a busca acha."""
+        self.script("project.py", "init", "--track", "full")
+        self.assertIn("mais de uma funcionalidade", self.script("project.py", "new", "task", "Comprar e vender torre"))
+        self.assertNotIn("Aviso", self.script("project.py", "new", "task", "Drone segue a rota"))
+        self.script("plan.py", "new", "T001", "x")
+        self.script("plan.py", "new", "T002", "x")
+        v1 = self.jogo / "docs/versions/v0.1.0"
+        feita = next(v1.glob("tasks/T002*"))
+        feita.write_text(feita.read_text(encoding="utf-8").replace("status: backlog", "status: done"), encoding="utf-8")
+        self.script("project.py", "version", "v0.2.0")
+        self.assertEqual(self.achar("versions/**/*.md"), ["versions/v0.1.0/plans/T002.md", "versions/v0.1.0/summary.md", "versions/v0.1.0/tasks/T002-drone-segue-a-rota.md", "versions/v0.2.0/plans/T001.md", "versions/v0.2.0/tasks/T001-comprar-e-vender-torre.md"])
+        self.assertIn("T002 Drone segue a rota", (v1 / "summary.md").read_text(encoding="utf-8"))
+        self.assertIn("Tarefas: backlog 1\n", self.script("project.py", "status"))
+        self.assertIn("v0.1.0/tasks/T002", self.script("project.py", "search", "ROTA"))
+        self.assertIn("T003", self.script("project.py", "new", "task", "Outra"))  # o número não recomeça
+        self.script("project.py", "version", "v0.1.0", ok=False)
+        self.script("project.py", "version", "v1.0.0", "--rename")
+        self.assertIn("versão: v1.0.0", self.script("project.py", "status"))
+
+    def test_avisos_curtos(self):
+        self.script("project.py", "init")
+        for n in range(1, 31):
+            (self.jogo / f"docs/versions/v0.1.0/tasks/T{n:03d}-x.md").write_text(f"---\nid: T{n:03d}\nstatus: done\n---\n# T{n:03d} x\n", encoding="utf-8")
+        (self.jogo / "docs/improvements.md").write_text("x\n" * 201, encoding="utf-8")
+        s = self.script("project.py", "status")
+        self.assertIn("30 fichas (T001, T002, T003...): está feita sem evidência", s)
+        self.assertIn("improvements.md tem 201 linhas", s)
+        self.assertLess(s.count("\n"), 20)
+
+    def test_idioma_dos_documentos(self):
+        """O texto segue a configuração. Nomes, chaves e estados são sempre em inglês."""
+        for qual, titulo in (("English", "## Done when"), ("Português (Brasil)", "## Pronto quando")):
+            self.idioma(qual)
+            self.script("project.py", "init")
+            self.script("project.py", "new", "task", "Mira")
+            f = max((self.jogo / "docs/versions/v0.1.0/tasks").glob("*.md"))
+            t = f.read_text(encoding="utf-8")
+            self.assertIn(titulo, t)
+            self.assertIn("status: backlog", t)
+
+    def test_migrar(self):
+        d = self.jogo / "docs"
+        for nome, t in {"ESTADO.md": "---\ntrilha: completa\nfase: evolucao\nengine: U\nversao_publicada: v1.0.0\n---\n# Estado do jogo\n\n## Dúvidas abertas\n",
+                        "producao/tarefas/T001-a.md": "---\nid: T001\nestado: feita\nentrega: nenhuma\n---\n# T001 A\n\n## Evidência\nvi no jogo\n", "producao/tarefas/T002-b.md": "---\nid: T002\nestado: fila\nentrega: nenhuma\n---\n# T002 B\n",
+                        "producao/planos/T001.md": "---\nid: T001\n---\n### P1 X\n- estado: feito\n- depende de: nenhum\n", "lancamentos/v1.0.0.md": "---\nestado: publicada\n---\n", "tecnico/meu.md": "x",
+                        "design/jogo.md": "ver docs/producao/tarefas/T001-a.md e docs/design/conceito.md", "design/conceito.md": "a tarefa fica pronta na fila\n"}.items():
+            (d / nome).parent.mkdir(parents=True, exist_ok=True)
+            (d / nome).write_text(t, encoding="utf-8")
+        self.assertIn("migrate", self.script("project.py", "status"))
+        self.script("project.py", "migrate")
+        self.assertEqual(self.achar("**/*"), ["STATUS.md", "design/concept.md", "design/game.md", "technical/meu.md", "versions/v1.0.0/plans/T001.md", "versions/v1.0.0/release.md", "versions/v1.0.0/tasks/T001-a.md", "versions/v1.1.0/tasks/T002-b.md"])
+        self.assertEqual((d / "design/game.md").read_text(encoding="utf-8"), "ver docs/versions/v1.0.0/tasks/T001-a.md e docs/design/concept.md")
+        self.assertEqual((d / "design/concept.md").read_text(encoding="utf-8"), "a tarefa fica pronta na fila\n")
+        self.assertIn("status: done\nmilestone: none\n", (d / "versions/v1.0.0/tasks/T001-a.md").read_text(encoding="utf-8"))
+        self.assertIn("- status: done\n- depends on: none\n", (d / "versions/v1.0.0/plans/T001.md").read_text(encoding="utf-8"))
+        s = self.script("project.py", "status")
+        self.assertRegex(s, r"phase: live .* versão: v1.1.0 .* publicada: v1.0.0")
+        self.assertNotIn("Avisos", s)
+
+    def test_adotar(self):
+        (self.jogo / "Assets/a.cs").write_text("// TODO: arrumar arquivos\n")
+        g = lambda *a: subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@a", *a], cwd=self.jogo, capture_output=True, check=True)
+        g("init", "-q"), g("add", "."), g("commit", "-qm", "x"), g("tag", "v1.2")
+        a = AQUI / "skills/game-adopt/scripts/adopt.py"
+        for x in ("analyze", "apply"):
+            r = subprocess.run([sys.executable, str(a), x], cwd=self.jogo, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        t = (self.jogo / "docs/technical/survey.md").read_text(encoding="utf-8")
+        self.assertIn("## Não olhei\nA completar", t)
+        self.assertIn("arrumar arquivos", t)
+        self.assertIn("working_version: v1.3.0", (self.jogo / "docs/STATUS.md").read_text(encoding="utf-8"))
+
+    def test_escolhas_erradas(self):
+        self.roda("--para", "gpt", ok=False)
+        self.roda("--pular", "nada", "--para", "claude", ok=False)
+        self.assertEqual(self.skills(".claude"), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

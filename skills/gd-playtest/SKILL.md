@@ -1,81 +1,83 @@
 ---
 name: gd-playtest
-description: Planeja, conduz e analisa playtests, da hipótese ao roteiro, perguntas neutras, registro do que foi visto e decisão do que mudar. Use quando falarem em playtest, testar com jogadores, feedback, questionário, "será que está divertido", métricas de jogo ou interpretar comentários de quem jogou. Não use para teste automatizado ou caça a bugs (parceiras web-game-playtest, ue-testing-debugging).
+description: Plans, runs and analyzes playtests, from hypothesis to script, neutral questions, a record of what was seen and the decision on what to change. Use when the user mentions a playtest, testing with players, feedback, a questionnaire, whether the game is fun, game metrics or interpreting comments from people who played. Not for automated testing or bug hunting (partners web-game-playtest, ue-testing-debugging).
 ---
 
 # Playtest
 
-**Objetivo único:** descobrir se o jogador vive a experiência planejada e decidir o que mudar. O desenho do jogo é a hipótese e o playtest é o experimento.
+**Single goal:** find out whether players live the planned experience and decide what to change. The game's design is the hypothesis and the playtest is the experiment.
 
-## Antes de escrever, pesquise
+**Team:** research goes to `game-researcher` (Haiku), one per question, at the same time. The design decision stays in the conversation with the user. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-Leia os documentos do trecho que será testado e `references/pesquisa.md`. Procure:
+## Research before writing
 
-1. **Como funciona:** qual método responde à pergunta (observar, falar em voz alta, medir, perguntar)?
-2. **Como é aplicado:** um roteiro usado em jogo parecido.
-3. **O que se espera:** que resultado faria você *mudar de ideia*? Escreva antes. Sem isso, qualquer resultado confirma o que já se queria.
+Read the documents of the stretch to be tested and `references/research.md`. Look for:
 
-## Planejar
+1. **How it works:** which method answers the question (observe, think aloud, measure, ask)?
+2. **How it is applied:** a script used on a similar game.
+3. **What is expected:** which result would *change your mind*? Write it first. Without it, any result confirms what was already wanted.
 
-1. **Uma pergunta por teste**, com previsão: "8 de 10 colocam a primeira torre em até 30 s sem ajuda".
-2. **Escolha quem.** Público-alvo e gente que nunca viu o jogo. Amigos servem para ver onde travam, não para dizer se é bom.
-3. **Comece com 5 pessoas por rodada.** Problemas grandes aparecem logo. Para comparar números (quantos passam, qual versão vence), 5 é pouco: junte mais gente ou não conclua.
-4. **Prepare o build** com o trecho certo, gravação de tela e um jeito de recomeçar.
+## Plan
 
-## Conduzir
+1. **One question per test**, with a prediction: "8 of 10 place the first tower within 30 s without help".
+2. **Choose who.** The target audience and people who never saw the game. Friends help show where people get stuck, not whether it is good.
+3. **Start with 5 people per round.** Big problems appear quickly. To compare numbers (how many pass, which version wins), 5 is too few: gather more or do not conclude.
+4. **Prepare the build** with the right stretch, screen recording and a way to restart.
 
-- Diga: "estamos testando o jogo, não você; não vou poder ajudar".
-- **Fique calado.** Quem compra o jogo não terá você ao lado. Se perguntarem, devolva: "o que você tentaria?"
-- Só ajude se travar de vez, e anote o minuto: é um defeito.
-- Anote o que a pessoa **faz**, com horário, separado do que você acha.
-- Pergunte depois, não durante, porque falar enquanto joga muda o jeito de jogar.
+## Run
 
-## Perguntas
+- Say: "we are testing the game, not you; I will not be able to help".
+- **Stay silent.** Buyers will not have you beside them. If asked, return the question: "what would you try?"
+- Help only if they are fully stuck, and note the minute: it is a defect.
+- Note what the person **does**, with the time, separate from what you think.
+- Ask afterwards, not during, because talking while playing changes how people play.
 
-| Evite | Prefira |
+## Questions
+
+| Avoid | Prefer |
 |---|---|
-| Você gostou? | O que você contaria a um amigo sobre o jogo? |
-| A torre azul é confusa? | O que cada torre faz? |
-| Estava difícil? | Fale de um momento em que quase desistiu. |
-| Que recurso você quer? | O que você tentou fazer e não deu? |
+| Did you like it? | What would you tell a friend about the game? |
+| Is the blue tower confusing? | What does each tower do? |
+| Was it hard? | Tell me about a moment when you almost gave up. |
+| What feature do you want? | What did you try to do that did not work? |
 
-## Analisar
+## Analyze
 
-1. Liste os fatos com contagem: "4 de 5 não viram a porta".
-2. Procure a **causa**. O jogador acerta ao dizer *onde* dói e costuma errar *como* consertar. "Quero mais vida" pode ser "não vi o golpe chegar".
-3. Compare com a previsão: confirmou, derrubou ou não respondeu?
-4. Escolha **até 3 mudanças**, pela gravidade vezes a frequência. Mudar dez coisas impede saber qual funcionou.
-5. Teste de novo com gente nova.
+1. List facts with counts: "4 of 5 did not see the door".
+2. Look for the **cause**. Players are right about *where* it hurts and often wrong about *how* to repair it. "I want more health" may be "I did not see the hit coming".
+3. Compare with the prediction: confirmed, refuted or did not answer?
+4. Choose **up to 3 changes**, by severity times frequency. Changing ten things hides which one worked.
+5. Test again with new people.
 
-## Entrega: `docs/design/playtests/AAAA-MM-DD.md`
+## Output: `docs/design/playtests/YYYY-MM-DD.md`
 
 ```markdown
-# Playtest AAAA-MM-DD
-Pergunta: / Previsão: / Mudo de ideia se:
-Build: / Participantes: [quantos, perfil, sem nome completo]
-## Fatos
-| Minuto | O que fez | Quantos de quantos |
-## Resposta à pergunta
-Confirmou / derrubou / não respondeu, porque ___
-## Causas e mudanças
-| Problema | Causa provável | Mudança | Skill | Como saberei que resolveu |
-## Fica para depois
+# Playtest YYYY-MM-DD
+Question: / Prediction: / I change my mind if:
+Build: / Participants: [how many, profile, no full names]
+## Facts
+| Minute | What they did | How many of how many |
+## Answer to the question
+Confirmed / refuted / did not answer, because ___
+## Causes and changes
+| Problem | Likely cause | Change | Skill | How I will know it was solved |
+## Left for later
 ```
 
-Peça permissão antes de gravar e não guarde dado pessoal de que não precisa. Com criança, a permissão é do responsável.
+Ask permission before recording and do not keep personal data that is not needed. With a child, permission comes from the guardian.
 
-## Conferir
+## Check
 
-- Fatos e opiniões estão separados.
-- Nenhuma conclusão em porcentagem com 5 pessoas. Escreva "3 de 5".
-- Existe pelo menos um resultado que contraria você, ou você procurou e não achou.
+- Facts and opinions are separate.
+- No percentage conclusions with 5 people. Write "3 of 5".
+- There is at least one result that contradicts you, or you looked for one and found none.
 
-## Armadilhas
+## Pitfalls
 
-- **Defender o jogo na sala.** Explicou, perdeu o teste.
-- **Uma cena marcante apaga o resto.** Um ataque de riso não vale por quatro pessoas entediadas. Volte às anotações.
-- **Usuário simulado não é jogador.** A IA pode revisar o roteiro e analisar notas, mas não substitui gente jogando. Nunca invente resultado de playtest.
+- **Defending the game in the room.** Once you explain, the test is lost.
+- **One striking scene erases the rest.** A fit of laughter does not outweigh four bored people. Go back to the notes.
+- **A simulated user is not a player.** The AI can review the script and analyze notes, but does not replace people playing. Never invent playtest results.
 
-## Depois
+## Next
 
-Volte à skill da causa. Cada mudança escolhida vira uma tarefa (`jogo-tarefa`), o que ficou para depois vai para `docs/melhorias.md`, e o que derruba uma decisão vira `jogo-mudanca`. Parceira para métricas: `instrument-game-telemetry`, dentro de `using-unity`.
+Return to the skill for the cause. Each chosen change becomes a task (`game-task`), what was left goes to `docs/improvements.md`, and what overturns a decision becomes `game-change`. Partner for metrics: `instrument-game-telemetry`, inside `using-unity`.
