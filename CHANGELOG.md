@@ -4,8 +4,10 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 
 ## 1.4.1 (2026-12-30)
 
-- **Ligação com as skills de cores.** Se o [skill-cores](https://github.com/SawCunha/skill-cores) estiver instalado no projeto, a `art-direction-2d` oferece 3 combinações pela `color-palette` e monta a aprovada com a `color-game`. A iluminação e a interface também apontam para elas.
-- A maestro e a busca acham as skills de cores, em português ou inglês. Sem elas instaladas, nada muda, e a busca diz de onde vêm quando seriam a melhor escolha.
+- **O instalador traz as skills de cores.** O pacote novo `cores` vem do [skill-cores](https://github.com/SawCunha/skill-cores), sempre na última versão publicada. Para deixar de fora: `--pular cores`.
+- A `art-direction-2d` oferece 3 combinações pela `color-palette` e monta a aprovada com a `color-game`. A iluminação e a interface também apontam para elas.
+- A maestro e a busca acham as skills de cores, em português ou inglês.
+- Se elas já foram instaladas à parte no projeto, o instalador não mexe nelas.
 
 ## 1.4.0 (2026-12-30)
 

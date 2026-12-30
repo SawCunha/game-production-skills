@@ -38,8 +38,12 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `art-background-2d`, `art-ui-2d`: tiles, fundos, ícones e painéis
 - `art-import-2d`: conferência, folha de sprites e importação
 
-**Cores**, em um conjunto à parte, o [skill-cores](https://github.com/SawCunha/skill-cores)
-- Se estiver instalado no projeto, a maestro, a direção de arte e a iluminação usam as skills dele: `color-palette` escolhe a combinação, `color-game` aplica no jogo e `color-check` testa contraste e daltonismo. Sem ele, tudo funciona como antes.
+**Cores**, do pacote [`cores`](https://github.com/SawCunha/skill-cores), que o instalador traz junto
+- `color-palette`: escolhe a combinação com você
+- `color-game`: papéis, luz, sombra e arquivos para a engine
+- `color-check`: contraste e daltonismo, em cores soltas ou em uma imagem da tela
+- `color-site`: a página do jogo
+- Para deixar de fora: `--pular cores`
 
 **História e fases 2D**
 - `gd-story`: cria com você, de várias opções até a tabela de cenas

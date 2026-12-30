@@ -163,8 +163,7 @@ def buscar(a):
     if not ordem:
         print("Nada encontrado. Tente o termo em inglês ou siga sem skill.")
     if faltam and (not ordem or notas[faltam[0]] > notas[ordem[0]]):
-        de_onde = "Ela vem de https://github.com/SawCunha/skill-cores" if faltam[0].startswith("color-") else "O instalador do conjunto a traz"
-        print(f"A indicada seria '{faltam[0]}', que não está instalada. {de_onde}.")
+        print(f"A indicada seria '{faltam[0]}', que não está instalada. O instalador do conjunto a traz.")
 
 
 def do_grupo(grupos):
