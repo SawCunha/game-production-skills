@@ -17,13 +17,13 @@ Precisa só de **git** (e git-lfs, para arquivos grandes). Abra o terminal **na 
 **Linux e macOS**
 
 ```bash
-curl -fsSL https://github.com/SawCunha/game-maestro/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/SawCunha/skills-jogo/releases/latest/download/install.sh | sh
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
-irm https://github.com/SawCunha/game-maestro/releases/latest/download/install.ps1 | iex
+irm https://github.com/SawCunha/skills-jogo/releases/latest/download/install.ps1 | iex
 ```
 
 O instalador baixa a **última versão publicada**. Ele acha o projeto, pergunta para quais agentes instalar, mostra as skills de outros autores e só então começa. Para atualizar, rode o mesmo comando.

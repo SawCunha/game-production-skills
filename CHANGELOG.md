@@ -16,7 +16,7 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 
 ## 1.3.2 (2026-12-30)
 
-- **O repositório agora se chama `game-maestro`.** O GitHub redireciona os endereços antigos. A pasta `.skills-jogo` dos seus jogos, o plugin e os nomes dos pacotes não mudam, então nada que já está instalado quebra.
+- **O projeto agora se apresenta como `game-maestro`.** Os endereços ainda usam `skills-jogo`, que continua valendo quando o repositório mudar de nome.
 - **README novo**, que cabe em uma leitura: o que é, instalar, o que pedir e como funciona. Os detalhes foram para guias em `docs/`, um por assunto.
 
 ## 1.3.1 (2026-12-30)
