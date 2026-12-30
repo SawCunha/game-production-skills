@@ -339,11 +339,13 @@ def historia(raiz):
     if pronta(t):
         return None
     validada = any((d / x).exists() for x in ("validation.md", "story-validation.md"))
+    adiantada = any(d.glob("**/scenes/*.md"))  # já passou do resumo: mandar voltar não ajuda
+    validar = (6, "testar com pessoas o que já está escrito e anotar em validation.md" if adiantada else "validar o resumo antes de detalhar", "gd-validate-story")
     tabela = re.search(r"^\| *Episode *\|.*\n\|[-| :]+\|\n((?:\|.*\n?)*)", t, re.M | re.I)
     eps = re.findall(r"^\| *\**([A-Z][A-Z0-9]*)\** *\|", tabela[1], re.M) if tabela else []
     if eps:
         if not validada:
-            return 6, "validar o resumo antes de detalhar", "gd-validate-story"
+            return validar
         for n in eps:
             p = d / "episodes" / n
             if not (texto := ler(p / "episode.md")):
@@ -354,7 +356,7 @@ def historia(raiz):
     if not re.search(CENA, t, re.M):
         return 5, "terminar sinopse, personagens e tabela de cenas", "gd-story"
     if not validada:
-        return 6, "validar o resumo antes de detalhar", "gd-validate-story"
+        return validar
     return detalhe(d, t, ler, (d / "bible.md").exists())
 
 
@@ -587,6 +589,8 @@ def situacao(a, raiz):
         avisos.append("As decisões estão em STATUS.md, que é lido sempre. Rode docs.py tidy para levar a docs/decisions.md")
     import docs as indice  # aqui dentro porque docs.py também usa este arquivo
     avisos += indice.misturados(raiz)
+    if soltas := indice.quebradas(raiz):
+        avisos.append(f"Ligação para arquivo que não existe: {', '.join(soltas[:4])}" + (f" e mais {len(soltas) - 4}" if len(soltas) > 4 else ""))
     import work  # aqui dentro porque work.py também usa este arquivo
     if sem := work.faltam(raiz):
         avisos.append(f"Sem registro de quem conferiu: {', '.join(sem[:6])}" + (f" e mais {len(sem) - 6}" if len(sem) > 6 else "") + ". Quem fez não confere. Chame quem confere (team.md, 'Work that is not code') e anote com work.py add")

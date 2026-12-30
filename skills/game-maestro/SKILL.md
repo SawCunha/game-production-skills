@@ -75,6 +75,11 @@ Skills by subject:
 - **Graphics:** `graphics-upscaling` (DLSS, FSR and others), `graphics-raytracing`, `graphics-directx12`, `graphics-vulkan`
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
 - **3D art:** `art-direction-3d` (look), `art-import-3d` (models that arrive), `art-ui-3d` (interface, marks in the world, icons)
+- **Genre:** `gd-genres` (what each kind of game asks for)
+- **Systems of every game:** `game-systems-common` (save, settings, pause, inventory, missions, achievements)
+- **Sound and music:** `audio-direction`
+- **More people playing:** `gd-accessibility`, `game-localization`, `gd-multiplayer`
+- **Audience and data:** `game-marketing`, `game-telemetry`
 - **3D technology:** `game-systems-3d` (vehicles, placing on terrain, many units, water, effects, destruction, and who handles each of the others)
 - **2D art:** `art-direction-2d`, `art-tools-2d`, `art-pixel`, `art-painting-2d`, `art-animation-2d`, `art-background-2d`, `art-ui-2d`, `art-import-2d`, using free programs
 - **Colors, in 2D or 3D, if installed:** `color-palette` (choose), `color-game` (roles, light and shadow), `color-check` (contrast and color blindness), `color-site` (the game's page)

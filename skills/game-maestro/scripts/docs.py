@@ -24,6 +24,7 @@ import io
 import pathlib
 import re
 import sys
+import urllib.parse
 
 sys.dont_write_bytecode = True
 import project  # noqa: E402
@@ -161,7 +162,11 @@ def indice(raiz):
     return {INDICE: "\n".join(s) + "\n", **textos}, soma(grupos) + sum(map(soma, eps.values()))
 
 
-SUGESTAO = re.compile(r"\W{0,3}\((?:sugest[ãa]o|suggestion|sugerid[oa]|suggested)\b[^)]*\)\W{0,2}", re.I)
+SUGESTAO = re.compile(r"\((?:sugest[ãa]o|suggestion|sugerid[oa]|suggested)\b[^)]*\)|\((?:proposta|proposal)\)|^\W*\*\*(?:proposta|proposal)\b[^*]*:\*\*"
+                      r"|\([^)]*\b(?:a aprovar|to (?:be )?approved?)\b[^)]*\)|(?:^|\W)(?:a aprovar|to approve)\**\s*(?::|\||$)"
+                      r"|^\W*(?:(?:status|estado|state)\W+)?(?:à espera d[ae]|esperando(?: a)?|aguardando(?: a)?|pendente de|waiting for) (?:aprovação|approval)", re.I)
+PASSADO = re.compile(r"##+ +\W*(?:(?:hist[óo]rico|history|changelog)\W*$|.*\b(?:recusad|refused|descartad|discarded|vers(?:ão|ões) anterior))", re.I)
+LIGACAO = re.compile(r"\]\((?!<?(?:\w+:|#|/))(?:<([^>#]+)|((?:[^()#\s]|\([^()\s]*\))+))|`((?:\.\./)+[\w./-]+\.\w+)`")
 
 
 def sugestoes(raiz):
@@ -169,10 +174,25 @@ def sugestoes(raiz):
     achadas = []
     for f, r in atuais(raiz):
         if f.suffix == ".md":
+            velha = 0  # nível do título de uma parte que só guarda o passado
             for i, x in enumerate(ler(f).splitlines(), 1):
-                if SUGESTAO.search(x) and not re.search(r"marcad[oa]s? com|marked (?:with|as)", x, re.I):
+                if m := re.match(r"(#+) ", x):
+                    velha = velha if velha and len(m[1]) > velha else len(m[1]) if PASSADO.match(x) else 0
+                if not velha and SUGESTAO.search(x) and not re.search(r"marcad[oa]s? com|marked (?:with|as)", x, re.I):
                     achadas.append((r.as_posix(), i, x.strip("#|-* ")))
     return achadas
+
+
+def quebradas(raiz):
+    """['arquivo -> caminho'] das ligações para arquivo que não existe, como as que ficam depois de mover uma pasta."""
+    fora = []
+    for f, r in atuais(raiz):
+        if f.suffix == ".md" and f.name != INDICE:
+            for m in LIGACAO.finditer(re.sub(r"(?ms)^\s*(```|~~~).*?^\s*\1|`[^`\n]*\]\([^`\n]*`", "", ler(f))):
+                alvo = urllib.parse.unquote(m[1] or m[2] or m[3])
+                if not (f.parent / alvo).exists():
+                    fora.append(f"{r.as_posix()} -> {alvo}")
+    return list(dict.fromkeys(fora))
 
 
 def misturados(raiz):

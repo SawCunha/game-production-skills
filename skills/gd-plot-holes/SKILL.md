@@ -35,6 +35,7 @@ description: Hunts plot holes in a game story with a sheet of facts that a scrip
 4. **Read by thread.** One `game-story-editor` for each, together, with the question ready: `references/threads.md`. Choose 4 to 6 threads: the protagonist, the opponent's plan, the mystery, the most used object or rule, place and route, the gameplay, and what happens off the screen. **This is where the serious ones come from:** the script finds contradiction, and not a lack of sense.
 5. **Defend the author.** For each suspicion, look in the text for what solves it. A line of dialogue may be a lie, a mystery may be open on purpose, and people make mistakes under pressure. Only what survives stays.
 6. **Grade and repair:** below.
+   Repairs written by you or by a writer go to another `game-story-editor`, who tries to knock them down before the user sees them.
 7. **Show the user** the serious ones, with the repair recommended. They decide. What was accepted is applied through `gd-story`, `gd-scene-script` or `gd-dialogue`, and then steps 1 to 3 run again: a repair opens new holes.
 
 ## What is and is not a hole
@@ -71,7 +72,7 @@ description: Hunts plot holes in a game story with a sheet of facts that a scrip
 
 Do not explain everything. One line that raises a question nobody was asking is worse than the hole.
 
-## Output: `docs/design/story/holes.md`
+## Output: `docs/design/story/plot-holes.md`
 
 ```markdown
 # Plot holes
@@ -84,7 +85,7 @@ Version read: / Date: / Threads: / Facts: ___ in ___ scenes
 ## Not read
 ```
 
-Keep the ids. What was accepted stays, with the reason, so that the next reading does not raise it again.
+Keep the ids: `H01`, because `F1` is a fact of `bible.md`. What was accepted stays, with the reason, so that the next reading does not raise it again.
 
 ## Check
 

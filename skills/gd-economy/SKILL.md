@@ -1,6 +1,6 @@
 ---
 name: gd-economy
-description: Designs a game's internal economy, with sources, drains, converters, stock and feedback loops, and simulates balances over time with a script. Use when the user mentions currency, gold, resources, scrap, energy, shop, crafting, inflation, grind, too much money, too few resources or a Machinations diagram. Not for the fair price of each item (gd-balancing) or real-money monetization.
+description: Designs a game's internal economy, with sources, drains, converters, stock and feedback loops, and simulates balances over time with a script. Use when the user mentions currency, gold, resources, scrap, energy, shop, crafting, inflation, grind, too much money, too few resources or a Machinations diagram. Not for the fair price of each item (gd-balancing) or charging for the game (its `references/monetization.md` has the ways, limits and laws).
 ---
 
 # Game economy

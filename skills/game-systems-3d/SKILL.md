@@ -1,6 +1,6 @@
 ---
 name: game-systems-3d
-description: Chooses the technology of a 3D game in Unity or Unreal and sets up what no other skill covers, such as vehicles, placing pieces on terrain with the pointer or the controller, hundreds of units on screen, visual effects systems, water, wind, decals and destruction, with a map that says which skill handles each of the others. Use when the user mentions cars or vehicle physics, building or placing towers on a slope, a ghost that says whether it fits, crowds, instancing, VFX Graph, Niagara, a river, breaking buildings, or asks which 3D technology the game needs or what is missing. Not for the look of these things (art-direction-3d), importing models (art-import-3d) or the general architecture (game-architecture).
+description: Chooses the technology of a 3D game in Unity or Unreal and sets up what no other skill covers, such as vehicles, placing pieces on terrain with the pointer or the controller, hundreds of units on screen, visual effects systems, water, wind, decals, destruction, physics and the 3D character, with a map that says which skill handles each of the others. Use when the user mentions cars or vehicle physics, building or placing towers on a slope, a ghost that says whether it fits, crowds, instancing, VFX Graph, Niagara, a river, breaking buildings, ragdoll, cloth, a jittering character, or asks which 3D technology the game needs or what is missing. Not for the look of these things (art-direction-3d), importing models (art-import-3d) or the general architecture (game-architecture).
 ---
 
 # 3D technology of the game
@@ -33,6 +33,7 @@ description: Chooses the technology of a 3D game in Unity or Unreal and sets up 
 | Pointing at the ground, placing, slope, grid, ghost, selecting many | `references/placement.md` |
 | Dozens to thousands of units | `references/many-units.md` |
 | Effects, water, wind, decals, destruction | `references/world-effects.md` |
+| Physics or not, the character in 3D, jitter, ragdoll, cloth, hair, faces | `references/physics-characters.md` |
 
 ## Map: who handles what
 
@@ -57,7 +58,9 @@ description: Chooses the technology of a 3D game in Unity or Unreal and sets up 
 | Measuring | `code-performance` | `code-performance`, `ue-profile-gpu` |
 | VR and AR | `xr-vr`, `xr-ar` | `xr-vr`, `xr-ar` |
 
-**Without a guide in this set:** cloth, hair and faces. Research with `game-researcher` in the documentation of the version before promising them.
+**Only the choice, without the step by step:** cloth, hair and faces. Research with `game-researcher` in the documentation of the version before promising them.
+
+Saving, inventory, missions, settings, pause: `game-systems-common`. What each genre asks for: `gd-genres`. Online: `gd-multiplayer`.
 
 ## Check
 

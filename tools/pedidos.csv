@@ -73,3 +73,11 @@ unreal-editor-world,"O mapa ficou grande demais para carregar.","divide e carreg
 unreal-editor-sequencer,"Monta a cena final no Sequencer.","monta cenas assistidas"
 unreal-editor-lighting,"Ilumina a sala com Lumen.","acerta luzes, sombra e atmosfera"
 unreal-editor-data,"Põe os números das torres em uma tabela.","tira os números do código e põe em tabelas"
+gd-genres,"Quero fazer um jogo de corrida 3D. O que esse tipo de jogo precisa ter?",
+audio-direction,"Que sons e que música meu jogo precisa, e onde consigo?",
+gd-accessibility,"Quais opções de acessibilidade colocar primeiro?",
+game-localization,"Quero traduzir o jogo para inglês e espanhol. Por onde começo?",
+gd-multiplayer,"Vale a pena colocar cooperativo online? Quanto custa?",
+game-marketing,"Como divulgo meu jogo antes de lançar? Quando abro a página?",
+game-telemetry,"Quero saber onde os jogadores param e receber os erros, sem problema com a LGPD.",
+game-systems-common,"Faz o salvamento, o menu de opções e a pausa do jogo.",

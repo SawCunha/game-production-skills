@@ -68,7 +68,7 @@ def zipar(pasta, destino):
 tmp = tempfile.TemporaryDirectory()
 O = pathlib.Path(tmp.name) / "game-maestro"
 (O / "guides").mkdir(parents=True)
-G=[('Idea and design','gd-'),('Conducting the project','game-'),('Unity editor','unity-'),('Unreal editor','unreal-'),('Code','code-'),('2D art','art-'),('Graphics','graphics-'),('VR and AR','xr-'),('Stores','store-')]
+G=[('Idea and design','gd-'),('Conducting the project','game-'),('Unity editor','unity-'),('Unreal editor','unreal-'),('Code','code-'),('2D art','art-'),('Graphics','graphics-'),('VR and AR','xr-'),('Stores','store-'),('Sound','audio-')]
 linhas={}
 for d in sorted(S.iterdir()):
     if not d.is_dir(): continue

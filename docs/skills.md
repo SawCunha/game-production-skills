@@ -1,4 +1,4 @@
-# As 74 skills
+# As 82 skills
 
 Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro` escolhe.
 
@@ -27,14 +27,25 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `xr-vr`: conforto, locomoção, texto, desempenho e teste sem o aparelho
 - `xr-ar`: celular e headset com passthrough, superfície, âncora e privacidade da câmera
 
+**Sistemas, público e dados**
+- `game-systems-common`: salvar, opções, pausa e velocidade, inventário, missões e conquistas
+- `audio-direction`: que som o jogo tem, de onde vem, licença e contrato
+- `gd-accessibility`: as opções que deixam mais gente jogar, e as etiquetas das lojas
+- `game-localization`: traduzir o jogo, da chave ao teste na tela
+- `gd-multiplayer`: se vale a pena, qual jeito, custo e teste com rede ruim
+- `game-marketing`: página, trailer, demo, festivais, streamers e semana de lançamento
+- `game-telemetry`: o que medir, erros dos jogadores, consentimento e LGPD
+
 **Lojas**
 - `store-steam`, `store-epic`, `store-xbox`: cadastro, prazos, página, envio e revisão de cada uma
 
-**Arte 2D**, com programas grátis
+**3D**
+- `art-direction-3d`: o visual de um jogo 3D: câmera, luz, sombra, reflexo, textura, contorno, cor, efeitos e orçamento
 - `art-import-3d`: modelos 3D que chegam: o que pedir ao artista, medir, importar e padronizar
 - `art-ui-3d`: interface de jogo 3D: HUD, barras e setas no mundo, menus com cena e ícones feitos dos modelos
-- `game-systems-3d`: a tecnologia do 3D: veículos, posicionar no terreno, muitas unidades, água, efeitos e destruição
-- `art-direction-3d`: o visual de um jogo 3D: câmera, luz, sombra, reflexo, textura, contorno, cor, efeitos e orçamento
+- `game-systems-3d`: a tecnologia do 3D: veículos, posicionar no terreno, muitas unidades, água, efeitos, destruição, física e personagem
+
+**Arte 2D**, com programas grátis
 - `art-direction-2d`: estilo, paleta, tamanhos e lista de peças
 - `art-tools-2d`: Craft Apps do ArtCraft, Krita, Pixelorama, LDtk e outros
 - `art-pixel`, `art-painting-2d`: sprite em pixels, arte pintada e vetor
@@ -72,6 +83,7 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 **Game design**
 - `gd-idea`: pesquisa se já existe algo parecido, em lojas, GitHub, jams e jogos em desenvolvimento, e constrói versões da ideia
 - `gd-validate-idea`: testes baratos para decidir entre seguir, mudar e parar
+- `gd-genres`: o que cada tipo de jogo pede: ação, corrida, estratégia, simulação, furtividade, terror, luta, esporte, mundo aberto, cooperativo
 - `gd-concept`, `gd-core-loop`, `gd-scope`, `gd-balancing`, `gd-economy`, `gd-difficulty`, `gd-tutorial`, `gd-level-design`, `gd-playtest`
 
 **Editor da Unity**

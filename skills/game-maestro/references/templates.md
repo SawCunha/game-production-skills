@@ -26,7 +26,11 @@ docs/
 │   ├── concept.md, loop.md, scope.md, ...   full track
 │   ├── naming.md             title, names and descriptions
 │   ├── story/                story.md, bible.md, narrative.md, lines.csv, validation.md, scenes/, storyboards/, or episodes/ID/ with those
-│   ├── levels/
+│   │                         also facts.csv and plot-holes.md
+│   ├── places.md, factions.md, unlocks.md   what holds for the whole campaign: real places and their rights, each side, what is released and when
+│   ├── art.md, ui.md, audio.md, accessibility.md, marketing.md   one page each, when the time comes
+│   ├── art/                  approved images only
+│   ├── levels/, maps/        one file per level or region, with the step of the prototype
 │   └── playtests/
 ├── technical/                how it is made today
 │   ├── architecture.md       full track
@@ -171,10 +175,10 @@ uv run scripts/project.py new milestone "One playable route" --root .
 
 ## Skills feedback
 
-`docs/skills-feedback.md`, one section per finding. Ideas for the game stay in `improvements.md`. The user takes it to the skills' repository.
+`docs/skills-feedback.md`, one section per finding. Ideas for the game stay in `improvements.md`. The user takes it to the skills' repository. The id is `K01`, because `F` is a fact of the story, `H` a plot hole and `C` a fix.
 
 ```markdown
-## F01. Short title
+## K01. Short title
 State: open, sent or refused / Version used:
 **How it appeared.**
 **What the skill asks and what was done.**

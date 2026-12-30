@@ -17,6 +17,7 @@ A ordem é a da tabela. Se o jogador escolhe, a coluna After diz o que vem antes
 Confere se a história está inteira e coerente no papel. Não diz se ela é boa. Só usa a biblioteca padrão.
 """
 import argparse
+import os
 import pathlib
 import re
 import sys
@@ -241,6 +242,10 @@ def conferir(h):
             avisos.append(f"{p['character']}: sem {' e '.join(falta)}")
     # Quando o jogador escolhe por onde começar, há mais de uma primeira cena
     aberturas = {cenas[0] for n, cenas in h.get("episodios", []) if cenas and not h["depois"][n]}
+    # uma tabela de promessas com outro título na primeira coluna passa despercebida
+    for m in re.finditer(r"(?m)^\|\s*([^|\n]+?)\s*\|([^\n]*\b(?:planted|plantad[ao]s?)\b[^\n]*)\|\s*\n\|[-:| ]+\|", h["texto"], re.I):
+        if m[1].strip("* ").lower() != "promise":
+            avisos.append(f"a tabela que começa por '{m[1]}' parece de promessas, e não é lida: use Promise, Kind, What, Planted e Paid. Planted e Paid aceitam um episódio inteiro")
     vistos, ids = set(), {p["promise"] for p in h["promessas"]}
     for i, c in enumerate(h["cenas"]):
         s = c["scene"]
@@ -314,6 +319,17 @@ def cortar(t, primeira):
     return "\n".join(linhas[:ini] + linhas[fim:]) + "\n", "\n".join(linhas[ini + 2:fim])
 
 
+JUNTOS = ("../scenes/", "../storyboards/", "../lines.csv")  # vão para o episódio com quem os cita
+
+
+def religar(t, antes, agora):
+    """Refaz os caminhos relativos de um arquivo que mudou de pasta. Só os que apontam para algo que existe fora dela."""
+    def troca(m):
+        alvo = antes / m[2]
+        return m[0] if not m[2].startswith("../") or m[2].startswith(JUNTOS) or not alvo.exists() else m[1] + pathlib.PurePath(os.path.relpath(alvo, agora)).as_posix()
+    return re.sub(r"(`|\]\()([\w./-]+)", troca, t)
+
+
 def novo_episodio(raiz, n, titulo):
     if not re.fullmatch(r"[A-Z][A-Z0-9]*", n):
         sys.exit("Erro: o id do episódio é curto, em maiúsculas, como E1 ou CAP2.")
@@ -327,13 +343,18 @@ def novo_episodio(raiz, n, titulo):
     if cenas:
         t, promessas = cortar(t, "promise")
     renomeia = lambda x: re.sub(r"(?<![\w-])([SP]\d+)(?![\w-])", rf"{n}-\1", x)
+    levar = lambda x: re.sub(rf"(?<![\w/])(scenes|storyboards)/{n}-", rf"episodes/{n}/\1/{n}-", x)  # quem ficou cita o que saiu
     p.mkdir(parents=True, exist_ok=True)
     movidos = []
     if cenas:
         for sub in ("scenes", "storyboards"):
             for x in sorted((d / sub).glob("S*.md")):
                 (p / sub).mkdir(exist_ok=True)
-                x.rename(p / sub / f"{n}-{x.name}")
+                novo = p / sub / f"{n}-{x.name}"
+                texto = x.read_text(encoding="utf-8-sig")
+                x.rename(novo)
+                if (certo := religar(texto, d / sub, novo.parent)) != texto:
+                    novo.write_text(certo, encoding="utf-8", newline="\n")
                 movidos.append(f"{sub}/{x.name}")
             if (d / sub).is_dir() and not any((d / sub).iterdir()):
                 (d / sub).rmdir()
@@ -345,9 +366,11 @@ def novo_episodio(raiz, n, titulo):
         for x in d.rglob("*.md"):
             if x != f:
                 velho = x.read_text(encoding="utf-8-sig")
-                if (novo := renomeia(velho)) != velho:
+                novo = renomeia(velho)
+                if (novo := levar(novo) if x.parent == d else novo) != velho:
                     x.write_text(novo, encoding="utf-8", newline="\n")
-        t = renomeia(t)
+        t = levar(renomeia(t))
+        cenas, promessas = religar(cenas, d, p), religar(promessas, d, p)
     if not tabela(t, "episode"):
         t = t.rstrip("\n") + "\n\n## Episodes\nOne row per episode, in the order of the story. Its scenes live in `episodes/ID/`. A promise may cite an episode that has no scenes yet.\n\n| Episode | Title | What changes in the story | Status |\n|---|---|---|---|\n"
     if n not in [x["episode"].strip("* ") for x in tabela(t, "episode")]:

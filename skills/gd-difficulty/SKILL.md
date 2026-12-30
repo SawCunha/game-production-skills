@@ -68,4 +68,4 @@ How the player learns the cause: / Time until playing again:
 
 ## Next
 
-`gd-playtest` to measure. Partner: `instrument-game-telemetry`, inside `using-unity`.
+`gd-playtest` to measure. Partner: `game-telemetry` first (consent), and then `instrument-game-telemetry`, inside `using-unity`.

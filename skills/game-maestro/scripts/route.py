@@ -142,7 +142,7 @@ def buscar(a):
     peso = {t: math.log(1 + len(linhas) / max(1, len({r["skill"] for r, ps in linhas if any(parecidas(t, p) for p in ps)}))) for t in termos}
     rotas = {}
     for r, ps in linhas:
-        rotas.setdefault(r["skill"], []).append((sum(peso[t] for t in set(termos) if any(parecidas(t, p) for p in ps)), r["engine"] == a.engine))
+        rotas.setdefault(r["skill"], []).append((sum(peso[t] * (1 if t in ps else 0.8) for t in set(termos) if any(parecidas(t, p) for p in ps)), r["engine"] == a.engine))
     for s, achados in rotas.items():
         n, propria = max(achados)
         if n:

@@ -84,4 +84,4 @@ Ask permission before recording and do not keep personal data that is not needed
 
 ## Next
 
-Return to the skill for the cause. Each chosen change becomes a task (`game-task`), what was left goes to `docs/improvements.md`, and what overturns a decision becomes `game-change`. Partner for metrics: `instrument-game-telemetry`, inside `using-unity`.
+Return to the skill for the cause. Each chosen change becomes a task (`game-task`), what was left goes to `docs/improvements.md`, and what overturns a decision becomes `game-change`. Partner for metrics: `game-telemetry` first (consent), and then `instrument-game-telemetry`, inside `using-unity`.

@@ -608,6 +608,37 @@ class Teste(unittest.TestCase):
         self.instala()
         self.assertEqual(cfg.read_text(encoding="utf-8"), novo)
 
+    def test_achados_do_pedagio(self):
+        """Pendência escrita de outro jeito, ligação quebrada, caminho refeito ao mover a cena e promessa fora do formato."""
+        self.script("project.py", "init")
+        d = self.jogo / "docs/design"
+        (d / "maps").mkdir(parents=True, exist_ok=True)
+        (d / "story/scenes").mkdir(parents=True, exist_ok=True)
+        (d / "maps/mg.md").write_text("# Mapa\n", encoding="utf-8")
+        (d / "game.md").write_text("# Jogo\n\n**A aprovar:** cor.\n\n## Peças (proposta)\n\n## Histórico\n\nIdeia velha (sugestão)\n\n### Mais\nX (sugestão)\n\n## Hoje\n\nVeja [mapa](maps/mg.md) e [nada](maps/rj.md).\n", encoding="utf-8")
+        s = self.solto("game-maestro/scripts/docs.py", "pending", "--root", self.jogo)
+        self.assertEqual(s.count("game.md:"), 2, s)
+        s = self.script("project.py", "status")
+        self.assertIn("design/game.md -> maps/rj.md", s)
+        self.assertNotIn("-> maps/mg.md", s)
+        (d / "story/story.md").write_text("# H\n\n| Character | Wants | Voice |\n|---|---|---|\n| Ana | a | b |\n\n| Scene | Level | Who | Wants | Obstacle | Before | After | Link | Promises |\n|---|---|---|---|---|---|---|---|---|\n| S1 | 1 | Ana | [m](../maps/mg.md) | b | c | d | start | |\n\nVeja [cena](scenes/S1.md).\n\n### Da campanha\n\n| Campanha | Plantada | Resolvida |\n|---|---|---|\n| X | S1 | GO |\n", encoding="utf-8")
+        (d / "story/scenes/S1.md").write_text("# S1\n\nMarco em `../../maps/mg.md`, e `../../maps/nada.md`. Veja `../lines.csv`.\n", encoding="utf-8")
+        self.assertIn("começa por 'Campanha' parece de promessas", self.solto("gd-story/scripts/story.py", "check", "--root", self.jogo))
+        self.assertIn("testar com pessoas o que já está escrito", self.script("project.py", "status"))
+        self.solto("gd-story/scripts/story.py", "episode", "E1", "--root", self.jogo)
+        s = (d / "story/episodes/E1/scenes/E1-S1.md").read_text(encoding="utf-8")
+        self.assertIn("`../../../../maps/mg.md`", s)
+        self.assertIn("`../../maps/nada.md`", s)
+        self.assertIn("`../lines.csv`", s)
+        self.assertIn("(episodes/E1/scenes/E1-S1.md)", (d / "story/story.md").read_text(encoding="utf-8"))
+        self.assertIn("(../../../maps/mg.md)", (d / "story/episodes/E1/episode.md").read_text(encoding="utf-8"))
+        (d / "game.md").write_text("# Prehistoric Park\n\nA aprovar: cor\n\n## Centro histórico\n\n| Peça | a aprovar |\n\nO carro aguarda aprovação do Detran. Um pedido (proposta de casamento).\n\nÀ espera da aprovação de alguém.\n\n[a](<maps/meu mapa.md>) [c](maps/a(1).md) `[x](y.md)`\n", encoding="utf-8")
+        for n in ("meu mapa", "a(1)"):
+            (d / f"maps/{n}.md").write_text("# X\n", encoding="utf-8")
+        s = self.solto("game-maestro/scripts/docs.py", "pending", "--root", self.jogo)
+        self.assertEqual(s.count("game.md:"), 3, s)
+        self.assertNotIn("design/game.md ->", self.script("project.py", "status"))
+
     def test_nomes_dos_agentes(self):
         """O nome vem da configuração, não repete, e o registro guarda o id."""
         self.instala()

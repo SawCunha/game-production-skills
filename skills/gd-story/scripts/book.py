@@ -274,8 +274,8 @@ def conferir(h):
         if pico < len(cheios) * 0.6 and not (h["livre"] or h["ramos"]):
             avisos.append(f"o ponto mais tenso é {ordem[pico]}, cedo demais. A segunda metade cai")
     for f, x in fatos.items():
-        if h["roteiros"] and len(h["roteiros"]) == len(ordem) and not any(n.lower() in JOGADOR and g == f for n, g in {*sabe, *aprende}):
-            avisos.append(f"{f} ({x.get('truth')}): o jogador nunca descobre. É de propósito?")
+        if not (x.get("revealed in") or "").strip(" -—") and h["roteiros"] and len(h["roteiros"]) == len(ordem) and not any(n.lower() in JOGADOR and g == f for n, g in {*sabe, *aprende}):
+            avisos.append(f"{f} ({x.get('truth')}): o jogador nunca descobre. Se é depois, diga onde na coluna 'Revealed in' de Facts")
     return list(dict.fromkeys(erros)), list(dict.fromkeys(avisos))
 
 

@@ -82,12 +82,14 @@ Text in `document_output_language`. Table headers in English, because the script
 ## What never happens
 
 ## Facts
-| Fact | Truth | Known by |
-|---|---|---|
-| F1 | The king always knew they let him win | King Brás |
+| Fact | Truth | Known by | Revealed in |
+|---|---|---|---|
+| F1 | The king always knew they let him win | King Brás | |
 
 ## Glossary
 ```
+
+`Revealed in` stays empty when the player finds out in one of the scenes already written. Fill it with the episode or place if it is only later, or with `never` if that is on purpose.
 
 ## Check
 

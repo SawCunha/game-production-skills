@@ -77,6 +77,7 @@ Lines, scenes, art, prototypes and research of real places have no plan with pac
 | Change a color, a text or a number | You | You. No record needed |
 | Lines or script of one scene | 1 `game-writer` | 1 `game-story-editor` |
 | Of several scenes | 1 `game-writer` per scene, together | 1 `game-story-editor`, who reads everything in order |
+| Two versions of the same thing | Whoever made each | 1 reader who receives them as A and B, **without knowing whose they are**, and chooses piece by piece |
 | Style options | 3 `game-artist`, each with a different constraint | 1 `game-art-reviewer`, before the user chooses |
 | Pieces, characters, icons, screens, mood of a scene | 1 `game-artist` per group, after the style is approved | 1 `game-art-reviewer`, with screenshots and `art.md` |
 | Looking for plot holes | 1 `game-researcher` per 2 or 3 scenes copies the facts | 1 `game-story-editor` per thread |
@@ -135,6 +136,8 @@ uv run scripts/plan.py check docs/versions/v0.1.0/plans/T012.md docs/versions/v0
 ```
 
 ## How to brief
+
+**Point to the source instead of retelling it.** A fact retold from memory goes wrong to several at once: in a real case, two writers received an ending that the script contradicted. Give the file and the section, and ask them to say so when the request and the file disagree.
 
 Pass the exact files **and sections** of `docs/`, taken from `docs/INDEX.md`. "Read the design" makes each subagent pay for everything.
 
