@@ -4,6 +4,10 @@ on:
     branches-ignore: [main]   # na main, quem chama é o publish.yml
   pull_request:
   workflow_call:
+    inputs:
+      sistemas:
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
@@ -11,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(inputs.sistemas || '["ubuntu-latest","macos-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     env:
       SKILLS_JOGO_VERSAO: local   # testa o que está aqui, não a última publicada

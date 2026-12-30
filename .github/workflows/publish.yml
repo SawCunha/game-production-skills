@@ -1,6 +1,7 @@
 # Publica uma versão quando o número em VERSION muda na main.
-# Testa nos três sistemas, gera os pacotes, cria a marca vX.Y.Z e a página da versão com os arquivos.
+# Testa no Linux e no Windows, gera os pacotes, cria a marca vX.Y.Z e a página da versão com os arquivos.
 # Se a versão já foi publicada, só testa.
+# O macOS é testado à parte e não segura a publicação: às vezes o GitHub não tem máquina livre.
 name: Publicar versão
 on:
   push:
@@ -8,15 +9,21 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: publicar
 jobs:
   testes:
     uses: ./.github/workflows/tests.yml
+    with:
+      sistemas: '["ubuntu-latest","windows-latest"]'
+  macos:
+    uses: ./.github/workflows/tests.yml
+    with:
+      sistemas: '["macos-latest"]'
   publicar:
     needs: testes
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: publicar-versao
     permissions:
       contents: write
     env:

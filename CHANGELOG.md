@@ -8,6 +8,7 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 - A `art-direction-2d` oferece 3 combinações pela `color-palette` e monta a aprovada com a `color-game`. A iluminação e a interface também apontam para elas.
 - A maestro e a busca acham as skills de cores, em português ou inglês.
 - Se elas já foram instaladas à parte no projeto, o instalador não mexe nelas.
+- A publicação não espera mais o teste do macOS, que roda à parte.
 
 ## 1.4.0 (2026-12-30)
 
