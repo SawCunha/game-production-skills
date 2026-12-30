@@ -36,6 +36,7 @@ uv run scripts/book.py build --episode E1 --root .                   # its own p
 
 - **The player chooses the order?** Add the column `After`, with what must be finished first. See below.
 - **Where a thing lives:** used in one episode, in that `episode.md` (tables `Character`, `Place` and `Fact` work there too). Used in two, in `story.md` or `bible.md`. Never in both.
+- **What only that episode uses** (map, faction, unlocks, numbers) goes in its folder too, one file per subject: `map.md`, `faction.md`. One folder answers everything about it, instead of one file per subject with all the episodes inside.
 - **Promises that cross episodes** go in `story.md`. `Planted` and `Paid` accept a whole episode while its scenes do not exist: `E1-S1, E2` and `E4`. The script already checks the order.
 - **One episode at a time:** steps 5 to 10 for one, `Step: done` in its `episode.md`, and then the next. `project.py status` says which one is open and what it lacks. The first one done, playable and tested, teaches what the others need.
 - **Reading:** `story.md`, `bible.md` by section, and one episode folder. Not the neighbors.

@@ -87,6 +87,8 @@ def juntar(raiz):
         if n not in na_tabela and x["texto"]:
             h["soltos"].append(f"episodes/{n} não está na tabela 'Episode' de story.md: não dá para saber a ordem")
         h["soltos"] += [f"{c['scene']}: em episodes/{n}, a cena se chama {n}-S1, {n}-S2..." for c in x["cenas"] if not c["scene"].startswith(f"{n}-")]
+    h["soltos"] += [f"o id de episódio '{n}' precisa ser em maiúsculas, sem espaço nem hífen, como E1" for n in na_tabela if not re.fullmatch(r"[A-Z][A-Z0-9]*", n)]
+    h["notas"] = [n for n, p in episodios(d, ler(d / "story.md")["texto"]) if n not in na_tabela and not (p / "episode.md").exists()] if na_tabela else []
     ids = [n for n, _ in h["episodios"]]
     fila = {n: [[ids[i - 1]]] if i else [] for i, n in enumerate(ids)}
     if h["livre"]:
@@ -166,6 +168,8 @@ def menos_visto(h, fontes, alvo):
 
 def conferir(h):
     erros, avisos = list(h.get("soltos", [])), []
+    if h.get("notas"):
+        avisos.append(f"fora da tabela 'Episode' de story.md, só com notas: {', '.join(h['notas'])}. Ponha na ordem da história quando souber")
     nomes = [p["character"] for p in h["personagens"]]
     ordem = [c["scene"] for c in h["cenas"]]
     if not ordem:

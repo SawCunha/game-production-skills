@@ -390,7 +390,7 @@ def prototipos(raiz):
             campo = lambda n: m[1].strip() if (m := re.search(rf"^\W*{n}\W*?:[ \t*]*(.*)$", t, re.M | re.I)) else ""
             r = campo("RESULT")
             achados.append({"arquivo": f, "nome": f.parent.relative_to(raiz).as_posix(), "pergunta": campo("QUESTION"), "killer": campo("KILLER").lower()[:3],
-                            "falta": not r or bool(re.match(r"\W*(pend|todo|tbd|to do|falta|none|a definir|\.\.\.|___|\[)", r, re.I))})
+                            "falta": not r or bool(re.match(r"\W*(pend|provis|parcial|partial|aguard|awaiting|ainda|not yet|sem resposta|simula|todo|tbd|to do|falta|none|nenhum|a definir|\.\.\.|___|\[)", r, re.I))})
     return achados
 
 
@@ -484,9 +484,12 @@ def situacao(a, raiz):
     lanc = versao(raiz) / "release.md"
     testou = any((d / "design" / "playtests").glob("*.md"))
     protos = prototipos(raiz) if fase in ("idea", "plan") else []
-    pendente = next((p for p in sorted(protos, key=lambda p: p["killer"] == "no") if p["falta"]), None)
+    mata = duvida(d) if protos else ""
+    # Só o protótipo que testa a dúvida que mata decide a fase. Sem a marca KILLER, ainda não se sabe se é ele
+    sem_marca = [p for p in protos if not p["killer"]] if mata and not any(p["killer"] == "yes" for p in protos) else []
+    decide = [p for p in protos if p["killer"] == "yes" or (not mata and p["killer"] != "no")]
     if protos:  # com BRIEF.md, a resposta está nele
-        testou = any(not p["falta"] and p["killer"] != "no" for p in protos)
+        testou = any(not p["falta"] for p in decide)
     skill = lambda i: "game-fix" if i["id"].startswith("C") else "game-task"
 
     import testruns
@@ -539,7 +542,8 @@ def situacao(a, raiz):
         passo = f"Quebrar em tarefas a entrega {vazias[0]['titulo']} (game-milestones)"
     elif fase == "idea":
         passo = ("Se a dúvida mortal foi respondida, mudar phase para plan (game-maestro)" if testou
-                 else f"Testar com pessoas o protótipo {pendente['nome']} (gd-playtest)" if pendente and pendente["killer"] != "no"
+                 else f"Testar com pessoas o protótipo {decide[0]['nome']} (gd-playtest)" if decide
+                 else f"Ver se {' ou '.join(p['nome'] for p in sem_marca)} testa a dúvida que mata, e anotar KILLER no BRIEF.md (gd-playtest)" if sem_marca
                  else "Fazer o protótipo da dúvida que mata (prototype-fast) e testar com pessoas (gd-playtest)")
     elif fase == "plan":
         feito = any(t["status"] == "done" for t in tarefas)
@@ -570,8 +574,8 @@ def situacao(a, raiz):
         print(f"  {e['titulo']} [{e['status']}] {sum(t['status'] == 'done' for t in ts)}/{len(ts)} tarefas")
     for p in protos:
         print(f"Protótipo {p['nome']}: {'falta a resposta' if p['falta'] else 'respondido'}" + (", não testa a dúvida que mata" if p["killer"] == "no" else ""))
-    if pendente and not pendente["killer"] and (mata := duvida(d)):
-        avisos.append(f"O protótipo {pendente['nome']} pergunta: '{pendente['pergunta'][:160]}'. A dúvida que mata: '{mata[:160]}'. São a mesma? Confira no protótipo se dá para fazer o que ela pede, e anote 'KILLER: yes' ou 'KILLER: no' no BRIEF.md")
+    if sem_marca:
+        avisos.append(f"A dúvida que mata: '{mata[:160]}'. " + " ".join(f"{p['nome']} pergunta: '{p['pergunta'][:120]}'." for p in sem_marca) + " É a mesma? Confira no protótipo se dá para fazer o que ela pede, e anote 'KILLER: yes' ou 'KILLER: no' no BRIEF.md")
     if hist:
         print(f"História: passo {hist[0]} de 10, falta {hist[1]} ({hist[2]})")
     if preso:

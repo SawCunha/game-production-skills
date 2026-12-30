@@ -275,6 +275,14 @@ def arrumar(raiz):
             dec.write_text(texto.split("\n## ")[0] + "\n\n## " + ("Geral" if "Decisões" in texto else "General") + "\n" + "\n".join(x for x in m[1].splitlines() if x.startswith("|")) + "\n", encoding="utf-8", newline="\n")
             st.write_text(t[:m.start()] + ("As decisões travadas estão em `decisions.md`." if "Decisões" in texto else "Locked decisions are in `decisions.md`.") + "\n\n" + t[m.end():], encoding="utf-8", newline="\n")
             feitos.append("STATUS.md, decisões -> decisions.md. Separe por assunto: jogo, história, arte, técnica")
+        elif novas := [x for x in m[1].splitlines() if re.match(r"\| *\d", x) and x not in ler(dec)]:
+            # Alguém anotou no lugar antigo depois da mudança
+            geral = "Geral" if "Decisões" in texto else "General"
+            ja = ler(dec).rstrip("\n")
+            cabeca = "\n".join([x for x in m[1].splitlines() if x.startswith("|")][:2])
+            dec.write_text(ja + (f"\n\n## {geral}: por separar\n{cabeca}\n" if "Decisões" in texto else f"\n\n## {geral}: to sort\n{cabeca}\n") + "\n".join(novas) + "\n", encoding="utf-8", newline="\n")
+            st.write_text(t[:m.start()] + ("As decisões travadas estão em `decisions.md`." if "Decisões" in texto else "Locked decisions are in `decisions.md`.") + "\n\n" + t[m.end():], encoding="utf-8", newline="\n")
+            feitos.append(f"STATUS.md, {len(novas)} decisão(ões) -> fim de decisions.md. Ponha cada uma no seu assunto")
     print("\n".join(feitos) or "Já está arrumado.")
 
 
@@ -293,7 +301,11 @@ def dividir(raiz, a):
         if alvo in novos or (raiz / "docs" / alvo).exists():
             sys.exit(f"Erro: docs/{alvo} apareceria duas vezes ou já existe. Nada foi mudado.")
         corpo = "\n".join(linhas[ini:fim]).strip("\n")
-        corpo = re.sub(r"(?m)^#{%d}(#+) " % (a.nivel - 1), r"\1 ", corpo)  # os títulos de dentro sobem junto
+        cerca, sobe = False, []
+        for x in corpo.split("\n"):  # os títulos de dentro sobem junto, menos o que está em bloco de código
+            cerca ^= x.lstrip().startswith(("```", "~~~"))
+            sobe.append(x if cerca else re.sub(r"^#{%d}(#+ )" % (a.nivel - 1), r"\1", x))
+        corpo = "\n".join(sobe)
         novos[alvo], mapa_[ini] = f"# {titulo}\n\n{corpo}\n", (fim, alvo)
     if len(novos) < 2:
         sys.exit("Erro: não achei pelo menos duas partes. Confira --level e --name com 'docs.py read ARQUIVO'.")
@@ -315,6 +327,9 @@ def dividir(raiz, a):
             i += 1
     f.write_text("\n".join(resto).rstrip("\n") + "\n", encoding="utf-8", newline="\n")
     print(f"{len(novos)} arquivos: {', '.join(list(novos)[:4])}{'...' if len(novos) > 4 else ''}. O resto ficou em {a.arquivo}.")
+    citam = [f"{r.as_posix()}:{i}" for g, r in atuais(raiz) if g != f and g.suffix == ".md" and r.as_posix() not in novos for i, x in enumerate(ler(g).splitlines(), 1) if re.search(rf"(?<![\w-]){re.escape(f.name)}", x)]
+    if citam:
+        print(f"Citam {f.name}, veja se ainda acham o que procuram: {', '.join(citam[:12])}" + (f" e mais {len(citam) - 12}" if len(citam) > 12 else ""))
 
 
 def main():
