@@ -7,6 +7,7 @@ Você diz o que quer em português. A `game-maestro` lê o projeto, descobre em 
 **[Ver o site, com um exemplo que toca](https://sawcunha.github.io/game-production-skills/)**
 
 - **69 skills**, uma para cada assunto: ideia, game design, código, testes, arte 2D, gráficos, VR, editor e lojas.
+- **Mais 21 pacotes de outros autores,** como Unity, Epic, Microsoft, NVIDIA e Meta. O instalador mostra a lista e pergunta antes. [Quais são](docs/partners.md)
 - **Uma funcionalidade por vez**, pequena, testável e com critério de aceite.
 - **7 subagentes**, cada um com o modelo adequado: Haiku pesquisa, Opus planeja, Sonnet programa, revisa, testa e escreve a história.
 - **Testes sem repetir à toa:** o que não mudou não roda de novo, e o que abre o jogo roda só de tempos em tempos.

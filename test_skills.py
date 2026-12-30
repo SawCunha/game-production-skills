@@ -145,6 +145,20 @@ class Padrao(unittest.TestCase):
                     r = subprocess.run([sys.executable, str(S / "game-maestro/scripts/route.py"), "search", q, "--engine", engine], capture_output=True, text=True, encoding="utf-8")
                     self.assertIn(certa, re.findall(r"^(?:call|read)  (\S+)", r.stdout, re.M))
 
+    def test_parceiras_na_documentacao(self):
+        """Toda skill de outro autor tem crédito: o pacote aparece em docs/partners.md, e os números batem."""
+        d = json.loads((S / "game-maestro/references/repositories.json").read_text(encoding="utf-8"))
+        t = (AQUI / "docs/partners.md").read_text(encoding="utf-8")
+        for nome in d:
+            self.assertIn(f"| `{nome}` |", t)
+        sys.path.insert(0, str(AQUI))
+        import install
+        conta = lambda g: [len(install.para_engine(v["skills"], g)) for v in d.values() if v["grupos"][0] in ("comum", g)]
+        u, r = conta("unity"), conta("unreal")
+        self.assertIn(f"Na Unity são {len(u)} pacotes com {sum(u)} skills; na Unreal, {len(r)} com {sum(r)}.", t)
+        fora = sum(v["autor"] != "SawCunha" for v in d.values())
+        self.assertIn(f"Mais {fora} pacotes de outros autores", (AQUI / "README.md").read_text(encoding="utf-8"))
+
     def test_site(self):
         """O site está em dia com o repositório, não busca nada fora e não tem link local quebrado."""
         r = subprocess.run([sys.executable, str(AQUI / "tools/site.py"), "--check"], capture_output=True, text=True, encoding="utf-8")

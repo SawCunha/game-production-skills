@@ -17,7 +17,9 @@ DOCS, REPO, SITE = RAIZ / "docs", "https://github.com/SawCunha/game-production-s
 EXEMPLO, CENA = RAIZ / "examples/a-sopa-do-rei", "S6"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(RAIZ / "skills/game-maestro/scripts"))
+sys.path.insert(0, str(RAIZ))
 import docs as indice  # noqa: E402
+import install  # noqa: E402
 
 e = html.escape
 ler = lambda f: f.read_text(encoding="utf-8")
@@ -84,6 +86,18 @@ def lista():
     return "".join(saida), len(minhas)
 
 
+def parceiras():
+    """Os pacotes de outros autores, do mesmo arquivo que o instalador lê."""
+    d = json.loads(ler(RAIZ / "skills/game-maestro/references/repositories.json"))
+    onde = {"comum": "Unity e Unreal", "unity": "Unity", "unreal": "Unreal"}
+    linha = lambda v: (f'<li data-n="{len(v["skills"])}"><a href="{e(v["url"].removesuffix(".git"))}">{e(v["autor"])}</a>: {e(v["para"])}'
+                       f'<span class="r"> {onde[v["grupos"][0]]}, {len(v["skills"])} skill{"s" * (len(v["skills"]) > 1)}, {e(v["licenca"])}</span></li>')
+    fora = [v for v in d.values() if v["autor"] != "SawCunha"]
+    grupos = (("Das próprias empresas", [v for v in fora if v["oficial"]]), ("Da comunidade", [v for v in fora if not v["oficial"]]), ("Do mesmo autor deste conjunto", [v for v in d.values() if v not in fora]))
+    conta = lambda g: sum(len(install.para_engine(v["skills"], g)) for v in d.values() if v["grupos"][0] in ("comum", g))
+    return "".join(f'<div class="gr"><h3>{t}</h3><ul>{"".join(map(linha, x))}</ul></div>' for t, x in grupos), len(fora), conta("unity"), conta("unreal")
+
+
 def tokens(texto_indice):
     """Ler tudo, contra ler o índice, a cena, as falas dela e as duas fichas."""
     raiz = EXEMPLO
@@ -97,9 +111,10 @@ def tokens(texto_indice):
 def montar():
     pagina, texto_indice = historia()
     q, (itens, total), (tudo, so) = cortes(pagina), lista(), tokens(texto_indice)
+    parc, autores, na_unity, na_unreal = parceiras()
     milhar = lambda n: f"{round(n, -2):,}".replace(",", ".")
     troca = {"TOTAL": total, "SITE": SITE, "REPO": REPO, "PRIMEIRO": q[0]["svg"], "LEGENDA": e(q[0]["acao"]), "CORTES": len(q), "FIO": fio(q), "TUDO": milhar(tudo), "SO": milhar(so), "PCT": round(100 * so / tudo),
-             "LISTA": itens, "VERSAO": ler(RAIZ / "VERSION").strip(), "DADOS": json.dumps(q, ensure_ascii=False).replace("</", "<\\/")}
+             "LISTA": itens, "PARCEIRAS": parc, "PACOTES": autores, "NAUNITY": na_unity, "NAUNREAL": na_unreal, "VERSAO": ler(RAIZ / "VERSION").strip(), "DADOS": json.dumps(q, ensure_ascii=False).replace("</", "<\\/")}
     t = ler(RAIZ / "tools/site.html")
     for k, v in troca.items():
         t = t.replace(f"@@{k}@@", str(v))

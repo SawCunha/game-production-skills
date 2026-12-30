@@ -30,11 +30,11 @@ button,input{font:inherit;font-size:max(16px,1em)}button{cursor:pointer}:focus-v
 .tela{background:var(--preto);color:#fff;margin:0}.tela svg{display:block;width:100%;height:auto}.leg{min-height:5.6em;padding:14px 18px 0;margin:0;max-width:none}.leg b{display:block;color:var(--ouro);font-weight:600}
 .pe{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px 16px}.pe button{min-height:44px;padding:0 20px;border:0;background:var(--ouro);color:var(--preto);font-weight:600}.pe span{font-variant-numeric:tabular-nums}
 .f{fill:#fdfcf9}.b{fill:#e4ddd0;stroke:#8b8375;stroke-width:.7}.l{stroke:#8b8375;stroke-width:.9}.d{fill:#24221f;opacity:.28}.s,.w{stroke:#24221f;stroke-width:1.5;fill:none}.w{stroke-dasharray:3 2}.tela .c{fill:#fff;stroke:#24221f;stroke-width:.9}.tela .q{fill:none;stroke:#24221f;stroke-width:.7;stroke-dasharray:3 2}.n,.tela .o{font:4.6px 'Work Sans',sans-serif;text-anchor:middle;fill:#24221f}
-@media(max-width:860px){.abre{grid-template-columns:minmax(0,1fr)}header nav a:first-child{display:none}}
+@media(max-width:860px){.abre{grid-template-columns:minmax(0,1fr)}header nav a:not(:last-child){display:none}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l10 5l-10 5z" fill="#24221f"/></marker></defs></svg>
 <div class="ouro"><div class="c">
-<header><b>Game Production Skills</b><nav><a href="#skills">As skills</a><a href="@@REPO@@">GitHub</a></nav></header>
+<header><b>Game Production Skills</b><nav><a href="#skills">As skills</a><a href="#parceiras">Outros autores</a><a href="@@REPO@@">GitHub</a></nav></header>
 <div class="abre"><div>
 <h1>Um jogo inteiro, na ordem certa</h1>
 <p class="lead">@@TOTAL@@ skills para o seu agente de IA levar um jogo da ideia à publicação, na Unity ou na Unreal. Você pede em português e decide. Ele pesquisa, planeja, programa, testa e anota.</p>
@@ -47,7 +47,7 @@ button,input{font:inherit;font-size:max(16px,1em)}button{cursor:pointer}:focus-v
 .cod{display:flex;margin:10px 0;border:1px solid var(--linha);background:var(--sup)}.cod code{flex:1;overflow-x:auto;white-space:pre;padding:13px 14px}.cod button{flex:none;border:0;min-width:92px;min-height:48px;background:var(--ouro);color:var(--preto);font-weight:600}
 </style>
 <section id="usar"><div class="c"><h2>Como usar</h2><ol class="passos">
-<li><span>1</span><div><h3>Instale na pasta do jogo</h3><p>Precisa só de git. O instalador acha o projeto, mostra o que vai instalar e pergunta antes.</p><p>Linux e macOS</p><div class="cod"><code>curl -fsSL @@REPO@@/releases/latest/download/install.sh | sh</code><button type="button">Copiar</button></div><p>Windows, no PowerShell</p><div class="cod"><code>irm @@REPO@@/releases/latest/download/install.ps1 | iex</code><button type="button">Copiar</button></div></div></li>
+<li><span>1</span><div><h3>Instale na pasta do jogo</h3><p>Precisa só de git. O instalador acha o projeto, mostra o que vai instalar, <a href="#parceiras">inclusive de outros autores</a>, e pergunta antes.</p><p>Linux e macOS</p><div class="cod"><code>curl -fsSL @@REPO@@/releases/latest/download/install.sh | sh</code><button type="button">Copiar</button></div><p>Windows, no PowerShell</p><div class="cod"><code>irm @@REPO@@/releases/latest/download/install.ps1 | iex</code><button type="button">Copiar</button></div></div></li>
 <li><span>2</span><div><h3>Abra o agente e peça</h3><p>Funciona com Claude Code, OpenCode e Antigravity.</p><div class="cod"><code>Tive uma ideia: perder de propósito para um rei mimado. Já existe um jogo assim?</code><button type="button">Copiar</button></div><p>O projeto já está começado?</p><div class="cod"><code>Esse projeto já está começado. Adota ele para as skills.</code><button type="button">Copiar</button></div></div></li>
 <li><span>3</span><div><h3>Decida, e pare quando quiser</h3><p>Cada decisão vira um arquivo no projeto. A próxima conversa continua dali.</p></div></li></ol></div></section>
 
@@ -79,6 +79,11 @@ button,input{font:inherit;font-size:max(16px,1em)}button{cursor:pointer}:focus-v
 </style>
 <section id="skills" style="background:var(--sup)"><div class="c"><h2>As @@TOTAL@@ skills</h2><p>O agente escolhe a certa. Se preferir, chame pelo nome, como <code>/gd-idea</code>.</p><p><label for="busca"><b>Procurar</b></label></p><input id="busca" type="search" placeholder="Ex.: história, Steam, teste, câmera" autocomplete="off"><p id="qtd" class="r" aria-live="polite"></p><div id="lista">@@LISTA@@</div></div></section>
 
+<style>#parceiras .gr li{padding:9px 0}#parceiras .gr li .r{display:block;font-size:.92em}.como{padding-left:1.1em;margin:20px 0 40px}.como li+li{margin-top:.5em}</style>
+<section id="parceiras"><div class="c"><h2>E as skills de outros autores</h2><p class="lead">O instalador também traz @@PACOTES@@ pacotes de outras pessoas e empresas. Com eles, entram mais @@NAUNITY@@ skills na Unity ou @@NAUNREAL@@ na Unreal. O trabalho e o crédito são de quem as fez.</p>
+<ul class="como"><li>Antes de instalar, ele mostra a lista e pergunta.</li><li>Cada pacote vem do repositório do autor, com a licença guardada no projeto.</li><li>Só as pastas das skills são copiadas. Nenhum plugin é ativado.</li><li>A versão é a mais nova que o autor publicou, então pode trazer texto que não conferi. Dá para usar só as versões conferidas.</li><li>Não quer? Use <code>--sem-parceiras</code>, ou <code>--pular</code> e o nome do pacote.</li></ul>
+@@PARCEIRAS@@<p style="margin-top:28px"><a href="@@REPO@@/blob/main/docs/partners.md">Como elas entram e quanto custam em tokens</a></p></div></section>
+
 <footer style="background:var(--preto);color:#fff"><section><div class="c"><h2>O que ainda não foi testado</h2><ul><li>O exemplo para na tarefa pronta. O jogo do rei não foi feito.</li><li>A história do rei não foi lida por um público. Quem apontou furos foi um agente.</li><li>As falas exportadas não foram importadas dentro da Unity nem da Unreal.</li></ul>
 <p style="margin-top:2em">Versão @@VERSAO@@. <a href="@@REPO@@/blob/main/CHANGELOG.md">O que mudou</a>. <a href="@@REPO@@#readme">Guias completos</a>.</p><p>Cores: combinação v2-181 de Sanzo Wada. O título usa a Panela, fonte criada para esta página. As duas coisas foram feitas com o <a href="https://github.com/SawCunha/color-and-type">color-and-type</a>. Texto em Work Sans, com <a href="fonts/WorkSans-OFL.txt">licença aberta</a>.</p></div></section></footer>
 <script type="application/json" id="dados">@@DADOS@@</script>
@@ -91,6 +96,6 @@ const toca=i=>{if(i>=Q.length){para();mostra(0);return}const q=Q[i],f=q.falas;mo
 B.addEventListener('click',()=>{if(on){para();return}on=true;B.textContent='Parar';toca(0)});
 document.querySelectorAll('.cod button').forEach(b=>b.addEventListener('click',async()=>{const c=b.previousElementSibling;try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copiado'}catch{getSelection().selectAllChildren(c);b.textContent='Selecionado'}setTimeout(()=>b.textContent='Copiar',1600)}));
 const limpo=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-$('busca').addEventListener('input',e=>{const w=limpo(e.target.value).split(/\s+/).filter(Boolean);let n=0;document.querySelectorAll('.gr').forEach(g=>{const tit=limpo(g.querySelector('h3').textContent);let v=0;g.querySelectorAll('li').forEach(l=>{const ok=w.every(x=>(tit+' '+limpo(l.textContent)).includes(x));l.hidden=!ok;if(ok){v++;n+=+l.dataset.n}});g.hidden=!v});$('qtd').textContent=w.length?(n?`${n} skill${n>1?'s':''}`:'Nenhuma com essas palavras. Tente outra, como “fase” ou “som”.'):''});
+$('busca').addEventListener('input',e=>{const w=limpo(e.target.value).split(/\s+/).filter(Boolean);let n=0;document.querySelectorAll('#lista .gr').forEach(g=>{const tit=limpo(g.querySelector('h3').textContent);let v=0;g.querySelectorAll('li').forEach(l=>{const ok=w.every(x=>(tit+' '+limpo(l.textContent)).includes(x));l.hidden=!ok;if(ok){v++;n+=+l.dataset.n}});g.hidden=!v});$('qtd').textContent=w.length?(n?`${n} skill${n>1?'s':''}`:'Nenhuma com essas palavras. Tente outra, como “fase” ou “som”.'):''});
 }</script>
 </body></html>
