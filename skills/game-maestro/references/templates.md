@@ -61,7 +61,7 @@ Folder names, file names, frontmatter keys and states are always in English. The
 
 **One file, one reason to open it.** What is always read stays small (`INDEX.md`, `STATUS.md`). What is read together stays together, and what is read one at a time is one file each.
 
-- **Many equal parts** (26 gangs, 40 enemies) over 3,500 tokens: one file per part. The status warns, and `docs.py split` does it without rewriting: `docs.py split design/enemies.md --level 2 --to "design/enemies/{name}.md"`.
+- **Many equal parts** (40 enemies, 30 items) over 3,500 tokens: one file per part. The status warns, and `docs.py split` does it without rewriting: `docs.py split design/enemies.md --level 2 --to "design/enemies/{name}.md"`.
 - **Story with more than 10 scenes, or in parts:** one folder per episode, each with its own index: `../gd-story/references/episodes.md`.
 - **A fact lives in one place.** Two files that need it: one has it, the other cites it.
 - **Do not split** what is always read together, or a file under 1,000 tokens: each file also costs a line in the index.

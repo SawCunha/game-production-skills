@@ -168,8 +168,17 @@ def conferir(h):
     erros, avisos = story.conferir(h)
     ordem, gente = [c["scene"] for c in h["cenas"]], [p["character"] for p in h["personagens"]]
     lugares, fatos = [x["place"] for x in h["lugares"]], {f["fact"]: f for f in h["fatos"]}
-    sabe = {(n, f) for f, x in fatos.items() for n in story.lista(x.get("known by"))}  # quem sabe o quê até aqui
-    escritos, dia, tensoes, onde = set(), 0, [], {}
+    sabe = {(n, f) for f, x in fatos.items() for n in story.lista(x.get("known by"))}  # quem já começa sabendo
+    # Antes de olhar cena a cena, porque o jogador pode escolher a ordem dos episódios
+    aprende, escreve, dias, tensoes, onde = {}, {}, {}, [], {}
+    for s, r in ((s, h["roteiros"][s]) for s in ordem if s in h["roteiros"]):
+        for x in story.lista(r.get("writes")):
+            escreve.setdefault(x, []).append(s)
+        for x in r["_fatos"]:
+            for n in story.lista(x.get("learned by")):
+                aprende.setdefault((n, x["fact"]), []).append(s)
+        if (m := re.match(r"(\d+)", r.get("when", ""))) and r.get("flashback") != "yes":
+            dias[s] = int(m[1])
     for s in ordem:
         r = h["roteiros"].get(s)
         if not r:
@@ -192,19 +201,17 @@ def conferir(h):
             erros.append(f"{s}: o lugar '{r['place']}' não está em bible.md")
         # O tempo da história: dia primeiro, e só volta se for lembrança
         if m := re.match(r"(\d+)", r.get("when", "")):
+            dia = max((d for o, d in dias.items() if story.sempre_antes(h, o, s)), default=0)
             if int(m[1]) < dia and r.get("flashback") != "yes":
                 erros.append(f"{s}: volta do dia {dia} para o {m[1]}. Se é lembrança, ponha '- flashback: yes'")
-            elif r.get("flashback") != "yes":
-                dia = int(m[1])
             for x in quem:
                 outra = onde.setdefault((x, r["when"]), (s, r.get("place")))
-                if outra[1] != r.get("place"):
+                if outra[1] != r.get("place") and (story.sempre_antes(h, outra[0], s) or story.sempre_antes(h, s, outra[0])):
                     avisos.append(f"{x} está em dois lugares em '{r['when']}': {outra[0]} e {s}")
         elif r.get("when"):
             erros.append(f"{s}: when começa pelo dia, como '2 noite'")
         # Estado do jogo
-        erros += [f"{s}: lê '{x}', que nenhuma cena anterior escreve" for x in story.lista(r.get("reads")) if x not in escritos]
-        escritos |= set(story.lista(r.get("writes")))
+        erros += [f"{s}: lê '{x}', que nenhuma cena anterior escreve" for x in story.lista(r.get("reads")) if not any(story.pode_antes(h, o, s) for o in escreve.get(x, []))]
         # O que acontece, passo a passo
         if not r["_acoes"]:
             erros.append(f"{s}: sem a tabela de momentos, com a primeira coluna 'Beat'")
@@ -232,11 +239,15 @@ def conferir(h):
             if x["fact"] not in fatos:
                 erros.append(f"{s}: o fato {x['fact']} não está em bible.md")
                 continue
-            novos = {(n, x["fact"]) for n in story.lista(x.get("learned by"))}
             for n in story.lista(x.get("used by")):
-                if (n, x["fact"]) not in sabe | novos:
-                    erros.append(f"{s}: {n} age sabendo {x['fact']} ({fatos[x['fact']].get('truth')}) sem ter descoberto")
-            sabe |= novos
+                fontes = aprende.get((n, x["fact"]), [])
+                if (n, x["fact"]) in sabe or s in fontes or fontes and story.menos_visto(h, fontes, s):
+                    continue
+                diz = f"{s}: {n} age sabendo {x['fact']} ({fatos[x['fact']].get('truth')}) "
+                if any(story.pode_antes(h, o, s) for o in fontes):
+                    avisos.append(diz + f"e, em alguma ordem, ainda não passou por {', '.join(fontes)}. Diga na cena o que muda")
+                else:
+                    erros.append(diz + "sem ter descoberto")
         for m in r["_mapa"]:
             if m.get("kind") not in MARCAS:
                 erros.append(f"{s} mapa {m['mark']}: kind é {', '.join(MARCAS)}")
@@ -256,14 +267,14 @@ def conferir(h):
     cheios = [t for _, t in tensoes if t]
     if len(cheios) == len(ordem) and len(ordem) > 3:
         for i in range(len(tensoes) - 2):
-            if len({t for _, t in tensoes[i:i + 3]}) == 1:
+            if len({t for _, t in tensoes[i:i + 3]}) == 1 and (not h["livre"] or len({h["de"][s] for s, _ in tensoes[i:i + 3]}) == 1):
                 avisos.append(f"{tensoes[i][0]} a {tensoes[i + 2][0]}: tensão igual em três cenas seguidas")
                 break
         pico = max(i for i, t in enumerate(cheios) if t == max(cheios))
-        if pico < len(cheios) * 0.6:
+        if pico < len(cheios) * 0.6 and not h["livre"]:
             avisos.append(f"o ponto mais tenso é {ordem[pico]}, cedo demais. A segunda metade cai")
     for f, x in fatos.items():
-        if h["roteiros"] and len(h["roteiros"]) == len(ordem) and not any(n.lower() in JOGADOR and g == f for n, g in sabe):
+        if h["roteiros"] and len(h["roteiros"]) == len(ordem) and not any(n.lower() in JOGADOR and g == f for n, g in {*sabe, *aprende}):
             avisos.append(f"{f} ({x.get('truth')}): o jogador nunca descobre. É de propósito?")
     return list(dict.fromkeys(erros)), list(dict.fromkeys(avisos))
 

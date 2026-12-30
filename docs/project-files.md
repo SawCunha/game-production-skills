@@ -17,7 +17,7 @@ meu-jogo/
 │   ├── improvements.md           ideias ainda não escolhidas
 │   ├── design/                   o que o jogo é hoje: game.md, ou um arquivo por assunto
 │   │   ├── naming.md             nome do jogo, dos personagens e descrições
-│   │   └── story/                story.md, bible.md, lines.csv, scenes/S1.md..., storyboards/, ou episodes/MG/
+│   │   └── story/                story.md, bible.md, lines.csv, scenes/S1.md..., storyboards/, ou episodes/E1/
 │   ├── technical/                como é feito hoje: architecture.md, decisions/, survey.md
 │   └── versions/                 o trabalho, uma pasta por versão
 │       ├── v1.0.0/               fechada: só se lê se precisar
@@ -57,7 +57,7 @@ A história tem uma pasta própria, `design/story/`, com uma cena por arquivo: q
 
 ### Arquivo grande demais
 
-O `status` avisa quando um arquivo grande tem muitas partes iguais, como 26 gangues em um só. A IA divide com um comando, sem reescrever nada:
+O `status` avisa quando um arquivo grande tem muitas partes iguais, como 40 inimigos em um só. A IA divide com um comando, sem reescrever nada:
 
 ```bash
 uv run $D split design/enemies.md --level 2 --to "design/enemies/{name}.md"

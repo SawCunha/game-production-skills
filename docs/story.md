@@ -80,16 +80,18 @@ O texto é escrito por vários agentes ao mesmo tempo, e cada passo aprovado é 
 
 ## História longa: uma pasta por episódio
 
-Com mais de 10 cenas, ou contada em partes, como uma campanha com 27 estados, cada parte ganha uma pasta:
+Com mais de 10 cenas, ou contada em partes, como capítulos, regiões ou missões secundárias, cada parte ganha uma pasta:
 
 ```
 docs/design/story/
 ├── story.md        a campanha: sinopse, personagens, promessas que atravessam episódios e a ordem deles
 ├── bible.md        o que aparece em mais de um episódio
-└── episodes/MG/    episode.md, scenes/MG-S1.md..., storyboards/, lines.csv
+└── episodes/E1/    episode.md, scenes/E1-S1.md..., storyboards/, lines.csv
 ```
 
-**Diga:** "Divide a história por episódio." As cenas que já existem mudam de lugar sozinhas e ganham o nome novo (`S1` vira `MG-S1`). Os scripts continuam conferindo tudo junto: uma promessa plantada em Minas e paga no Distrito Federal é conferida, mesmo antes de o segundo ter cenas.
+**Diga:** "Divide a história por episódio." As cenas que já existem mudam de lugar sozinhas e ganham o nome novo (`S1` vira `E1-S1`). Os scripts continuam conferindo tudo junto: uma promessa plantada em um episódio e paga em outro é conferida, mesmo antes de o segundo ter cenas.
+
+**O jogador escolhe a ordem?** Diga isso, e a tabela de episódios ganha uma coluna com o que vem antes de cada um: um, os dois ou qualquer um deles. O script passa a conferir pelo caminho mais curto e avisa quando alguém pode chegar a uma virada sem ter visto as pistas. Escolhas dentro de um episódio ele não acompanha.
 
 A IA trabalha em um episódio por vez, e o `status` diz qual está aberto e o que falta nele.
 

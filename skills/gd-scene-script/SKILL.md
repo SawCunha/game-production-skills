@@ -37,7 +37,7 @@ A stealth or puzzle level is `simple` if the story in it is only lines and objec
 
 ## The file: `docs/design/story/scenes/S3.md`
 
-Story divided by episode: `episodes/MG/scenes/MG-S3.md` (`../gd-story/references/episodes.md`).
+Story divided by episode: `episodes/E1/scenes/E1-S3.md` (`../gd-story/references/episodes.md`).
 
 ```bash
 uv run ../gd-story/scripts/book.py new scene S3 --root .

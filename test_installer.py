@@ -9,6 +9,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -415,6 +416,60 @@ class Teste(unittest.TestCase):
         self.assertRegex(geral, r"(?m)^AB/ \d+ 1 scenes")
         self.assertNotIn("AB-S3.md", geral)
         self.assertIn("AB-S3.md", (d / "episodes/AB/INDEX.md").read_text(encoding="utf-8"))
+
+    def test_ordem_livre(self):
+        """Quando o jogador escolhe a ordem, vale o caminho mais curto, e ordem livre não vira erro à toa."""
+        d = self.jogo / "docs/design/story"
+        def historia(eps, promessas, textos=None, coluna="After"):
+            shutil.rmtree(d, ignore_errors=True)
+            (d / "episodes").mkdir(parents=True)
+            linhas = "".join(f"| {n} | t | {a} |\n" for n, a in eps)
+            (d / "story.md").write_text("# H\n\n| Character | Wants | Voice |\n|---|---|---|\n| Ana | x | y |\n\n"
+                f"| Episode | Title | {coluna} |\n|---|---|---|\n{linhas}\n| Promise | Kind | What | Planted | Paid |\n|---|---|---|---|---|\n"
+                + "".join(f"| {p} | {k} | x | {a} | {b} |\n" for p, k, a, b in promessas), encoding="utf-8")
+            for i, (n, a) in enumerate(eps):
+                (d / f"episodes/{n}/scenes").mkdir(parents=True)
+                liga = "start" if not i or coluna == "After" and not a else "but"
+                (d / f"episodes/{n}/episode.md").write_text("| Scene | Level | Who | Wants | Obstacle | Before | After | Link | Promises |\n|---|---|---|---|---|---|---|---|---|\n"
+                    f"| {n}-S1 | 1 | Ana | a | b | c | d | {liga} | |\n| {n}-S2 | 1 | Ana | a | b | c | d | but | |\n", encoding="utf-8")
+                if textos and n in textos:
+                    (d / f"episodes/{n}/scenes/{n}-S1.md").write_text(textos[n], encoding="utf-8")
+        def diz(ok=True, script="story.py"):
+            return self.solto(f"gd-story/scripts/{script}", "check", "--root", self.jogo, ok=ok)
+        rede = [("E1", ""), ("E2", "E1"), ("E3", "E1"), ("E4", "E2 or E3"), ("E5", "E2, E3")]
+        historia(rede, [("P1", "setup", "E1", "E3-S1"), ("P2", "setup", "E2-S1, E3-S2", "E4-S1"), ("P3", "twist", "E1-S1, E2-S1, E3-S1", "E5"), ("P4", "setup", "E4-S1", "E4")])
+        diz()
+        historia(rede, [("P1", "setup", "E2-S1", "E3-S1")])
+        self.assertIn("chega a E3-S1 sem ter visto", diz(ok=False))
+        historia(rede, [("P1", "setup", "E2-S1", "E4-S1")])
+        self.assertIn("chega a E4-S1 sem ter visto", diz(ok=False))
+        historia(rede, [("P1", "twist", "E1-S1, E2-S1, E3-S1", "E4-S1")])
+        self.assertIn("2 pista(s) antes dela no caminho mais curto", diz(ok=False))
+        historia(rede, [("P1", "setup", "E4-S1", "E1-S1")])
+        self.assertIn("paga antes de ser plantada", diz(ok=False))
+        historia([("E1", ""), ("E2", "")], [("P1", "setup", "E1", "E1-S2")])  # dois começos
+        diz()
+        historia([("E1", "E2"), ("E2", "E1")], [])
+        self.assertIn("nenhum começa: E1, E2", diz(ok=False))
+        historia([("E1", ""), ("E2", "E9")], [])
+        self.assertIn("não existe o episódio E9", diz(ok=False))
+        historia([("E1", ""), ("E2", "")], [("P1", "setup", "E1-S1", "E2-S1")], coluna="Status")  # sem After, a ordem da tabela
+        diz()
+        # Dia, fato e estado do jogo, conforme a ordem
+        cena = "- when: {}\n- who: Ana\n- reads: {}\n- writes: {}\n\n| Fact | Learned by | Used by |\n|---|---|---|\n| F1 | {} | {} |\n"
+        def livro(eps, **t):
+            historia(eps, [], {n: cena.format(*x) for n, x in t.items()})
+            (d / "bible.md").write_text("| Fact | Truth | Known by |\n|---|---|---|\n| F1 | v | |\n", encoding="utf-8")
+            return diz(ok=False, script="book.py")
+        t = dict(E2=("5 dia", "", "viu", "Ana", ""), E3=("2 dia", "viu", "", "", "Ana"))
+        s = livro(rede, **t)
+        self.assertNotIn("volta do dia", s)
+        self.assertNotIn("lê 'viu'", s)
+        self.assertIn("em alguma ordem, ainda não passou por E2-S1", s)
+        s = livro([("E1", ""), ("E3", "E1"), ("E2", "E3")], **t)
+        self.assertIn("sem ter descoberto", s)
+        self.assertIn("lê 'viu', que nenhuma cena anterior", s)
+        self.assertIn("volta do dia 5", livro([("E1", ""), ("E2", "E1"), ("E3", "E2")], **t))
 
     def test_dividir_e_decisoes(self):
         """Dividir não perde nem muda texto, e recusa o que daria errado. As decisões saem do STATUS.md."""

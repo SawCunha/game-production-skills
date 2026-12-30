@@ -10,10 +10,10 @@ r"""O índice de docs/, para abrir só o pedaço que importa e gastar menos toke
   uv run docs.py read design/story/lines.csv S6 --root .      de uma tabela, só as linhas daquela cena (qualquer coluna igual)
   uv run docs.py find "avental queimado" --root .            onde se fala disso: arquivo, seção e linha
   uv run docs.py tidy --root .                               leva a história solta em design/ para design/story/, e as decisões de STATUS.md para decisions.md
-  uv run docs.py split design/story/gangs.md --level 3 --name "\b([A-Z]{2}):" --to "design/story/episodes/{name}/gang.md" --root .
+  uv run docs.py split design/story/factions.md --level 2 --name "\b(E\d+):" --to "design/story/episodes/{name}/faction.md" --root .
                                                              divide um arquivo: cada título desse nível vira um, sem a IA reescrever nada
 
-Cada episódio da história tem um INDEX.md só dele, e o principal só aponta: 27 episódios não pesam em toda conversa.
+Cada episódio da história tem um INDEX.md só dele, e o principal só aponta: os outros não pesam em toda conversa.
 
 O project.py status refaz o índice sozinho. Versões fechadas ficam de fora: procure nelas com 'project.py search'.
 """

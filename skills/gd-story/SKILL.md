@@ -40,7 +40,7 @@ Everything goes in `docs/design/story/`, one subject per file and one file per s
 | 10 | `storyboards/S6.md`, only the special ones | One writer per storyboard |
 | Any | `storybook.html`, generated for people | `book.py build` |
 
-**More than 10 scenes, or a story in parts** (states, chapters, side quests): one folder per episode, before writing the scripts. `story.md` keeps the campaign, and each episode has its own `episode.md`, `scenes/`, `storyboards/` and `lines.csv`, so that whoever writes one does not pay for the other 26. How: `references/episodes.md`.
+**More than 10 scenes, or a story in parts** (states, chapters, side quests): one folder per episode, before writing the scripts. `story.md` keeps the campaign, and each episode has its own `episode.md`, `scenes/`, `storyboards/` and `lines.csv`, so that whoever writes one does not pay for the others. It also holds stories in which the player chooses the order. How: `references/episodes.md`.
 
 Writers **return** text and the coordinator saves it, so two of them never write to the same file. Do not leave partial files behind. A sheet file over 200 lines: keep in it what is used, and cut the rest before splitting.
 

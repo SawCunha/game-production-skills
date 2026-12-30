@@ -43,7 +43,7 @@ Read aloud. The user reading one conversation aloud finds more than ten reviews.
 
 ## 3. The table: `docs/design/story/lines.csv`
 
-Story divided by episode: one table in each, `episodes/MG/lines.csv`, with ids like `MG_S3_KING_010` and scene `MG-S3`. `lines.py` joins all of them.
+Story divided by episode: one table in each, `episodes/E1/lines.csv`, with ids like `E1_S3_KING_010` and scene `E1-S3`. `lines.py` joins all of them.
 
 One line per balloon. Headers in English, in this order:
 
