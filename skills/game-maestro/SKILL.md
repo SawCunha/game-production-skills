@@ -67,6 +67,7 @@ Skills by subject:
 - **Graphics:** `graphics-upscaling` (DLSS, FSR and others), `graphics-raytracing`, `graphics-directx12`, `graphics-vulkan`
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
 - **2D art:** `art-direction-2d`, `art-tools-2d`, `art-pixel`, `art-painting-2d`, `art-animation-2d`, `art-background-2d`, `art-ui-2d`, `art-import-2d`, using free programs
+- **Colors, in 2D or 3D, if installed:** `color-palette` (choose), `color-game` (roles, light and shadow), `color-check` (contrast and color blindness), `color-site` (the game's page)
 - **Story:** `gd-story` (create), `gd-validate-story` (is it good?), `gd-narrative` (choices and environment), `gd-dialogue` (lines)
 - **2D levels:** `gd-levels-2d`
 - **VR and AR:** `xr-vr`, `xr-ar`

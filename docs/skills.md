@@ -38,6 +38,9 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `art-background-2d`, `art-ui-2d`: tiles, fundos, ícones e painéis
 - `art-import-2d`: conferência, folha de sprites e importação
 
+**Cores**, em um conjunto à parte, o [skill-cores](https://github.com/SawCunha/skill-cores)
+- Se estiver instalado no projeto, a maestro, a direção de arte e a iluminação usam as skills dele: `color-palette` escolhe a combinação, `color-game` aplica no jogo e `color-check` testa contraste e daltonismo. Sem ele, tudo funciona como antes.
+
 **História e fases 2D**
 - `gd-story`: cria com você, de várias opções até a tabela de cenas
 - `gd-validate-story`: acha furo e clichê, e testa com pessoas se entenderam

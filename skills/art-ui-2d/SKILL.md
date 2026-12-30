@@ -51,6 +51,6 @@ German takes about 30% more space: leave slack.
 
 ## Skills to combine
 
-`game-ui-ux`, `create-ui` (Unity), `ue-ui-umg-slate` (Unreal), `art-import-2d`.
+`color-check` (contrast and color blindness, if installed), `game-ui-ux`, `create-ui` (Unity), `ue-ui-umg-slate` (Unreal), `art-import-2d`.
 
 Text and target sizes are a common starting point in the field. Check the guidelines of the store where the game will be published.
