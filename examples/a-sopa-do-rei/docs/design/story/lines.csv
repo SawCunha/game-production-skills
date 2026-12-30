@@ -1,0 +1,81 @@
+id,scene,speaker,text,context,max,status
+S1_REI_010,S1,Rei Baltasar,"Sente-se. Estamos generosos: fique com as brancas, que perdem.","Rei a Nazário, abrindo a primeira partida de damas. Alegre, mandão",,draft
+S1_NAZ_010,S1,Nazário,"Generosíssimo, Majestade.","Nazário ao Rei, concordando depressa",,draft
+S1_REI_020,S1,Rei Baltasar,Não repare nos nossos dedos. Damas são um jogo violento.,"Rei a Nazário, escondendo queimaduras ao mover a peça",,draft
+S1_NAZ_020,S1,Nazário,Violentíssimo.,"Nazário ao Rei, olhando os dedos, sem coragem de perguntar",,draft
+S1_CON_010,S1,Condessa Iolanda,"Que jogada! Eu choraria, se já não tivesse chorado na anterior.",Condessa sobre um lance péssimo do Rei,,draft
+S1_CON_020,S1,Condessa Iolanda,"Jogue, queridíssimo. A eternidade de Sua Majestade é curtíssima.",Condessa apressando Nazário quando o jogador demora,,draft
+S1_REI_030,S1,Rei Baltasar,"Você ia comer a nossa peça e não comeu. Não viu, naturalmente?","Rei a Nazário, primeiro sinal de desconfiança",,draft
+S1_NAZ_030,S1,Nazário,Naturalmente. Não vi.,"Nazário ao Rei, devolvendo as palavras dele, nervoso",,draft
+S1_REI_040,S1,Rei Baltasar,Ganhamos! Volte amanhã. É bom ter alguém que jogue tão... assim.,"Rei a Nazário, feliz e um pouco sozinho, concedendo o favor",,draft
+S2_REI_010,S2,Rei Baltasar,Provem. Hoje nós acertamos. Quer dizer: a cozinha acertou.,"Rei à corte, abrindo o banquete, ansioso, corrigindo-se depressa",,draft
+S2_CON_010,S2,Condessa Iolanda,Sublimíssima! Ainda nem provei e já não me recupero!,"Condessa à corte, antes de tocar a colher",,draft
+S2_REI_020,S2,Rei Baltasar,"E você, o das damas? Está perfeita, naturalmente.","Rei a Nazário, perguntando já com a resposta",,draft
+S2_NAZ_010,S2,Nazário,Perfeita. Naturalmente.,"Nazário ao Rei, com a sopa ainda na boca",,draft
+S2_CON_020,S2,Condessa Iolanda,"Aqui ninguém sente falta de nada, queridíssimo. Nadíssima de nada.",Condessa cochichando a Nazário. Aviso sério por trás do enfeite,,draft
+S2_NAZ_020,S2,Nazário,De nada.,"Nazário à Condessa, concordando sem entender",,draft
+S2_REI_030,S2,Rei Baltasar,Levem. Nós já... já estamos satisfeitos.,"Rei aos lacaios, olhando a sopeira cheia. Tristeza escondida",,draft
+S3_QUI_010,S3,Dona Quitéria,Lenha não se come. Leve.,"Quitéria a Nazário, na entrada, sem se levantar",,draft
+S3_NAZ_010,S3,Nazário,Não se come.,"Nazário concordando, mas sem levar o saco",,draft
+S3_QUI_020,S3,Dona Quitéria,Mole para lá. Firme para cá. Essa sua mão não sabe o peso.,Quitéria ensinando a separar cebolas; também se o jogador demora,,draft
+S3_NAZ_020,S3,Nazário,Por que a senhora saiu?,"Nazário a Quitéria, cuidadoso, sem dizer 'banida'",,draft
+S3_QUI_030,S3,Dona Quitéria,Eu disse que faltava alguma coisa na sopa. Só.,"Quitéria, seca, única vez que conta. Não repete",,draft
+S3_QUI_040,S3,Dona Quitéria,"Antes do sol tem panela batendo lá. Fogo alto demais, pelo barulho.","Quitéria de passagem, sobre a cozinha real. Não tira conclusão",,draft
+S3_NAZ_030,S3,Nazário,Alto demais.,"Nazário repetindo, sem ligar uma coisa à outra",,draft
+S3_QUI_050,S3,Dona Quitéria,Feche a manta quando sair. É a porta.,"Quitéria despedindo, orgulhosa, já sem olhar para ele",,draft
+S4_CON_010,S4,Condessa Iolanda,"Que compota divina! Um dia ainda abro.","Condessa sozinha, entrando na despensa, a um pote fechado. Encantada por hábito",,draft
+S4_NAZ_010,S4,Nazário,"Um dia.","Nazário baixinho, escondido, devolvendo as palavras dela",,draft
+S4_CON_020,S4,Condessa Iolanda,"Sublime! Magnífico! Isto é nabo?","Condessa conferindo potes na ronda, elogiando antes de olhar",,draft
+S4_CON_030,S4,Condessa Iolanda,"Quem range assim, tão lindamente?","Condessa ao ouvir a escada. Desconfiada, ainda em tom de elogio",,draft
+S4_NAZ_020,S4,Nazário,"Falta alguma coisa.","Nazário para si, diante da linha borrada. Repete o que ouviu de Quitéria",,draft
+S4_NAZ_030,S4,Nazário,"Queimado. E grande.","Nazário para si, segurando o avental. Só constata, sem concluir de quem é",,draft
+S4_CON_040,S4,Condessa Iolanda,"Que botão encantador. Vou procurar a manga.","Condessa sozinha, depois que Nazário sai. Doce e ameaçadora",,draft
+S4_CON_050,S4,Condessa Iolanda,"Um rato! Um rato elegantíssimo!","Condessa quando vê um vulto e o jogador falha",,draft
+S4_CON_060,S4,Condessa Iolanda,"Sinto um perfume. Adorável. De quem?","Condessa se aproximando do esconderijo quando o jogador demora",,draft
+S4_NAZ_040,S4,Nazário,"Lá em cima.","Nazário para si, dica quando o jogador fica parado",,draft
+S5_REI_010,S5,Rei Baltasar,"Ventania. Ótima para nós, não é?","Rei a Nazário, começando o jogo de argolas. Animado",,draft
+S5_NAZ_010,S5,Nazário,"Ótima, Majestade.","Nazário ao rei, concordando",,draft
+S5_REI_020,S5,Rei Baltasar,"Por um dedo. De novo por um dedo. Que dedo teimoso, hein?","Rei depois do terceiro erro. Ri menos",,draft
+S5_REI_030,S5,Rei Baltasar,"Fique no nosso lugar. Daqui até uma criança acerta, sim?","Rei a Nazário, testando. Calmo demais",,draft
+S5_NAZ_020,S5,Nazário,"Até uma criança.","Nazário ao rei, devolvendo as palavras, com medo",,draft
+S5_REI_040,S5,Rei Baltasar,"Pare de errar.","Rei entregando as argolas. Seco, sem gritar",,draft
+S5_REI_050,S5,Rei Baltasar,"Depois do banquete da rainha, damas. Para valer. Entendido, claro.","Rei a Nazário, marcando a partida. Ferido e formal",,draft
+S5_NAZ_030,S5,Nazário,"Para valer?","Nazário ao rei, na opção de perguntar",,draft
+S5_REI_060,S5,Rei Baltasar,"Ela fazia anos, e nós ganhávamos sempre. Ganhávamos, não é?","Rei quase para si, girando uma argola. Primeira dúvida",,draft
+S5_REI_070,S5,Rei Baltasar,"Acertou. Então sempre soube, não?","Rei se Nazário acerta a última argola. Magoado",,draft
+S5_REI_080,S5,Rei Baltasar,"Estamos esperando. Gostamos? Não.","Rei quando o jogador demora a lançar",,draft
+S5_REI_090,S5,Rei Baltasar,"Nós ajudamos o seu braço, sim?","Rei na segunda demora, empurrando o braço de Nazário",,draft
+S6_REI_010,S6,Rei Baltasar,Ontem estava quase. Hoje não está nem quase.,"Rei sozinho, para a panela, chorando. Ainda não viu ninguém. Voz baixa",,draft
+S6_REI_020,S6,Rei Baltasar,Todos dizem que está perfeita. Acreditamos em todos.,"Rei a Nazário, ao vê-lo na cozinha. Cansado, sem raiva",,draft
+S6_NAZ_010,S6,Nazário,"Perfeita, Majestade.","Nazário ao rei, por reflexo, sem ter provado. Depressa e gentil",,draft
+S6_REI_030,S6,Rei Baltasar,Então é dela que nos lembramos errado.,"Rei para a panela, sobre a mãe, depois do elogio. Aceita, sem choro",,draft
+S7_REI_010,S7,Rei Baltasar,"Hoje ela faria anos. Prove. Está igual, não está?","Rei a Nazário, no banquete, diante da corte. Voz baixa, esperançosa",,draft
+S7_CON_010,S7,Condessa Iolanda,Igualíssima! Sinto a própria rainha na colher!,"Condessa se adianta, sem ter provado",,draft
+S7_REI_020,S7,Rei Baltasar,Perguntamos a ele.,"Rei corta a Condessa, sem olhar para ela",,draft
+S7_CON_020,S7,Condessa Iolanda,"Cuidado, queridíssimo. A última que opinou vai dormir num paiol.","Condessa a Nazário, cochichando antes da resposta. Ameaça com medo de verdade",,draft
+S7_NAZ_010,S7,Nazário,"Eu não provei a dela, Majestade.","Nazário ao rei, medindo cada palavra",,draft
+S7_NAZ_020,S7,Nazário,Esta está ruim.,"Nazário ao rei. Primeira vez que discorda. Seco, com medo",,draft
+S7_REI_030,S7,Rei Baltasar,Tirem esse homem da nossa cabeceira.,"Rei aos guardas, ferido, sem gritar",,draft
+S7_REI_040,S7,Rei Baltasar,"... Está ruim. Eu fiz, e está ruim.","Rei para si, depois de provar. Primeira vez que diz eu em vez de nós",,draft
+S7_NAZ_030,S7,Nazário,"Igualzinha, Majestade.","Nazário ao rei, se o jogador escolher elogiar. Rápido demais",,draft
+S7_REI_050,S7,Rei Baltasar,Depressa demais. Prove de novo. Devagar.,"Rei a Nazário, depois do elogio. Insiste, quer ouvir a verdade sem saber",,draft
+S7_REI_060,S7,Rei Baltasar,"A colher está esfriando. E nós, esperando.","Rei a Nazário, se o jogador demora 20 segundos. Mandão, ansioso",,draft
+S7_REI_070,S7,Rei Baltasar,"Está igual, não está? Diga.","Rei a Nazário, se demora 40 segundos. Quase suplica",,draft
+S8_REI_010,S8,Rei Baltasar,Fomos... Fui buscar. A pé. Ela não quis a carruagem.,"Rei a Nazário, de avental e botas sujas. Sem jeito, corrige o plural",,draft
+S8_QUI_010,S8,Dona Quitéria,Bateu numa manta feito porta. Aí eu vim.,"Quitéria a Nazário, largando a trouxa. Seca, sem sorrir",,draft
+S8_NAZ_010,S8,Nazário,O caderno. A última linha não se lê.,"Nazário a Quitéria, entregando o caderno aberto. Baixo",,draft
+S8_QUI_020,S8,Dona Quitéria,Aí nunca teve número. Era a mão dela.,"Quitéria aos dois, sem olhar a página. Constata, sem pena",,draft
+S8_REI_020,S8,Rei Baltasar,"Então meça a sua mão. Serve, naturalmente?","Rei a Quitéria, estendendo uma colher. Manda e pede ao mesmo tempo",,draft
+S8_QUI_030,S8,Dona Quitéria,"Serve pra minha sopa. Ensino. Igual, não prometo.","Quitéria ao Rei, devolvendo a colher. Firme",,draft
+S8_QUI_040,S8,Dona Quitéria,Cebola não se descasca olhando.,Quitéria a Nazário quando o jogador demora. Ralha sem raiva,,draft
+S8_NAZ_020,S8,Nazário,Falta sal.,"Nazário provando, opção do jogador. Simples, sem Majestade",,draft
+S8_NAZ_030,S8,Nazário,Está boa. Eu gostei.,"Nazário provando, opção do jogador. Sincero, um pouco surpreso",,draft
+S8_REI_030,S8,Rei Baltasar,Não é a dela. ... Me passe outra cebola.,"Rei a Nazário, depois de provar. Voz baixa, decide continuar",,draft
+S9_REI_010,S9,Rei Baltasar,Eu marquei para valer. Sabe o que é isso?,"Rei a Nazário, abrindo a partida. Sério, sem mandar muito",,draft
+S9_NAZ_010,S9,Nazário,"Para valer. Sei, Majestade. Eu quero ganhar.",Nazário ao sentar. Devolve a palavra e depois assume a própria,,draft
+S9_REI_020,S9,Rei Baltasar,Fique com as brancas. Eu já não sei se elas perdem.,"Rei a Nazário, empurrando as peças. Tenta brincar, com medo",,draft
+S9_REI_030,S9,Rei Baltasar,"Eu espero. Jogue a sua, não a que eu quero.","Rei quando o jogador demora. Paciência nova, um pouco dura",,draft
+S9_REI_040,S9,Rei Baltasar,Essa jogada eu conheço. Volte a peça.,"Rei quando o jogador perde e a posição volta. Sem raiva, magoado",,draft
+S9_REI_050,S9,Rei Baltasar,Eu não vi essa.,Rei depois de perder duas peças. Para de balançar os pés,,draft
+S9_NAZ_020,S9,Nazário,Eu vi.,"Nazário ao Rei, sem Majestade. Calmo, não se desculpa",,draft
+S9_NAZ_030,S9,Nazário,Vou comer a última.,Nazário avisa antes da jogada final. Gentil e sem recuar,,draft
