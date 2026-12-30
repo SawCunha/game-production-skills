@@ -7,7 +7,7 @@ description: Defines the art direction of a 3D game, with style, camera, light, 
 
 **Single goal:** decide, before modeling, the rules that make every model look like the same game and run on the target machine.
 
-**Team:** references go to `game-researcher`, one question each. The test scene and independent pieces go to one `game-programmer` each, after the style is approved. `game-reviewer` looks at the pictures. Whoever made it does not check it. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
+**Team:** references go to `game-researcher`, one question each. The test scene goes to one `game-programmer`. Style options go to 3 `game-artist`, each with a different constraint, and later one per group of pieces. `game-art-reviewer` looks at everything before the user does. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
 This skill decides and tests. It does not model, and it does not use a generator of images or models.
 

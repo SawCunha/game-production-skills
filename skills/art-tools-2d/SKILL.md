@@ -7,7 +7,7 @@ description: Chooses, installs and operates free 2D art programs for games, incl
 
 **Single goal:** the right free program, installed, with the agent able to operate it when possible.
 
-**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-programmer` (Sonnet) each, after the style is approved. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
+**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-artist` each, after the style is approved, and `game-art-reviewer` looks at them. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
 ## Research before choosing
 

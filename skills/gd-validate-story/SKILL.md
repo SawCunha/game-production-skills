@@ -1,6 +1,6 @@
 ---
 name: gd-validate-story
-description: Validates a game story before it becomes art, voice and code, in four layers, namely a script check, a cold reading with coverage and verdict, a retell test with people and a decision to keep, revise or cut. Use when the user asks whether the story is good, makes sense, has plot holes or clichés, wants a critique, script coverage, beta readers, or to test the story with players. Not for creating it (gd-story), testing fun or controls (gd-playtest) or validating the idea of the game (gd-validate-idea).
+description: Validates a game story before it becomes art, voice and code, in four layers, namely a script check, a cold reading with coverage and verdict, a retell test with people and a decision to keep, revise or cut. Use when the user asks whether the story is good, works, is clear or has clichés, wants a critique, script coverage, beta readers, or to test the story with players. Not for a dedicated hunt for contradictions (gd-plot-holes), creating it (gd-story), testing fun or controls (gd-playtest) or validating the idea of the game (gd-validate-idea).
 ---
 
 # Validating the story
@@ -39,6 +39,8 @@ uv run ../gd-story/scripts/book.py check --root .         # when there are scene
 ```
 
 Fix what it finds before spending anyone's reading.
+
+For contradictions, who knows what and "why did nobody just...", `gd-plot-holes`, before the cold reading: this layer reads for the whole, and lets holes through.
 
 ## 2. Cold reading
 

@@ -35,6 +35,7 @@ AQUI = pathlib.Path(__file__).resolve()
 RAIZ = AQUI.parents[4]  # RAIZ/.claude/skills/game-maestro/scripts/hooks.py
 ESTADO = ".skills-jogo/state.json"
 CHAMADOS = ".skills-jogo/agents.log"
+PESADO = 50 * 1024 * 1024  # o GitHub avisa a partir de 50 MB e recusa acima de 100
 TETO = 4000  # letras da situação no contexto
 # Formato do .gitignore, o mesmo das permissões do Claude Code
 SEGREDOS = [".env", ".env.local", "*.keystore", "*.jks", "*.p12"]
@@ -47,7 +48,8 @@ GIT_SO_DO_COORDENADOR = {"stash", "reset", "checkout", "switch", "restore", "cle
 
 
 # tipo de arquivo: (quem faz, quem confere, a partir de quantos bytes mudados)
-EQUIPE = {"lines": ("game-writer", "game-story-editor", 1500), "scenes": ("game-writer", "game-story-editor", 1500), "prototype": ("game-programmer", "game-tester", 3000)}
+EQUIPE = {"lines": ("game-writer", "game-story-editor", 1500), "scenes": ("game-writer", "game-story-editor", 1500), "prototype": ("game-programmer", "game-tester", 3000), "art": ("game-artist", "game-art-reviewer", 20000)}
+IMAGENS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
 CODIGO = {".html", ".js", ".ts", ".cs", ".cpp", ".h", ".py", ".gd", ".shader", ".hlsl"}
 
 
@@ -93,6 +95,21 @@ def do_git(p):
     return (r[0], r[1:]) if r else (None, [])
 
 
+def grandes():
+    """Arquivos que iriam para o git inteiros, fora do LFS, e que o servidor pode recusar."""
+    g = lambda *a, **k: subprocess.run(["git", "-C", str(RAIZ), *a], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=8, **k)
+    try:
+        mudou = [x[3:] for x in g("status", "--porcelain", "-z", "-uall", "--no-renames").stdout.split("\0") if len(x) > 3 and "D" not in x[:2]]
+        topo = pathlib.Path(g("rev-parse", "--show-toplevel").stdout.strip())
+        pesados = [f for f in mudou if (topo / f).is_file() and (topo / f).stat().st_size > PESADO]
+        if not pesados:
+            return []
+        campos = g("check-attr", "-z", "--stdin", "filter", input="\0".join(str(topo / f) for f in pesados) + "\0").stdout.split("\0")
+    except (OSError, subprocess.TimeoutExpired):
+        return []  # projeto enorme ou sem git: não atrasa ninguém
+    return [f for f, v in zip(pesados, campos[2::3]) if v != "lfs"]
+
+
 def julgar(texto, subagente, vale):
     """(deny ou ask, motivo) para um comando do terminal, ou None."""
     pergunta = None
@@ -136,6 +153,10 @@ def fotografar():
             if x.is_file() and x.suffix in (".md", ".csv"):
                 s = x.stat()
                 f[x.relative_to(RAIZ).as_posix()] = [tipo, s.st_mtime_ns, s.st_size]
+    for x in (d / "design/art").rglob("*"):
+        if x.is_file() and x.suffix.lower() in IMAGENS:
+            s = x.stat()
+            f[x.relative_to(RAIZ).as_posix()] = ["art", s.st_mtime_ns, s.st_size]
     for p in project.prototipos(RAIZ):
         for x in p["arquivo"].parent.rglob("*"):
             if x.is_file() and x.suffix in CODIGO and "node_modules" not in x.parts:
@@ -226,6 +247,16 @@ def comecar(e, vale):
     return "Project status, already up to date (project.py status). Use it when the user wants to go on with the game; do not recite it.\n\n" + (t if len(t) <= TETO else t[:TETO] + "\n(cut: run project.py status)")
 
 
+def ao_gravar(texto, r, vale):
+    if r or not any(do_git(p)[0] in ("add", "commit") for p in comandos(texto)):
+        return r
+    if vale["hooks.index"]:
+        indice.gravar(RAIZ)  # para o índice ir no mesmo commit que o documento
+    if vale["hooks.size"] and (f := grandes()):
+        return "ask", f"Over 50 MB and outside Git LFS: {', '.join(f[:3])}" + (f" and {len(f) - 3} more" if len(f) > 3 else "") + ". GitHub refuses files over 100 MB, and taking one out of the history later is hard. Put the type in LFS first: git lfs track."
+    return None
+
+
 def vigiar_opencode(e, vale):
     if e.get("agent"):
         return chamou(e["agent"])
@@ -235,10 +266,7 @@ def vigiar_opencode(e, vale):
         if achados:
             return max(achados)  # "deny" vence "ask"
     texto = str(e.get("command", ""))
-    r = julgar(texto, bool(e.get("sub")), vale)
-    if not r and vale["hooks.index"] and any(do_git(p)[0] in ("add", "commit") for p in comandos(texto)):
-        indice.gravar(RAIZ)
-    return r
+    return ao_gravar(texto, julgar(texto, bool(e.get("sub")), vale), vale)
 
 
 def ficha():
@@ -255,10 +283,7 @@ def vigiar(e, vale, agy):
         return chamou(args.get("subagent_type") or "general-purpose")
     texto = str(args.get("CommandLine" if agy else "command", ""))
     sub = e.get("conversationId") != e.get("rootConversationId") if agy else str(e.get("agent_type", "")).startswith("game-")
-    r = julgar(texto, sub, vale)
-    if not r and vale["hooks.index"] and any(do_git(p)[0] in ("add", "commit") for p in comandos(texto)):
-        indice.gravar(RAIZ)  # para o índice ir no mesmo commit que o documento
-    return r
+    return ao_gravar(texto, julgar(texto, sub, vale), vale)
 
 
 def terminar(e, vale, agy):

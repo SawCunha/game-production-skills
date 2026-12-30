@@ -7,7 +7,7 @@ description: Creates tiles, autotiles, parallax background layers and 2D scenery
 
 **Single goal:** a world built from few pieces, without seams, that lets the character stand out.
 
-**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-programmer` (Sonnet) each, after the style is approved. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
+**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-artist` each, after the style is approved, and `game-art-reviewer` looks at them. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
 ## Research before drawing
 

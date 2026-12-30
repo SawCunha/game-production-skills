@@ -7,7 +7,7 @@ description: Receives, checks and imports 3D models into Unity and Unreal, with 
 
 **Single goal:** each model enters once, measured, and behaves like the others.
 
-**Team:** independent packs go to one `game-programmer` each. Only one works in the editor at a time. `game-reviewer` compares with the sheet. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
+**Team:** independent packs go to one `game-programmer` each. Only one works in the editor at a time. `game-art-reviewer` compares with the sheet and with the approved pieces. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
 ## Research before importing
 

@@ -47,7 +47,17 @@ Order, strongest first: what the user asks in the conversation, `config.user.tom
 | `hooks.publish` | true | Asks before a release, a version tag or a store upload |
 | `hooks.check` | true | At the end of a reply, checks the story and plan files that changed and returns the errors once |
 | `hooks.index` | true | Keeps `docs/INDEX.md` up to date, also right before a commit |
-| `hooks.team` | true | At the end, reminds once when lines, scenes or a prototype changed a lot and no subagent made or checked it. Not on Antigravity |
+| `agents.game-researcher` | Íris | How the subagent is called in the conversation, by role: research. Empty: by the role. The id in tools, files and `work.csv` does not change |
+| `agents.game-planner` | Otto | The same, plan |
+| `agents.game-programmer` | Bento | The same, code and editor |
+| `agents.game-reviewer` | Rita | The same, review of what was built |
+| `agents.game-tester` | Téo | The same, test |
+| `agents.game-writer` | Lia | The same, story and lines |
+| `agents.game-story-editor` | Dora | The same, reading of the story |
+| `agents.game-artist` | Nina | The same, art |
+| `agents.game-art-reviewer` | Gil | The same, looking at the art |
+| `hooks.size` | true | Asks before `git add` or `commit` with a file over 50 MB outside Git LFS |
+| `hooks.team` | true | At the end, reminds once when lines, scenes, art or a prototype changed a lot and no subagent made or checked it. Not on Antigravity |
 
 An existing project wins over `[code]`: if a file already has names or comments in another language, follow the file. Say so once and suggest changing the configuration.
 
@@ -72,7 +82,7 @@ Use Mermaid in a fenced block, because it is text: git shows what changed and Gi
 
 ## Changing it
 
-The user can edit the files or just ask (`respostas mais longas`, `comentários em português`). Change the right file: personal taste goes to `config.user.toml`, project rules to `config.toml`. Then:
+The user can edit the files or just ask (`respostas mais longas`, `comentários em português`, `a revisora se chama Clara`). Change the right file: personal taste goes to `config.user.toml`, project rules to `config.toml`. Then:
 
 ```bash
 uv run scripts/config.py check --root GAME_FOLDER

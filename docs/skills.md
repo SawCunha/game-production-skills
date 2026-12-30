@@ -1,4 +1,4 @@
-# As 73 skills
+# As 74 skills
 
 Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro` escolhe.
 
@@ -53,7 +53,8 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 
 **História e fases 2D**
 - `gd-story`: cria com você, de várias opções até a tabela de cenas
-- `gd-validate-story`: acha furo e clichê, e testa com pessoas se entenderam
+- `gd-plot-holes`: caça furos de roteiro: contradição, quem sabe demais, saída fácil e história que briga com o jogo
+- `gd-validate-story`: diz se funciona, aponta clichê e testa com pessoas se entenderam
 - `gd-story-bible`: fichas de personagens, lugares, regras do mundo e quem sabe o quê
 - `gd-scene-script`: roteiro completo de cada cena, com mapa e o que acontece se o jogador falhar ou pular
 - `gd-storyboard`: a cena em quadros, com esboço 2D, câmera, fala, som e tempo
@@ -99,6 +100,7 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 |---|---|
 | `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
 | `game-maestro/scripts/docs.py` | Faz o índice de `docs/`, lê só a seção que importa e divide arquivo grande |
+| `gd-plot-holes/scripts/facts.py` | Confere os fatos da história entre as cenas, em qualquer ordem que o jogador siga |
 | `art-import-3d/scripts/check_model.py` | Mede um GLB ou glTF antes de importar: tamanho, pivô, triângulos, materiais, texturas |
 | `art-direction-3d/scripts/screens.py` | Folha para julgar uma tela do jogo: cinza, borrada, em três tons, pequena e só a força da cor |
 | `game-maestro/scripts/work.py` | Registra quem fez e quem conferiu falas, cenas, arte e protótipos |

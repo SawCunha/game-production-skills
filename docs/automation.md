@@ -14,7 +14,7 @@ No OpenCode, tudo passa por `.opencode/plugins/game-skills.js`, que o instalador
 
 ## Lembretes
 
-São 9, de 100 a 160 tokens cada, em inglês porque são para a IA: código, testes, cenas e prefabs, pacotes e configurações, documentos e história. O jogo recebe só os da engine dele. Mexeu em um teste, ela lê o de testes e nenhum outro.
+São 13, de 90 a 190 tokens cada, em inglês porque são para a IA: código, testes, cenas e prefabs, pacotes e configurações, documentos, história, arte, mapas, shaders e telas da Unity. O jogo recebe só os da engine dele. Mexeu em um teste, ela lê o de testes e nenhum outro.
 
 Lembrete é orientação: a IA costuma seguir, mas nada a obriga. O que obriga são a proteção e os hooks.
 
@@ -35,7 +35,8 @@ Vale para a edição direta do arquivo. Mudar uma cena pelo editor da Unity cont
 | `git` | Antes de um comando de git | Impede subagente de descartar trabalho (`stash`, `reset`, `checkout`) e pergunta antes de `push --force` |
 | `publish` | Antes de publicar | Pergunta antes de mandar para a Steam ou criar uma versão no GitHub |
 | `check` | No fim da resposta | Se mudou história, falas ou plano, roda os conferidores. Com erro, a IA conserta antes de terminar. Avisa uma vez, não prende |
-| `team` | No fim da resposta | Se falas, cenas ou protótipo mudaram muito e nenhum outro agente fez ou conferiu, lembra a IA de chamar quem confere, ou de contar para você. Uma vez por mudança |
+| `size` | Antes de `git add` ou `commit` | Pergunta se há arquivo de mais de 50 MB fora do Git LFS. Modelo e textura pesam, e o GitHub recusa acima de 100 MB |
+| `team` | No fim da resposta | Se falas, cenas, arte ou protótipo mudaram muito e nenhum outro agente fez ou conferiu, lembra a IA de chamar quem confere, ou de contar para você. Uma vez por mudança |
 | `index` | Antes do commit e no fim da resposta | Refaz o `docs/INDEX.md` |
 
 Se um hook falhar, ele sai do caminho e a conversa segue. Nenhum manda nada para a internet.

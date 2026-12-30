@@ -162,6 +162,6 @@ Ask `game-writer` for many pitches of up to four sentences and keep the few that
 
 ## Next
 
-`gd-validate-story`, then `gd-story-bible`, `gd-scene-script`, `gd-dialogue` and `gd-storyboard`. Choices, endings and environment: `gd-narrative`. Levels: `gd-levels-2d`, `gd-level-design`. Partner: `visual-novel`.
+`gd-validate-story`, and `gd-plot-holes` when the scenes are ready and after any change in them. Then `gd-story-bible`, `gd-scene-script`, `gd-dialogue` and `gd-storyboard`. Choices, endings and environment: `gd-narrative`. Levels: `gd-levels-2d`, `gd-level-design`. Partner: `visual-novel`.
 
 Sources and how strong each one is: `references/research.md`.

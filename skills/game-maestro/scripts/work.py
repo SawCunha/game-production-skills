@@ -20,9 +20,11 @@ import re
 import sys
 
 sys.dont_write_bytecode = True
+import config  # noqa: E402
 import project  # noqa: E402
 
 COLUNAS = ["date", "work", "files", "by", "checked", "why"]
+IMAGENS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
 POUCO = 1500  # em bytes: falas menores do que isto a própria conversa confere
 
 
@@ -44,6 +46,10 @@ def vigiados(raiz):
     for d in sorted(h.glob("**/scenes")):
         if any(d.glob("*.md")):
             yield d.relative_to(raiz).as_posix()
+    arte = raiz / "docs/design/art"
+    # uma pasta por assunto: estilos, elenco, peças
+    for d in sorted({f.relative_to(arte).parts[0] for f in arte.rglob("*") if f.suffix.lower() in IMAGENS and f.parent != arte}):
+        yield f"docs/design/art/{d}"
     for p in project.prototipos(raiz):
         yield p["nome"]
 
@@ -57,7 +63,14 @@ def nomes(t):
     return {re.sub(r"\s*x\d+$", "", x.strip().split(":")[-1].lower()) for x in re.split(r"[,;+]", t or "") if x.strip()}
 
 
+def pelo_id(raiz, t):
+    """Troca o nome dado ao agente pelo id: 'Lia x2' vira 'game-writer x2'. O registro sobrevive a uma troca de nome."""
+    ids = {v.casefold(): k.removeprefix("agents.") for k, v in config.ler(raiz)[0].items() if k.startswith("agents.") and v}
+    return re.sub(r"[^,;+]+", lambda m: re.sub(r"^(\s*)(.+?)(\s*(?:x\d+)?\s*)$", lambda n: n[1] + ids.get(n[2].casefold(), n[2]) + n[3], m[0]), t)
+
+
 def anotar(raiz, a):
+    a.por, a.conferiu = pelo_id(raiz, a.por), pelo_id(raiz, a.conferiu)
     if iguais := nomes(a.por) & nomes(a.conferiu):
         if iguais - {"user"}:
             sys.exit(f"Erro: {', '.join(sorted(iguais))} fez e conferiu. Outra pessoa ou outro agente confere, ou diga o motivo só em --why.")
@@ -89,7 +102,7 @@ def main():
     ad, ch = s.add_parser("add"), s.add_parser("check")
     ad.add_argument("trabalho")
     ad.add_argument("--files", dest="arquivos", nargs="+", required=True)
-    ad.add_argument("--by", dest="por", required=True, help="agente e quantos, como 'game-writer x3'; main é a conversa principal")
+    ad.add_argument("--by", dest="por", required=True, help="agente e quantos, como 'game-writer x3', ou o nome dele na configuração; main é a conversa principal")
     ad.add_argument("--checked", dest="conferiu", default="")
     ad.add_argument("--why", dest="motivo", default="")
     for x in (ad, ch):

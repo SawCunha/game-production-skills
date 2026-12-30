@@ -4,7 +4,7 @@ Pacotes que o instalador traz junto, de onde vêm e como desligar.
 
 [Voltar ao README](../README.md)
 
-Na Unity são 14 pacotes com 94 skills; na Unreal, 16 com 112. Das 73 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
+Na Unity são 14 pacotes com 94 skills; na Unreal, 16 com 112. Das 74 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
 
 | Pacote | De quem | Engine | Para |
 |---|---|---|---|

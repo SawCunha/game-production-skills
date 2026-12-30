@@ -62,14 +62,14 @@ Dentro do Claude Code, um comando instala para todos os seus projetos. O plugin 
 /plugin install game --marketplace SawCunha/game-production-skills
 ```
 
-As 73 skills entram com o prefixo do plugin, como `/game:gd-idea`. O Claude Code corta descrições quando a lista é longa: se ele não achar uma skill sozinho, chame pelo nome ou ponha `"skillListingBudgetFraction": 0.05` no `settings.json`. As skills de outros autores não vêm no plugin, só no instalador. Escolha um dos dois, para não ter duas maestros.
+As 74 skills entram com o prefixo do plugin, como `/game:gd-idea`. O Claude Code corta descrições quando a lista é longa: se ele não achar uma skill sozinho, chame pelo nome ou ponha `"skillListingBudgetFraction": 0.05` no `settings.json`. As skills de outros autores não vêm no plugin, só no instalador. Escolha um dos dois, para não ter duas maestros.
 
 ## O que ele põe no projeto
 
 | Lugar | O quê |
 |---|---|
 | `.claude/skills/`, `.agents/skills/` | Todas as skills, na pasta de cada agente escolhido |
-| `.claude/agents/`, `.opencode/agents/`, `.agents/agents/` | Os 7 subagentes, no formato de cada agente |
+| `.claude/agents/`, `.opencode/agents/`, `.agents/agents/` | Os 9 subagentes, no formato de cada agente |
 | `CLAUDE.md`, `AGENTS.md` | Um bloco marcado que aponta para a maestro. O resto do arquivo não muda |
 | `.claude/rules/game-*.md`, `.agents/rules/game-*.md` | Lembretes curtos, lidos só ao mexer naquele tipo de arquivo |
 | `.claude/settings.json` | Só no Claude Code: `skillListingBudgetFraction`, para nenhuma descrição ser cortada da lista, a proteção de arquivos e os hooks. O que você já tinha ali fica |
@@ -94,7 +94,7 @@ Isto o instalador **não** faz, porque muda programas e o projeto. Peça: *"Conf
 
 ## No app do Claude
 
-No Claude pela web, no celular ou no computador, use **um** arquivo: [`game-maestro.skill`](https://github.com/SawCunha/game-production-skills/releases/latest/download/game-maestro.skill). Ele traz as 73 skills dentro de uma só, como guias, e ocupa uma linha na lista. Se você já tem a `jogo-maestro` antiga ali, apague-a: o nome mudou e as duas ficariam juntas.
+No Claude pela web, no celular ou no computador, use **um** arquivo: [`game-maestro.skill`](https://github.com/SawCunha/game-production-skills/releases/latest/download/game-maestro.skill). Ele traz as 74 skills dentro de uma só, como guias, e ocupa uma linha na lista. Se você já tem a `jogo-maestro` antiga ali, apague-a: o nome mudou e as duas ficariam juntas.
 
 Peça do mesmo jeito: "tive uma ideia de jogo, já existe?", "revisa esse código C#". O Claude abre só o guia daquele assunto.
 

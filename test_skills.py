@@ -69,7 +69,7 @@ class Padrao(unittest.TestCase):
         sys.dont_write_bytecode = True
         import config
         guia = (S / "game-maestro/references/configuration.md").read_text(encoding="utf-8")
-        linhas = dict(re.findall(r"^\| `([\w.]+)` \| `?([^|`]+?)`? \|", guia, re.M))
+        linhas = dict(re.findall(r"^\| `([\w.-]+)` \| `?([^|`]+?)`? \|", guia, re.M))
         self.assertEqual(linhas, {k: "empty" if p == "" else str(p).lower() if p is True else str(p) for k, (p, _) in config.CHAVES.items()})
         chaves = [k for t in config.textos().values() for k, _ in config.achatar(config.tomllib.loads(t))]
         self.assertEqual(sorted(chaves), sorted(config.CHAVES))

@@ -18,6 +18,10 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 - **Skill nova `art-ui-3d`:** a interface de um jogo 3D. O que fica na tela, barras e setas no mundo, menus com cena 3D, ícones feitos dos modelos, e como desenhar depois dos efeitos de imagem na Unity e na Unreal.
 - **Skill nova `art-import-3d`:** o que pedir a quem faz o modelo, como importar e padronizar. O `check_model.py` mede arquivos GLB e glTF antes de entrarem.
 - **Skill nova `game-systems-3d`:** a tecnologia do 3D que não tinha guia: veículos, posicionar em terreno, muitas unidades, água, vento, efeitos e destruição, com um mapa de qual skill cuida de cada assunto.
+- **Skill nova `gd-plot-holes`:** caça furos de roteiro. Os fatos de cada cena vão para uma planilha, o `facts.py` acha as contradições, e um leitor por fio procura o que script não vê: motivo, saída fácil e história que briga com o jogo.
+- **Dois agentes novos para a arte:** `game-artist` faz e `game-art-reviewer` olha sem ter feito. Antes, quem fazia era o programador e quem olhava era o revisor de código. O `status` e o hook `team` agora também acusam arte sem conferência.
+- **Quatro lembretes novos:** arte, mapas, shaders e telas em UI Toolkit. **Um hook novo, `size`:** pergunta antes de pôr no git um arquivo de mais de 50 MB fora do LFS.
+- **Os agentes têm nome** na conversa, em `[agents]` do `config.toml`. Dá para trocar.
 - **Protótipo de mapas e terrenos** em `gd-level-design`: sete etapas, do papel ao mapa pronto, com medidas para jogo visto de cima e mapas de lugares reais.
 - **Cores e fontes ligadas:** as skills de arte e de interface dizem quando chamar cada skill de cor e de fonte, e com que comando.
 - **Revisão das skills de 3D e de 2D**, com 36 achados de revisores independentes. Entre eles: luz pré-calculada na Unreal, upscaling na Unity antes da 6.7, câmera de estratégia, luz de verdade em 2D, tamanhos de letra e PSD na Unity.

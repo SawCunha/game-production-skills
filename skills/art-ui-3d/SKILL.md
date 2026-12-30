@@ -7,7 +7,7 @@ description: Designs the interface of a 3D game over a moving scene, from what s
 
 **Single goal:** an interface that is read over any scene of the game, in the time the fight allows, and looks like the same game.
 
-**Team:** references go to `game-researcher`, one question each. Independent pieces go to one `game-programmer` each, after the style is approved. `game-reviewer` looks at the screenshots without having made them. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
+**Team:** references go to `game-researcher`, one question each. Options and pieces go to `game-artist`, and the widget code to `game-programmer`. `game-art-reviewer` looks at the screenshots without having made them. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
 ## Guides
 

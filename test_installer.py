@@ -297,7 +297,7 @@ class Teste(unittest.TestCase):
         claude, agy = ((self.jogo / x / "rules/game-code.md").read_text(encoding="utf-8") for x in (".claude", ".agents"))
         self.assertIn('paths:\n  - "**/Assets/**/*.cs"\n', claude)
         self.assertIn('trigger: glob\nglobs: "**/Assets/**/*.cs, **/Packages/**/*.cs"', agy)
-        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 6)
+        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 10)
         self.assertNotIn("Unreal", claude)
         # A pessoa tira uma proteção e muda uma rule: atualizar não desfaz
         d["permissions"]["ask"].remove("Edit(*.asset)")
@@ -534,6 +534,97 @@ class Teste(unittest.TestCase):
         m.write_text("\n".join([" " * 24, " " * 24, "          o             ".ljust(24), " ".ljust(24), "E S" + " " * 21, "#####" + "^" * 19]) + "\n", encoding="utf-8")
         r = fase(m)
         self.assertIn("Coletável: 0 de 1", r.stdout, r.stderr)
+
+    def test_furos_de_roteiro(self):
+        """O facts.py acha a contradição, e na ordem livre avisa quando ela só existe em algum caminho."""
+        d = self.jogo / "docs/design/story"
+        d.mkdir(parents=True)
+        cena = lambda s, quem="Ana": f"| {s} | 1 | {quem} | x | y | a{s} | b{s} | {'start' if s.endswith('1') and s in ('S1', 'E1-S1') else 'but'} | |"
+        topo = "| Character | Wants | Voice |\n|---|---|---|\n| Ana | a | b |\n| Rui | a | b |\n\n"
+        tab = "| Scene | Level | Who | Wants | Obstacle | Before | After | Link | Promises |\n|---|---|---|---|---|---|---|---|---|\n"
+        (d / "story.md").write_text(topo + tab + "\n".join([cena("S1"), cena("S2", "Ana, Rui"), cena("S3"), cena("S4", "Rui")]) + "\n", encoding="utf-8")
+        script = AQUI / "skills/gd-plot-holes/scripts/facts.py"
+        def faz(linhas, acao="check"):
+            (d / "facts.csv").write_text("scene,kind,who,what,value,why,note\n" + linhas, encoding="utf-8")
+            r = subprocess.run([sys.executable, str(script), acao, "--root", str(self.jogo)], capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.stderr, "")
+            return r.returncode, r.stdout
+        c, s = faz("0,learns,Rui,segredo,,\nS1,is,Porta,state,open,,\nS2,learns,Ana,segredo,,,Rui conta\nS3,knows,Ana,segredo,,\nS4,knows,Rui,segredo,,\nS4,needs,Porta,state,open,\nS1,time,,day,1,\nS4,time,,day,3,\n")
+        self.assertEqual(c, 0, s)
+        c, s = faz("S1,knows,Ana,segredo,,\nS2,learns,Ana,Segredo,,\nS2,is,Porta,state,shut,vento\nS4,needs,Porta,state,open,\nS3,is,Rui,status,dead,\nS1,time,,day,5,\nS3,time,,day,2,\nS4,knows,Rui,senha,,\nS9,is,a,b,c,\n")
+        self.assertEqual(c, 1)
+        for t in ("S1: Ana já sabe 'segredo', e só aprende depois, em S2", "mas está shut desde S2", "S4: Rui aparece, mas está dead desde S3", "S3: acontece em 2", "S4: Rui já sabe 'senha', e nenhuma cena", "não existe a cena S9"):
+            self.assertIn(t, s)
+        # a nota não cala a mudança, a ordem das linhas vale dentro da cena, e o roteiro diz quem está nela
+        (d / "scenes").mkdir()
+        (d / "scenes/S4.md").write_text("# S4\n\n- when: 7 noite\n- who: Rui, Ana\n\n## Knowledge\n| Fact | Learned by | Used by |\n|---|---|---|\n| F1 | Ana, Player | Rui |\n", encoding="utf-8")
+        c, s = faz("0,is,Porta,state,open,,\nS1,is,Porta,state,shut,,estava assim\nS1,needs,Porta,state,open,,\nS2,needs,Porta,state,shut,,\nS2,is,Porta,state,open,vento,\nS3,is,Ana,status,dead,tiro,\nS3,is,Rui,status,partiu,,\n")
+        for t in ("S1: Porta, state passa de open para shut, sem motivo", "S1: precisa de Porta, state = open, mas está shut desde S1", "S4: Ana aparece, mas está dead", "não têm as mesmas pessoas: Ana", "status 'partiu' não diz"):
+            self.assertIn(t, s)
+        self.assertNotIn("S2: precisa", s)
+        (d / "facts.csv").unlink()
+        self.solto("gd-plot-holes/scripts/facts.py", "create", "--root", self.jogo)
+        self.assertIn("S4,time,,day,7,,7 noite\nS4,learns,Ana,F1,,,do roteiro\nS4,learns,Player,F1", (d / "facts.csv").read_text(encoding="utf-8"))
+        eps = "| Episode | Title | After |\n|---|---|---|\n| E1 | a | |\n| E2 | b | E1 |\n| E3 | c | E1 |\n| E4 | d | E2 or E3 |\n"
+        (d / "story.md").write_text(topo + eps, encoding="utf-8")
+        for n in range(1, 5):
+            (d / f"episodes/E{n}").mkdir(parents=True)
+            (d / f"episodes/E{n}/episode.md").write_text(tab + cena(f"E{n}-S1") + "\n", encoding="utf-8")
+        c, s = faz("E2-S1,learns,Ana,segredo,,\nE4-S1,knows,Ana,segredo,,\n")
+        self.assertIn("há um caminho em que não passou por E2-S1", s)
+        self.assertEqual(faz("E2-S1,learns,Ana,segredo,,\nE3-S1,learns,Ana,segredo,,\nE4-S1,knows,Ana,segredo,,\n")[0], 0)
+
+    def test_arquivo_pesado(self):
+        """Mais de 50 MB fora do LFS pede confirmação; no LFS, passa."""
+        self.instala("--para", "opencode")
+        git = lambda *a: subprocess.run(["git", "-C", str(self.jogo), *a], check=True, capture_output=True)
+        git("init", "-q")
+        (self.jogo / "Assets").mkdir(exist_ok=True)
+        with open(self.jogo / "Assets/carro ção.fbx", "wb") as f:
+            f.truncate(51 * 1024 * 1024)
+        h = self.jogo / ".agents/skills/game-maestro/scripts/hooks.py"
+        def guard(c):
+            r = subprocess.run([sys.executable, str(h), "guard", "--tool", "opencode"], input=json.dumps({"command": c}), capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual((r.returncode, r.stderr), (0, ""))
+            return r.stdout
+        s = json.loads(guard("git add . && git commit -m x"))
+        self.assertEqual(s["decision"], "ask")
+        self.assertIn("carro ção.fbx", s["reason"])
+        self.assertEqual(guard("git status"), "")
+        (self.jogo / ".gitattributes").write_text("*.fbx filter=lfs diff=lfs merge=lfs -text\n", encoding="utf-8")
+        self.assertEqual(guard("git add ."), "")
+
+    def test_parte_nova_na_configuracao(self):
+        """Quem atualiza ganha as partes novas do config.toml, sem perder o que escreveu."""
+        self.instala()
+        cfg = self.jogo / ".skills-jogo/config.toml"
+        velho = cfg.read_text(encoding="utf-8").split("[agents]")[0].replace("max_programmers = 4", "max_programmers = 2")
+        cfg.write_text(velho, encoding="utf-8")
+        self.instala()
+        novo = cfg.read_text(encoding="utf-8")
+        self.assertTrue(novo.startswith(velho.rstrip()))
+        self.assertEqual(novo.count("[agents]"), 1)
+        self.assertIn("Configuração certa", self.script("config.py", "check"))
+        self.instala()
+        self.assertEqual(cfg.read_text(encoding="utf-8"), novo)
+
+    def test_nomes_dos_agentes(self):
+        """O nome vem da configuração, não repete, e o registro guarda o id."""
+        self.instala()
+        cfg = self.jogo / ".skills-jogo/config.toml"
+        self.assertIn('game-reviewer = "Rita"', cfg.read_text(encoding="utf-8"))
+        cfg.write_text(cfg.read_text(encoding="utf-8").replace('"Rita"', '"Dona Clara"').replace('"Otto"', '""'), encoding="utf-8")
+        s = self.script("config.py", "show")
+        self.assertIn('agents.game-reviewer = "Dona Clara"', s)
+        self.script("project.py", "init")
+        (self.jogo / "docs/design/art/styles").mkdir(parents=True)
+        (self.jogo / "docs/design/art/styles/a.png").write_bytes(b"x" * 30000)
+        self.assertIn("docs/design/art/styles", self.script("project.py", "status"))
+        self.script("work.py", "add", "Estilos", "--files", "docs/design/art/styles", "--by", "nina x3", "--checked", "Gil")
+        self.assertNotIn("Sem registro", self.script("project.py", "status"))
+        self.assertIn("game-artist x3,game-art-reviewer", next((self.jogo / "docs/versions").glob("*/work.csv")).read_text(encoding="utf-8"))
+        cfg.write_text(cfg.read_text(encoding="utf-8").replace('"Téo"', '"Nina"'), encoding="utf-8")
+        self.assertIn("o mesmo nome de", self.script("config.py", "check", ok=False))
 
     def test_opencode(self):
         """O plugin entra com os lembretes, sai com eles, e o hook decide no formato dele."""

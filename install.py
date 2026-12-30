@@ -55,7 +55,7 @@ BLOCO = f"""{INICIO}
 **Using these skills is mandatory** for any work on this game: idea, design, code, editor, art, test, fix, release. Before the first action, load `game-maestro`, and before each subject, the skill for it. Your own knowledge completes a skill and does not replace it. Only the user can waive this, by saying so. A question or a chat needs no skill. If none exists for the subject, say so and go on.
 The project state is in `docs/`. **Read `docs/INDEX.md` first** and open only the files, or the sections, that the task needs: `uv run PASTA/game-maestro/scripts/docs.py read FILE "Section"`, `... find "words"`. After changing `docs/`, `... docs.py index`.
 Development always uses subagents: `game-researcher` researches, `game-planner` writes the plan, `game-programmer`
-builds each package (several at once), `game-reviewer` reviews and `game-tester` tests the running game. Story, lines, art and prototypes too: **whoever makes it does not check it**. Not using a subagent where the skill asks for one? Say so before starting, in one line, with the reason, and record it with `uv run PASTA/game-maestro/scripts/work.py add`. How: `PASTA/game-maestro/references/team.md`.
+builds each package (several at once), `game-reviewer` reviews and `game-tester` tests the running game. Story, lines, art (`game-artist`, `game-art-reviewer`) and prototypes too: **whoever makes it does not check it**. Not using a subagent where the skill asks for one? Say so before starting, in one line, with the reason, and record it with `uv run PASTA/game-maestro/scripts/work.py add`. How: `PASTA/game-maestro/references/team.md`.
 Unsure which skill to use: `uv run PASTA/game-maestro/scripts/route.py search "subject" --engine ENGINE`.
 The skill list shows shortened descriptions, so search when a name looks close.
 
@@ -298,7 +298,7 @@ def modelos_opencode(raiz):
 # O que cada subagente já recebe por inteiro ao começar, sem depender de ele lembrar de abrir. LANG vira a linguagem da engine
 OBRIGATORIAS = {"game-planner": ["ponytail"], "game-programmer": ["code-quality-LANG", "ponytail"],
                 "game-reviewer": ["code-quality-LANG", "ponytail-review"], "game-tester": ["game-test-rounds"],
-                "game-writer": ["gd-story"], "game-story-editor": ["gd-validate-story"]}
+                "game-writer": ["gd-story"], "game-story-editor": ["gd-validate-story"]}  # os de arte escolhem entre 2D e 3D pelo pedido
 
 
 def obrigatorias(nome, engine, tem, enxuto):
@@ -739,6 +739,13 @@ class Instalador:
             if not (self.raiz / nome).exists():
                 self.config[nome] = resumo(t)
                 self.texto(self.raiz / nome, t)
+            elif nome == config.PROJETO:  # versão nova traz parte nova, como [agents]. O que já está escrito não muda
+                velho, fim = ler(self.raiz / nome)
+                if faltam := config.partes_que_faltam(velho, t):
+                    intacto = self.config.get(nome) == resumo(velho)
+                    self.texto(self.raiz / nome, velho.rstrip("\n") + "\n" + faltam, fim)
+                    if intacto:
+                        self.config[nome] = resumo(velho.rstrip("\n") + "\n" + faltam)
 
     def anotar(self, engine, para, pular, ajuste, lista, fora):
         d = {"versao": VERSAO, "engine": engine, "para": para, "pular": pular, "fora": fora, "ajuste": ajuste, "protecao": self.protecao, "lista": lista, "config": self.config, "pacotes": self.pacotes, "subagentes": self.subagentes, "regras": self.regras, "skills": self.instaladas}
@@ -751,7 +758,7 @@ def avisar(engine, fora):
         print("""
 Hooks: rodam sozinhos no agente, pelo script game-maestro/scripts/hooks.py
   - ao abrir a conversa: mostra a situação do projeto
-  - antes de um comando: barra git perigoso nos subagentes; pergunta antes de push --force e de publicar
+  - antes de um comando: barra git perigoso nos subagentes; pergunta antes de push --force, de publicar e de gravar arquivo de mais de 50 MB fora do LFS
   - no fim da resposta: refaz o docs/INDEX.md, confere história e planos que mudaram e avisa se um trabalho grande saiu sem outro agente conferir
   Desligue um em [hooks], no .skills-jogo/config.toml, ou todos com --sem-hooks.""")
     if "rules" not in fora:

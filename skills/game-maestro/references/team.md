@@ -26,7 +26,13 @@ All development goes through subagents. The main conversation **coordinates**: i
 | `game-reviewer` | Sonnet, high effort | Looks for defects in the result | 1, or 2 with different focuses |
 | `game-tester` | Sonnet, high effort | Plays the running game and records what was seen | 1, because there is one open editor |
 | `game-writer` | Sonnet, high effort | One version of the story, a scene or its lines, alone | 3 or 4 for options, 1 per scene for lines |
-| `game-story-editor` | Sonnet, high effort | Reads the story without having written it and gives a verdict | 1, or 2 apart for something large |
+| `game-story-editor` | Sonnet, high effort | Reads the story without having written it and gives a verdict, or follows one thread looking for holes | 1, or 2 apart for something large. One per thread in `gd-plot-holes` |
+| `game-artist` | Sonnet, high effort | One style option, or one group of pieces, alone | 3 for options, 1 per group after the style is approved |
+| `game-art-reviewer` | Sonnet, high effort | Looks at the pictures without having made them, measures and gives a verdict | 1 |
+
+**Names.** Each one has a name in `[agents]` of the configuration (`references/configuration.md`). Use it when talking to the user, with the role the first time. In the tool call, in the files and in `work.csv`, always the id.
+
+**Why only two for art,** and not one per subject (light, interface, effects): what changes from one subject to another is the skill, which the request names. What cannot be the same person is who makes and who judges.
 
 Antigravity does not accept model names, only tiers: the researcher uses `flash`; all the others use `pro`.
 
@@ -71,7 +77,9 @@ Lines, scenes, art, prototypes and research of real places have no plan with pac
 | Change a color, a text or a number | You | You. No record needed |
 | Lines or script of one scene | 1 `game-writer` | 1 `game-story-editor` |
 | Of several scenes | 1 `game-writer` per scene, together | 1 `game-story-editor`, who reads everything in order |
-| Several pieces, characters or pictures | 1 `game-programmer` per group, after the style is approved | `game-reviewer` looks at the pictures, next to the rules in `art.md` |
+| Style options | 3 `game-artist`, each with a different constraint | 1 `game-art-reviewer`, before the user chooses |
+| Pieces, characters, icons, screens, mood of a scene | 1 `game-artist` per group, after the style is approved | 1 `game-art-reviewer`, with screenshots and `art.md` |
+| Looking for plot holes | 1 `game-researcher` per 2 or 3 scenes copies the facts | 1 `game-story-editor` per thread |
 | Playable prototype | 1 `game-programmer` | `game-tester` plays it. Then people do (`gd-playtest`) |
 | Real places, history, prices, laws | 1 `game-researcher` per question | You open the source of what will be used |
 
@@ -88,7 +96,9 @@ Lines, scenes, art, prototypes and research of real places have no plan with pac
 | Reviewer | The same as the programmer | Judges the code by their rules |
 | Tester | `game-test-rounds` | The round only closes with evidence |
 | Writer | `gd-story`, plus the one of the part: `gd-story-bible`, `gd-scene-script`, `gd-dialogue`, `gd-storyboard` | `story.py`, `lines.py` and `book.py check` |
-| Story editor | `gd-validate-story` | Every problem names a scene or a line |
+| Story editor | `gd-validate-story`, or `gd-plot-holes` | Every problem names a scene or a line |
+| Artist | `art-direction-3d` or `art-direction-2d`, plus the one of the piece | The report says which rules of `art.md` were followed |
+| Art reviewer | The same as the artist | Every problem names a picture and a place in it |
 
 In Claude Code the installer also puts the fixed ones inside each subagent, so they do not depend on being remembered. In the others, the text of the subagent asks for it.
 

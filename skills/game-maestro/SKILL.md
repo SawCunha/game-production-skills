@@ -25,7 +25,11 @@ You coordinate. Subagents research, plan, program, review and test, several at o
 | Review | `game-reviewer` | Sonnet, high effort |
 | Test in the running game | `game-tester` | Sonnet, high effort |
 | Story options, scenes and lines | `game-writer`, 3 or 4 at once | Sonnet, high effort |
-| Cold reading of the story | `game-story-editor` | Sonnet, high effort |
+| Cold reading of the story, and plot holes by thread | `game-story-editor` | Sonnet, high effort |
+| Art: style options and pieces | `game-artist`, 3 at once for options | Sonnet, high effort |
+| Looking at the art without having made it | `game-art-reviewer` | Sonnet, high effort |
+
+**They have names.** In the conversation, call each one by the name in `[agents]` of the configuration, with the role the first time: "Rita, the reviewer, found 3 defects". Several of the same: "Bento 1, Bento 2". The name is only for talking: tools, files and records use the id. The user can change them by asking.
 
 Read `references/team.md` before starting any work on code, scenes or assets. If you are already a subagent, do what was asked directly.
 
@@ -75,7 +79,7 @@ Skills by subject:
 - **2D art:** `art-direction-2d`, `art-tools-2d`, `art-pixel`, `art-painting-2d`, `art-animation-2d`, `art-background-2d`, `art-ui-2d`, `art-import-2d`, using free programs
 - **Colors, in 2D or 3D, if installed:** `color-palette` (choose), `color-game` (roles, light and shadow), `color-check` (contrast and color blindness), `color-site` (the game's page)
 - **Fonts, if installed:** `typography` (choose, sizes, license), `font-maker` (a font of the game's own)
-- **Story:** `gd-story` (create), `gd-story-bible` (characters and world), `gd-scene-script` (complete scenes), `gd-dialogue` (lines), `gd-storyboard` (2D sketches), `gd-narrative` (choices and environment), `gd-validate-story` (is it good?)
+- **Story:** `gd-story` (create), `gd-story-bible` (characters and world), `gd-scene-script` (complete scenes), `gd-dialogue` (lines), `gd-storyboard` (2D sketches), `gd-narrative` (choices and environment), `gd-plot-holes` (does it hold?), `gd-validate-story` (is it good?)
 - **Names and descriptions:** `gd-naming` (title, characters, store text)
 - **2D levels:** `gd-levels-2d`
 - **VR and AR:** `xr-vr`, `xr-ar`
