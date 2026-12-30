@@ -62,8 +62,8 @@ An example at scale: Rare built *Sea of Thieves* with automated gameplay tests f
 
 The last three columns save time later:
 
-- **`Speed`:** `fast` for up to a minute, `slow` for more. A test that opens a scene, plays to the end or waits for real time is slow.
-- **`Covers`:** the paths that can break this test, separated by commas, such as `Assets/Scripts/Economy, Assets/Prefabs/Shop.prefab`. A folder counts whole. Empty means the whole game: the test repeats after any change, so fill it in for slow ones. In doubt, include the folder: forgetting one hides a defect until the end of the milestone.
+- **`Speed`:** `slow` for whatever runs the game, the interface or a screen: every `live` test, and automated ones in PlayMode or Functional Tests. `fast` for the automated test that does not open the game and takes under 2 seconds. `check-plan` rejects a live test marked `fast`.
+- **`Covers`:** the paths that can break this test, separated by commas, such as `Assets/Scripts/Economy, Assets/Prefabs/Shop.prefab`. A folder counts whole. Empty means the whole game: the test repeats after any change, so fill it in for slow ones. A `high` risk live test only escapes the wait if it says what it covers. In doubt, include the folder: forgetting one hides a defect until the end of the milestone.
 - **`Task`:** the task that must deliver it, such as `T012`. Empty when it belongs to the version as a whole.
 
 Before marking a test as slow, try to make it fast: test the rule outside the scene, accelerate time, start from a prepared save.
@@ -75,7 +75,7 @@ Before marking a test as slow, try to make it fast: test the rule outside the sc
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | V1 | Selling price | high | automatic | programmer | commit | Sell for 100, 0 and frozen | 50, 0 and 25 | Tests/EditMode/WalletTests.cs | fast | | T004 |
 | V2 | Selling during the wave | high | live | ai | regression, release | Wave 3, sell the tower while it shoots | Coins go up once, no error in the log | Round | slow | Assets/Scripts/Economy, Assets/Scripts/Towers | T004 |
-| V3 | Sound of the sale | low | live | human | feature | Sell 5 towers in a row with sound | Each sale is heard, without distortion | Round | fast | Assets/Audio | |
+| V3 | Sound of the sale | low | live | human | feature | Sell 5 towers in a row with sound | Each sale is heard, without distortion | Round | slow | Assets/Audio | |
 | V4 | Is the shop clear? | medium | playtest | players | release | 5 new people buy their first tower | 4 of 5 without help | docs/design/playtests/ | | | |
 ```
 

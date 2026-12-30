@@ -58,16 +58,18 @@ public class WalletTests
 
 ## Fast and slow
 
-Mark whatever takes more than a second or two, and everything that opens a scene, with `[Category("Slow")]`. The fast ones run at every wave, the slow ones from time to time: `../game-maestro/scripts/testruns.py due` says when.
+**Whatever runs the game, the interface or a scene is slow.** So every PlayMode test is slow, without needing a mark. In EditMode, mark with `[Category("Slow")]` what opens a scene or takes 2 seconds or more. The fast ones run at every wave, the slow ones from time to time: `../game-maestro/scripts/testruns.py due` says when.
 
 ```bash
-Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testCategory "!Slow" -testResults fast.xml -logFile -
-Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testCategory "Slow" -testResults slow.xml -logFile -
+Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testCategory "!Slow" -testResults fast.xml -logFile -   # fast
+Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testCategory "Slow" -testResults edit-slow.xml -logFile -   # slow
+Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults play.xml -logFile -   # slow
 ```
 
 - Opening Unity costs more than the fast tests. With the editor open and connected, run them there.
-- After each run: `testruns.py record auto-fast pass --seconds 12`, or `auto-slow`.
-- `auto-fast` counts EditMode and the PlayMode tests without the mark. Record `pass` only if both passed.
+- After each run, hand over the report: `testruns.py report fast.xml`, or `testruns.py report edit-slow.xml play.xml`, the slow ones together. It records the result, keeps the time of each test and names the ones with the wrong mark. Fix the mark then.
+- Without a report file: `testruns.py record auto-fast pass --seconds 12`.
+- Do not test through PlayMode a rule that fits in EditMode: that is what makes a suite heavy.
 
 ## Run
 

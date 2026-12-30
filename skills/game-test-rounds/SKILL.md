@@ -28,8 +28,11 @@ One file per version, `docs/versions/v0.1.0/test-plan.md`. Make it as soon as th
 
 ```bash
 uv run T due --moment wave --root .        # wave, task, milestone or release
-uv run T record auto-fast pass --seconds 12 --root .
+uv run T report results.xml --root .       # Unity XML or Unreal JSON
+uv run T heavy --root .                    # the heaviest, by measured time
 ```
+
+**Slow is whatever has to run the game, its interface or a screen.** No exception and no guess: every live test, every PlayMode or Functional Test, plus the automated ones marked as slow. Fast is the automated test that does not open the game.
 
 | | Runs | Waits |
 |---|---|---|
@@ -39,8 +42,9 @@ uv run T record auto-fast pass --seconds 12 --root .
 | **High risk**, and a file it covers changed | With the task, even if slow | - |
 | **Failed last time** | Until it passes | - |
 
-- `auto-fast` and `auto-slow` are the automated tests. The slow ones carry a mark in the code: `code-tests-unity` and `code-tests-unreal` show how.
-- Live tests are recorded by `rounds.py result`. Pass `--seconds`: a live test over 60 seconds becomes slow by itself, unless the plan says `fast`.
+- `auto-fast` and `auto-slow` are the automated tests, recorded by `report`. The first guess is the mark in the code; the measured time corrects it: from 2 seconds up, the script asks for the slow mark. It uses the median of the last 5 runs.
+- Live tests are recorded by `rounds.py result`. Pass `--seconds` to know how long the next round will take.
+- Opening the game is the expensive part. Gather in one session the live criteria of the small tasks built together.
 - `rounds.py new --test-plan` leaves out what does not need repeating and says so. `--all` brings everything.
 - **One run serves everyone.** Programmer, reviewer and tester do not run the suite again on the same files.
 - A test the user asks for always runs.

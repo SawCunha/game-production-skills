@@ -196,6 +196,8 @@ flowchart TD
 | Risco alto, e mudou um arquivo dele | Roda junto da tarefa, mesmo demorado |
 | Falhou na última vez | Roda até passar |
 
+**Demorado** é todo teste que precisa rodar o jogo, a interface ou uma tela: os ao vivo, os de PlayMode e os Functional Tests, sempre. **Rápido** é o automático que não abre o jogo. O script também lê o relatório de testes da Unity ou da Unreal, guarda o tempo de cada um e aponta pelo nome os que levam 2 segundos ou mais. Para ver a lista: "quais testes são os mais pesados?".
+
 O intervalo dos demorados é o `slow_tests_days`. Na rodada seguinte voltam só o que falhou e os básicos rápidos; jogar até o fim volta depois de um defeito grave ou antes de publicar. Se você pedir um teste, ele roda sempre.
 
 **Anotar jogando, na Unity.** Diga "instala o painel de anotações". Com o jogo rodando, aperte **F8**, escreva o que aconteceu e dê Enter. Vira uma ficha de correção em `docs/`, com imagem, cena, commit, máquina e erros do log, sem a IA aberta. Funciona no editor e no **jogo compilado**, se a build for feita com *Development Build* marcado. Depois diga "conserta o que anotei".
@@ -605,7 +607,7 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 |---|---|
 | `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
 | `game-maestro/scripts/plan.py` | Confere o plano e mostra o que pode ser feito ao mesmo tempo |
-| `game-maestro/scripts/testruns.py` | Diz quais testes rodar agora e quais pular |
+| `game-maestro/scripts/testruns.py` | Diz quais testes rodar agora e quais pular, lê os relatórios e lista os mais pesados |
 | `game-maestro/scripts/rounds.py` | Cria e confere o plano de testes; cria, registra e fecha as rodadas |
 | `game-test-rounds/scripts/panel.py` | Põe e tira o painel de anotações da Unity |
 | `game-maestro/scripts/config.py` | Mostra e confere a configuração |

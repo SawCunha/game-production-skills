@@ -485,9 +485,43 @@ class Teste(unittest.TestCase):
         f = self.jogo / ".skills-jogo/evidence/tests.json"
         f.write_text(re.sub(r'"at": "\d{4}', '"at": "2020', f.read_text()))
         self.assertEqual(vence("task")["V2"], "Rodar")
+        # Ao vivo e marcado como rápido não existe
+        plano.write_text(plano.read_text(encoding="utf-8").replace("z | slow | Assets/Economia", "z | fast | Assets/Economia"), encoding="utf-8")
+        self.assertIn("V1: roda o jogo", self.script("rounds.py", "check-plan", ok=False))
         self.script("testruns.py", "record", "auto-slow", "fail")
         self.assertEqual(vence("task")["auto-slow"], "Rodar")
         self.assertEqual(subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=self.jogo, capture_output=True, text=True).stdout, "")  # o índice da pessoa não muda
+
+    def test_relatorio_dos_testes(self):
+        """O tempo medido corrige a marca, e um filtro parcial não aprova o grupo inteiro."""
+        self.script("project.py", "init")
+        caso = lambda n, s, r="Passed", dentro="": f'<test-case fullname="{n}" result="{r}" duration="{s}">{dentro}</test-case>'
+        lento = '<properties><property name="Category" value="Slow" /></properties>'
+
+        def xml(nome, plataforma, *casos):
+            f = self.jogo / nome
+            f.write_text(f'<?xml version="1.0" encoding="utf-8"?><test-run result="Passed"><test-suite type="Assembly"><properties><property name="platform" value="{plataforma}" /></properties>{"".join(casos)}</test-suite></test-run>', encoding="utf-8")
+            return f
+        rapido = xml("a.xml", "EditMode", caso("Loja.Vende", 0.01), caso("Mapa.Gera", 3.5), caso("Loja.Velha", 0.01), caso("X.Pulado", 0, "Skipped"))
+        r = self.script("testruns.py", "report", rapido)
+        self.assertRegex(r, r"(?s)auto-fast: 3 teste.*Marcar como Slow.*3\.5 s  Mapa\.Gera")
+        # Tela é sempre demorada, por mais rápida que seja; a marca sem motivo é apontada depois de 3 vezes
+        for _ in range(3):
+            r = self.script("testruns.py", "report", xml("b.xml", "EditMode", caso("Save.Le", 0.1, dentro=lento)), xml("c.xml", "PlayMode", caso("Menu.Abre", 0.1)))
+        self.assertIn("auto-slow: 2 teste", r)
+        self.assertRegex(r, r"(?s)Podem perder a marca.*Save\.Le")
+        self.assertNotIn("Menu.Abre", r)
+        self.assertRegex(self.script("testruns.py", "heavy"), r"3\.5 s  auto-fast +Mapa\.Gera")
+        parcial = xml("a.xml", "EditMode", caso("Loja.Vende", 0.01), caso("Mapa.Gera", 3.5))
+        self.assertIn("Não anotei como aprovado", self.script("testruns.py", "report", parcial))
+        self.assertNotIn("Não anotei", self.script("testruns.py", "report", parcial, "--forget"))
+        self.assertIn("falhou: Loja.Vende", self.script("testruns.py", "report", xml("a.xml", "EditMode", caso("Loja.Vende", 1, "Failed"))))
+        self.script("testruns.py", "report", xml("a.xml", "EditMode"), ok=False)  # zero testes não é sucesso
+        j = self.jogo / "index.json"
+        j.write_text('{"succeeded": 2, "tests": [{"fullTestPath": "Project.Functional Tests.Fase.Onda", "state": "Success", "duration": 9}, {"fullTestPath": "MyGame.Fast.Venda", "state": "Success", "duration": 0.1}]}', encoding="utf-8-sig")
+        r = self.script("testruns.py", "report", j)
+        self.assertIn("auto-slow: 1 teste(s) em 9.0 s", r)
+        self.assertIn("auto-fast: 1 teste", r)
 
     def test_planejamento_chama_o_teste(self):
         self.script("project.py", "init", "--track", "fast")
@@ -502,7 +536,7 @@ class Teste(unittest.TestCase):
         self.assertIn("Preparar T001", self.script("project.py", "status"))  # duas tarefas: os critérios bastam
         self.script("project.py", "new", "task", "Base")
         self.assertIn("Fazer o plano de testes", self.script("project.py", "status"))
-        (d / "versions/v0.1.0/test-plan.md").write_text("| V1 | Venda | high | live | ai | feature | x | y | z | fast | | T001 |\n", encoding="utf-8")
+        (d / "versions/v0.1.0/test-plan.md").write_text("| V1 | Venda | high | live | ai | feature | x | y | z | slow | | T001 |\n", encoding="utf-8")
         self.assertIn("Preparar T001", self.script("project.py", "status"))
         # O teste dado à tarefa precisa estar no plano dela
         exemplo = (AQUI / "skills/game-maestro/references/plan-example.md").read_text(encoding="utf-8")

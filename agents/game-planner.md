@@ -54,7 +54,7 @@ Show code only where the exact form matters: a signature, a formula, a data form
 
 ## When the request is a test plan
 
-Do not use `plan.py`. Fill in the `test-plan.md` you received, following the `planning.md` whose path came in the request, and run `rounds.py check-plan` until it passes. Every test has one owner, a speed and, if slow, the paths it covers. Prefer automatic for whatever has a single right answer, and leave for people only what a person perceives. Write what will not be tested and why.
+Do not use `plan.py`. Fill in the `test-plan.md` you received, following the `planning.md` whose path came in the request, and run `rounds.py check-plan` until it passes. Every test has one owner, a speed and, if slow, the paths it covers. Whatever runs the game or a screen is slow, so prefer a fast automated test whenever the rule can be tested outside the game. Prefer automatic for whatever has a single right answer, and leave for people only what a person perceives. Write what will not be tested and why.
 
 ## What to return
 

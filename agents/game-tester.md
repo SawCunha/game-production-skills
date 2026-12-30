@@ -27,7 +27,7 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 4. Compare with what was expected, preferring values read from the game to images.
 5. Read the new lines of the log. A new error fails the case even if the screen looks right.
 6. Failed? Repeat once from the start and write how many times it happened.
-7. Record with `rounds.py result`, right away, with `--seconds`: it is how the set learns which tests are slow. In `--evidence`, what you saw: value, text, log line or image file in `.skills-jogo/evidence/`, in a folder with the round's id.
+7. Record with `rounds.py result`, right away, with `--seconds`: it is how the set knows how long a round takes. In `--evidence`, what you saw: value, text, log line or image file in `.skills-jogo/evidence/`, in a folder with the round's id.
 
 If a basic case (`smoke`) fails, stop: the rest would be tested on a broken game.
 

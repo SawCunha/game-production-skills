@@ -148,6 +148,8 @@ def conferir_plano(a, raiz):
             erros.append(f"{i}: quando é {', '.join(QUANDO)}, separados por vírgula")
         if v["ritmo"] and v["ritmo"] not in RITMOS:
             erros.append(f"{i}: speed é {' ou '.join(RITMOS)}")
+        if v["ritmo"] == "fast" and (v["tipo"] == "live" or re.search(r"PlayMode|Functional", v["onde"])):
+            erros.append(f"{i}: roda o jogo ou uma tela, então speed é slow")
         for t in re.findall(r"[A-Z]\d+", v["tarefa"]):
             if t not in tarefas:
                 erros.append(f"{i}: a tarefa {t} não existe nesta versão")
@@ -160,8 +162,10 @@ def conferir_plano(a, raiz):
         meus = [v for v in linhas if v["quem"] == q]
         if meus:
             print(f"  {q:<10} {len(meus):>2}: " + ", ".join(v["teste"] for v in meus))
-    if sem := [v["teste"] for v in linhas if v["tipo"] != "playtest" and not v["ritmo"]]:
-        print(f"Aviso: {', '.join(sem)} sem speed (fast ou slow). Sem isso, contam como rápidos até passarem de {testruns.LENTO} s.")
+    if sem := [v["teste"] for v in linhas if v["tipo"] == "automatic" and not v["ritmo"]]:
+        print(f"Aviso: {', '.join(sem)} sem speed (fast ou slow).")
+    if soltos := [v["teste"] for v in linhas if v["tipo"] == "live" and v["risco"] == "high" and not testruns.caminhos(v)]:
+        print(f"Aviso: {', '.join(soltos)} têm risco alto e não dizem o que cobrem. Sem 'covers', esperam como os outros demorados.")
     if frageis := [v["teste"] for v in linhas if v["risco"] == "high" and "release" not in quando(v) and "commit" not in quando(v)]:
         print(f"Aviso: {', '.join(frageis)} têm risco alto e não são refeitos antes de publicar.")
 
@@ -345,7 +349,7 @@ def main():
     n.add_argument("--plan", dest="plano", action="append", default=[])
     n.add_argument("--test-plan", dest="da_versao", action="store_true", help="traz os testes ao vivo do test-plan.md marcados para este tipo de rodada")
     n.add_argument("--all", dest="tudo", action="store_true", help="com --test-plan, traz também os que já passaram e não mudaram")
-    re_.add_argument("--seconds", dest="segundos", type=float, help="quanto o caso levou, para saber quais são demorados")
+    re_.add_argument("--seconds", dest="segundos", type=float, help="quanto o caso levou, para estimar o tempo e achar os mais pesados")
     for x in (n, nx):
         x.add_argument("--build", required=True, help="commit ou número do jogo gerado que está sendo testado")
     for x in (ad, re_, ck, nx, cl):
