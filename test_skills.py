@@ -145,12 +145,55 @@ class Padrao(unittest.TestCase):
                     r = subprocess.run([sys.executable, str(S / "game-maestro/scripts/route.py"), "search", q, "--engine", engine], capture_output=True, text=True, encoding="utf-8")
                     self.assertIn(certa, re.findall(r"^(?:call|read)  (\S+)", r.stdout, re.M))
 
+    def test_parceiras_na_documentacao(self):
+        """Toda skill de outro autor tem crédito: o pacote aparece em docs/partners.md, e os números batem."""
+        d = json.loads((S / "game-maestro/references/repositories.json").read_text(encoding="utf-8"))
+        t = (AQUI / "docs/partners.md").read_text(encoding="utf-8")
+        for nome in d:
+            self.assertIn(f"| `{nome}` |", t)
+        sys.path.insert(0, str(AQUI))
+        import install
+        conta = lambda g: [len(install.para_engine(v["skills"], g)) for v in d.values() if v["grupos"][0] in ("comum", g)]
+        u, r = conta("unity"), conta("unreal")
+        self.assertIn(f"Na Unity são {len(u)} pacotes com {sum(u)} skills; na Unreal, {len(r)} com {sum(r)}.", t)
+        fora = sum(v["autor"] != "SawCunha" for v in d.values())
+        self.assertIn(f"Mais {fora} pacotes de outros autores", (AQUI / "README.md").read_text(encoding="utf-8"))
+
+    def test_site(self):
+        """O site está em dia com o repositório, não busca nada fora e não tem link local quebrado."""
+        r = subprocess.run([sys.executable, str(AQUI / "tools/site.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        d = AQUI / "docs"
+        self.assertTrue((d / ".nojekyll").exists())
+        for pagina in ("index.html", "exemplo/a-sopa-do-rei.html"):
+            t = (d / pagina).read_text(encoding="utf-8")
+            ids = set(re.findall(r'\bid="([^"]+)"', t))
+            for alvo in re.findall(r"""(?:href|src)="([^"]+)"|url\(([^)'"]+)\)""", t):
+                alvo = alvo[0] or alvo[1]
+                with self.subTest(f"{pagina} {alvo[:60]}"):
+                    if alvo.startswith("#"):
+                        self.assertIn(alvo[1:], ids)
+                    elif not alvo.startswith(("https://", "data:")):
+                        self.assertTrue(((d / pagina).parent / alvo.split("#")[0]).exists())
+            usadas = {c for s in re.findall(r"<svg.*?</svg>", t, re.S) for x in re.findall(r"""class=\\?"([^"\\]+)""", s) for c in x.split()}
+            self.assertEqual([c for c in sorted(usadas) if not re.search(rf"\.{c}[\s,{{.:]", t)], [], "desenho sem estilo sai preto")
+            self.assertNotRegex(t, r"""<(?:script|img|iframe)[^>]*src="https?:|<link rel="stylesheet"|@import""")
+
+    def test_o_que_uma_escreve_outra_le(self):
+        """Arquivo que ninguém lê é trabalho perdido: cada um da história e do nome tem quem escreve e quem usa."""
+        for arquivo, escreve, leem in (("story/story.md", "gd-story", ("gd-dialogue", "game-milestones")), ("story/bible.md", "gd-story-bible", ("art-direction-2d",)),
+                                       ("story/scenes/", "gd-scene-script", ("game-task", "game-milestones", "game-test-rounds")), ("story/lines.csv", "gd-dialogue", ()),
+                                       ("story/storyboards/", "gd-storyboard", ("unity-editor-timeline", "unreal-editor-sequencer", "art-direction-2d")), ("design/naming.md", "gd-naming", ("store-steam", "store-epic", "store-xbox"))):
+            for skill in (escreve, *leem):
+                with self.subTest(f"{skill} {arquivo}"):
+                    self.assertIn(arquivo, (S / skill / "SKILL.md").read_text(encoding="utf-8"))
+
     def test_uma_skill_leva_a_outra(self):
         """O caminho do planejamento ao teste e à publicação está nos passos, e não só nas armadilhas."""
         for de, para in (("game-maestro", "game-milestones"), ("game-milestones", "game-test-rounds"), ("game-milestones", "game-task"), ("game-task", "game-planner"), ("game-task", "game-programmer"),
                          ("game-task", "game-reviewer"), ("game-task", "game-tester"), ("game-task", "game-test-rounds"), ("game-test-rounds", "game-planner"), ("game-test-rounds", "game-tester"),
                          ("game-test-rounds", "game-fix"), ("game-fix", "game-test-rounds"), ("game-release", "game-test-rounds"), ("game-release", "game-improve"), ("game-improve", "game-task"),
-                         ("game-maestro", "gd-story"), ("gd-story", "game-writer"), ("gd-story", "gd-validate-idea"), ("gd-story", "gd-validate-story"), ("gd-story", "gd-dialogue"), ("gd-story", "game-milestones"),
+                         ("game-maestro", "gd-story"), ("gd-story", "game-writer"), ("gd-story", "gd-validate-idea"), ("gd-story", "gd-validate-story"), ("gd-story", "gd-dialogue"), ("gd-story", "gd-story-bible"), ("gd-story", "gd-naming"), ("gd-concept", "gd-naming"), ("store-steam", "gd-naming"), ("game-maestro", "gd-naming"), ("gd-story", "gd-scene-script"), ("gd-story", "gd-storyboard"), ("gd-scene-script", "gd-storyboard"), ("gd-scene-script", "gd-validate-story"), ("gd-story", "game-milestones"), ("gd-validate-story", "gd-scene-script"), ("gd-dialogue", "gd-storyboard"), ("gd-idea", "gd-naming"), ("unreal-editor-sequencer", "gd-storyboard"), ("art-direction-2d", "gd-story-bible"), ("game-milestones", "gd-scene-script"),
                          ("gd-validate-story", "game-story-editor"), ("gd-dialogue", "game-writer"), ("gd-idea", "gd-validate-idea"), ("gd-validate-idea", "gd-concept")):
             with self.subTest(f"{de} -> {para}"):
                 corpo = (S / de / "SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[1]

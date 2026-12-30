@@ -2,9 +2,24 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.5.0 (2026-12-30)
+
+- **História em detalhe, cena por cena.** A `gd-scene-script` (nova) escreve a trama, o que o jogador faz, o som, o mapa visto de cima e o que acontece se ele falhar, ficar parado, explorar, sair, pular ou carregar o save.
+- **Fichas de personagens e do mundo** na `gd-story-bible` (nova), com o que nunca acontece ali e quem sabe o quê.
+- **Storyboard** na `gd-storyboard` (nova): quadros com esboço simples em 2D, câmera, falas, som e duração. Sem imagem gerada por IA e sem 3D.
+- **Tudo em uma página para folhear.** O script `book.py` junta história, fichas, cenas, falas e quadros, desenha a curva de tensão e toca o storyboard no tempo certo. Ele também acusa o que se contradiz entre os arquivos.
+- **Nome do jogo e dos personagens, e descrições,** na `gd-naming` (nova): muitos candidatos, conferência nas lojas e nas marcas, e teste com pessoas.
+- **Índice da pasta `docs/`.** O `docs.py` escreve o `INDEX.md` com o tamanho, o assunto e as seções de cada arquivo, e lê só a seção pedida. O `status` refaz o índice sozinho.
+- **As skills de história conversam com as outras.** As tarefas e os testes saem do roteiro de cada cena, a arte lê a aparência nas fichas e as lojas usam os textos do `naming.md`. Um teste confere que cada arquivo tem quem escreve e quem lê.
+- **O orquestrador respeita a ordem.** O `status` diz em que passo a história está e o que falta, e cada tarefa tem `depends:`: ele não sugere uma antes das que ela espera.
+- **Correção:** na trilha completa, o `status` pedia sempre o documento de arquitetura, mesmo pronto, e não saía dali.
+- **Site do projeto,** com um exemplo que toca na página, uma cena do pedido à tarefa pronta, e um pedido de exemplo para cada skill. Ele é feito por `tools/site.py` com o que está no repositório, e um teste acusa quando fica velho.
+- **Endereço novo:** o repositório agora é `SawCunha/game-production-skills`, e o das cores, `SawCunha/color-and-type`. Os endereços antigos redirecionam, e quem já instalou não precisa mudar nada.
+- A história passa a ter uma pasta própria, `docs/design/story/`. Projeto de antes continua funcionando; `docs.py tidy` leva os arquivos para lá.
+
 ## 1.4.1 (2026-12-30)
 
-- **O instalador traz as skills de cores.** O pacote novo `cores` vem do [skill-cores](https://github.com/SawCunha/skill-cores), sempre na última versão publicada. Para deixar de fora: `--pular cores`.
+- **O instalador traz as skills de cores.** O pacote novo `cores` vem do [color-and-type](https://github.com/SawCunha/color-and-type), sempre na última versão publicada. Para deixar de fora: `--pular cores`.
 - A `art-direction-2d` oferece 3 combinações pela `color-palette` e monta a aprovada com a `color-game`. A iluminação e a interface também apontam para elas.
 - A maestro e a busca acham as skills de cores, em português ou inglês.
 - Se elas já foram instaladas à parte no projeto, o instalador não mexe nelas.

@@ -1,4 +1,4 @@
-# As 65 skills
+# As 69 skills
 
 Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro` escolhe.
 
@@ -38,7 +38,7 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `art-background-2d`, `art-ui-2d`: tiles, fundos, ícones e painéis
 - `art-import-2d`: conferência, folha de sprites e importação
 
-**Cores**, do pacote [`cores`](https://github.com/SawCunha/skill-cores), que o instalador traz junto
+**Cores**, do pacote [`cores`](https://github.com/SawCunha/color-and-type), que o instalador traz junto
 - `color-palette`: escolhe a combinação com você
 - `color-game`: papéis, luz, sombra e arquivos para a engine
 - `color-check`: contraste e daltonismo, em cores soltas ou em uma imagem da tela
@@ -48,6 +48,10 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 **História e fases 2D**
 - `gd-story`: cria com você, de várias opções até a tabela de cenas
 - `gd-validate-story`: acha furo e clichê, e testa com pessoas se entenderam
+- `gd-story-bible`: fichas de personagens, lugares, regras do mundo e quem sabe o quê
+- `gd-scene-script`: roteiro completo de cada cena, com mapa e o que acontece se o jogador falhar ou pular
+- `gd-storyboard`: a cena em quadros, com esboço 2D, câmera, fala, som e tempo
+- `gd-naming`: nome do jogo e dos personagens, e as descrições
 - `gd-dialogue`: falas, legenda, tradução e gravação, em uma tabela que vai para a engine
 - `gd-narrative`: escolhas, finais e cenário que conta
 - `gd-levels-2d`: pulo, telas, segredos e simulador que diz se dá para terminar
@@ -88,6 +92,7 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 | Script | Faz |
 |---|---|
 | `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
+| `game-maestro/scripts/docs.py` | Faz o índice de `docs/` e lê só a seção que importa |
 | `game-maestro/scripts/plan.py` | Confere o plano e mostra o que pode ser feito ao mesmo tempo |
 | `game-maestro/scripts/testruns.py` | Diz quais testes rodar agora e quais pular, lê os relatórios e lista os mais pesados |
 | `game-maestro/scripts/rounds.py` | Cria e confere o plano de testes; cria, registra e fecha as rodadas |
@@ -98,6 +103,8 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 | `game-tools/scripts/tools.py` | Mostra o que falta instalar |
 | `gd-idea/scripts/search_games.py` | Procura jogos parecidos na Steam, no GitHub e na App Store |
 | `gd-story/scripts/story.py` | Acha cena que não muda nada, promessa não paga e virada sem pista |
+| `gd-story/scripts/book.py` | Confere a história inteira e monta a página para folhear |
+| `gd-naming/scripts/names.py` | Aponta nomes que se confundem e descrições longas ou gastas |
 | `gd-dialogue/scripts/lines.py` | Confere as falas e exporta para a Unity e a Unreal |
 | `gd-levels-2d/scripts/level2d.py` | Mede o pulo e simula se a fase dá para terminar |
 | `art-import-2d/scripts/sheet.py` | Confere sprite, monta folha e acha emenda em tile |

@@ -155,4 +155,4 @@ On the fast track, the same in half a page.
 
 ## Next
 
-`gd-validate-idea` (is it worth making? tests and limits), `gd-concept` (pillars and audience), `gd-core-loop`, `gd-scope`. Partner: `prototype-fast`.
+`gd-validate-idea` (is it worth making? tests and limits), `gd-concept` (pillars and audience), `gd-core-loop`, `gd-scope`, `gd-naming` (the title, when the idea stays). Partner: `prototype-fast`.

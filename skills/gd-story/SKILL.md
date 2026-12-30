@@ -18,10 +18,29 @@ description: Builds a game's story step by step with the user, the way film, TV 
 | 3. Synopsis, with the ending | One page | User approves |
 | 4. Characters and structure | One table | |
 | 5. Scenes | One line each | User approves |
-| 6. Reading | `gd-validate-story` | |
-| 7. Lines | `gd-dialogue` | |
+| 6. Reading of the summary | `gd-validate-story` | |
+| 7. Characters and world in detail | `gd-story-bible` | |
+| 8. Complete script of each scene | `gd-scene-script` | User approves the plot |
+| 9. Lines | `gd-dialogue` | |
+| 10. Drawing the special scenes | `gd-storyboard` | User watches |
 
 "You decide" covers all the approvals, up to the lines: choose, write down the reason and go on. Before the lines, show the sentence, the ending and the scenes once.
+
+## Save at each step
+
+Everything goes in `docs/design/story/`, one subject per file and one file per scene, so that whoever works on scene 6 opens only scene 6. **Write as soon as a step is approved,** not at the end: the conversation may stop, and the next one continues from there: `project.py status` looks at which files exist and says the step that is missing. When nothing else will be written, put `Step: done` at the top of `story.md`.
+
+| Step | File | Who writes the text |
+|---|---|---|
+| 1 to 5 | `story.md`: brief, options refused, synopsis, characters, scenes, promises | Coordinator, from the writers' versions |
+| 6 | `validation.md` | `game-story-editor` reports, coordinator saves |
+| 7 | `bible.md`, one section per character | One writer per main character |
+| 8 | `scenes/S1.md`, `scenes/S2.md`... | One writer per scene |
+| 9 | `lines.csv`, one row per line, filtered by scene | One writer per scene |
+| 10 | `storyboards/S6.md`, only the special ones | One writer per storyboard |
+| Any | `storybook.html`, generated for people | `book.py build` |
+
+Writers **return** text and the coordinator saves it, so two of them never write to the same file. Do not leave partial files behind. A sheet file over 200 lines: keep in it what is used, and cut the rest before splitting.
 
 ## 1. Brief
 
@@ -65,6 +84,7 @@ One page (up to 500 words), the whole story, **with the ending**. Decide the las
 
 ## 4. Characters and structure
 
+- Names by `gd-naming`: `../gd-naming/scripts/names.py cast` accuses the ones that get confused.
 - The protagonist is who the player controls. If another character is the one who changes, say so, and let the player cause that change.
 - The protagonist **wants** something outside, **needs** to understand something, and has a **flaw** that keeps them from seeing it.
 - The opponent has a point. If they cannot be defended in one sentence, there is work left. Their answer to the theme's question is the opposite one.
@@ -84,13 +104,13 @@ uv run scripts/story.py check --root .
 
 It finds: a scene where nothing changes, "and then" links, a character without a scene, a setup nobody pays, a payoff before the setup, and a twist with fewer than three clues.
 
-## Output: `docs/design/story.md`
+## Output: `docs/design/story/story.md`
 
 Text, titles and labels in `document_output_language`, one label per line. Table headers, kinds and links stay in English, because the script reads them.
 
 ```markdown
 # Story
-Sentence: / Theme question: / Structure: / Price: / First image: / Last image: / Invented by the AI and accepted:
+Step: / Brief: / Sentence: / Theme question: / Structure: / Price: / First image: / Last image: / Invented by the AI and accepted:
 Chosen on: / Options refused and why:
 
 ## Synopsis
@@ -122,6 +142,10 @@ Chosen on: / Options refused and why:
 
 The scene becomes work through `game-milestones`: one task per scene or per level, with "what is understood" as an acceptance criterion.
 
+**The whole in one page.** `scripts/book.py build` joins story, sheets, scenes, lines and storyboards in `docs/design/story/storybook.html`, and `check` accuses what contradicts. `overview` lists one scene per line, with tension and minutes.
+
+How far to go: a game with little text stops at step 6 and writes the lines. Steps 7, 8 and 10 are for a story that is told in scenes.
+
 ## Side quests
 
 Ask `game-writer` for many pitches of up to four sentences and keep the few that answer the theme from another angle. If only "fetch and bring back" remains after removing the names, refuse it.
@@ -135,6 +159,6 @@ Ask `game-writer` for many pitches of up to four sentences and keep the few that
 
 ## Next
 
-`gd-validate-story`, then `gd-dialogue`. Choices, endings and environment: `gd-narrative`. Levels: `gd-levels-2d`, `gd-level-design`. Partner: `visual-novel`.
+`gd-validate-story`, then `gd-story-bible`, `gd-scene-script`, `gd-dialogue` and `gd-storyboard`. Choices, endings and environment: `gd-narrative`. Levels: `gd-levels-2d`, `gd-level-design`. Partner: `visual-novel`.
 
 Sources and how strong each one is: `references/research.md`.

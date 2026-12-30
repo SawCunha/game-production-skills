@@ -11,7 +11,7 @@ description: Defines the art direction of a 2D game on one page, with style, pal
 
 ## Research before deciding
 
-1. **How it works:** read `concept.md` or `game.md`. Art serves the experience, not the other way around.
+1. **How it works:** read `concept.md` or `game.md`. Art serves the experience, not the other way around. If `docs/design/story/bible.md` exists, the look, colors, object and poses of each character come from its sheets (`gd-story-bible`), and the framing of special scenes from `docs/design/story/storyboards/`.
 2. **How it is applied:** 5 games with the desired feeling, beyond the obvious. What repeats: outline, color, proportion?
 3. **What is expected:** who draws, with what practice and how many hours per week?
 

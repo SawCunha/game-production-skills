@@ -1,0 +1,70 @@
+skill,pedido,faz
+game-maestro,"Retoma o jogo. Qual é o próximo passo?",
+game-adopt,"Esse projeto já está começado. Adota ele para as skills.",
+game-tools,"Confere se o meu ambiente está pronto para este jogo.",
+game-architecture,"Define a base técnica e as regras do código.",
+game-milestones,"Quebra o plano em entregas e tarefas.",
+game-task,"Põe um botão de acelerar a onda.",
+game-test-rounds,"Faz uma rodada de teste no jogo.",
+game-fix,"O jogo trava quando vendo a torre durante a onda.",
+game-change,"Quero tirar o crafting e pôr cartas.",
+game-release,"Prepara a versão para publicar.",
+game-improve,"Lancei faz um mês. O que melhoro primeiro?",
+code-quality-csharp,"Revisa o código C# da torre.",
+code-quality-cpp,"Procura vazamento e travamento neste C++.",
+code-tests-unity,"Escreve os testes da torre na Unity.",
+code-tests-unreal,"Que testes este módulo da Unreal precisa?",
+code-performance,"O jogo cai para 40 quadros na onda 10. Acha o gargalo.",
+code-documentation,"Documenta este sistema sem encher de comentário.",
+xr-vr,"Quero levar esse jogo para o Quest.",
+xr-ar,"Põe o tabuleiro em cima da mesa pela câmera do celular.",
+store-steam,"Quero lançar na Steam em março. Dá tempo?",
+store-epic,"O que falta para publicar na Epic?",
+store-xbox,"Como coloco o jogo no Xbox?",
+art-direction-2d,"Define o estilo de arte que eu consigo terminar sozinho.",
+art-tools-2d,"Que programas grátis eu uso para desenhar e animar?",
+art-pixel,"Faz a moeda em pixel art, 16 por 16.",
+art-painting-2d,"Desenha o retrato do rei em arte pintada.",
+art-animation-2d,"Faz a caminhada do personagem em 8 quadros.",
+art-background-2d,"Monta o cenário da cozinha em tiles.",
+art-ui-2d,"Desenha os ícones e o painel de vida.",
+art-import-2d,"Junta esses quadros em uma folha e importa na engine.",
+gd-story,"Cria a história desse jogo comigo.",
+gd-validate-story,"A história tem furo?",
+gd-story-bible,"Faz a ficha dos personagens e as regras do mundo.",
+gd-scene-script,"Escreve o roteiro completo da cena 6.",
+gd-storyboard,"Faz o storyboard da cena final.",
+gd-naming,"Me ajuda com o nome e a descrição do jogo.",
+gd-dialogue,"Escreve as falas da cena 3 e exporta para a Unity.",
+gd-narrative,"Quero três finais que dependam das escolhas.",
+gd-levels-2d,"Faz a primeira fase e confere se dá para terminar.",
+graphics-upscaling,"Coloca DLSS e FSR com menu de opções.",
+graphics-raytracing,"Vale a pena raytracing neste jogo?",
+graphics-directx12,"O jogo engasga na primeira vez que cada efeito aparece.",
+graphics-vulkan,"Quero que rode bem no Linux e no Steam Deck.",
+gd-idea,"Tive uma ideia: perder de propósito para um rei mimado. Já existe um jogo assim?",
+gd-validate-idea,"Vale a pena fazer esse jogo?",
+gd-concept,"Fecha o conceito comigo: para quem é e o que não pode faltar.","define público, pilares e a frase que resume o jogo"
+gd-core-loop,"O que o jogador faz a cada minuto?","define as regras e o ciclo que se repete"
+gd-scope,"Tenho 3 meses e trabalho sozinho. O que cabe?","corta o plano até caber no tempo que você tem"
+gd-balancing,"Essa torre está forte demais?","compara custo e força e aponta o que destoa"
+gd-economy,"O jogador fica sem moeda na metade do jogo.","ajusta o que entra e o que sai de recursos"
+gd-difficulty,"Está difícil demais no começo.","acerta a curva de dificuldade e as opções de ajuda"
+gd-tutorial,"Ensina o jogador a jogar sem tela de texto.","apresenta uma regra por vez, jogando"
+gd-level-design,"Essa fase está sem ritmo.","planeja espaços, caminho e ritmo de uma fase"
+gd-playtest,"Monta um teste com 5 pessoas.","prepara a sessão, as perguntas e a leitura do resultado"
+unity-editor-scene-prefabs,"Organiza a cena e transforma as torres em prefabs.","organiza cenas e prefabs"
+unity-editor-blockout,"Monta a fase em blocos cinza para eu testar.","monta a fase em blocos, antes da arte"
+unity-editor-terrain,"Cria o terreno com estrada e mato.","cria terreno, texturas e vegetação"
+unity-editor-camera,"A câmera precisa seguir o carro sem tremer.","acerta câmera e enquadramento"
+unity-editor-lighting,"Ilumina a cena para parecer noite.","acerta luzes, sombra e atmosfera"
+unity-editor-timeline,"Monta a cena 6 no Timeline.","monta cenas assistidas"
+unity-editor-ai-behavior,"Faz o inimigo procurar outro caminho quando bloqueiam.","monta o comportamento dos personagens"
+unity-editor-visual-scripting,"Faz a porta abrir sem escrever código.","faz a lógica em blocos visuais"
+unreal-editor-blockout,"Monta o nível em blocos para eu testar.","monta o nível em blocos, antes da arte"
+unreal-editor-landscape,"Cria o terreno do deserto.","cria terreno, materiais e vegetação"
+unreal-editor-pcg,"Espalha pedras e árvores sem tampar a estrada.","espalha objetos por regras"
+unreal-editor-world,"O mapa ficou grande demais para carregar.","divide e carrega mundos grandes"
+unreal-editor-sequencer,"Monta a cena final no Sequencer.","monta cenas assistidas"
+unreal-editor-lighting,"Ilumina a sala com Lumen.","acerta luzes, sombra e atmosfera"
+unreal-editor-data,"Põe os números das torres em uma tabela.","tira os números do código e põe em tabelas"

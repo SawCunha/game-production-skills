@@ -1,10 +1,13 @@
-# game-maestro
+# Game Production Skills
 
 **Skills que levam um jogo da ideia à publicação, na Unity e na Unreal, com o Claude Code, o OpenCode ou o Antigravity.**
 
 Você diz o que quer em português. A `game-maestro` lê o projeto, descobre em que ponto ele está e chama a skill certa. Subagentes pesquisam, planejam, programam, revisam e testam. Tudo fica anotado em `docs/`, então dá para parar hoje e continuar outro dia.
 
-- **65 skills**, uma para cada assunto: ideia, game design, código, testes, arte 2D, gráficos, VR, editor e lojas.
+**[Ver o site, com um exemplo que toca](https://sawcunha.github.io/game-production-skills/)**
+
+- **69 skills**, uma para cada assunto: ideia, game design, código, testes, arte 2D, gráficos, VR, editor e lojas.
+- **Mais 21 pacotes de outros autores,** como Unity, Epic, Microsoft, NVIDIA e Meta. O instalador mostra a lista e pergunta antes. [Quais são](docs/partners.md)
 - **Uma funcionalidade por vez**, pequena, testável e com critério de aceite.
 - **7 subagentes**, cada um com o modelo adequado: Haiku pesquisa, Opus planeja, Sonnet programa, revisa, testa e escreve a história.
 - **Testes sem repetir à toa:** o que não mudou não roda de novo, e o que abre o jogo roda só de tempos em tempos.
@@ -17,13 +20,13 @@ Precisa só de **git** (e git-lfs, para arquivos grandes). Abra o terminal **na 
 **Linux e macOS**
 
 ```bash
-curl -fsSL https://github.com/SawCunha/skills-jogo/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/SawCunha/game-production-skills/releases/latest/download/install.sh | sh
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
-irm https://github.com/SawCunha/skills-jogo/releases/latest/download/install.ps1 | iex
+irm https://github.com/SawCunha/game-production-skills/releases/latest/download/install.ps1 | iex
 ```
 
 O instalador baixa a **última versão publicada**. Ele acha o projeto, pergunta para quais agentes instalar, mostra as skills de outros autores e só então começa. Para atualizar, rode o mesmo comando.
@@ -41,6 +44,8 @@ Abra o agente na pasta do jogo e diga:
 | Algo para melhorar | "Põe um botão de acelerar a onda." | [Uma tarefa com critério de aceite](docs/workflows.md#melhoria) |
 | Um defeito | "O jogo trava quando vendo a torre durante a onda." | [Causa provada e menor conserto](docs/workflows.md#correção-de-bug) |
 | Um jogo sem história | "Cria a história desse jogo comigo." | [Várias opções, você escolhe, e ela é validada](docs/story.md) |
+| Uma cena para detalhar | "Faz o roteiro completo e o storyboard da cena 6." | [Roteiro, mapa, esboços e uma página para folhear](docs/story.md#a-história-em-detalhe) |
+| Um jogo sem nome | "Me ajuda com o nome e a descrição do jogo." | [Muitos candidatos, conferência e teste](docs/story.md#nome-e-descrição) |
 | Dúvida se a ideia vale a pena | "Vale a pena fazer esse jogo?" | [Testes baratos e um limite para parar](docs/story.md#validar-a-ideia) |
 | Algo pronto para testar | "Faz uma rodada de teste no jogo." | [Rodada com prova de cada caso](docs/testing.md) |
 | Um projeto parado | "Retoma o jogo. Qual é o próximo passo?" | A maestro lê `docs/` e continua |
@@ -104,8 +109,8 @@ flowchart LR
 |---|---|
 | [O fluxo em cada situação](docs/workflows.md) | Gráficos de projeto do zero, projeto existente, melhoria e bug, e prazos das lojas |
 | [Testes e rodadas](docs/testing.md) | Plano de testes, rápidos e demorados, painel F8 na Unity |
-| [Ideia e história](docs/story.md) | Validar a ideia, criar a história, validar e escrever as falas |
-| [As 65 skills](docs/skills.md) | A lista completa, por assunto, e os scripts |
+| [Ideia e história](docs/story.md) | Validar a ideia, criar a história em detalhe, storyboard, falas, nome e descrição |
+| [As 69 skills](docs/skills.md) | A lista completa, por assunto, e os scripts |
 | [A equipe de subagentes](docs/team.md) | Modelos, planos, trabalho ao mesmo tempo |
 | [Configuração](docs/configuration.md) | Idiomas, respostas, código e limites |
 | [Instalação em detalhe](docs/installation.md) | Opções, pastas, editor, app do Claude e problemas comuns |

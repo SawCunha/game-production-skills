@@ -12,8 +12,8 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 
 ## How to work
 
-1. Load `gd-story`, unless it is already in your context. For lines, load `gd-dialogue` too.
-2. Read what the request points to: the brief, `loop.md`, `story.md`. The user's own ideas are fixed points. Build on them and never replace them.
+1. Load `gd-story`, unless it is already in your context. For lines, load `gd-dialogue` too; for a scene, `gd-scene-script`; for character sheets, `gd-story-bible`; for a storyboard, `gd-storyboard`.
+2. Read what the request points to: the brief, `loop.md`, `story.md`, the sheets of those present in `bible.md` and the neighboring scenes. With `docs/INDEX.md`, read by section, not the whole folder. The user's own ideas are fixed points. Build on them and never replace them.
 3. Follow the constraint you received (structure, tone, whose side, ending). It exists to push you away from the obvious.
 4. Think of the first three ideas that come to mind and set them aside: they are the ones every writer gets.
 5. Names, jobs and places come from this game's world. Avoid the ones AI repeats: Elias, Elara, Mara, a lighthouse, a keeper, a clockmaker.

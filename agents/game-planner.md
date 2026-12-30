@@ -11,7 +11,7 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 
 ## How to work
 
-1. Read the task file, the documents it cites, the code rules (`architecture.md`, the technical section of `game.md`, `CLAUDE.md` or `AGENTS.md`) and the research you received.
+1. Read the task file, the documents it cites (by section, through `docs/INDEX.md`), the code rules (`architecture.md`, the technical section of `game.md`, `CLAUDE.md` or `AGENTS.md`) and the research you received.
 2. Open the code that will change. Do not plan over a file you have not read.
 3. Verify at the source anything the research marked unconfirmed that the plan depends on.
 4. If the `ponytail` skill is installed and `team.lean_code` is not false, load it and take its ladder to every decision: does it need to exist, does the project already have it, does the engine or an installed package do it? Without it, ask the same three questions.

@@ -26,6 +26,7 @@ An AI's opinion on literary quality did not match that of experts when it was me
 |---|---|---|
 | Synopsis ready | One page | 2, then 3 with a few people |
 | Scene table ready, before the lines | `story.md` | 1, 2 and 3 |
+| Complete scripts, before gray blocks | `scenes/` and `storybook.html` | 1 and 2 |
 | Gray-box levels with temporary lines | Playable build | 3 |
 | Before recording voice or translating | `lines.csv` and the build | 1, 2 and 3 |
 
@@ -34,13 +35,14 @@ An AI's opinion on literary quality did not match that of experts when it was me
 ```bash
 uv run ../gd-story/scripts/story.py check --root .
 uv run ../gd-dialogue/scripts/lines.py check --root .     # when there are lines
+uv run ../gd-story/scripts/book.py check --root .         # when there are scene scripts or storyboards
 ```
 
 Fix what it finds before spending anyone's reading.
 
 ## 2. Cold reading
 
-1. Call `game-story-editor` with the path of the story. **Do not explain it, defend it or tell the theme.** For something large, call two, apart, and compare: even professional readers rarely give the same grade.
+1. Call `game-story-editor` with the path of the story. **Do not explain it, defend it or tell the theme.** For something large, call two, apart, and compare: even professional readers rarely give the same grade. **Long story: 2 or 3 scenes per reader, and one more for the whole.** In long texts AI misses many contradictions, so "found nothing" proves nothing.
 2. It returns the retelling, the verdict and the problems, with the criteria of `references/coverage.md`.
 3. Read the retelling first. Where it differs from what was meant is the problem, even if the text "says it".
 4. Fix in this order: **structure, scene, line, spelling.** Polishing a line of a scene that will be cut is waste.
@@ -75,7 +77,7 @@ These cuts are this set's starting point, not a market rule. With 5 people, writ
 
 The user can keep something everyone criticized. Record it as a choice, with the reason.
 
-## Output: `docs/design/story-validation.md`
+## Output: `docs/design/story/validation.md`
 
 ```markdown
 # Story validation
@@ -105,6 +107,6 @@ Keep / revise / cut: / Changes: / Test again with:
 
 ## Next
 
-`gd-story` for structure, `gd-dialogue` for lines, `gd-playtest` for the session. What overturns a decision becomes `game-change`.
+Passed on paper: `gd-story-bible` and `gd-scene-script` detail it. With flaws: `gd-story` for structure, `gd-scene-script` for a scene, `gd-dialogue` for lines, `gd-playtest` for the session. What overturns a decision becomes `game-change`.
 
 Sources in `references/research.md`.

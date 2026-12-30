@@ -12,7 +12,7 @@ description: Splits a game into playable milestones and small tasks in the right
 
 ## Research before writing
 
-1. **How it works:** read `game.md`, or `scope.md`, `loop.md` and `architecture.md`.
+1. **How it works:** read `game.md`, or `scope.md`, `loop.md` and `architecture.md`. If the game has a story, the `## Scenes` table of `docs/design/story/story.md` too: one task per scene or per level, citing its script in `docs/design/story/scenes/`. A scene without a script goes through `gd-scene-script` first.
 2. **How it is applied:** in finished tasks, see how long this type of thing took.
 3. **What is expected:** what will an outsider be able to play when this ends?
 
@@ -32,7 +32,7 @@ description: Splits a game into playable milestones and small tasks in the right
 4. **Detail only the current milestone.** The others get one sentence. A task written months ahead will be rewritten.
 5. **Break it into tasks of one feature each**, usually 3 to 10. If the title needs "and", it is two. If part of it can be tested without the rest, it is two. More than 10 means the milestone is too big: split the milestone, never merge tasks.
 6. **Cover the three types** in each milestone: game (rules, content), editor (scene, lighting, camera) and base (saving, build).
-7. **Mark dependencies** in the task text and order by them.
+7. **Mark dependencies** in `depends:` of each task (`depends: T001, T003`). The status does not suggest a task before the ones it waits for. What usually comes first: base and controls, then the rule, then the content with gray boxes, then final art and sound. Story scenes come after their script.
 8. **Write the test plan of the version**, now that the tasks exist: load `game-test-rounds`. It decides what is tested, by whom, how often, and gives each task its tests. With fewer than 3 tasks, their own criteria are enough. `project.py status` asks for it and does not move on to the next task without it.
 9. **Last task of every milestone:** make the build and test it with someone.
 

@@ -38,6 +38,8 @@ def arquivos():
     for nome in CONTEUDO:
         p = RAIZ / nome
         for f in sorted(p.rglob("*")) if p.is_dir() else [p]:
+            if nome == "docs" and f.suffix != ".md":
+                continue  # o site: página, fontes e imagens não vão para o projeto de ninguém
             if f.is_file() and "__pycache__" not in f.parts:
                 yield f, f"skills-jogo-{VERSAO}/{f.relative_to(RAIZ).as_posix()}"
 

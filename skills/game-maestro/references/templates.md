@@ -2,6 +2,7 @@
 
 ## Contents
 - Folder tree
+- Index
 - Versions
 - STATUS.md
 - game.md (fast track)
@@ -11,11 +12,14 @@
 
 ```
 docs/
+├── INDEX.md                  generated: what each file holds, its size and sections. Read first
 ├── STATUS.md                 phase, track, current version, locked decisions
 ├── improvements.md           ideas and requests not chosen yet
 ├── design/                   what the game is today
 │   ├── game.md               fast track: everything on one page
 │   ├── concept.md, loop.md, scope.md, ...   full track
+│   ├── naming.md             title, names and descriptions
+│   ├── story/                story.md, bible.md, narrative.md, lines.csv, validation.md, scenes/, storyboards/
 │   ├── levels/
 │   └── playtests/
 ├── technical/                how it is made today
@@ -40,6 +44,18 @@ CHANGELOG.md                  what changed, for players
 ```
 
 Folder names, file names, frontmatter keys and states are always in English. The text follows `core.document_output_language`.
+
+## Index
+
+`docs/INDEX.md` exists so that nobody reads the whole folder. One line per file: size in tokens, what it is about and the line where each section starts. `project.py status` rewrites it by itself, and so does `docs.py index`. Do not edit it.
+
+1. Read `INDEX.md`, and nothing else in `docs/` before it.
+2. Open only what the task needs. In a file over 1,000 tokens, only the section: `docs.py read design/story/bible.md "King Brás"`, or the lines the index gives.
+3. Do not know where it is? `docs.py find "burned fingers"` returns file, section and line.
+4. When calling a subagent, pass the files **and sections**, not "read docs".
+5. To make the index say more, write a `summary:` line at the top of the file. Otherwise it uses the title and the first sentence.
+
+A subject that grew past 200 lines becomes a folder with one file per part, as `story/scenes/` is: whoever works on one scene does not pay for the other eight. `docs.py tidy` moves story files left loose in `design/` by versions before 1.5.0.
 
 ## Versions
 
