@@ -12,10 +12,10 @@ description: Checks and prepares the computer and the project for Unity or Unrea
 In the game folder, the installer handles uv, Python and the skills, for Claude Code, OpenCode and Antigravity (`agy`):
 
 ```bash
-curl -fsSL https://github.com/SawCunha/skills-jogo/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/SawCunha/game-maestro/releases/latest/download/install.sh | sh
 ```
 
-On Windows: `irm https://github.com/SawCunha/skills-jogo/releases/latest/download/install.ps1 | iex`. If it answers 404, the repository is private: `gh release download --repo SawCunha/skills-jogo --pattern install.sh --output - | sh`, with the GitHub CLI logged in. It always installs the latest published version. Running it again updates. With `| sh -s -- --conferir`, it reports what is wrong without changing anything.
+On Windows: `irm https://github.com/SawCunha/game-maestro/releases/latest/download/install.ps1 | iex`. If it answers 404, the repository is private: `gh release download --repo SawCunha/game-maestro --pattern install.sh --output - | sh`, with the GitHub CLI logged in. It always installs the latest published version. Running it again updates. With `| sh -s -- --conferir`, it reports what is wrong without changing anything.
 
 "Claude" below means the agent in use. "Other agents" lists what differs.
 
