@@ -64,6 +64,14 @@ uv run $D split design/enemies.md --level 2 --to "design/enemies/{name}.md"
 uv run $D tidy                                      # leva as decisões do STATUS.md para o decisions.md
 ```
 
+### O que ainda espera você
+
+A IA marca com **(sugestão)** o que ela propôs e você não aprovou. O `status` diz quantas há, e `docs.py pending` lista cada uma. Aprovou, a marca sai.
+
+### Imagens
+
+Opções para você escolher ficam em `.skills-jogo/evidence/`, fora do git. Só a escolhida entra em `docs/`. O `status` avisa quando as imagens passam de 5 MB.
+
 História longa ganha [uma pasta por episódio](story.md#história-longa-uma-pasta-por-episódio), cada uma com o seu índice.
 
 ## Uma pasta por versão, para gastar menos

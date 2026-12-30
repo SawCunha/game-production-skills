@@ -417,6 +417,40 @@ class Teste(unittest.TestCase):
         self.assertNotIn("AB-S3.md", geral)
         self.assertIn("AB-S3.md", (d / "episodes/AB/INDEX.md").read_text(encoding="utf-8"))
 
+    def test_prototipo_e_sugestoes(self):
+        """O status lê o BRIEF.md, compara com a dúvida que mata, conta sugestões e avisa de imagem demais."""
+        self.script("project.py", "init")
+        st = lambda: self.script("project.py", "status")
+        g = self.jogo / "docs/design/game.md"
+        g.parent.mkdir(exist_ok=True)
+        g.write_text("O marcado com **(sugestão)** falta aprovar.\n\n## Dúvida que mata (sugestão)\nSe recolher for sempre melhor, não funciona.\n\n## Técnico\n3D **(sugestão)**. Mouse.\n", encoding="utf-8")
+        self.assertIn("Fazer o protótipo da dúvida que mata", st())
+        b = self.jogo / "prototypes/fase-1/BRIEF.md"
+        b.parent.mkdir(parents=True)
+        b.write_text("# P\n\nQUESTION:   A pessoa muda a defesa?\nRESULT:     pendente. Falta o teste\n", encoding="utf-8")
+        s = st()
+        self.assertIn("Testar com pessoas o protótipo prototypes/fase-1", s)
+        self.assertIn("A pessoa muda a defesa?'. A dúvida que mata: 'Se recolher", s)
+        self.assertIn("2 sugestão(ões), em design/game.md (2)", s)
+        self.assertIn("design/game.md:7 3D", self.script("docs.py", "pending"))
+        t = b.read_text(encoding="utf-8")
+        b.write_text(t + "KILLER: no\n", encoding="utf-8")
+        s = st()
+        self.assertIn("não testa a dúvida que mata", s)
+        self.assertIn("Fazer o protótipo da dúvida que mata", s)
+        self.assertNotIn("São a mesma?", s)
+        b.write_text(t.replace("pendente. Falta o teste", "4 de 5 mudaram") + "KILLER: yes\n", encoding="utf-8")
+        self.assertIn("mudar phase para plan", st())
+        (self.jogo / "docs/design/a.png").write_bytes(b"0" * 6_000_000)
+        self.assertIn("docs/ tem 6 MB em 1 imagens", st())
+
+    def test_busca_sem_certeza(self):
+        """Pedidos do dia a dia, e quando não sabe, a busca diz e aponta a lista de nomes."""
+        for q, s in (("teste com pessoas", "gd-playtest"), ("protótipo rápido", "prototype-fast"), ("quebrou do nada", "game-fix"), ("código C# ruim", "code-quality-csharp"), ("por onde começo", "game-maestro"), ("daltonismo", "color-check"), ("falta dinheiro", "gd-economy")):
+            saida = self.script("route.py", "search", q, "--engine", "unity")
+            self.assertTrue(s in saida, f"{q}: {saida}")
+        self.assertIn("route.py names", self.script("route.py", "search", "xilofone roxo voador", "--engine", "unity"))
+
     def test_ordem_livre(self):
         """Quando o jogador escolhe a ordem, vale o caminho mais curto, e ordem livre não vira erro à toa."""
         d = self.jogo / "docs/design/story"

@@ -38,6 +38,7 @@ GRAVIDADES = ["blocker", "high", "medium", "low"]
 FIM = {"done", "cancelled"}
 # Relidos toda hora: acima disso, custam a cada conversa
 TETO_LINHAS = 200
+PESADOS, TETO_MB = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".psd", ".kra", ".ttf", ".otf", ".woff", ".woff2", ".mp4", ".wav", ".mp3", ".ogg"}, 5
 CRESCEM = {
     "STATUS.md": "As decisões ficam em docs/decisions.md: rode docs.py tidy",
     "decisions.md": "Passe as que não valem mais para o summary.md da versão em que mudaram, e junte as que dizem o mesmo",
@@ -378,6 +379,30 @@ def detalhe(d, t, ler, fichas):
     return None
 
 
+def prototipos(raiz):
+    """Os BRIEF.md da prototype-fast: a pergunta, se já tem resposta, e se ela é a dúvida que mata o jogo."""
+    achados = []
+    for base in ("prototypes", "Prototypes", "Assets/Prototypes", "Assets/_Project/Prototypes", "Content/Prototypes", "*/Assets/Prototypes", "*/Content/Prototypes"):
+        for f in sorted(raiz.glob(f"{base}/*/BRIEF.md")):
+            if any(f.samefile(x["arquivo"]) for x in achados):
+                continue  # Windows e macOS não separam maiúscula
+            t = f.read_text(encoding="utf-8-sig")
+            campo = lambda n: m[1].strip() if (m := re.search(rf"^\W*{n}\W*?:[ \t*]*(.*)$", t, re.M | re.I)) else ""
+            r = campo("RESULT")
+            achados.append({"arquivo": f, "nome": f.parent.relative_to(raiz).as_posix(), "pergunta": campo("QUESTION"), "killer": campo("KILLER").lower()[:3],
+                            "falta": not r or bool(re.match(r"\W*(pend|todo|tbd|to do|falta|none|a definir|\.\.\.|___|\[)", r, re.I))})
+    return achados
+
+
+def duvida(d):
+    """A dúvida que mata, de game.md ou concept.md."""
+    for n in ("game.md", "concept.md"):
+        if (f := d / "design" / n).exists() and (m := re.search(r"^## [^\n]*(?:Killer question|Dúvida que mata|Dúvida mortal)[^\n]*\n(.*?)(?=^## |\Z)", f.read_text(encoding="utf-8-sig"), re.M | re.S | re.I)):
+            if (x := " ".join(m[1].split())) and "___" not in x:
+                return x
+    return ""
+
+
 def presas(tarefas):
     """{tarefa: [de quem ela depende e que ainda não terminou]}, pela chave depends da ficha."""
     estado = {t["id"]: t["status"] for t in tarefas}
@@ -458,6 +483,10 @@ def situacao(a, raiz):
     vazias = [e for e in entregas if e["status"] not in FIM and not any(t.get("milestone") == e["id"] for t in tarefas)]
     lanc = versao(raiz) / "release.md"
     testou = any((d / "design" / "playtests").glob("*.md"))
+    protos = prototipos(raiz) if fase in ("idea", "plan") else []
+    pendente = next((p for p in sorted(protos, key=lambda p: p["killer"] == "no") if p["falta"]), None)
+    if protos:  # com BRIEF.md, a resposta está nele
+        testou = any(not p["falta"] and p["killer"] != "no" for p in protos)
     skill = lambda i: "game-fix" if i["id"].startswith("C") else "game-task"
 
     import testruns
@@ -510,7 +539,8 @@ def situacao(a, raiz):
         passo = f"Quebrar em tarefas a entrega {vazias[0]['titulo']} (game-milestones)"
     elif fase == "idea":
         passo = ("Se a dúvida mortal foi respondida, mudar phase para plan (game-maestro)" if testou
-                 else "Testar o protótipo com pessoas (gd-playtest). Se ainda não há protótipo, crie uma tarefa para ele")
+                 else f"Testar com pessoas o protótipo {pendente['nome']} (gd-playtest)" if pendente and pendente["killer"] != "no"
+                 else "Fazer o protótipo da dúvida que mata (prototype-fast) e testar com pessoas (gd-playtest)")
     elif fase == "plan":
         feito = any(t["status"] == "done" for t in tarefas)
         passo = "Escolher as próximas tarefas e passar para build (game-milestones)" if feito or not tarefas else "Passar phase para build (game-maestro)"
@@ -538,6 +568,10 @@ def situacao(a, raiz):
     for e in entregas:
         ts = [t for t in tarefas if t.get("milestone") == e["id"] and t["status"] != "cancelled"]
         print(f"  {e['titulo']} [{e['status']}] {sum(t['status'] == 'done' for t in ts)}/{len(ts)} tarefas")
+    for p in protos:
+        print(f"Protótipo {p['nome']}: {'falta a resposta' if p['falta'] else 'respondido'}" + (", não testa a dúvida que mata" if p["killer"] == "no" else ""))
+    if pendente and not pendente["killer"] and (mata := duvida(d)):
+        avisos.append(f"O protótipo {pendente['nome']} pergunta: '{pendente['pergunta'][:160]}'. A dúvida que mata: '{mata[:160]}'. São a mesma? Confira no protótipo se dá para fazer o que ela pede, e anote 'KILLER: yes' ou 'KILLER: no' no BRIEF.md")
     if hist:
         print(f"História: passo {hist[0]} de 10, falta {hist[1]} ({hist[2]})")
     if preso:
@@ -549,6 +583,14 @@ def situacao(a, raiz):
         avisos.append("As decisões estão em STATUS.md, que é lido sempre. Rode docs.py tidy para levar a docs/decisions.md")
     import docs as indice  # aqui dentro porque docs.py também usa este arquivo
     avisos += indice.misturados(raiz)
+    if soltas := indice.sugestoes(raiz):
+        onde = {}
+        for r, *_ in soltas:
+            onde[r] = onde.get(r, 0) + 1
+        print(f"\nEsperando a pessoa decidir: {len(soltas)} sugestão(ões), em " + ", ".join(f"{r} ({n})" for r, n in onde.items()) + ". Liste com docs.py pending e pergunte as que travam o próximo passo")
+    pesados = [f for f in d.rglob("*") if f.is_file() and f.suffix.lower() in PESADOS and "versions" not in f.relative_to(d).parts]
+    if (mb := sum(f.stat().st_size for f in pesados) / 1e6) > TETO_MB:
+        avisos.append(f"docs/ tem {mb:.0f} MB em {len(pesados)} imagens e fontes. Guarde as escolhidas e tire as opções recusadas (templates.md, 'Images')")
     for caminho, dica in CRESCEM.items():
         p = d / caminho
         if p.exists() and (n := len(p.read_text(encoding="utf-8-sig").splitlines())) > TETO_LINHAS:

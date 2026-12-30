@@ -4,6 +4,8 @@
 - Folder tree
 - Index
 - Dividing
+- Suggestions
+- Images
 - Versions
 - STATUS.md
 - game.md (fast track)
@@ -66,6 +68,20 @@ Folder names, file names, frontmatter keys and states are always in English. The
 - **A fact lives in one place.** Two files that need it: one has it, the other cites it.
 - **Do not split** what is always read together, or a file under 1,000 tokens: each file also costs a line in the index.
 - `docs.py tidy` moves what older versions left elsewhere: story files loose in `design/`, and the decisions in `STATUS.md`.
+
+## Suggestions
+
+What you propose and the user has not approved goes in the document marked **(sugestão)**, or **(suggestion)** in English, right after the item. Whoever reads later knows what is still open. Approved: remove the mark and, if it locks something, add a line to `decisions.md`. Refused: remove the item. `docs.py pending` lists what waits, and the status counts it. Ask at most three at a time, the ones that block the next step first.
+
+## Images
+
+`docs/` holds text and the few images that say what was decided.
+
+- **Options for the user to choose:** save them in `.skills-jogo/evidence/`, which git ignores, and show them from there. After the choice, only the chosen one enters `docs/design/art/`, in JPG or WebP, up to 300 KB.
+- **Refused options:** one line in `decisions.md` saying what was refused and why. The picture goes away.
+- **Originals and what the game uses** (PSD, KRA, TTF, WAV) do not live in `docs/`: they go to the project's art folder, or to the engine's.
+
+What was already committed stays in the history even after being deleted. Do not rewrite the history because of size without the user asking.
 
 ## Versions
 

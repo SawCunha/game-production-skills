@@ -72,6 +72,7 @@ Skills by subject:
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
 - **2D art:** `art-direction-2d`, `art-tools-2d`, `art-pixel`, `art-painting-2d`, `art-animation-2d`, `art-background-2d`, `art-ui-2d`, `art-import-2d`, using free programs
 - **Colors, in 2D or 3D, if installed:** `color-palette` (choose), `color-game` (roles, light and shadow), `color-check` (contrast and color blindness), `color-site` (the game's page)
+- **Fonts, if installed:** `typography` (choose, sizes, license), `font-maker` (a font of the game's own)
 - **Story:** `gd-story` (create), `gd-story-bible` (characters and world), `gd-scene-script` (complete scenes), `gd-dialogue` (lines), `gd-storyboard` (2D sketches), `gd-narrative` (choices and environment), `gd-validate-story` (is it good?)
 - **Names and descriptions:** `gd-naming` (title, characters, store text)
 - **2D levels:** `gd-levels-2d`
@@ -114,7 +115,8 @@ Read the engine version from the project: `ProjectSettings/ProjectVersion.txt`, 
 3. Need a skill from another author (code, UI, sound, store)? Do not open several to compare. Ask the script, which reads from disk and answers in a few lines:
 
    ```bash
-   uv run scripts/route.py search "save progress" --engine unity
+   uv run scripts/route.py search "save progress" --engine unity   # the subject in 2 to 4 words, not the user's sentence
+   uv run scripts/route.py names --engine unity                     # every name, by subject, when the search is unsure or looks wrong
    ```
 
    It says whether to call it by name (`call`) or read it by path (`read`). Use one, at most two per task, and record the name under `skills:` in the task file. Details in `references/routing.md`.

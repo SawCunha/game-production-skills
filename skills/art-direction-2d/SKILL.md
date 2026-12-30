@@ -33,9 +33,10 @@ Run the **one-day test**: a character, an enemy and a piece of scenery **in the 
 2. **Pixels per unit:** a single value for everything. Mixing sprites of different scales is the flaw that most gives away amateur work.
 3. **View:** side, top, three-quarter or isometric. Changing later means redoing everything.
 4. **Palette:** 16 to 32 colors for the game. If the `color-palette` skill is installed, load it to offer 3 combinations, then `color-game` to build the approved one, with roles, light and shadow. Otherwise pick a ready one (Lospec has hundreds) and adjust. Reserve one color **only** for danger and another **only** for pickups.
-5. **Outline:** none, black, or the piece's darkest color. One rule for all characters.
-6. **Light:** where it comes from, always the same.
-7. **Separation:** character with more contrast than the scenery. Lighter or duller background.
+5. **Fonts:** with `typography`, if installed: 3 pairs drawn, for the user to choose. A letter of the game's own, `font-maker`.
+6. **Outline:** none, black, or the piece's darkest color. One rule for all characters.
+7. **Light:** where it comes from, always the same.
+8. **Separation:** character with more contrast than the scenery. Lighter or duller background.
 
 ## The three tests
 
@@ -46,6 +47,10 @@ Run the **one-day test**: a character, an enemy and a piece of scenery **in the 
 If `color-check` is installed, run it on a screenshot too: it measures contrast and simulates color blindness.
 
 Color is never the only signal: add a shape or icon, for people who do not distinguish colors.
+
+## Options to choose
+
+Show them drawn, from `.skills-jogo/evidence/`. Only the chosen one enters `docs/design/art/` (`../game-maestro/references/templates.md`, "Images").
 
 ## Asset list
 
@@ -88,4 +93,4 @@ Never:
 
 ## Next
 
-`art-tools-2d`, `art-pixel` or `art-painting-2d`. For the colors, `color-palette`, if installed.
+`art-tools-2d`, `art-pixel` or `art-painting-2d`. For the colors, `color-palette`, and for the letters, `typography`, if installed.

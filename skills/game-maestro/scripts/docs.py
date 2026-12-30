@@ -9,6 +9,7 @@ r"""O índice de docs/, para abrir só o pedaço que importa e gastar menos toke
   uv run docs.py read design/story/bible.md "Rei" --root .   mostra só uma seção
   uv run docs.py read design/story/lines.csv S6 --root .      de uma tabela, só as linhas daquela cena (qualquer coluna igual)
   uv run docs.py find "avental queimado" --root .            onde se fala disso: arquivo, seção e linha
+  uv run docs.py pending --root .                            o que está marcado com (sugestão) e a pessoa ainda não decidiu
   uv run docs.py tidy --root .                               leva a história solta em design/ para design/story/, e as decisões de STATUS.md para decisions.md
   uv run docs.py split design/story/factions.md --level 2 --name "\b(E\d+):" --to "design/story/episodes/{name}/faction.md" --root .
                                                              divide um arquivo: cada título desse nível vira um, sem a IA reescrever nada
@@ -160,6 +161,20 @@ def indice(raiz):
     return {INDICE: "\n".join(s) + "\n", **textos}, soma(grupos) + sum(map(soma, eps.values()))
 
 
+SUGESTAO = re.compile(r"\W{0,3}\((?:sugest[ãa]o|suggestion|sugerid[oa]|suggested)\b[^)]*\)\W{0,2}", re.I)
+
+
+def sugestoes(raiz):
+    """[(arquivo, linha, texto)] do que a IA propôs e a pessoa não aprovou. A linha que só explica a marca não conta."""
+    achadas = []
+    for f, r in atuais(raiz):
+        if f.suffix == ".md":
+            for i, x in enumerate(ler(f).splitlines(), 1):
+                if SUGESTAO.search(x) and not re.search(r"marcad[oa]s? com|marked (?:with|as)", x, re.I):
+                    achadas.append((r.as_posix(), i, x.strip("#|-* ")))
+    return achadas
+
+
 def misturados(raiz):
     """Arquivo grande com muitas partes iguais: quem precisa de uma acaba pagando por todas."""
     ruins = []
@@ -305,7 +320,7 @@ def dividir(raiz, a):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="acao", required=True)
-    i, r, f, t, sp = (s.add_parser(x) for x in ("index", "read", "find", "tidy", "split"))
+    i, r, f, t, sp, pe = (s.add_parser(x) for x in ("index", "read", "find", "tidy", "split", "pending"))
     sp.add_argument("arquivo")
     sp.add_argument("--level", dest="nivel", type=int, default=2)
     sp.add_argument("--name", dest="nome", help="regex com um grupo, tirado do título. Sem ele, o título vira o nome")
@@ -314,7 +329,7 @@ def main():
     r.add_argument("secao", nargs="?")
     f.add_argument("termos")
     f.add_argument("--n", type=int, default=8)
-    for x in (i, r, f, t, sp):
+    for x in (i, r, f, t, sp, pe):
         x.add_argument("--root", dest="raiz", default=".")
     a = p.parse_args()
     raiz = pathlib.Path(a.raiz)
@@ -322,6 +337,8 @@ def main():
         mostrar(raiz, a)
     elif a.acao == "find":
         procurar(raiz, a)
+    elif a.acao == "pending":
+        print("\n".join(f"{r}:{i} {x[:200]}" for r, i, x in sugestoes(raiz)) or "Nada marcado com (sugestão).")
     else:
         if a.acao == "tidy":
             arrumar(raiz)

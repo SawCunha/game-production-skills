@@ -19,6 +19,8 @@ Read the documents of the stretch to be tested and `references/research.md`. Loo
 
 ## Plan
 
+0. **Is it the right question?** Compare the `QUESTION` of the prototype's `BRIEF.md` with the killer question in `game.md` or `concept.md`. Then play it: can the player really do what the question is about? A prototype where scrap is collected by itself does not test whether to collect it. Write `KILLER: yes` or `KILLER: no` in the brief. With `no`, the test still serves for its own question, but the killer one needs another prototype first.
+
 1. **One question per test**, with a prediction: "8 of 10 place the first tower within 30 s without help".
 2. **Choose who.** The target audience and people who never saw the game. Friends help show where people get stuck, not whether it is good.
 3. **Start with 5 people per round.** Big problems appear quickly. To compare numbers (how many pass, which version wins), 5 is too few: gather more or do not conclude.
@@ -63,6 +65,8 @@ Confirmed / refuted / did not answer, because ___
 | Problem | Likely cause | Change | Skill | How I will know it was solved |
 ## Left for later
 ```
+
+If the build is a prototype, copy the answer to the `RESULT` line of its `BRIEF.md`: `project.py status` reads it.
 
 Ask permission before recording and do not keep personal data that is not needed. With a child, permission comes from the guardian.
 

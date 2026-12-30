@@ -484,6 +484,9 @@ class Instalador:
             antes = self.pacotes.get(nome, {})
             inteiro = antes.get("skills") and self.antes.get("lista") == lista and all(
                 (self.raiz / o / s).is_dir() and impressao(self.raiz / o / s) == self.instaladas.get(o, {}).get(s) for o in destinos for s in antes["skills"])
+            # A lista deste conjunto pode ter crescido sem o pacote mudar. Instalação de antes não guardava o que pediu
+            pedido = sorted(para_engine(rota.REPOS[nome]["skills"], engine))
+            inteiro = inteiro and pedido == antes.get("pedido", sorted(antes["skills"]))
             # Sem internet para perguntar, fica a que já está
             if inteiro and (antes.get("commit") == (novas[nome][0] if novas[nome] else rota.REPOS[nome]["commit"]) or (not conferidas and not novas[nome])):
                 manter |= set(antes["skills"])
@@ -506,7 +509,7 @@ class Instalador:
                     print(f"  Aviso: já existe outra skill '{n}'. A de {nome} ficou de fora.")
                     del skills[n]
                 fontes |= skills
-                self.pacotes[nome] = {"commit": commit, "skills": sorted(skills)}
+                self.pacotes[nome] = {"commit": commit, "skills": sorted(skills), "pedido": sorted(para_engine(rota.REPOS[nome]["skills"], engine))}
                 self.licencas.mkdir(parents=True, exist_ok=True)
                 textos = [x.read_text(encoding="utf-8", errors="replace") for x in sorted((tmp / nome).iterdir()) if x.is_file() and re.match(r"licen[sc]e", x.name, re.I)]
                 if textos:  # alguns autores usam mais de uma licença

@@ -78,4 +78,4 @@ Adding a mechanic is the last resort. A new combination between two existing one
 
 ## Next
 
-Prototype with `unity-editor-visual-scripting` or the partner `unreal-blueprints`, then `gd-playtest`. Partners: `prototype-fast`, `game-feel` and the genre's skill (for example `tower-defense`).
+Prototype the killer question first, with `prototype-fast`, or `unity-editor-visual-scripting` or the partner `unreal-blueprints`, then `gd-playtest`. Partners: `prototype-fast`, `game-feel` and the genre's skill (for example `tower-defense`).

@@ -162,3 +162,66 @@ dividir quebrar tarefas entregas marcos,todas,game-milestones
 testes pesados demorados lentos tempo dos testes repetidos,todas,game-test-rounds
 cutscene cinematica assistida timeline playable director montar na engine playback cinematic,unity,unity-editor-timeline
 cutscene cinematica assistida sequencer level sequence montar na engine playback cinematic,unreal,unreal-editor-sequencer
+comecar comeco iniciar retomar continuar voltar proximo passo falta parei status situacao resumo start resume next step where,todas,game-maestro
+ambiente instalar configurar computador maquina preparar conectar conecta mcp cli plugin ferramentas pronto environment install setup connect,todas,game-tools
+adotar converter existente andamento comecado antigo herdado adopt existing convert,todas,game-adopt
+base tecnica arquitetura estrutura regras codigo pastas sistemas decidir motor versao architecture foundation structure,todas,game-architecture
+adicionar acrescentar implementar botao funcao tarefa pausar acelerar novo nova pedido recurso add implement feature task button,todas,game-task
+quebrou parou funciona sumiu travou erro excecao exception nullreferenceexception null congelou fecha sozinho reclamou broken stopped freeze,todas,game-fix
+tirar trocar mudei ideia desistir cortar abandonar virar direcao outra diferente pivot swap remove instead,todas,game-change
+soltar atualizacao patch hotfix lancamento publicar notas numero hoje update ship notes,todas,game-release
+melhorar avaliacoes reviews pedidos jogadores primeiro priorizar arrumar depois lancei improve feedback prioritize,todas,game-improve
+dividir pedacos partes menores etapas plano ordem cronograma split smaller pieces schedule,todas,game-milestones
+prototipo pessoas amigos jogaram entenderam perguntar observar opiniao divertido playtest questionario fora publico gostaram people friends asked feedback fun players,todas,gd-playtest
+prototipo prototipar rapido experimentar mecanica descartavel navegador provar prototype quick throwaway try mechanic,todas,prototype-fast
+continuar desistir continuo desisto duvida arriscar insistir mata abandonar keep quit doubt risk,todas,gd-validate-idea
+igual ja existe parecido semelhante original copiar same clone,todas,gd-idea
+mecanica ciclo minuto chato repetitivo regra verbo acao nucleo loop core boring mechanic rules,todas,gd-core-loop
+cabe tempo meses semanas horas prazo sozinho escopo grande cortar fit time months alone scope cut,todas,gd-scope
+forte fraca fraco ninguem usa inutil apelona custo dano atributos numeros desequilibrado equilibrar strong weak useless overpowered balance damage cost,todas,gd-balancing
+moeda dinheiro ouro sucata recurso recursos gastar ganhar sobrando falta preco loja economia inflacao money gold currency spend earn price,todas,gd-economy
+dificil facil passa perde morre injusto frustrante frustrados curva desafio hard easy unfair difficulty lose challenge,todas,gd-difficulty
+ensinar ensina aprender explicar entendem sabem primeiros minutos inicio instrucao teach learn explain onboarding,todas,gd-tutorial
+publico alvo para quem resumo frase emocao sentir target who feeling,todas,gd-concept
+conversa artificial natural texto voz frases robotico sotaque balao talk line wooden,todas,gd-dialogue
+batizar chamar nome nomes apelido cidade item call naming,todas,gd-naming
+mae pai irmao familia parentes passado segredo sabe quem personalidade aparencia family secret personality knows,todas,gd-story-bible
+detalhar detalha cena acontece passo momento detail scene beat,todas,gd-scene-script
+finais final escolhas decisoes consequencias ambiente endings choices consequences,todas,gd-narrative
+inimigos muitos quadros cai gargalo trava pesado esquenta fps lentidao frames drop bottleneck heavy many,todas,code-performance
+perde tudo fecha guardar continuar partida arquivo carregar lose close keep game file load,todas,save-systems
+barulho efeito sonoro tiro passos ruido trilha noise effect footsteps soundtrack,todas,audio-design
+impacto peso sem graca satisfatorio tremer sensacao tiro golpe punch satisfying weight,todas,game-feel
+pagina steam capsula trailer desejos app page capsule,todas,store-steam
+camera seguir tremendo treme tremer enquadrar zoom cinemachine follow jitter shake,unity,unity-editor-camera
+iluminar ilumina luz escura escuro noite clara dia sombra urp hdrp light dark night bright,unity,unity-editor-lighting
+iluminar ilumina luz escura escuro noite clara dia sombra lumen light dark night bright,unreal,unreal-editor-lighting
+oculos quest headset vr imersivo levar glasses immersive port,todas,xr-vr
+mesa celular camera sala real tabuleiro ar table phone room board,todas,xr-ar
+espalhar espalha arvores floresta pedras grama encher vegetacao povoar scatter trees forest rocks fill,unreal,unreal-editor-pcg
+mapa mundo gigante grande carregar demora aberto dividir streaming partition world huge large open loading,unreal,unreal-editor-world
+terreno deserto montanha relevo morro landscape heightmap terrain desert mountain,unreal,unreal-editor-landscape
+terreno montanha relevo morro mato estrada grama terrain mountain grass road,unity,unity-editor-terrain
+tabela numeros armas itens planilha datatable table numbers weapons items spreadsheet,unreal,unreal-editor-data
+confere revisa cpp codigo ruim vazamento ponteiro check leak,unreal,code-quality-cpp
+confere revisa csharp codigo ruim bagunca limpo check messy clean,unity,code-quality-csharp
+reflexo reflexos poca espelho agua raios vidro reflection puddle mirror water glass,todas,graphics-raytracing
+engasga engasgo primeira vez efeito shader compilar hitch first time compile,todas,graphics-directx12
+borrado desenho engine tamanho recortar folha blurry drawing size slice,todas,art-import-2d
+boneco correr andar pular bater mexer movimento caminhada personagem character run jump move,todas,art-animation-2d
+ingles espanhol idiomas portugues traduzir traduzido lingua english spanish languages translate,unity,localize-unity-project
+ingles espanhol idiomas portugues traduzir falas texto english spanish languages translate,todas,gd-dialogue
+confusa confuso informacao poluida menus legivel achar organizar confusing cluttered information readable,todas,game-ui-ux
+fase vista cima topo lado desenhar segunda corredor top down side view stage,todas,gd-levels-2d
+ritmo espaco caminho sala combate exploracao pacing space path room,todas,gd-level-design
+blocos cinza bloquear montar testar tamanho nivel grey gray boxes size,unity,unity-editor-blockout
+blocos cinza bloquear montar testar tamanho nivel grey gray boxes size,unreal,unreal-editor-blockout
+inimigo procurar caminho perseguir fugir patrulhar bloqueiam desviar chase flee patrol blocked avoid,unity,unity-editor-ai-behavior
+porta abrir mover plataforma sem programar escrever door open without code,unity,unity-editor-visual-scripting
+cena prefab organizar hierarquia pasta variante scene organize hierarchy folder variant,unity,unity-editor-scene-prefabs
+cara jeito visual estilo aparencia combinar terminar sozinho look visual finish,todas,art-direction-2d
+sugere sugestao combinacao combinar harmonia tema suggest combination harmony theme,todas,color-palette
+enxerga ver enxergar daltonica distinguir legivel see distinguish readable,todas,color-check
+fonte fontes tipografia letra letras titulo tamanho texto legenda typography font fonts type lettering subtitle,todas,typography
+criar propria minha letra fonte zero desenhada manuscrita acento ttf custom own font handmade glyph,todas,font-maker
+desenho conceito concept esboco referencia personagem moodboard sketch reference,todas,art-direction-2d

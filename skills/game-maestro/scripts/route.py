@@ -6,6 +6,7 @@
 """Acha a skill certa sem gastar contexto: lê os cabeçalhos no disco e imprime poucas linhas.
 
   uv run route.py search "salvar progresso" --engine unity [--n 3]
+  uv run route.py names --engine unity                todos os nomes, por assunto, para escolher lendo
   uv run route.py list
   uv run route.py partners unity|unreal [--names]     quais são, de quem e para quê
 
@@ -33,17 +34,19 @@ ANTIGOS = json.loads((PASTA / "references" / "old-names.json").read_text(encodin
 # Skills de nicho (VR, por exemplo) só aparecem na busca quando o assunto cita o nicho
 NICHO = {n: set(r["so_com"]) for r in REPOS.values() if r.get("so_com") for n in r["skills"]}
 CONDUTORAS = {"router", "game-loop", "using-unity", "unreal-skill", "create-toolset", "ue-project-context"}
-VAZIAS = set("a o e de da do das dos em no na para por com um uma que the and for use when not or in to of on is meu minha quero fazer criar cria faz jogo my want make create game how it with an from".split())
+VAZIAS = set("a o e de da do das dos em no na para por com um uma que the and for use when not or in to of on is meu minha quero fazer criar cria faz jogo game esse essa este esta isso isto eu ele ela eles elas voce me mim se as os ao aos la aqui ja so mais muito muita tudo nada algo alguma algum coisa coisas sem tem ter tenho ser era foi vai vou esta estou estao fica ficou ficar ate como quando onde quem qual quais porque pra pro pelo pela pelos pelas nao sim bem mal preciso precisa posso pode dar deu coloca colocar poe por ponha bota deixa deixar my want make create game how it with an from".split())
 OUTRAS = ("godot", "roblox", "phaser", "pixijs", "threejs", "bevy", "defold", "love2d", "pygame", "ebitengine")
 
 
 def palavras(texto):
+    texto = re.sub(r"\bc\+\+", "cpp", re.sub(r"\bc#", "csharp", texto, flags=re.I), flags=re.I)
     t = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
     return [p for p in re.findall(r"[a-z0-9]+", t) if p not in VAZIAS and len(p) > 1]
 
 
 def parecidas(a, b):
-    return a == b or (min(len(a), len(b)) >= 5 and a[:5] == b[:5])
+    a, b = (x[:-1] if len(x) > 3 and x.endswith("s") else x for x in (a, b))
+    return a == b or (min(len(a), len(b)) >= 5 and a[:5] == b[:5] and abs(len(a) - len(b)) < 5)
 
 
 INTEIRA = "# full-description:"
@@ -134,13 +137,16 @@ def buscar(a):
     itens = {n: i for n, i in itens.items() if n not in NICHO or NICHO[n] & set(termos) or n == a.assunto.strip()}
     notas = {}
     with open(PASTA / "references" / "routes.csv", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r["engine"] not in ("todas", a.engine or r["engine"]):
-                continue
-            n = sum(any(parecidas(t, p) for p in palavras(r["termos"])) for t in termos)
-            if n:
-                extra = 0.5 if r["engine"] == a.engine else 0
-                notas[r["skill"]] = max(notas.get(r["skill"], 0), 4 * n + extra)
+        linhas = [(r, palavras(r["termos"])) for r in csv.DictReader(f) if r["engine"] in ("todas", a.engine or r["engine"])]
+    # Palavra que leva a poucas skills diz mais do que 'fase' ou 'personagem', que levam a muitas
+    peso = {t: math.log(1 + len(linhas) / max(1, len({r["skill"] for r, ps in linhas if any(parecidas(t, p) for p in ps)}))) for t in termos}
+    rotas = {}
+    for r, ps in linhas:
+        rotas.setdefault(r["skill"], []).append((sum(peso[t] for t in set(termos) if any(parecidas(t, p) for p in ps)), r["engine"] == a.engine))
+    for s, achados in rotas.items():
+        n, propria = max(achados)
+        if n:
+            notas[s] = 1.6 * n + 0.5 * propria
     faltam = sorted((s for s in notas if s not in itens), key=lambda s: -notas[s])
     em_pt = {novo: velho for velho, novo in ANTIGOS.items()}  # para achar também com a palavra em português
     textos = {n: set(palavras(n + " " + em_pt.get(n, "") + " " + i["desc"].split("Not for")[0].split("Não use")[0])) for n, i in itens.items()}
@@ -160,10 +166,24 @@ def buscar(a):
         print(f"{i['modo']}  {n}  (~{tam} mil tokens)\n  {i['desc'][:150]}\n  {alvo}")
         if n in AVISOS:
             print(f"  Atenção: {AVISOS[n]}")
-    if not ordem:
-        print("Nada encontrado. Tente o termo em inglês ou siga sem skill.")
+    # Menos da metade das palavras explica a primeira: é palpite, e a IA precisa saber
+    if not ordem or sum(any(parecidas(t, p) for p in {*textos[ordem[0]], *(p for r, ps in linhas if r["skill"] == ordem[0] for p in ps)}) for t in termos) * 2 <= len(termos) and ordem[0] != a.assunto.strip():
+        print(("Nada encontrado." if not ordem else "Pouca certeza.") + " Busque pelo assunto em 2 a 4 palavras, e não pela frase da pessoa, ou escolha pelo nome: route.py names" + (f" --engine {a.engine}" if a.engine else ""))
     if faltam and (not ordem or notas[faltam[0]] > notas[ordem[0]]):
         print(f"A indicada seria '{faltam[0]}', que não está instalada. O instalador do conjunto a traz.")
+
+
+def nomes(a):
+    """Só os nomes. Eles dizem o assunto, e a IA escolhe melhor lendo do que a busca acerta com uma frase solta."""
+    grupos = {}
+    for n, i in coletar(pathlib.Path(a.raiz)).items():
+        if serve(n, a.engine) and i["modo"] == "call":
+            grupos.setdefault(n.split("-")[0], []).append(n)
+    outros = sorted(n for ns in grupos.values() if len(ns) < 3 for n in ns)
+    for g, ns in sorted(grupos.items()):
+        if len(ns) >= 3:
+            print(f"{g}-: " + ", ".join(n[len(g) + 1:] or n for n in sorted(ns)))
+    print("sem grupo: " + ", ".join(outros))
 
 
 def do_grupo(grupos):
@@ -201,10 +221,12 @@ def main():
     pa.add_argument("grupos", nargs="+", choices=["unity", "unreal"])
     pa.add_argument("--names", dest="nomes", action="store_true", help="lista cada skill")
     li = s.add_parser("list")
-    for x in (b, li):
+    no = s.add_parser("names")
+    no.add_argument("--engine", choices=["unity", "unreal"])
+    for x in (b, li, no):
         x.add_argument("--root", dest="raiz", default=".")
     a = p.parse_args()
-    {"search": buscar, "list": listar, "partners": parceiras}[a.acao](a)
+    {"search": buscar, "names": nomes, "list": listar, "partners": parceiras}[a.acao](a)
 
 
 if __name__ == "__main__":

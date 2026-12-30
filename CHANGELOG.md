@@ -8,6 +8,11 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 - **Decisões em `docs/decisions.md`,** por assunto. O `STATUS.md`, lido sempre, fica pequeno. `docs.py tidy` leva as que já existem.
 - **`docs.py split` divide um arquivo grande** com muitas partes iguais, sem a IA reescrever nada, e o `status` avisa quando vale a pena.
 - **O índice agora é feito para a IA:** compacto, com as partes de dentro das seções grandes. Antes, um arquivo com muitas partes aparecia como uma seção só.
+- **O `status` conhece o protótipo.** Ele lê o `BRIEF.md`, diz se falta o teste com pessoas e pede para comparar a pergunta do protótipo com a dúvida que mata o jogo.
+- **Sugestões esperando você:** o `status` conta o que está marcado com (sugestão), e `docs.py pending` lista.
+- **Busca de skills melhor,** com palavras do dia a dia em português. Quando não tem certeza, ela diz, e `route.py names` mostra todos os nomes para a IA escolher.
+- **Fontes no pacote `cores`:** o instalador traz também a `typography` e a `font-maker`, inclusive para quem já tinha as de cores.
+- **Regra para imagens:** opções ficam fora do git, e só a escolhida entra em `docs/`.
 - **Lembretes por tipo de arquivo** para Claude Code e Antigravity: código, testes, cenas, pacotes, documentos e história.
 - **Proteção de arquivos.** A IA não edita `.meta`, `.uasset`, pastas geradas nem senhas, e pergunta antes de mexer em cena ou prefab pelo texto.
 - **Hooks, já ligados:** contar em que pé está o jogo ao abrir, impedir subagente de descartar trabalho, perguntar antes de publicar, conferir a história e o plano no fim, e manter o índice em dia. O instalador avisa antes de pôr. [Como desligar](docs/automation.md).
