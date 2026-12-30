@@ -12,7 +12,7 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 ## How to work
 
 1. Find the engine version before reading documentation: `ProjectSettings/ProjectVersion.txt`, or `EngineAssociation` in the `.uproject`. An API from another version is a wrong answer.
-2. Leave `docs/versions/` out of searches, except the current version. If the question is about something done before, use `project.py search`.
+2. In `docs/`, start from `docs/INDEX.md` and read only the section that matters (`docs.py read`, `docs.py find`). Leave `docs/versions/` out of searches, except the current version. If the question is about something done before, use `project.py search`.
 3. In the project, search with Grep and Glob and read only the part that matters. Note `file:line`.
 4. Outside the project, prefer official documentation. A forum is a lead, not proof.
 5. **Look for a skill first; it is mandatory.** `route.py search "subject"`, in the scripts of `game-maestro`, answers in a few lines. If one covers the question, start from it, cite its name as the source and confirm at the official source what depends on the version. If none does, say so under "Not found".

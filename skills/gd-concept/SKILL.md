@@ -76,4 +76,4 @@ Build a table with the 10-second hook, killer question, prototype cost in days a
 
 ## Next
 
-`gd-core-loop` turns the fantasy into actions. Partner: `prototype-fast`.
+Title and descriptions: `gd-naming`. `gd-core-loop` turns the fantasy into actions. Partner: `prototype-fast`.

@@ -62,7 +62,7 @@ For code. Story has its own, in `gd-story`: options, synopsis, scenes, reading, 
 | Programmer | Those of the package, plus the quality one of the language | `used:` is filled in by you from the report. A `done` package without it is rejected |
 | Reviewer | The same as the programmer | Judges the code by their rules |
 | Tester | `game-test-rounds` | The round only closes with evidence |
-| Writer | `gd-story`, plus `gd-dialogue` for lines | `story.py check` and `lines.py check` |
+| Writer | `gd-story`, plus the one of the part: `gd-story-bible`, `gd-scene-script`, `gd-dialogue`, `gd-storyboard` | `story.py`, `lines.py` and `book.py check` |
 | Story editor | `gd-validate-story` | Every problem names a scene or a line |
 
 In Claude Code the installer also puts the fixed ones inside each subagent, so they do not depend on being remembered. In the others, the text of the subagent asks for it.
@@ -100,6 +100,8 @@ uv run scripts/plan.py check docs/versions/v0.1.0/plans/T012.md docs/versions/v0
 ```
 
 ## How to brief
+
+Pass the exact files **and sections** of `docs/`, taken from `docs/INDEX.md`. "Read the design" makes each subagent pay for everything.
 
 Brief and receive reports in `response.working_language` (English by default), then tell the user in theirs. A subagent starts from zero: it has not seen the conversation. Always send:
 

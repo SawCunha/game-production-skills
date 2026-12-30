@@ -30,7 +30,7 @@ If the story uses a real era, place or people, research with sources before inve
 7. **Characters live in `story.md`** (`gd-story`), in a single table. Do not copy them here. Without that file, create it first.
 8. **For choices:** show that there is a choice, keep the options defensible and return a consequence the player notices.
 
-## Output: `docs/design/narrative.md`
+## Output: `docs/design/story/narrative.md`
 
 ```markdown
 # Narrative
@@ -58,4 +58,4 @@ Premise: / Theme as a question: / Structure:
 
 ## Next
 
-Validate with `gd-validate-story` and write with `gd-dialogue`. Scenes: `unity-editor-timeline` or `unreal-editor-sequencer`. Partners: `dialogue-systems`, `visual-novel`.
+Write scene by scene with `gd-scene-script`. Validate with `gd-validate-story` and write with `gd-dialogue`. Scenes: `unity-editor-timeline` or `unreal-editor-sequencer`. Partners: `dialogue-systems`, `visual-novel`.

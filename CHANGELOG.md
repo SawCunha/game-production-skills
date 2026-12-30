@@ -2,6 +2,16 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.5.0 (2026-12-30)
+
+- **História em detalhe, cena por cena.** A `gd-scene-script` (nova) escreve a trama, o que o jogador faz, o som, o mapa visto de cima e o que acontece se ele falhar, ficar parado, explorar, sair, pular ou carregar o save.
+- **Fichas de personagens e do mundo** na `gd-story-bible` (nova), com o que nunca acontece ali e quem sabe o quê.
+- **Storyboard** na `gd-storyboard` (nova): quadros com esboço simples em 2D, câmera, falas, som e duração. Sem imagem gerada por IA e sem 3D.
+- **Tudo em uma página para folhear.** O script `book.py` junta história, fichas, cenas, falas e quadros, desenha a curva de tensão e toca o storyboard no tempo certo. Ele também acusa o que se contradiz entre os arquivos.
+- **Nome do jogo e dos personagens, e descrições,** na `gd-naming` (nova): muitos candidatos, conferência nas lojas e nas marcas, e teste com pessoas.
+- **Índice da pasta `docs/`.** O `docs.py` escreve o `INDEX.md` com o tamanho, o assunto e as seções de cada arquivo, e lê só a seção pedida. O `status` refaz o índice sozinho.
+- A história passa a ter uma pasta própria, `docs/design/story/`. Projeto de antes continua funcionando; `docs.py tidy` leva os arquivos para lá.
+
 ## 1.4.1 (2026-12-30)
 
 - **O instalador traz as skills de cores.** O pacote novo `cores` vem do [skill-cores](https://github.com/SawCunha/skill-cores), sempre na última versão publicada. Para deixar de fora: `--pular cores`.

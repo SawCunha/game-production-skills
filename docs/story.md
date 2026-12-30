@@ -17,8 +17,10 @@ flowchart TD
     C -->|"Tem furo"| S
     C -->|"Passou"| P{"5 pessoas contam<br>a história de volta?"}
     P -->|"Não"| S
-    P -->|"Sim"| F["Falas<br>gd-dialogue"]
-    F --> J["Tradução, voz e engine"]
+    P -->|"Sim"| R["Fichas do mundo e roteiro<br>completo de cada cena<br>gd-story-bible, gd-scene-script"]
+    R --> F["Falas<br>gd-dialogue"]
+    F --> Q["Storyboard das cenas especiais<br>gd-storyboard"]
+    Q --> J["Página para folhear,<br>tradução, voz e engine"]
 ```
 
 ## Validar a ideia
@@ -46,7 +48,7 @@ No fim: seguir, mudar ou parar. Fica em `docs/design/idea-validation.md`.
 - **Você aprova a sinopse e as cenas.** Se disser "decide você", ela decide e anota o motivo.
 - **Serve para jogo com pouco texto**, como tower defense, e para campanha com missões secundárias.
 
-Fica em `docs/design/story.md`.
+Fica em `docs/design/story/story.md`.
 
 ## Validar a história
 
@@ -60,11 +62,44 @@ Fica em `docs/design/story.md`.
 
 A IA acha defeitos, mas **não aprova a história sozinha**: quando isso foi medido, a nota dela não bateu com a de especialistas. A última palavra é de quem joga e sua.
 
+## Perguntas, agentes e arquivos
+
+A IA pergunta antes de propor, para partir do que você já tem na cabeça. São no máximo três perguntas de uma vez, e depois você decide em quatro momentos: qual opção, a sinopse com o final, a lista de cenas e a trama de cada roteiro. Dizer "você decide" libera ela para seguir.
+
+O texto é escrito por vários agentes ao mesmo tempo, e cada passo aprovado é salvo na hora em `docs/design/story/`. Se a conversa parar, a próxima continua dali.
+
+| Arquivo | O que tem | Quem escreve |
+|---|---|---|
+| `story.md` | Conversa inicial, opções recusadas, sinopse, personagens, cenas em uma linha e promessas | 3 ou 4 escritores dão opções, você escolhe |
+| `validation.md` | Furos achados e o que as pessoas entenderam | Um leitor que não escreveu |
+| `bible.md` | Fichas de personagens, lugares e regras | Um escritor por personagem |
+| `scenes/S1.md`... | O roteiro completo, um arquivo por cena | Um escritor por cena |
+| `lines.csv` | Todas as falas, uma por linha, prontas para a engine | Um escritor por cena |
+| `storyboards/S6.md`... | Os quadros, só das cenas especiais | Um escritor por cena |
+| `storybook.html` | Tudo junto para você ler. A IA não abre este | Um script |
+
+## A história em detalhe
+
+**Diga:** "Escreve o roteiro completo das cenas" ou "Faz o storyboard da cena 6."
+
+- **Fichas:** passado, relações, jeito de falar e aparência de cada personagem, lugares, regras do mundo e o que nunca acontece ali.
+- **Roteiro de cada cena, em três camadas:** a trama, o que o jogador faz e só então as falas. Diz o que acontece se ele falhar, ficar parado, explorar, sair, pular ou carregar o save. Cena jogada ganha um mapa visto de cima.
+- **Storyboard só das cenas especiais,** com enquadramento, câmera, ação, falas, som e duração. Os desenhos são esboços simples em 2D, feitos por script: sem imagem gerada por IA e sem 3D.
+- **Tudo em uma página:** `docs/design/story/storybook.html` abre no navegador, sem internet, com a curva de tensão, os mapas e um botão que toca o storyboard no tempo certo.
+
+O script acusa o que se contradiz entre os arquivos: alguém que age sabendo o que ainda não descobriu, uma pessoa em dois lugares, o tempo que volta, uma fala que não cabe no quadro.
+
+## Nome e descrição
+
+**Diga:** "Me ajuda com o nome do jogo" ou "Escreve a descrição da Steam."
+
+São pelo menos 60 candidatos por três métodos, uma lista curta, a procura por nomes iguais nas lojas e nas marcas, e um teste com 5 pessoas que só ouviram o nome. A IA nunca diz que um nome está livre: diz onde procurou e o que faltou. Isso não substitui um profissional de marcas.
+
 ## Escrever as falas
 
 **Diga:** "Escreve as falas da fase 2."
 
-As falas ficam em `docs/design/lines.csv`, que abre no Excel. Cada uma tem um id que nunca muda, quem fala, o texto e o contexto para o tradutor e o ator. Um script confere e exporta para a Unity e a Unreal.
+As falas ficam em `docs/design/story/lines.csv`, que abre no Excel. Cada uma tem um id que nunca muda, quem fala, o texto e o contexto para o tradutor e o ator. Um script confere e exporta para a Unity e a Unreal.
 
 ## De onde veio
 

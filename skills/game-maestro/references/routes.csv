@@ -1,6 +1,7 @@
 termos,engine,skill
 ideia original existe parecido concorrente pesquisar mercado github idea exists similar competitor market research,todas,gd-idea
 validar ideia vale a pena vender testar premissa desistir escolher entre ideias validate idea worth premortem,todas,gd-validate-idea
+nome titulo batizar chamar descricao curta loja sinopse personagem nomear registrado marca name title naming tagline short description trademark,todas,gd-naming
 conceito pilares gancho publico pitch concept pillars hook audience,todas,gd-concept
 direcao arte estilo paleta guia visual assets art direction style palette,todas,art-direction-2d
 paleta cores wada palette colors,todas,color-palette
@@ -15,6 +16,9 @@ tile tileset autotile parallax fundo cenario 2d emenda background scenery seam,t
 icone botao painel moldura nine slice cursor fonte arte interface icon button panel frame font,todas,art-ui-2d
 importar sprite borrado atlas ppu paper2d aseprite folha import blurry sheet,todas,art-import-2d
 historia enredo trama personagem vilao roteiro final conto campanha missao secundaria reviravolta story plot character villain script ending twist quest,todas,gd-story
+ficha personagem passado mundo lore biblia relacoes regras linha do tempo character sheet backstory world bible timeline,todas,gd-story-bible
+roteiro detalhado completo cena cenas gatilho cutscene passo detailed scene script trigger,todas,gd-scene-script
+storyboard quadros animatic enquadramento plano camera cutscene esboco cena desenhada shots framing sketch,todas,gd-storyboard
 validar historia boa furo roteiro cliche critica leitura coerente validate story plot hole coverage critique,todas,gd-validate-story
 fala falas dialogo legenda bark dublagem voz traduzir traducao localizacao dialogue lines subtitles voice translation localization,todas,gd-dialogue
 fase 2d plataforma metroidvania pulo mapa checkpoint ldtk tiled level platformer jump map,todas,gd-levels-2d

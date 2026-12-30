@@ -476,6 +476,9 @@ def situacao(a, raiz):
     if avisos:
         print("\nAvisos:")
         print("\n".join(f"  - {x}" for x in juntar(avisos)))
+    import docs as indice  # aqui dentro porque docs.py também usa este arquivo
+    if g := indice.gravar(raiz):
+        print(f"\nÍndice: docs/INDEX.md (~{g[0]} tokens, no lugar de ~{g[1]} para ler tudo). Leia ele antes de abrir outro documento")
     alvo = next((i for i in fazendo + por("review") + por("ready") if i["id"] in passo), None)
     print(f"\nPróximo passo: {passo}")
     if alvo and alvo.get("skills", "to choose") not in ("to choose", ""):

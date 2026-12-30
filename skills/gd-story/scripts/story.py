@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Confere as tabelas de docs/design/story.md: cenas, personagens e promessas.
+"""Confere as tabelas de docs/design/story/story.md: cenas, personagens e promessas.
 
   uv run story.py check --root .            aponta cena que não muda nada, "e então", personagem solto, promessa não paga
   uv run story.py check --file story.md     o mesmo, em um arquivo solto
@@ -20,6 +20,12 @@ TIPOS = {"setup", "question", "twist"}
 PISTAS = 3  # o jogador pula, esquece ou entende errado: menos que isso e a virada parece trapaça
 # Os nomes e lugares que se repetem nas histórias de IA, medidos em 2026
 BATIDOS = re.compile(r"\b(Elias|Elara|Mara|lighthouse|clockmaker|farol|faroleir[oa]|relojoeir[oa])\b", re.I)
+
+
+def pasta(raiz):
+    """docs/design/story/. Projeto de antes da 1.5.0 tem os arquivos soltos em docs/design/."""
+    d = pathlib.Path(raiz) / "docs/design"
+    return d if (d / "story.md").exists() and not (d / "story/story.md").exists() else d / "story"
 
 
 def tabela(texto, primeira):
@@ -106,9 +112,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="acao", required=True).add_parser("check")
     s.add_argument("--root", dest="raiz", default=".")
-    s.add_argument("--file", dest="arquivo", help="em vez de docs/design/story.md")
+    s.add_argument("--file", dest="arquivo", help="em vez de docs/design/story/story.md")
     a = p.parse_args()
-    h = ler(a.arquivo or pathlib.Path(a.raiz) / "docs/design/story.md")
+    h = ler(a.arquivo or pasta(a.raiz) / "story.md")
     erros, avisos = conferir(h)
     for x in erros:
         print(f"Erro: {x}")

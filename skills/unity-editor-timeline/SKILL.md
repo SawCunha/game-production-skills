@@ -13,11 +13,11 @@ description: Builds cutscenes and gameplay sequences in the Unity 6 Editor with 
 
 1. **Version** of `com.unity.timeline` in `Packages/manifest.json`.
 2. **How it works and is applied:** `references/research.md`.
-3. **What is expected:** read the beat in `docs/design/narrative.md`. What must the player know at the end? If it can be shown through play, do not make a cutscene.
+3. **What is expected:** read the beat in `docs/design/story/narrative.md`. What must the player know at the end? If it can be shown through play, do not make a cutscene.
 
 ## Steps
 
-1. **Sketch on paper:** shot, duration, what is seen, sound. 3 to 6 shots are enough for most.
+1. **Sketch on paper**, or follow `docs/design/story/storyboards/` if it exists (`gd-storyboard`): shot, duration, what is seen, sound. 3 to 6 shots are enough for most.
 2. **Create:** an empty object `TL_SceneName`, *Window > Sequencing > Timeline*, **Create** button. This makes the asset (tracks and clips) and the **Playable Director** (links to scene objects).
 3. **Lock the window** with the padlock so it does not switch when something else is clicked.
 4. **Cameras first:** create the Cinemachine Cameras for the shots, drag the camera with the Brain into the Timeline, *Create Cinemachine Track*, and drag each camera onto the track. Touching clips cut; overlapping clips blend.

@@ -9,11 +9,11 @@ description: Writes and reviews the lines of a game, from voice sheets to dialog
 
 **Team:** one `game-writer` per scene drafts, at the same time. `game-story-editor` reads. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do only what was asked.
 
-**Before:** the scene table approved in `docs/design/story.md` (`gd-story`) and read (`gd-validate-story`). Lines come last: a scene that changes throws them away.
+**Before:** the scene table approved in `docs/design/story/story.md` (`gd-story`) and read (`gd-validate-story`). Lines come last: a scene that changes throws them away.
 
 ## 1. Voice of each character
 
-Four lines per character, agreed with the user on **one** short conversation before writing the rest. They go in `story.md`, under a "Voices" section:
+Four lines per character, agreed with the user on **one** short conversation before writing the rest. They go in the character sheet of `bible.md` (`gd-story-bible`), or in `story.md`, under a "Voices" section, if there is no sheet:
 
 - sentence length and rhythm; words they always use and never use
 - what they do when cornered: joke, order, silence, ask back
@@ -30,6 +30,7 @@ No accent written letter by letter and no stereotype. Region appears in the choi
 - **Nobody says what they feel outright.** They talk about the cup, not about the divorce.
 - **Nobody explains what both know.**
 - Enter late and leave early: cut the first and last line and see if it is missed.
+- With a scene script (`gd-scene-script`), follow its moments and write the ids in the `Lines` column.
 - One idea per balloon. Up to 3 balloons in a row before the player does something.
 - **During action, nothing essential.** The player is busy. Up to about 10 words.
 - **Barks** (short repeated lines): at least 3 variations for the frequent ones, each telling something useful to the player.
@@ -40,7 +41,7 @@ No accent written letter by letter and no stereotype. Region appears in the choi
 
 Read aloud. The user reading one conversation aloud finds more than ten reviews.
 
-## 3. The table: `docs/design/lines.csv`
+## 3. The table: `docs/design/story/lines.csv`
 
 One line per balloon. Headers in English, in this order:
 

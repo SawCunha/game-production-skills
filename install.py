@@ -50,7 +50,7 @@ INICIO, FIM = "<!-- skills-jogo:inicio -->", "<!-- skills-jogo:fim -->"
 BLOCO = f"""{INICIO}
 ## Game skills
 **Using these skills is mandatory** for any work on this game: idea, design, code, editor, art, test, fix, release. Before the first action, load `game-maestro`, and before each subject, the skill for it. Your own knowledge completes a skill and does not replace it. Only the user can waive this, by saying so. A question or a chat needs no skill. If none exists for the subject, say so and go on.
-The project state is in `docs/`.
+The project state is in `docs/`. **Read `docs/INDEX.md` first** and open only the files, or the sections, that the task needs: `uv run PASTA/game-maestro/scripts/docs.py read FILE "Section"`, `... find "words"`. After changing `docs/`, `... docs.py index`.
 Development always uses subagents: `game-researcher` researches, `game-planner` writes the plan, `game-programmer`
 builds each package (several at once), `game-reviewer` reviews and `game-tester` tests the running game. How: `PASTA/game-maestro/references/team.md`.
 Unsure which skill to use: `uv run PASTA/game-maestro/scripts/route.py search "subject" --engine ENGINE`.
@@ -75,7 +75,7 @@ AJUSTE, LISTA = "skillListingBudgetFraction", 0.12
 COMENTARIO = "# Skills de jogo: refaça com o instalador"
 IGNORAR = [".skills-jogo/previous/", ".skills-jogo/evidence/", ".skills-jogo/config.user.toml"]
 # Continuam com a descrição inteira na lista: são a porta de entrada. As outras ficam com o começo dela
-FRENTE = {"game-maestro", "game-adopt", "game-task", "game-fix", "game-improve", "game-change", "game-release", "game-test-rounds", "game-tools", "gd-idea"}
+FRENTE = {"game-maestro", "game-adopt", "game-task", "game-fix", "game-improve", "game-change", "game-release", "game-test-rounds", "game-tools", "gd-idea", "gd-story"}
 ANTIGAS = [".skills-jogo/biblioteca/"]  # linha que versões antigas punham
 PULAR = {"Library", "Temp", "Intermediate", "Saved", "Binaries", "DerivedDataCache", "node_modules"}
 

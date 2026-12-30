@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from xml.etree import ElementTree
 
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI / "skills" / "game-maestro" / "scripts"))
@@ -500,7 +501,7 @@ class Teste(unittest.TestCase):
         """O exemplo da skill passa, e cada furo que ela promete achar é achado."""
         roda = lambda *a, ok=True: self.solto("gd-story/scripts/story.py", *a, ok=ok)
         exemplo = re.search(r"```markdown\n(# Story.*?)```", (AQUI / "skills/gd-story/SKILL.md").read_text(encoding="utf-8"), re.S)[1]
-        f = self.jogo / "docs/design/story.md"
+        f = self.jogo / "docs/design/story/story.md"
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(exemplo, encoding="utf-8")
         self.assertIn("4 cena(s), 2 personagem(ns), 1 promessa(s)", roda("check", "--root", self.jogo))
@@ -513,10 +514,111 @@ class Teste(unittest.TestCase):
         f.write_text(exemplo.replace("Tomé", "Elias"), encoding="utf-8")
         self.assertIn("quase toda história de IA usa: Elias", roda("check", "--root", self.jogo))
 
+    def test_livro_da_historia(self):
+        """Os exemplos das skills formam uma história que combina, e cada contradição entre os arquivos é achada."""
+        roda = lambda *a, ok=True: self.solto("gd-story/scripts/book.py", *a, "--root", self.jogo, ok=ok)
+        d = self.jogo / "docs/design/story"
+        (d / "scenes").mkdir(parents=True)
+        ler = lambda f, padrao: re.findall(padrao, (AQUI / "skills" / f).read_text(encoding="utf-8"), re.S)
+        historia = ler("gd-story/SKILL.md", r"```markdown\n(# Story.*?)```")[0]
+        s1, s4 = ler("gd-scene-script/references/examples.md", r"```markdown\n(# S.*?)```")
+        (d / "story.md").write_text(historia, encoding="utf-8")
+        (d / "bible.md").write_text("| Place | What for |\n|---|---|\n| Great hall | x |\n\n| Fact | Truth | Known by |\n|---|---|---|\n| F1 | He knew | King Brás |\n| F2 | He is bad | |\n", encoding="utf-8")
+        fala = lambda i, quem: f"{i},{i[:2]},{quem},One two three,to someone,,draft\n"
+        (d / "lines.csv").write_text("id,scene,speaker,text,context,max,status\n" + fala("S1_KING_010", "King Brás") + fala("S1_KING_020", "King Brás") + fala("S1_TOME_030", "Tomé") + fala("S4_KING_010", "King Brás") + fala("S4_TOME_020", "Tomé"), encoding="utf-8")
+        (d / "scenes/S1.md").write_text(s1, encoding="utf-8")
+        (d / "scenes/S4.md").write_text(s4, encoding="utf-8")
+        self.assertIn("S4: é especial e não tem storyboards/S4.md", roda("check", ok=False))
+        self.assertIn("S4.md", roda("new", "storyboard", "S4"))
+        roda("new", "storyboard", "S4", ok=False)  # não passa por cima
+        roda("new", "scene", "S99", ok=False)
+        q = d / "storyboards/S4.md"
+        certo = ("# S4\n\n- fps: 24\n- speech: 2.5\n\n| Cut | Size | Angle | Camera | Draw | Action | Lines | Sound | Time | Out |\n|---|---|---|---|---|---|---|---|---|---|\n"
+                 "| 1 | wide | eye | fix | line 0 70 100 70; box Table 40 60 20 15; person King Brás 35 90 40 right sit sad | He sets <the> pieces | S4_KING_010 | wood | 14 | cut |\n"
+                 "| 2 | close | eye | in | person Tomé 50 420 420 front scared; arrow 10 10 30 10; shade 0 0 20 100; oval Moon 70 5 10 10 | He sees it | S4_TOME_020 | | 16+12 | gameplay |\n")
+        q.write_text(certo, encoding="utf-8")
+        self.assertIn("Tudo combina: 2 de 4 cena(s) com roteiro, 1 storyboard(s)", roda("check"))
+        self.assertIn("2 de 4 cenas com roteiro", roda("overview"))
+        for velho, novo, achado in (("| 14 | cut", "| 1 | cut", "dura 1.0 s, e as falas pedem 1.7 s"), ("| 2 | close", "| 3 | close", "devia ser o 2"), ("16+12", "16+30", "menos de 24 quadros"), ("eye | in", "eye | zoom", "camera é"),
+                                    ("sit sad", "sit bored", "não conheço bored"), ("box Table 40 60 20 15", "box Table 40", "box pede nome e 4 números"), ("S4_TOME_020", "", "falas fora do storyboard: S4_TOME_020")):
+            self.assertIn(velho, certo)
+            q.write_text(certo.replace(velho, novo, 1), encoding="utf-8")
+            self.assertIn(achado, roda("check", ok=False))
+        q.write_text(certo, encoding="utf-8")
+        for f, texto, velho, novo, achado in (("S4", s4, "Tomé, Player", "Player", None), ("S4", s4, "when: 6 night", "when: 0 night", "volta do dia 1 para o 0"), ("S4", s4, "reads: first_loss", "reads: other", "lê 'other'"),
+                                              ("S4", s4, "Great hall", "Kitchen", "o lugar 'Kitchen' não está"), ("S1", s1, "| F2 | Tomé, Player | |", "| F1 | | Tomé |", "Tomé age sabendo F1 (He knew) sem ter descoberto"),
+                                              ("S1", s1, "| waits |", "| sleeps |", "falta dizer o que acontece se o jogador: waits"), ("S1", s1, "tension: 2", "tension: 9", "tension vai de 1 a 5"), ("S1", s1, "who: Tomé, King Brás", "who: Tomé", "King Brás fala")):
+            self.assertIn(velho, texto)
+            (d / f"scenes/{f}.md").write_text(texto.replace(velho, novo, 1), encoding="utf-8")
+            r = roda("check", ok=achado is None)
+            if achado:
+                self.assertIn(achado, r)
+            (d / f"scenes/{f}.md").write_text(texto, encoding="utf-8")
+        roda("build")
+        t = (d / "storybook.html").read_text(encoding="utf-8")
+        self.assertIn("He sets &lt;the&gt; pieces", t)
+        self.assertEqual(t.count('class="qd"'), 2)
+        self.assertNotRegex(t, r"https?://")  # abre sem internet
+        for svg in re.findall(r"<svg.*?</svg>", t, re.S):
+            ElementTree.fromstring(svg)
+
+    def test_indice(self):
+        """O índice aponta a linha certa, deixa de fora o que não vale, e o projeto antigo continua funcionando."""
+        roda = lambda *a, ok=True: self.script("docs.py", *a, ok=ok)
+        roda("index", ok=False)
+        self.script("project.py", "init", "--engine", "Unity 6000.3")
+        d = self.jogo / "docs"
+        grande = "# Mundo\n\nO reino da sopa ruim e do rei triste.\n\n## Rei\n" + "Ele come de olhos fechados. " * 60 + "\n\n```\n## falso\n```\n\n## Corte\nDedos queimados à noite.\n"
+        (d / "design").mkdir(exist_ok=True)
+        (d / "design/bible.md").write_text(grande, encoding="utf-8")
+        (d / "design/story.md").write_text(re.search(r"```markdown\n(# Story.*?)```", (AQUI / "skills/gd-story/SKILL.md").read_text(encoding="utf-8"), re.S)[1], encoding="utf-8")
+        (d / "versions/v0.0.1").mkdir()
+        (d / "versions/v0.0.1/summary.md").write_text("# Segredo antigo\n", encoding="utf-8")
+        self.assertIn("4 cena(s)", self.solto("gd-story/scripts/story.py", "check", "--root", self.jogo))  # ainda no lugar antigo
+        self.assertIn("design/story.md -> design/story/story.md", roda("tidy"))
+        self.assertIn("4 cena(s)", self.solto("gd-story/scripts/story.py", "check", "--root", self.jogo))
+        self.assertIn("Já está arrumado", roda("tidy"))
+        t = (d / "INDEX.md").read_text(encoding="utf-8")
+        self.assertRegex(t, r"`bible\.md` ~\d+ Mundo: O reino da sopa ruim")
+        linha = int(re.search(r"Corte (\d+)", t)[1])
+        self.assertEqual((d / "design/story/bible.md").read_text(encoding="utf-8").splitlines()[linha - 1], "## Corte")
+        self.assertNotIn("falso", t)
+        self.assertNotIn("Segredo", t)
+        self.assertIn("v0.0.1", t)
+        self.assertIn("já estava em dia", roda("index"))
+        self.assertEqual(roda("read", "docs/design/story/bible.md", "corte").strip(), "## Corte\nDedos queimados à noite.")
+        self.assertIn("design/story/bible.md", roda("read", "bible.md", ok=False))
+        (d / "design/story/lines.csv").write_text('id,scene,text\na,S1,"Oi, rei"\nb,S2,Tchau\n', encoding="utf-8")
+        self.assertEqual(roda("read", "design/story/lines.csv", "s1").strip(), 'id,scene,text\na,S1,"Oi, rei"')
+        roda("read", "../CLAUDE.md", ok=False)
+        self.assertRegex(roda("find", "dedos queimados noite"), r"^design/story/bible\.md:\d+ \[Corte\]")
+        (d / "design/loop.md").write_text("# Laço\n", encoding="utf-8")
+        self.assertIn("docs/INDEX.md", self.script("project.py", "status"))
+        self.assertIn("`loop.md`", (d / "INDEX.md").read_text(encoding="utf-8"))
+
+    def test_nomes(self):
+        roda = lambda *a, ok=True: self.solto("gd-naming/scripts/names.py", *a, ok=ok)
+        r = roda("title", "Sopa", "Elias 2: o farol", "Cassa", "Caça")
+        for x in ("uma palavra curta", "número", "dois pontos", "batido", "tem acento", "Soam igual: Cassa e Caça"):
+            self.assertIn(x, r)
+        d = self.jogo / "docs/design/story"
+        d.mkdir(parents=True)
+        (d / "story.md").write_text("| Character | Wants |\n|---|---|\n| Rei Baltasar | a |\n| Dona Belmira | b |\n| Marina | c |\n| Mariana | d |\n", encoding="utf-8")
+        r = roda("cast", "--root", self.jogo)
+        self.assertIn("Rei Baltasar e Dona Belmira começam pela mesma letra", r)
+        self.assertIn("Marina e Mariana se parecem demais", r)
+        self.assertNotIn("Rei Baltasar e Marina", r)
+        f = d / "naming.md"
+        f.write_text("# N\n\n## Curta\nPerca de propósito para um rei mimado sem que ele perceba, em provas curtas de tabuleiro. Um jogo de fingir, com um banquete horrível que todo mundo elogia.\n\n## Outra\nMergulhe em https://x.com\n", encoding="utf-8")
+        self.assertIn("Cabe", roda("text", f, "--kind", "steam-short", "--section", "Curta"))
+        r = roda("text", f, "--kind", "steam-short", "--section", "Outra", ok=False)
+        self.assertIn("tem link", r)
+        self.assertIn("mergulhe em", r)
+
     def test_falas(self):
         """O id não muda, o texto cabe na legenda e o que sai para cada engine abre de volta igual."""
         roda = lambda *a, ok=True: self.solto("gd-dialogue/scripts/lines.py", *a, "--root", self.jogo, ok=ok)
-        f = self.jogo / "docs/design/lines.csv"
+        f = self.jogo / "docs/design/story/lines.csv"
         f.parent.mkdir(parents=True, exist_ok=True)
         topo, um, dois = "id,scene,speaker,text,context,max,status\n", 'S1_REI_010,S1,Rei,"Diga ""xeque"", {nome}.",Para Tomé,,recorded\n', "S1_TOME_020,S1,Tomé,Perdi.,Ao rei,,draft\n"
         f.write_text(topo + um + dois, encoding="utf-8")
