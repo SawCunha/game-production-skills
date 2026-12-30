@@ -4,6 +4,7 @@
 # dependencies = []
 # ///
 """Testa o instalador em projetos de mentira. Sem internet:  uv run test_installer.py"""
+import csv
 import json
 import os
 import pathlib
@@ -264,7 +265,10 @@ class Teste(unittest.TestCase):
         self.assertFalse((self.jogo / ".agents").exists())
 
     def script(self, nome, *a, ok=True):
-        r = subprocess.run([sys.executable, str(AQUI / "skills/game-maestro/scripts" / nome), *map(str, a)], cwd=self.jogo, capture_output=True, text=True, encoding="utf-8")
+        return self.solto(f"game-maestro/scripts/{nome}", *a, ok=ok)
+
+    def solto(self, caminho, *a, ok=True):
+        r = subprocess.run([sys.executable, str(AQUI / "skills" / caminho), *map(str, a)], cwd=self.jogo, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
         return r.stdout + r.stderr
 
@@ -491,6 +495,51 @@ class Teste(unittest.TestCase):
         self.script("testruns.py", "record", "auto-slow", "fail")
         self.assertEqual(vence("task")["auto-slow"], "Rodar")
         self.assertEqual(subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=self.jogo, capture_output=True, text=True).stdout, "")  # o índice da pessoa não muda
+
+    def test_historia(self):
+        """O exemplo da skill passa, e cada furo que ela promete achar é achado."""
+        roda = lambda *a, ok=True: self.solto("gd-story/scripts/story.py", *a, ok=ok)
+        exemplo = re.search(r"```markdown\n(# Story.*?)```", (AQUI / "skills/gd-story/SKILL.md").read_text(encoding="utf-8"), re.S)[1]
+        f = self.jogo / "docs/design/story.md"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(exemplo, encoding="utf-8")
+        self.assertIn("4 cena(s), 2 personagem(ns), 1 promessa(s)", roda("check", "--root", self.jogo))
+        for velho, novo, achado in (("| Liar | Honest |", "| Liar | liar |", "S4: nada muda"), ("| Watched | but |", "| Watched | then |", "link 'then'"),
+                                    ("S1, S2, S3 | S4", "S1, S2 | S4", "2 pista(s)"), ("S1, S2, S3 | S4", "S1, S2, S3 | ", "nunca paga"), ("S1, S2, S3 | S4", "S4 | S1", "paga antes"),
+                                    ("| 3 | King Brás |", "| 3 | Rei |", "Rei não está"), ("S1, S2, S3 | S4", "S1, S2, S9 | S4", "não existe a cena S9")):
+            self.assertIn(velho, exemplo)
+            f.write_text(exemplo.replace(velho, novo, 1), encoding="utf-8")
+            self.assertIn(achado, roda("check", "--root", self.jogo, ok=False))
+        f.write_text(exemplo.replace("Tomé", "Elias"), encoding="utf-8")
+        self.assertIn("quase toda história de IA usa: Elias", roda("check", "--root", self.jogo))
+
+    def test_falas(self):
+        """O id não muda, o texto cabe na legenda e o que sai para cada engine abre de volta igual."""
+        roda = lambda *a, ok=True: self.solto("gd-dialogue/scripts/lines.py", *a, "--root", self.jogo, ok=ok)
+        f = self.jogo / "docs/design/lines.csv"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        topo, um, dois = "id,scene,speaker,text,context,max,status\n", 'S1_REI_010,S1,Rei,"Diga ""xeque"", {nome}.",Para Tomé,,recorded\n', "S1_TOME_020,S1,Tomé,Perdi.,Ao rei,,draft\n"
+        f.write_text(topo + um + dois, encoding="utf-8")
+        self.assertIn("2 fala(s)", roda("check"))
+        self.assertRegex(roda("stats"), r"Rei +1 fala")
+        git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=self.jogo, check=True, capture_output=True)
+        git("init", "-q")
+        git("add", "docs")
+        git("commit", "-qm", "x")
+        f.write_text(topo + um.replace("xeque", "mate") + dois, encoding="utf-8")
+        self.assertIn("S1_REI_010 mudou de texto: revisar a tradução e gravar de novo", roda("check"))
+        f.write_text(topo + um + dois.replace("_020", "_030"), encoding="utf-8")
+        self.assertIn("S1_TOME_020 virou S1_TOME_030", roda("check", ok=False))
+        for ruim, achado in ((dois.replace("Perdi.", "a" * 81), "cabem 80"), (dois + dois, "2 vezes"), (dois.replace("S1_TOME_020", "fala 1"), "não é um id"), (dois.replace("draft", "ok"), "status")):
+            f.write_text(topo + ruim, encoding="utf-8")
+            self.assertIn(achado, roda("check", ok=False))
+        f.write_text(topo + um + dois, encoding="utf-8")
+        roda("export", "unity", "--output", "u.csv", ok=False)  # sem o idioma a Unity não acha a coluna
+        roda("export", "unity", "--lang", "Portuguese (Brazil)(pt-BR)", "--output", "loc/u.csv")
+        roda("export", "unreal", "--output", "loc/ue.csv")
+        ler = lambda n: list(csv.reader((self.jogo / "loc" / n).read_text(encoding="utf-8-sig").splitlines()))
+        self.assertEqual(ler("u.csv")[:2], [["Key", "Shared Comments", "Portuguese (Brazil)(pt-BR)"], ["S1_REI_010", "Rei: Para Tomé", 'Diga "xeque", {nome}.']])
+        self.assertEqual(ler("ue.csv")[:2], [["Key", "SourceString", "Comment"], ["S1_REI_010", 'Diga "xeque", {nome}.', "Rei: Para Tomé"]])
 
     def test_relatorio_dos_testes(self):
         """O tempo medido corrige a marca, e um filtro parcial não aprova o grupo inteiro."""

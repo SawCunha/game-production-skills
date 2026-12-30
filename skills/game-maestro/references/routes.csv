@@ -1,5 +1,6 @@
 termos,engine,skill
-ideia original existe parecido concorrente pesquisar mercado validar github idea exists similar competitor market research,todas,gd-idea
+ideia original existe parecido concorrente pesquisar mercado github idea exists similar competitor market research,todas,gd-idea
+validar ideia vale a pena vender testar premissa desistir escolher entre ideias validate idea worth premortem,todas,gd-validate-idea
 conceito pilares gancho publico pitch concept pillars hook audience,todas,gd-concept
 direcao arte estilo paleta guia visual assets art direction style palette,todas,art-direction-2d
 artcraft craft anicraft photocraft vectorcraft krita pixelorama inkscape programa ferramenta desenho art program tool,todas,art-tools-2d
@@ -9,7 +10,9 @@ animar animacao sprite spritesheet andar ataque quadros 2d animate animation wal
 tile tileset autotile parallax fundo cenario 2d emenda background scenery seam,todas,art-background-2d
 icone botao painel moldura nine slice cursor fonte arte interface icon button panel frame font,todas,art-ui-2d
 importar sprite borrado atlas ppu paper2d aseprite folha import blurry sheet,todas,art-import-2d
-historia enredo trama personagem vilao roteiro final conto story plot character villain script ending,todas,gd-story
+historia enredo trama personagem vilao roteiro final conto campanha missao secundaria reviravolta story plot character villain script ending twist quest,todas,gd-story
+validar historia boa furo roteiro cliche critica leitura coerente validate story plot hole coverage critique,todas,gd-validate-story
+fala falas dialogo legenda bark dublagem voz traduzir traducao localizacao dialogue lines subtitles voice translation localization,todas,gd-dialogue
 fase 2d plataforma metroidvania pulo mapa checkpoint ldtk tiled level platformer jump map,todas,gd-levels-2d
 narrativa escolha lore ambiental narrative choice,todas,gd-narrative
 desenhar sprite pixel silhueta draw silhouette,todas,pixelorama-draw

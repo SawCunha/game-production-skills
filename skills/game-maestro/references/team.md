@@ -24,12 +24,16 @@ All development goes through subagents. The main conversation **coordinates**: i
 | `game-programmer` | Sonnet, high effort | One package of the plan | 1 per package in the wave, up to 4 together |
 | `game-reviewer` | Sonnet, high effort | Looks for defects in the result | 1, or 2 with different focuses |
 | `game-tester` | Sonnet, high effort | Plays the running game and records what was seen | 1, because there is one open editor |
+| `game-writer` | Sonnet, high effort | One version of the story, a scene or its lines, alone | 3 or 4 for options, 1 per scene for lines |
+| `game-story-editor` | Sonnet, high effort | Reads the story without having written it and gives a verdict | 1, or 2 apart for something large |
 
-Antigravity does not accept model names, only tiers: the researcher uses `flash`; planner, programmer, reviewer and tester use `pro`.
+Antigravity does not accept model names, only tiers: the researcher uses `flash`; all the others use `pro`.
 
 The gain comes from two things: research and packages run at the same time, and the main conversation does not fill up with code. Each subagent spends its own tokens, so the total may go up. What goes down is the wait.
 
 ## The workflow
+
+For code. Story has its own, in `gd-story`: options, synopsis, scenes, reading, lines.
 
 1. **Research.** Split what is unknown into independent questions. Call one `game-researcher` per question, **all in the same message**. One question is always the same: *what does the project, the engine or an installed package already have for this?* The cheapest code is the code that already exists.
 2. **Plan.** Give `game-planner` the task file, the research answers and the path to `plan.py`. It writes **what will be developed, how it will be, how it will be tested and the acceptance criteria**, splits the work into packages and validates.
@@ -58,6 +62,8 @@ The gain comes from two things: research and packages run at the same time, and 
 | Programmer | Those of the package, plus the quality one of the language | `used:` is filled in by you from the report. A `done` package without it is rejected |
 | Reviewer | The same as the programmer | Judges the code by their rules |
 | Tester | `game-test-rounds` | The round only closes with evidence |
+| Writer | `gd-story`, plus `gd-dialogue` for lines | `story.py check` and `lines.py check` |
+| Story editor | `gd-validate-story` | Every problem names a scene or a line |
 
 In Claude Code the installer also puts the fixed ones inside each subagent, so they do not depend on being remembered. In the others, the text of the subagent asks for it.
 

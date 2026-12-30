@@ -1,104 +1,140 @@
 ---
 name: gd-story
-description: Builds a game's story from scratch, with idea, theme, protagonist, conflict, twist, ending, scenes per level and short lines, at the size of a small 2D game. Use when the user mentions creating a story, plot, character, villain, game script, dialogue, ending, or having the mechanic but not the story. Not for tying a finished story to mechanics, choices and environment (gd-narrative) or designing the level (gd-levels-2d).
+description: Builds a game's story step by step with the user, the way film, TV and game teams do, from several options to a chosen idea, synopsis, characters and a scene table that a script checks. Use when the user mentions creating a story, plot, character, villain, script, campaign, side quest, twist or ending, or having the mechanic but not the story. Not for judging a finished story (gd-validate-story), writing the final lines (gd-dialogue) or tying a story to choices and environment (gd-narrative).
 ---
 
 # Building the story
 
-**Single goal:** a story with a beginning, a turn and an end, split into scenes that fit the game.
+**Single goal:** a story the user chose and approved, split into scenes that happen while playing.
 
-**Team:** research goes to `game-researcher` (Haiku), one per question, at the same time. The design decision stays in the conversation with the user. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
+**Team:** research goes to `game-researcher`. Options and drafts go to `game-writer`, several at once, each alone. Reading goes to `game-story-editor`. The choice stays with the user. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do only what was asked.
 
-## Research before writing
+**Order.** From cheap to expensive, as in professional development. Do not open a step before the previous one is approved:
 
-1. **How it works:** `concept.md` and `loop.md`. What the player does every minute is the story's language.
-2. **How it is applied:** 2 small 2D games with a memorable story. How much text do they have? Count the lines in one hour.
-3. **What is expected:** the game's length, and how much time there is to write, draw and translate.
+| Step | Size | Who decides |
+|---|---|---|
+| 1. Brief | 5 lines | User |
+| 2. Options | One sentence and a paragraph each | User chooses |
+| 3. Synopsis, with the ending | One page | User approves |
+| 4. Characters and structure | One table | |
+| 5. Scenes | One line each | User approves |
+| 6. Reading | `gd-validate-story` | |
+| 7. Lines | `gd-dialogue` | |
 
-A real era, place or people: research with sources before inventing.
+"You decide" covers all the approvals, up to the lines: choose, write down the reason and go on. Before the lines, show the sentence, the ending and the scenes once.
 
-## How much fits
+## 1. Brief
 
-| Length | Story | Speaking characters | Text |
+Read `concept.md` and `loop.md`: what the player does every minute is the story's language. Ask at most three things, all at once:
+
+- What do you already have in your head: a scene, a character, an ending, a feeling?
+- What must not be in it?
+- How long is the game, and how many people will write, draw and translate?
+
+**Ask before proposing.** Whoever sees an AI idea first drifts toward it, and texts end up alike. What the user brings is a fixed point. A real era, place or people: research with sources before inventing.
+
+How much fits, as a starting point:
+
+| Game | Story | Speaking characters | Words the player reads |
 |---|---|---|---|
-| 10 to 20 min | One situation and one twist | 1 to 2 | up to 300 words |
-| 1 to 2 h | 3 acts | 3 to 5 | 1,500 to 3,000 |
-| 4 to 6 h | 3 acts with smaller stories | 5 to 8 | 6,000 to 12,000 |
+| Up to 30 min, or little text (tower defense, puzzle, arcade) | One situation and one turn | 1 to 2 | up to 300 |
+| 30 min to 3 h | One story | 3 to 5 | 1,500 to 3,000 |
+| 3 to 8 h | One story with smaller ones | 5 to 8 | 6,000 to 12,000 |
+| Campaign, over 8 h | Main story, 1 or 2 secondary ones and side quests | Count them in `gd-scope` | Measure one finished hour first |
 
-These are starting points. Each line will be drawn, tested and translated: write half of what fits.
+## 2. Options
 
-## Steps
+1. Call **3 or 4 `game-writer`, in the same message**, with the same brief and a different constraint for each: another structure (`references/structures.md`), another side (told by whom loses), another tone, an ending that costs something. Working alone first and comparing later gives more and better ideas than building together from the start.
+2. Compare. Two alike? Ask for another in place of the weaker one.
+3. Show the user 3 to 5, in one table: the sentence, what the player does, what sets it apart, the risk. Recommend one and say why.
+4. The user picks, mixes or refuses. Refusing everything is normal: big studios throw away most of their pitches. Ask what bothered them and do another round.
 
-1. **One sentence:** *[Who], who [lack or flaw], needs [concrete goal] before [loss], but [obstacle].* Write five and choose.
-2. **Want and need.** The protagonist **wants** something outside and **needs** to change something inside. The story is the distance between the two.
-3. **Theme as a question**, without a ready answer: "is it right to lie to protect someone?". Each character answers differently.
-4. **The opponent has a point.** From their view, they are the hero. If they cannot be defended in one sentence, there is work left.
-5. **The ending first.** Decide the last image and work back. It answers the theme's question.
-6. **The seven turns:**
+The sentence: *[Who], who [flaw], must [concrete goal] before [loss], but [obstacle].*
 
-   | # | Turn | Question |
-   |---|---|---|
-   | 1 | Normal world | What is missing, without anyone saying it? |
-   | 2 | Break | What makes staying put impossible? |
-   | 3 | Entry | What is done for the first time, with no way back? |
-   | 4 | Middle | Which truth changes the goal? |
-   | 5 | Rock bottom | What is lost because of the character's own flaw? |
-   | 6 | Choice | What is done now that would not have been done at the start? |
-   | 7 | Final image | What changed compared with the first? |
+**Without subagents:** write the options yourself, one at a time and each with its constraint, and only reread the earlier ones at the end.
 
-7. **A turn becomes a level.** Each happens **while playing**. Fill in the output table: what is done, seen and understood. A scene that is only read is a candidate for cutting.
-8. **Lines last**, once the levels exist as gray blocks.
+To know whether the premise is worth it before writing more, `gd-validate-idea`.
 
-**Humor:** the same structure, with a character who takes an absurd thing seriously and a situation that gets worse in the most logical way possible. The good joke comes from the game's rule, not from the text.
+## 3. Synopsis
 
-## Telling without stopping the game, in 2D
+One page (up to 500 words), the whole story, **with the ending**. Decide the last image first and work back. Then the test: between each paragraph, is the link "therefore" or "but"? If it is "and then", the events are only in a row.
 
-- **The background tells:** the distant city lit in level 1 and dark in level 5.
-- **The same place, changed.** Returning to the start under another light says more than a dialogue, and costs little art.
-- **Pose and silhouette:** the character hunched after the loss, in the idle animation.
-- **A missing mechanic:** taking away a jump, or a friend who helped.
-- **Short balloons** while walking, without locking the controls.
+- **Theme as a question**, without a ready answer: "is it right to lie to protect someone?".
+- **The price.** Say what is lost to get the goal.
+- **The setbacks are not at the beginning.** AI tends to put the crisis too early, avoid tension and end happily. Check the three.
 
-## Lines
+## 4. Characters and structure
 
-- Up to 12 words per balloon and 3 balloons per conversation. Beyond that, it is a scene.
-- Each one speaks differently. Cover the names: can you still tell who it is?
-- Nobody explains what both know. Nobody states their feelings outright.
-- Read aloud. Cut the first sentence.
-- Always a button to advance and to skip.
+- The protagonist is who the player controls. If another character is the one who changes, say so, and let the player cause that change.
+- The protagonist **wants** something outside, **needs** to understand something, and has a **flaw** that keeps them from seeing it.
+- The opponent has a point. If they cannot be defended in one sentence, there is work left. Their answer to the theme's question is the opposite one.
+- Each character has a function in the game. No function: join two or cut.
 
-Write the lines in the game's language, not the language of this skill.
+Choose the structure for the length and kind of game in `references/structures.md`. It is a lens to find what is missing, not a form to fill in.
+
+## 5. Scenes
+
+Each scene happens **while playing** whenever possible. A scene that is only read is a candidate for cutting.
+
+Write the tables below. How to build a scene, plant and pay, and hide a twist: `references/craft.md`. Then:
+
+```bash
+uv run scripts/story.py check --root .
+```
+
+It finds: a scene where nothing changes, "and then" links, a character without a scene, a setup nobody pays, a payoff before the setup, and a twist with fewer than three clues.
 
 ## Output: `docs/design/story.md`
 
+Text, titles and labels in `document_output_language`, one label per line. Table headers, kinds and links stay in English, because the script reads them.
+
 ```markdown
 # Story
-Sentence: / Theme question: / First image: / Last image:
+Sentence: / Theme question: / Structure: / Price: / First image: / Last image: / Invented by the AI and accepted:
+Chosen on: / Options refused and why:
+
+## Synopsis
+
 ## Characters
-| Name | Wants | Needs | Flaw | How they speak | Function in the game | Answer to the theme |
-## Turns by level
-| Turn | Level | What is done | What is seen | What is understood | Text (words) |
+| Character | Wants | Needs | Flaw | Voice | Role in the game | Answer to the theme |
+|---|---|---|---|---|---|---|
+| Tomé | Win the king's favor | Stop lying | Afraid of being useless | Short, always agrees | Player | Lying is care |
+| King Brás | Be the best | Lose once | Never heard no | Long, talks about himself | Opponent | Truth is insult |
+
 ## Scenes
-### 3. [name], level 2
-Enters knowing: / Changes: / Leaves knowing: / Lines:
+| Scene | Level | Who | Wants | Obstacle | Before | After | Link | Promises |
+|---|---|---|---|---|---|---|---|---|
+| S1 | 1 | Tomé | Lose at chess | The king notices | Ignored | Favorite | start | P1 |
+| S2 | 2 | Tomé | Lose at archery | The rival also loses | Safe | Watched | but | P1 |
+| S3 | 3 | King Brás | A real match | Tomé is afraid | Proud | Suspicious | therefore | P1 |
+| S4 | 4 | Tomé | Keep his head | The king already knew | Liar | Honest | but | P1 |
+
+## Promises
+| Promise | Kind | What | Planted | Paid |
+|---|---|---|---|---|
+| P1 | twist | The king always knew | S1, S2, S3 | S4 |
 ```
 
-## Check
+- **Link** with the previous scene: `start`, `therefore`, `but` or `meanwhile` (another storyline).
+- **Kind:** `setup`, `question` or `twist`.
+- **What changes a scene** is a value: safe to hunted, together to alone. It goes up or down. Three in a row in the same direction get monotonous.
+- **Planted** lists the scenes with each clue; say in **What** how each appears (seen, heard, done) if it is not obvious. **Paid** accepts more than one scene.
 
-- The story can be told in 30 seconds, and the listener asks "and then?".
-- Something changes in every scene. If nothing changes, cut it.
-- Someone who skips all text still understands the goal.
-- The ending comes from the protagonist's choice, not luck.
-- A person who played tells it back. What they got wrong is what is confusing.
+The scene becomes work through `game-milestones`: one task per scene or per level, with "what is understood" as an acceptance criterion.
+
+## Side quests
+
+Ask `game-writer` for many pitches of up to four sentences and keep the few that answer the theme from another angle. If only "fetch and bring back" remains after removing the names, refuse it.
 
 ## Pitfalls
 
 - **Starting with the map and the family tree.** Start with a person who has a problem.
-- **A twist nobody could foresee.** Plant two clues first.
 - **Saving the best for the sequel.** Put it in this game.
+- **Humor pasted on.** The joke comes from the game's rule, with someone who takes an absurd thing seriously.
+- **The first idea of the AI.** It is the one everybody else got. That is why there are options.
 
 ## Next
 
-`gd-narrative` (choices and environment), `gd-levels-2d`. Partners: `dialogue-systems`, `visual-novel`.
+`gd-validate-story`, then `gd-dialogue`. Choices, endings and environment: `gd-narrative`. Levels: `gd-levels-2d`, `gd-level-design`. Partner: `visual-novel`.
 
-Sources in `references/research.md`.
+Sources and how strong each one is: `references/research.md`.

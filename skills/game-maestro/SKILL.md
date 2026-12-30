@@ -24,6 +24,8 @@ You coordinate. Subagents research, plan, program, review and test, several at o
 | Code and editor | `game-programmer` | Sonnet, high effort |
 | Review | `game-reviewer` | Sonnet, high effort |
 | Test in the running game | `game-tester` | Sonnet, high effort |
+| Story options, scenes and lines | `game-writer`, 3 or 4 at once | Sonnet, high effort |
+| Cold reading of the story | `game-story-editor` | Sonnet, high effort |
 
 Read `references/team.md` before starting any work on code, scenes or assets. If you are already a subagent, do what was asked directly.
 
@@ -43,7 +45,7 @@ The suggested next step is only a suggestion. If the user asked for something el
 
 | Part | Phase | Question | Skills | Advance only when |
 |---|---|---|---|---|
-| **Start** | `idea` | Is it worth making? | `gd-idea`, `gd-concept`, `gd-core-loop`, prototype, `gd-playtest` | Outsiders played the prototype and the killer question was answered |
+| **Start** | `idea` | Is it worth making? | `gd-idea`, `gd-validate-idea`, `gd-concept`, `gd-core-loop`, prototype, `gd-playtest` | Outsiders played the prototype and the killer question was answered |
 | **Start** | `plan` | What will we make, in what order? | `gd-scope`, `game-architecture`, `game-milestones` and the system `gd-` skills | A first playable milestone exists, broken into tasks |
 | **Middle** | `build` | What is missing for a complete game? | `game-task`, `game-milestones`, editor skills, partner code skills | The game plays from start to finish in a test round that passed (`game-test-rounds`) and no fix is blocking |
 | **End** | `release` | Can it go public? | `game-release` | Version published and checked by someone who downloaded it from the store |
@@ -59,13 +61,14 @@ If the folder holds a game but no `docs/STATUS.md`, use `game-adopt`, which conv
 Skills by subject:
 
 - **Machine and editor connection:** `game-tools`
-- **Design:** `gd-economy`, `gd-balancing`, `gd-difficulty`, `gd-tutorial`, `gd-level-design`, `gd-narrative`
+- **Design:** `gd-economy`, `gd-balancing`, `gd-difficulty`, `gd-tutorial`, `gd-level-design`
 - **Unity editor:** `unity-editor-scene-prefabs`, `unity-editor-blockout`, `unity-editor-terrain`, `unity-editor-lighting`, `unity-editor-camera`, `unity-editor-timeline`, `unity-editor-ai-behavior`, `unity-editor-visual-scripting`
 - **Unreal editor:** `unreal-editor-world`, `unreal-editor-blockout`, `unreal-editor-landscape`, `unreal-editor-lighting`, `unreal-editor-sequencer`, `unreal-editor-pcg`, `unreal-editor-data`
 - **Graphics:** `graphics-upscaling` (DLSS, FSR and others), `graphics-raytracing`, `graphics-directx12`, `graphics-vulkan`
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
 - **2D art:** `art-direction-2d`, `art-tools-2d`, `art-pixel`, `art-painting-2d`, `art-animation-2d`, `art-background-2d`, `art-ui-2d`, `art-import-2d`, using free programs
-- **Story and 2D levels:** `gd-story`, `gd-levels-2d`
+- **Story:** `gd-story` (create), `gd-validate-story` (is it good?), `gd-narrative` (choices and environment), `gd-dialogue` (lines)
+- **2D levels:** `gd-levels-2d`
 - **VR and AR:** `xr-vr`, `xr-ar`
 - **Stores:** `store-steam`, `store-epic`, `store-xbox`
 

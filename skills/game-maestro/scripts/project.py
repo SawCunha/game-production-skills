@@ -367,7 +367,7 @@ def situacao(a, raiz):
 
     docs = {
         ("idea", "fast"): [("design/game.md", "gd-idea se ainda não pesquisou parecidos, depois gd-concept e gd-core-loop")],
-        ("idea", "full"): [("design/idea.md", "gd-idea"), ("design/concept.md", "gd-concept"), ("design/loop.md", "gd-core-loop")],
+        ("idea", "full"): [("design/idea.md", "gd-idea"), ("design/idea-validation.md", "gd-validate-idea"), ("design/concept.md", "gd-concept"), ("design/loop.md", "gd-core-loop")],
         ("plan", "full"): [("design/scope.md", "gd-scope"), ("tecnico/architecture.md", "game-architecture")],
     }
     faltam = []

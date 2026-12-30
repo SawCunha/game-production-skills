@@ -2,6 +2,18 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.4.0 (2026-12-30)
+
+- **Criação de história refeita**, no processo que cinema, TV e jogos usam: conversa, várias opções, sinopse com o final, personagens, cenas e só então falas. Você escolhe e aprova em cada passo.
+- **Três ou quatro escritores trabalham ao mesmo tempo, sem ver um ao outro**, no subagente novo `game-writer`. As opções saem diferentes de verdade.
+- **Skill nova `gd-validate-story`:** o script confere, o subagente novo `game-story-editor` lê sem ter escrito, e pessoas contam a história de volta. A IA acha defeito, mas não aprova a história sozinha.
+- **Skill nova `gd-validate-idea`:** testes baratos, com o limite para seguir, mudar ou parar escrito antes. Serve para jogo e para premissa de história.
+- **Skill nova `gd-dialogue`:** voz de cada personagem e falas em uma tabela com id fixo, pronta para traduzir, gravar e importar.
+- Script `story.py`: acha cena em que nada muda, "e então", promessa não paga e virada com menos de três pistas.
+- Script `lines.py`: acha id repetido ou trocado, texto que não cabe na legenda e fala que mudou depois de traduzida. Exporta para a Unity e a Unreal.
+- `gd-narrative` não repete mais a ficha de personagem e ganhou os formatos de escolha, com o custo de cada um.
+- Cada skill nova traz as fontes, dizendo o que foi medido, o que é prática e o que não deu para confirmar.
+
 ## 1.3.2 (2026-12-30)
 
 - **O repositório agora se chama `game-maestro`.** O GitHub redireciona os endereços antigos. A pasta `.skills-jogo` dos seus jogos, o plugin e os nomes dos pacotes não mudam, então nada que já está instalado quebra.
