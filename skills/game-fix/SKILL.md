@@ -39,7 +39,7 @@ One defect per file. A report with three defects becomes three fixes, each repro
 9. **Find the cause, with proof.** Separate what you saw from what you think. One test that should fail if the hypothesis is right is worth more than three changes in the dark.
 10. **Fix the cause with the smallest change.** A null check that hides the error is not a fix; sometimes it is an acceptable patch, and then record it as a patch.
 11. **Look for siblings:** the same mistake elsewhere in the code.
-12. **Prove it:** repeat the original steps, play one full loop and, for a pure rule, create a test that fails without the fix.
+12. **Prove it:** repeat the original steps and what sits near the fix. Play one full loop only for `blocker` and `high`: the others wait for the next round. For a pure rule, create a test that fails without the fix.
 13. **Came from a test round?** Leave it in `review`. The next round (`game-test-rounds`) repeats the case, and passing there is the evidence.
 14. **Close it:** cause, fix and evidence in the file, a line in `CHANGELOG.md`, commit with the id.
 

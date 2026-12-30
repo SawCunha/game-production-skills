@@ -55,6 +55,12 @@ bool FSellReturnsHalf::RunTest(const FString& Parameters)
 4. Dotted name, `MyGame.System.Case`: that is how a group is run.
 5. Waiting in an async test is by condition with a limit, not by seconds.
 
+## Fast and slow
+
+Put the speed in the name: `MyGame.Fast.Economy.SellReturnsHalf` and `MyGame.Slow.Level.FirstWave`. Slow is whatever opens a map, waits for real time or takes more than a second or two. Then each group runs alone, with `Automation RunTest MyGame.Fast` or `MyGame.Slow`. Existing tests keep their names until someone touches them: run them by their own prefix.
+
+`../game-maestro/scripts/testruns.py due` says which group to run now, and `testruns.py record auto-fast pass --seconds 12` writes down the result.
+
 ## Run
 
 ```bash

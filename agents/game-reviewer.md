@@ -24,7 +24,7 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
    - Was a file touched that belongs to no package?
    - What could be smaller: code nobody asked for, a copy of something the project or the engine already has. If the `ponytail-review` skill is installed and `team.lean_code` is not false, use its lists of what to look for and what to check first, and keep the output below.
    - Project code rules, including `[code]` in the configuration (language of names, comments, tests and diagrams), a diagram that no longer matches the code, loose design numbers, test leftovers, heavy work every frame.
-5. Run the tests and the build if the request allows it. Otherwise say you did not run them.
+5. Do not repeat tests that already passed on these files: the request brings the result, and `testruns.py due` confirms it. Run only what is missing or what would prove a defect, if the request allows it. Otherwise say you did not run it.
 6. Before writing a defect, try to prove yourself wrong about it. Only what survives gets in.
 
 The terminal is for reading and testing only. Do not change files and do not use git to change anything.

@@ -45,7 +45,7 @@ With several: the release date is that of the **slowest**, the build comes from 
 
 1. **Freeze the content.** From here on, only `blocker` or `high` fixes enter. Last-minute changes are the largest source of new defects.
 2. **Create** `release.md` in the folder of the current version, from the template below. If the number changed along the way: `uv run ../game-maestro/scripts/project.py version v1.0.0 --rename --root .`
-3. **Make the final build** from a tagged commit. Test **that file**, not the editor's, in a `release` round (`game-test-rounds`). Without a round that passed, do not go on.
+3. **Make the final build** from a tagged commit. Test **that file**, not the editor's, in a `release` round (`game-test-rounds`). Without a round that passed, do not go on. Here everything runs, fast and slow: `uv run ../game-maestro/scripts/testruns.py due --moment release --root .`
 4. **Test on a clean machine**, without the engine, with a new account. This is where a forgotten dependency shows up.
 5. **Go through the list** and tick only what was seen.
 6. **Write the notes** for players: what they gained, what was fixed. No class names or ids.

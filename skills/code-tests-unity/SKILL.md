@@ -56,6 +56,19 @@ public class WalletTests
 5. Async code: `[Test] public async Task`. Do not use `[UnityTest]` with `Task`, nor `Assert.ThrowsAsync`, which can freeze the editor: catch the exception and check it afterwards.
 6. Randomness: a fixed seed, passed from outside.
 
+## Fast and slow
+
+Mark whatever takes more than a second or two, and everything that opens a scene, with `[Category("Slow")]`. The fast ones run at every wave, the slow ones from time to time: `../game-maestro/scripts/testruns.py due` says when.
+
+```bash
+Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testCategory "!Slow" -testResults fast.xml -logFile -
+Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testCategory "Slow" -testResults slow.xml -logFile -
+```
+
+- Opening Unity costs more than the fast tests. With the editor open and connected, run them there.
+- After each run: `testruns.py record auto-fast pass --seconds 12`, or `auto-slow`.
+- `auto-fast` counts EditMode and the PlayMode tests without the mark. Record `pass` only if both passed.
+
 ## Run
 
 With the CLI, use the `unity-cli` skill. Directly, with the editor closed:

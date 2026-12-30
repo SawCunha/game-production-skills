@@ -7,6 +7,7 @@ Checked on 2026-12-29. The table of kinds, the questions and the example are gui
 - Patterns worth following
 - Which kind of test for what
 - Who does what and where it is written
+- Speed, covers and task
 - Example
 - Sources
 
@@ -57,15 +58,25 @@ An example at scale: Rare built *Sea of Thieves* with automated gameplay tests f
 
 `When`: `commit` (automated, at each wave), or the kinds of round: `smoke`, `feature`, `regression`, `explore`, `release`. More than one, separated by commas.
 
+## Speed, covers and task
+
+The last three columns save time later:
+
+- **`Speed`:** `fast` for up to a minute, `slow` for more. A test that opens a scene, plays to the end or waits for real time is slow.
+- **`Covers`:** the paths that can break this test, separated by commas, such as `Assets/Scripts/Economy, Assets/Prefabs/Shop.prefab`. A folder counts whole. Empty means the whole game: the test repeats after any change, so fill it in for slow ones. In doubt, include the folder: forgetting one hides a defect until the end of the milestone.
+- **`Task`:** the task that must deliver it, such as `T012`. Empty when it belongs to the version as a whole.
+
+Before marking a test as slow, try to make it fast: test the rule outside the scene, accelerate time, start from a prepared save.
+
 ## Example
 
 ```markdown
-| Test | What | Risk | Type | Who | When | How | Expected | Where |
-|---|---|---|---|---|---|---|---|---|
-| V1 | Selling price | high | automatic | programmer | commit | Sell for 100, 0 and frozen | 50, 0 and 25 | Tests/EditMode/WalletTests.cs |
-| V2 | Selling during the wave | high | live | ai | regression, release | Wave 3, sell the tower while it shoots | Coins go up once, no error in the log | Round |
-| V3 | Sound of the sale | low | live | human | feature | Sell 5 towers in a row with sound | Each sale is heard, without distortion | Round |
-| V4 | Is the shop clear? | medium | playtest | players | release | 5 new people buy their first tower | 4 of 5 without help | docs/design/playtests/ |
+| Test | What | Risk | Type | Who | When | How | Expected | Where | Speed | Covers | Task |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| V1 | Selling price | high | automatic | programmer | commit | Sell for 100, 0 and frozen | 50, 0 and 25 | Tests/EditMode/WalletTests.cs | fast | | T004 |
+| V2 | Selling during the wave | high | live | ai | regression, release | Wave 3, sell the tower while it shoots | Coins go up once, no error in the log | Round | slow | Assets/Scripts/Economy, Assets/Scripts/Towers | T004 |
+| V3 | Sound of the sale | low | live | human | feature | Sell 5 towers in a row with sound | Each sale is heard, without distortion | Round | fast | Assets/Audio | |
+| V4 | Is the shop clear? | medium | playtest | players | release | 5 new people buy their first tower | 4 of 5 without help | docs/design/playtests/ | | | |
 ```
 
 Ten to twenty lines serve a small game. A plan nobody executes is worse than a short one.

@@ -33,7 +33,8 @@ description: Splits a game into playable milestones and small tasks in the right
 5. **Break it into tasks of one feature each**, usually 3 to 10. If the title needs "and", it is two. If part of it can be tested without the rest, it is two. More than 10 means the milestone is too big: split the milestone, never merge tasks.
 6. **Cover the three types** in each milestone: game (rules, content), editor (scene, lighting, camera) and base (saving, build).
 7. **Mark dependencies** in the task text and order by them.
-8. **Last task of every milestone:** make the build and test it with someone.
+8. **Write the test plan of the version**, now that the tasks exist: load `game-test-rounds`. It decides what is tested, by whom, how often, and gives each task its tests. With fewer than 3 tasks, their own criteria are enough. `project.py status` asks for it and does not move on to the next task without it.
+9. **Last task of every milestone:** make the build and test it with someone.
 
 ### Example
 
@@ -60,7 +61,7 @@ This check avoids discovering a hole midway:
 
 ## Close a milestone
 
-1. Play the whole milestone, following its "done when".
+1. Run a `regression` round with `game-test-rounds`: the tasks passed one by one, and together they break. This is when the slow tests run: `uv run ../game-maestro/scripts/testruns.py due --moment milestone --root .`
 2. Unfinished task: move it to another milestone or cancel it, with a reason. Do not leave it open in a closed milestone.
 3. Fill in the closing section in three lines: what worked, what got in the way, what the next one changes.
 4. Choose **one** process change to try. A list of ten lessons changes nothing.
@@ -70,8 +71,6 @@ This check avoids discovering a hole midway:
 
 ## Pitfalls
 
-- **Closing without a test round.** The tasks passed one by one, and together they break. Run a `regression` round with `game-test-rounds`.
-- **No test plan.** Splitting the version is the moment to decide who tests what: `game-test-rounds`.
 - **Pure infrastructure milestone.** If nobody can play anything new, join it with something visible.
 - **Meetings and ceremony.** For one person, closing a milestone takes 15 minutes.
 - **A task called "improve the game".** Without a visible result, it never ends.

@@ -131,6 +131,15 @@ class Padrao(unittest.TestCase):
                     r = subprocess.run([sys.executable, str(S / "game-maestro/scripts/route.py"), "search", q, "--engine", engine], capture_output=True, text=True, encoding="utf-8")
                     self.assertIn(certa, re.findall(r"^(?:call|read)  (\S+)", r.stdout, re.M))
 
+    def test_uma_skill_leva_a_outra(self):
+        """O caminho do planejamento ao teste e à publicação está nos passos, e não só nas armadilhas."""
+        for de, para in (("game-maestro", "game-milestones"), ("game-milestones", "game-test-rounds"), ("game-milestones", "game-task"), ("game-task", "game-planner"), ("game-task", "game-programmer"),
+                         ("game-task", "game-reviewer"), ("game-task", "game-tester"), ("game-task", "game-test-rounds"), ("game-test-rounds", "game-planner"), ("game-test-rounds", "game-tester"),
+                         ("game-test-rounds", "game-fix"), ("game-fix", "game-test-rounds"), ("game-release", "game-test-rounds"), ("game-release", "game-improve"), ("game-improve", "game-task")):
+            with self.subTest(f"{de} -> {para}"):
+                corpo = (S / de / "SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[1]
+                self.assertIn(f"`{para}`", re.sub(r"^## (Pitfalls|Skills to combine)\n.*?(?=^## |\Z)", "", corpo, flags=re.M | re.S))
+
     def test_exemplo_de_plano_passa(self):
         t = (S / "game-maestro/references/plan-example.md").read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as d:

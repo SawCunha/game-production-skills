@@ -7,6 +7,7 @@
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -388,8 +389,10 @@ class Teste(unittest.TestCase):
         self.assertIn("fechar a ficha", r("result", "R02", "K5", "pass", "--evidence", "voltou 50"))
         r("close", "R02", ok=False)  # bloqueado não é passou
         r("next", "R02", "--build", "bbb")
+        h = next(self.jogo.glob("docs/versions/v0.1.0/rounds/R03*")).read_text(encoding="utf-8")
+        self.assertEqual((h.count("| K"), h.count("smoke-full")), (3, 0))  # sem conserto grave, não joga até o fim de novo
         r("result", "R03", "K1", "blocked", "--evidence", "editor fechado")
-        for k in (2, 3, 4):
+        for k in (2, 3):
             r("result", "R03", f"K{k}", "pass", "--evidence", f"vida {k}")
         r("next", "R03", "--build", "bbb", ok=False)  # três seguidas: pergunta antes
         self.assertIn("Já foram 3 rodadas", self.script("project.py", "status"))
@@ -418,9 +421,16 @@ class Teste(unittest.TestCase):
         f = self.jogo / "docs/versions/v0.1.0/test-plan.md"
         base = f.read_text(encoding="utf-8")
         self.assertIn("# Plano de testes da v0.1.0", base)
-        poe = lambda linhas: f.write_text(base.replace("|---|---|---|---|---|---|---|---|---|\n", "|---|---|---|---|---|---|---|---|---|\n" + linhas), encoding="utf-8")
+        traco = "|---" * 12 + "|\n"
+        poe = lambda linhas: f.write_text(base.replace(traco, traco + linhas), encoding="utf-8")
+        self.script("rounds.py", "check-plan", ok=False)
         exemplo = (AQUI / "skills/game-test-rounds/references/planning.md").read_text(encoding="utf-8").split("```markdown")[1].split("```")[0]
         linhas = "\n".join(x for x in exemplo.splitlines() if x.startswith("| V")) + "\n"
+        poe(linhas)
+        self.assertIn("a tarefa T004 não existe", self.script("rounds.py", "check-plan", ok=False))
+        for n in "Mira", "Tiro", "Base":
+            self.script("project.py", "new", "task", n)
+        linhas = linhas.replace("T004", "T001")
         poe(linhas)
         self.assertRegex(self.script("rounds.py", "check-plan"), r"(?s)4 teste.*programmer\s+1: V1.*players\s+1: V4")
         poe(linhas.replace("| live | ai |", "| live | |"))
@@ -430,6 +440,78 @@ class Teste(unittest.TestCase):
         self.script("project.py", "version", "v0.2.0")
         self.assertIn("4 teste(s) vieram da v0.1.0", self.script("rounds.py", "plan"))
         self.script("rounds.py", "check-plan")
+
+    def test_nao_repetir_a_toa(self):
+        """Pula o que não mudou, roda o rápido, adia o demorado e respeita o risco alto e a publicação."""
+        self.script("project.py", "init")
+        g = lambda *c: subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@a", *c], cwd=self.jogo, check=True, capture_output=True)
+        g("init", "-q")
+        muda = lambda c, x: ((self.jogo / c).parent.mkdir(parents=True, exist_ok=True), (self.jogo / c).write_text(x))
+        muda("Assets/Economia/a.cs", "1")
+        muda("Assets/Torre/b.cs", "1")
+        plano = self.jogo / "docs/versions/v0.1.0/test-plan.md"
+        plano.write_text("| V1 | Venda | high | live | ai | feature, release | x | y | z | slow | Assets/Economia | |\n| V2 | Onda | low | live | ai | feature, regression | x | y | z | slow | | |\n"
+                         "| V3 | Carga | low | automatic | programmer | commit | x | y | z | slow | | |\n", encoding="utf-8")
+
+        def vence(momento):
+            etapa, r = "", {}
+            for x in self.script("testruns.py", "due", "--moment", momento).splitlines():
+                if x and not x.startswith(" "):
+                    etapa = x.split()[0]
+                elif x:
+                    r[x.split()[0]] = etapa
+            return r
+        self.assertEqual(vence("wave"), {"auto-fast": "Rodar"})
+        self.assertEqual(vence("task"), dict.fromkeys(("auto-fast", "auto-slow", "V1", "V2"), "Rodar"))
+        for i in "auto-fast", "auto-slow", "V1", "V2":
+            self.script("testruns.py", "record", i, "pass", "--seconds", "90")
+        self.script("testruns.py", "record", "V9", "pass", ok=False)
+        self.assertEqual(set(vence("task").values()), {"Pular"})
+        g("add", "-A")
+        g("commit", "-qm", "x")  # gravar o mesmo conteúdo não é mudança
+        muda("docs/nota.md", "x")
+        self.assertEqual(set(vence("milestone").values()), {"Pular"})
+        muda("Assets/Torre/b.cs", "2")
+        self.assertEqual(vence("task"), {"auto-fast": "Rodar", "auto-slow": "Deixar", "V1": "Pular", "V2": "Deixar"})
+        self.assertEqual(vence("milestone"), {"auto-fast": "Rodar", "auto-slow": "Rodar", "V1": "Pular", "V2": "Rodar"})
+        self.assertEqual(vence("release")["V1"], "Rodar")  # passar no editor não vale pelo jogo gerado
+        muda("Assets/Economia/novo.cs", "1")
+        self.assertEqual(vence("task")["V1"], "Rodar")  # risco alto não espera
+        # A rodada deixa de fora o que não precisa, e o resultado dela fica anotado
+        self.assertIn("Fora desta rodada: V2", self.script("rounds.py", "new", "A", "--build", "aaa", "--test-plan"))
+        self.script("rounds.py", "result", "R01", "K5", "pass", "--evidence", "voltou 50", "--seconds", "80")
+        self.assertEqual(vence("task")["V1"], "Pular")
+        # O prazo do demorado venceu
+        f = self.jogo / ".skills-jogo/evidence/tests.json"
+        f.write_text(re.sub(r'"at": "\d{4}', '"at": "2020', f.read_text()))
+        self.assertEqual(vence("task")["V2"], "Rodar")
+        self.script("testruns.py", "record", "auto-slow", "fail")
+        self.assertEqual(vence("task")["auto-slow"], "Rodar")
+        self.assertEqual(subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=self.jogo, capture_output=True, text=True).stdout, "")  # o índice da pessoa não muda
+
+    def test_planejamento_chama_o_teste(self):
+        self.script("project.py", "init", "--track", "fast")
+        d = self.jogo / "docs"
+        e = d / "STATUS.md"
+        e.write_text(re.sub(r"^phase: .*", "phase: build", e.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
+        for x in "design/game.md",:
+            (d / x).parent.mkdir(exist_ok=True)
+            (d / x).write_text("# Jogo\n\nTexto pronto.\n", encoding="utf-8")
+        for n in "Mira", "Tiro":
+            self.script("project.py", "new", "task", n)
+        self.assertIn("Preparar T001", self.script("project.py", "status"))  # duas tarefas: os critérios bastam
+        self.script("project.py", "new", "task", "Base")
+        self.assertIn("Fazer o plano de testes", self.script("project.py", "status"))
+        (d / "versions/v0.1.0/test-plan.md").write_text("| V1 | Venda | high | live | ai | feature | x | y | z | fast | | T001 |\n", encoding="utf-8")
+        self.assertIn("Preparar T001", self.script("project.py", "status"))
+        # O teste dado à tarefa precisa estar no plano dela
+        exemplo = (AQUI / "skills/game-maestro/references/plan-example.md").read_text(encoding="utf-8")
+        p = d / "versions/v0.1.0/plans/T001.md"
+        p.parent.mkdir(exist_ok=True)
+        p.write_text(re.search(r"````markdown\n(.*?)\n````", exemplo, re.S)[1], encoding="utf-8")
+        self.assertIn("pede V1 (Venda)", self.script("plan.py", "check", p, ok=False))
+        p.write_text(p.read_text(encoding="utf-8") + "\nV1\n", encoding="utf-8")
+        self.script("plan.py", "check", p)
 
     def test_avisos_curtos(self):
         self.script("project.py", "init")

@@ -38,6 +38,7 @@ Order, strongest first: what the user asks in the conversation, `config.user.tom
 | `team.max_programmers` | 4 | Ceiling of programmers per wave, 1 to 4 |
 | `team.review_rounds` | 3 | Rounds with the reviewer before going back to the plan |
 | `team.test_rounds` | 3 | Test rounds in a row without passing before stopping to talk to the user, 1 to 10 |
+| `team.slow_tests_days` | 1 | How many days a slow test may wait after a change, 0 (never waits) to 30. The end of a milestone and the release always run them |
 | `team.lean_code` | true | Load the `ponytail` skills, if installed |
 | `skills.list` | `short` | Only the installer reads it |
 | `skills.partners` | `latest` | Only the installer reads it. `latest`: the newest version each author published. `checked`: the version this set verified |

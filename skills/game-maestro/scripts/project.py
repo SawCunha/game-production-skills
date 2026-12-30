@@ -26,6 +26,7 @@ import texts  # noqa: E402
 
 FASES = ["idea", "plan", "build", "release", "live", "closed"]
 EST_TRABALHO = ["backlog", "ready", "doing", "review", "done", "cancelled"]
+MIN_TAREFAS = 3  # tarefas na versão a partir das quais o plano de testes é um passo
 TIPOS = {
     "milestone": ("milestones", "E", 2, ["backlog", "doing", "done", "cancelled"]),
     "task": ("tasks", "T", 3, EST_TRABALHO),
@@ -391,10 +392,15 @@ def situacao(a, raiz):
     testou = any((d / "design" / "playtests").glob("*.md"))
     skill = lambda i: "game-fix" if i["id"].startswith("C") else "game-task"
 
+    import testruns
     import rounds  # aqui dentro porque rounds.py também usa este arquivo
     rodada = next((r for r in rounds.todas(raiz) if r.get("status") == "doing"), None)
     etapa, texto_rodada = rounds.passo(raiz, rodada) if rodada else ("", "")
     passou = [r for r in it["round"] if r.get("kind") == "release" and r.get("result") == "passed"]
+
+    # Com poucas tarefas, os critérios de cada uma bastam. A partir daqui, sem plano o teste se repete ou falta
+    planejado = versao(raiz) / "test-plan.md"
+    sem_testes = fase == "build" and sum(t["status"] != "cancelled" for t in tarefas) >= MIN_TAREFAS and not (planejado.exists() and rounds.linhas_do_plano(planejado.read_text(encoding="utf-8-sig")))
 
     if fase == "closed":
         passo = "Projeto encerrado." if (d / "closing.md").exists() else "Escrever docs/closing.md (game-maestro)"
@@ -419,6 +425,8 @@ def situacao(a, raiz):
         passo = f"Fechar a entrega {fechar[0]['titulo']} (game-milestones)"
     elif corr_ab and corr_ab[0].get("severity") == "high":
         passo = f"Consertar {corr_ab[0]['titulo']} (game-fix)"
+    elif sem_testes:
+        passo = "Fazer o plano de testes da versão: o que testar, quem e quando (game-test-rounds)"
     elif por("ready"):
         i = por("ready")[0]
         passo = f"Fazer {i['titulo']} ({skill(i)})"
@@ -449,6 +457,8 @@ def situacao(a, raiz):
         print(f"{nome}: {', '.join(cont) or 'none'}")
     if fase in ("build", "release", "live") and not (versao(raiz) / "test-plan.md").exists():
         print("Testes: esta versão não tem plano (game-test-rounds)")
+    if lentos := testruns.abrir(raiz).get("auto-slow", {}).get("passed"):
+        print(f"Testes demorados: passaram pela última vez em {lentos['at'][:10]}")
     if it["round"]:
         print("Rodadas: " + ", ".join(f"{r['id']} {r.get('result', r['status'])}" for r in it["round"]))
     for e in entregas:

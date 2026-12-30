@@ -7,11 +7,11 @@
 
   uv run rounds.py plan --root .                       cria docs/versions/vX.Y.Z/test-plan.md, com os testes da versão anterior
   uv run rounds.py check-plan --root .                 confere quem faz cada teste, quando, como e onde fica anotado
-  uv run rounds.py new "First loop" --kind smoke|feature|regression|explore|release --build a1b2c3d --root . [--plan T012] [--test-plan]
+  uv run rounds.py new "First loop" --kind smoke|feature|regression|explore|release --build a1b2c3d --root . [--plan T012] [--test-plan [--all]]
   uv run rounds.py add R01 --who ai|human --from C003 --steps "..." --expected "..." --root .
   uv run rounds.py result R01 K2 pass|fail|blocked --evidence "..." [--fix C004] --root .
   uv run rounds.py check R01 --root .                  o que falta e o resultado até aqui
-  uv run rounds.py next R01 --build b2c3d4e --root .   fecha e abre a seguinte, com o que não passou e os casos básicos
+  uv run rounds.py next R01 --build b2c3d4e --root .   fecha e abre a seguinte, com o que não passou e os básicos rápidos
   uv run rounds.py close R01 --root .                  fecha, só se a rodada passou
 
 Os casos ficam em docs/versions/vX.Y.Z/rounds/. Só usa a biblioteca padrão.
@@ -25,6 +25,7 @@ import sys
 sys.dont_write_bytecode = True
 import config  # noqa: E402
 import project  # noqa: E402
+import testruns  # noqa: E402
 import texts  # noqa: E402
 
 TIPOS = ["smoke", "feature", "regression", "explore", "release"]
@@ -34,7 +35,9 @@ COLUNAS = ["caso", "quem", "de", "passos", "esperado", "resultado", "prova", "co
 QUEM = {"automatic": ["programmer"], "live": ["ai", "human"], "playtest": ["players"]}
 QUANDO = ["commit", *TIPOS]
 RISCOS = ["high", "medium", "low"]
-COL_PLANO = ["teste", "o que", "risco", "tipo", "quem", "quando", "como", "esperado", "onde"]
+COL_PLANO = ["teste", "o que", "risco", "tipo", "quem", "quando", "como", "esperado", "onde", "ritmo", "cobre", "tarefa"]
+RITMOS = ["fast", "slow"]
+COMPLETO = "smoke-full"  # básico demorado: não se repete a cada rodada
 MAX_CASOS = 15  # acima disso ninguém confere com atenção: abra outra rodada
 GRAVES = {"blocker", "high"}
 # Não é prova: não diz o que foi visto
@@ -126,6 +129,7 @@ def conferir_plano(a, raiz):
     if not f.exists():
         sys.exit("Erro: não há test-plan.md nesta versão. Crie com 'rounds.py plan'.")
     linhas, erros, vistos = linhas_do_plano(f.read_text(encoding="utf-8-sig")), [], set()
+    tarefas = {project.cabecalho(x).get("id") for t in ("task", "fix") for x in project.arquivos(raiz, t)}
     for v in linhas:
         i = v["teste"]
         if i in vistos:
@@ -142,6 +146,11 @@ def conferir_plano(a, raiz):
             erros.append(f"{i}: um teste {v['tipo']} é feito por {' ou '.join(QUEM[v['tipo']])}, não por '{v['quem']}'")
         if not quando(v) or [x for x in quando(v) if x not in QUANDO]:
             erros.append(f"{i}: quando é {', '.join(QUANDO)}, separados por vírgula")
+        if v["ritmo"] and v["ritmo"] not in RITMOS:
+            erros.append(f"{i}: speed é {' ou '.join(RITMOS)}")
+        for t in re.findall(r"[A-Z]\d+", v["tarefa"]):
+            if t not in tarefas:
+                erros.append(f"{i}: a tarefa {t} não existe nesta versão")
     if not linhas:
         erros.append("nenhum teste. A linha começa com '| V1 |'")
     if erros:
@@ -151,17 +160,27 @@ def conferir_plano(a, raiz):
         meus = [v for v in linhas if v["quem"] == q]
         if meus:
             print(f"  {q:<10} {len(meus):>2}: " + ", ".join(v["teste"] for v in meus))
+    if sem := [v["teste"] for v in linhas if v["tipo"] != "playtest" and not v["ritmo"]]:
+        print(f"Aviso: {', '.join(sem)} sem speed (fast ou slow). Sem isso, contam como rápidos até passarem de {testruns.LENTO} s.")
     if frageis := [v["teste"] for v in linhas if v["risco"] == "high" and "release" not in quando(v) and "commit" not in quando(v)]:
         print(f"Aviso: {', '.join(frageis)} têm risco alto e não são refeitos antes de publicar.")
 
 
-def da_versao(raiz, tipo):
-    """Os testes ao vivo que o plano da versão pede para este tipo de rodada."""
+def da_versao(raiz, tipo, tudo=False):
+    """Os testes ao vivo que o plano da versão pede para este tipo de rodada, menos os que não precisam repetir."""
     f = project.versao(raiz) / "test-plan.md"
     if not f.exists():
         sys.exit("Erro: não há test-plan.md nesta versão. Crie com 'rounds.py plan'.")
-    return [{"quem": v["quem"], "de": v["teste"], "passos": v["como"], "esperado": v["esperado"]}
-            for v in linhas_do_plano(f.read_text(encoding="utf-8-sig")) if v["tipo"] == "live" and tipo in quando(v)]
+    d, agora, casos = testruns.abrir(raiz), testruns.foto(raiz), []
+    for v in linhas_do_plano(f.read_text(encoding="utf-8-sig")):
+        if v["tipo"] != "live" or tipo not in quando(v):
+            continue
+        etapa, motivo = testruns.decidir(raiz, v["teste"], testruns.DA_RODADA[tipo], d, agora, v)
+        if etapa != "run" and not tudo:
+            print(f"Fora desta rodada: {v['teste']} {v['o que']}, {motivo}")
+            continue
+        casos.append({"quem": v["quem"], "de": v["teste"], "passos": v["como"], "esperado": v["esperado"]})
+    return casos
 
 
 def criar(raiz, nome, tipo, build, casos, depois=None):
@@ -184,11 +203,12 @@ def novo(a, raiz):
         sys.exit(f"Erro: {aberta['titulo']} ainda está aberta. Termine com check, next ou close.")
     if not a.nome.strip():
         sys.exit("Erro: dê um nome.")
-    casos = [{"quem": "ai", "de": "smoke", "passos": p, "esperado": e} for p, e in texts.de(raiz)["smoke"]]
+    # O segundo joga até o fim: é o demorado dos quatro
+    casos = [{"quem": "ai", "de": COMPLETO if n == 1 else "smoke", "passos": p, "esperado": e} for n, (p, e) in enumerate(texts.de(raiz)["smoke"])]
     for p in a.plano:
         casos += do_plano(raiz, p)
     if a.da_versao:
-        casos += da_versao(raiz, a.tipo)
+        casos += da_versao(raiz, a.tipo, a.tudo)
     ident = criar(raiz, a.nome.strip(), a.tipo, a.build, casos)
     print(f"{ident}: {len(casos)} caso(s), {len(texts.de(raiz)['smoke'])} deles básicos. Acrescente os outros com 'rounds.py add {ident}'.")
 
@@ -222,6 +242,8 @@ def registrar(a, raiz):
     c.update(resultado=a.resultado, prova=prova, conserto=a.conserto or (c["conserto"] if a.resultado == "fail" else ""))
     gravar(r, r["casos"])
     print(f"{a.id} {a.caso}: {a.resultado}")
+    if a.resultado != "blocked" and (m := re.match(r"V\d+\b", c["de"])):
+        testruns.anotar(raiz, m[0], a.resultado, a.segundos, testruns.DA_RODADA.get(r.get("kind")))
     if a.resultado == "fail" and not c["conserto"]:
         print("Falta a ficha do defeito: 'project.py new fix', depois repita com --fix.")
     if a.resultado == "pass" and (m := re.search(r"\bC\d+\b", c["de"])):
@@ -286,15 +308,18 @@ def seguinte(a, raiz):
         sys.exit(f"Erro: ainda não dá para abrir a seguinte. {texto}.")
     if corrente(raiz, r) >= config.ler(raiz)[0]["team.test_rounds"] and not a.mais:
         sys.exit(f"Erro: {texto}.")
-    repetir, casos = estado(r, consertos(raiz))[1], []
+    fichas = consertos(raiz)
+    repetir, casos = estado(r, fichas)[1], []
+    # Jogar tudo de novo só vale a pena depois de um conserto grave, ou antes de publicar
+    inteiro = r.get("kind") == "release" or any(fichas.get(c["conserto"], {}).get("severity") in GRAVES for c in r["casos"] if c["resultado"] == "fail")
     for c in r["casos"]:
-        if c["caso"] in repetir or c["de"].startswith("smoke"):
+        if c["caso"] in repetir or c["de"].startswith("smoke") and (inteiro or not c["de"].startswith(COMPLETO)):
             de = c["de"] if not c["conserto"] or c["conserto"] in c["de"] else f"{c['de']}, {c['conserto']}"
             casos.append({k: c[k] for k in ("quem", "passos", "esperado")} | {"de": de})
     nome = re.sub(r"^R\d+ ", "", r["titulo"])
     novo_ = criar(raiz, nome, r.get("kind", "feature"), a.build, casos, r["id"])
     gravar(r, status="done", result="failed")
-    print(f"{novo_}: repete {', '.join(repetir)} e os casos básicos. Acrescente o que fica perto do que foi consertado.")
+    print(f"{novo_}: repete {', '.join(repetir)} e os básicos" + ("" if inteiro else " rápidos") + ". Acrescente o que fica perto do que foi consertado.")
 
 
 def fechar(a, raiz):
@@ -319,6 +344,8 @@ def main():
     n.add_argument("--kind", dest="tipo", choices=TIPOS, default="feature")
     n.add_argument("--plan", dest="plano", action="append", default=[])
     n.add_argument("--test-plan", dest="da_versao", action="store_true", help="traz os testes ao vivo do test-plan.md marcados para este tipo de rodada")
+    n.add_argument("--all", dest="tudo", action="store_true", help="com --test-plan, traz também os que já passaram e não mudaram")
+    re_.add_argument("--seconds", dest="segundos", type=float, help="quanto o caso levou, para saber quais são demorados")
     for x in (n, nx):
         x.add_argument("--build", required=True, help="commit ou número do jogo gerado que está sendo testado")
     for x in (ad, re_, ck, nx, cl):

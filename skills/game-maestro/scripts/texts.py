@@ -89,8 +89,8 @@ created: {hoje}
 Padrões que o projeto já segue, ferramentas e o que costuma quebrar neste tipo de jogo, com a fonte:
 
 ## Testes
-| Test | What | Risk | Type | Who | When | How | Expected | Where |
-|---|---|---|---|---|---|---|---|---|
+| Test | What | Risk | Type | Who | When | How | Expected | Where | Speed | Covers | Task |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 {linhas}
 ## Fora do plano
 O que não será testado, e por quê:
@@ -264,8 +264,8 @@ created: {hoje}
 Patterns the project already follows, tools and what usually breaks in this kind of game, with the source:
 
 ## Tests
-| Test | What | Risk | Type | Who | When | How | Expected | Where |
-|---|---|---|---|---|---|---|---|---|
+| Test | What | Risk | Type | Who | When | How | Expected | Where | Speed | Covers | Task |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 {linhas}
 ## Out of the plan
 What will not be tested, and why:
