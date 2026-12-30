@@ -1,6 +1,6 @@
 ---
 name: gd-playtest
-description: Plans, runs and analyzes playtests, from hypothesis to script, neutral questions, a record of what was seen and the decision on what to change. Use when the user mentions a playtest, testing with players, feedback, a questionnaire, whether the game is fun, game metrics or interpreting comments from people who played. Not for checking whether the game works or hunting bugs (game-test-rounds) or automated tests (code-tests-unity, code-tests-unreal).
+description: Plans, runs and analyzes playtests, from hypothesis to script, neutral questions, a record of what was seen and the decision on what to change. Use when the user mentions a playtest, testing with players, feedback, a questionnaire, whether the game is fun, game metrics or interpreting comments from people who played. Not for whether the story is understood (gd-validate-story), checking whether the game works or hunting bugs (game-test-rounds) or automated tests (code-tests-unity, code-tests-unreal).
 ---
 
 # Playtest

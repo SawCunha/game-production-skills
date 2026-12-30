@@ -1,6 +1,6 @@
 ---
 name: gd-idea
-description: Researches, understands and builds the initial idea of a game, searching for equal or similar ones on Steam, itch.io, mobile, consoles, GitHub, game jams and games in development, with an honest verdict and ways to stand out. Use when the user, in any language, says they had a game idea, asks whether a game like it exists, whether it is original or has competitors, wants to validate an idea, research the market or get help finding an idea. Not for defining pillars and audience of an already researched idea (gd-concept).
+description: Researches, understands and builds the initial idea of a game, searching for equal or similar ones on Steam, itch.io, mobile, consoles, GitHub, game jams and games in development, with an honest verdict and ways to stand out. Use when the user, in any language, says they had a game idea, asks whether a game like it exists, whether it is original or has competitors, wants to research the market or get help finding an idea. Not for testing whether the idea is worth making with people and prototypes (gd-validate-idea) or defining pillars and audience of an already researched idea (gd-concept).
 ---
 
 # From loose idea to researched idea
@@ -155,4 +155,4 @@ On the fast track, the same in half a page.
 
 ## Next
 
-`gd-concept` (pillars and audience), `gd-core-loop`, `gd-scope`. Partner: `prototype-fast`.
+`gd-validate-idea` (is it worth making? tests and limits), `gd-concept` (pillars and audience), `gd-core-loop`, `gd-scope`. Partner: `prototype-fast`.

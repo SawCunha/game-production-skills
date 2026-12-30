@@ -1,4 +1,4 @@
-# As 62 skills
+# As 65 skills
 
 Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro` escolhe.
 
@@ -39,7 +39,10 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `art-import-2d`: conferência, folha de sprites e importação
 
 **História e fases 2D**
-- `gd-story`: do problema do personagem às cenas por fase
+- `gd-story`: cria com você, de várias opções até a tabela de cenas
+- `gd-validate-story`: acha furo e clichê, e testa com pessoas se entenderam
+- `gd-dialogue`: falas, legenda, tradução e gravação, em uma tabela que vai para a engine
+- `gd-narrative`: escolhas, finais e cenário que conta
 - `gd-levels-2d`: pulo, telas, segredos e simulador que diz se dá para terminar
 
 **Gráficos**
@@ -50,7 +53,8 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 
 **Game design**
 - `gd-idea`: pesquisa se já existe algo parecido, em lojas, GitHub, jams e jogos em desenvolvimento, e constrói versões da ideia
-- `gd-concept`, `gd-core-loop`, `gd-scope`, `gd-balancing`, `gd-economy`, `gd-difficulty`, `gd-tutorial`, `gd-level-design`, `gd-narrative`, `gd-playtest`
+- `gd-validate-idea`: testes baratos para decidir entre seguir, mudar e parar
+- `gd-concept`, `gd-core-loop`, `gd-scope`, `gd-balancing`, `gd-economy`, `gd-difficulty`, `gd-tutorial`, `gd-level-design`, `gd-playtest`
 
 **Editor da Unity**
 - `unity-editor-scene-prefabs`, `-blockout`, `-terrain`, `-camera`, `-lighting`, `-timeline`, `-ai-behavior`, `-visual-scripting`
@@ -86,6 +90,8 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 | `game-adopt/scripts/adopt.py` | Analisa e converte um projeto |
 | `game-tools/scripts/tools.py` | Mostra o que falta instalar |
 | `gd-idea/scripts/search_games.py` | Procura jogos parecidos na Steam, no GitHub e na App Store |
+| `gd-story/scripts/story.py` | Acha cena que não muda nada, promessa não paga e virada sem pista |
+| `gd-dialogue/scripts/lines.py` | Confere as falas e exporta para a Unity e a Unreal |
 | `gd-levels-2d/scripts/level2d.py` | Mede o pulo e simula se a fase dá para terminar |
 | `art-import-2d/scripts/sheet.py` | Confere sprite, monta folha e acha emenda em tile |
 | `code-performance/scripts/compare_frames.py` | Compara tempo por quadro e acusa piora |

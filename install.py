@@ -291,7 +291,8 @@ def modelos_opencode(raiz):
 
 # O que cada subagente já recebe por inteiro ao começar, sem depender de ele lembrar de abrir. LANG vira a linguagem da engine
 OBRIGATORIAS = {"game-planner": ["ponytail"], "game-programmer": ["code-quality-LANG", "ponytail"],
-                "game-reviewer": ["code-quality-LANG", "ponytail-review"], "game-tester": ["game-test-rounds"]}
+                "game-reviewer": ["code-quality-LANG", "ponytail-review"], "game-tester": ["game-test-rounds"],
+                "game-writer": ["gd-story"], "game-story-editor": ["gd-validate-story"]}
 
 
 def obrigatorias(nome, engine, tem, enxuto):

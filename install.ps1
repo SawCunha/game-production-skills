@@ -1,8 +1,8 @@
 # Instala uv, Python e o conjunto de skills de jogo em um projeto. Windows.
 #   Dentro da pasta do jogo, sem baixar nada antes:
-#     irm https://github.com/SawCunha/game-maestro/releases/latest/download/install.ps1 | iex
+#     irm https://github.com/SawCunha/skills-jogo/releases/latest/download/install.ps1 | iex
 #   Repositorio privado, com o GitHub CLI e login feito:
-#     gh release download --repo SawCunha/game-maestro --pattern install.ps1 --output - | Out-String | iex
+#     gh release download --repo SawCunha/skills-jogo --pattern install.ps1 --output - | Out-String | iex
 #   Com opcoes:   & ([scriptblock]::Create((irm URL_ACIMA))) --engine unity
 #   Com o arquivo ja baixado:   powershell -ExecutionPolicy Bypass -File install.ps1 PASTA_DO_JOGO [opcoes]
 # Instala sempre a ultima versao publicada, mesmo rodando de um clone.
@@ -21,7 +21,7 @@ function Instalar-SkillsJogo([string]$Aqui, [object[]]$Opcoes) {
         else {
             if ($versao -and $versao -notmatch '^v\d+\.\d+\.\d+$') { throw 'SKILLS_JOGO_VERSAO precisa ser uma versao publicada, como v1.2.0.' }
             [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-            $repo = 'SawCunha/game-maestro'
+            $repo = 'SawCunha/skills-jogo'
             $url = if ($env:SKILLS_JOGO_PACOTE) { $env:SKILLS_JOGO_PACOTE }
                    elseif ($versao) { "https://github.com/$repo/releases/download/$versao/skills-jogo.zip" }
                    else { "https://github.com/$repo/releases/latest/download/skills-jogo.zip" }

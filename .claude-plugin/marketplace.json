@@ -1,6 +1,6 @@
 {
   "name": "skills-jogo",
-  "description": "62 skills e 5 subagentes que levam um jogo na Unity ou na Unreal da ideia à publicação",
+  "description": "65 skills e 7 subagentes que levam um jogo na Unity ou na Unreal da ideia à publicação",
   "owner": {
     "name": "SawCunha",
     "url": "https://github.com/SawCunha"
@@ -11,7 +11,7 @@
       "description": "Conduz um jogo na Unity ou na Unreal da ideia à publicação.",
       "source": "./",
       "strict": false,
-      "homepage": "https://github.com/SawCunha/game-maestro"
+      "homepage": "https://github.com/SawCunha/skills-jogo"
     }
   ]
 }

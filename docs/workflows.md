@@ -12,7 +12,8 @@ O caminho que a `game-maestro` segue, da ideia ao jogo publicado, e o que é dec
 
 ```mermaid
 flowchart TD
-    A["Ideia<br>gd-idea procura jogos parecidos"] --> B["Conceito e regras<br>gd-concept, gd-core-loop"]
+    A["Ideia<br>gd-idea procura jogos parecidos"] --> A2["Vale a pena?<br>gd-validate-idea"]
+    A2 --> B["Conceito e regras<br>gd-concept, gd-core-loop"]
     B --> C["Protótipo feio e jogável<br>game-task"]
     C --> D{"Quem testou gostou?<br>gd-playtest"}
     D -->|"Não"| B

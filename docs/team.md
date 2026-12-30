@@ -30,6 +30,8 @@ flowchart TD
 | `game-programmer` | Sonnet, esforço alto | Faz um pacote do plano, sem tocar no arquivo dos outros |
 | `game-reviewer` | Sonnet, esforço alto | Procura defeito no resultado, sem ter visto a construção |
 | `game-tester` | Sonnet, esforço alto | Testa o jogo rodando e anota o que viu. Um por vez, porque o editor é um só |
+| `game-writer` | Sonnet, esforço alto | Escreve uma versão da história, sem ver as dos outros. Três ou quatro ao mesmo tempo |
+| `game-story-editor` | Sonnet, esforço alto | Lê a história sem ter escrito, conta o que entendeu e dá um veredito |
 
 Se a parceira [`ponytail`](https://github.com/DietrichGebert/ponytail) estiver instalada, o planejador e o programador a usam para escrever só o código necessário, e o revisor para apontar o que sobra.
 
