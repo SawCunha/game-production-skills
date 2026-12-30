@@ -162,7 +162,7 @@ def chamou(agente):
     """Anota que um subagente foi chamado. Uma linha por vez, porque vários saem na mesma mensagem."""
     if (RAIZ / CHAMADOS).parent.is_dir():
         with open(RAIZ / CHAMADOS, "a", encoding="utf-8") as f:
-            f.write(f"{time.time():.0f} {str(agente).split(':')[-1]}\n")
+            f.write(f"{time.time():.6f} {str(agente).split(':')[-1]}\n")
 
 
 def sozinha(antes, foto, desde, equipe):
@@ -182,7 +182,7 @@ def sozinha(antes, foto, desde, equipe):
         if sum(n for _, n in fs) < minimo:
             continue
         vistos = {a for q, a in log if float(q) >= equipe.get(tipo, desde)}
-        equipe[tipo] = time.time()
+        equipe[tipo] = round(time.time(), 6)
         if falta := [x for x in (faz, confere) if x not in vistos]:
             ditos.append(f"{', '.join(f for f, _ in fs[:3])}: no {' and no '.join(falta)} was called")
     return "\n".join(ditos)
