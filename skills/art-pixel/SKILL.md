@@ -54,12 +54,12 @@ Write the sprite as a **text grid**, one character per pixel, and generate the P
 ## Check
 
 ```bash
-uv run ../art-import-2d/scripts/sheet.py check sprites/hero*.png --pixel --colors 32
+uv run ../art-import-2d/scripts/sheet.py check sprites/hero*.png --pixel --palette docs/design/art/palette.hex
 ```
 
 - [ ] Recognizable in black, at 1×
 - [ ] No half-transparent pixel
-- [ ] Only palette colors
+- [ ] Only palette colors: the script says which ones are outside. The `.hex` comes from `color-game` or Lospec, one color per line
 - [ ] Same light and outline as the others
 
 ## Pitfalls

@@ -34,7 +34,7 @@ Mix them: body by parts, with hands and face swapped by drawings.
 | Run | 6 to 8 | 0.4 to 0.6 s | One instant in the air |
 | Jump | 1 rising, 1 at the top, 1 falling, 1 landing | Follows physics | Switch by speed, not by time |
 | Attack | 1 to 2 windup, 1 hit, 2 to 3 recovery | 0.2 to 0.4 s | See below |
-| Hurt | 1 to 2 | 0.1 to 0.2 s | Flashes and recoils |
+| Hurt | 1 to 2 | 0.1 to 0.2 s | Flashes once and recoils |
 | Death | 4 to 6 | up to 1 s | Does not hide the game |
 
 ## The game's rule versus the cartoon's rule
@@ -56,11 +56,13 @@ Mix them: body by parts, with hands and face swapped by drawings.
 
 **A 4-frame walk:** contact, passing, opposite contact, opposite passing. The body is lower at contact and higher at passing. A single pixel already gives it life.
 
+**Flashes:** at most three per second, all added up on the screen, and an option to reduce flashes and shake.
+
 ## Output
 
 - Frames of the **same size**, with the foot at the **same point** in all. Otherwise the character shakes.
 - A sheet with JSON, or the `.aseprite` file with one tag per animation.
-- Name: `heroi_andar_01.png` (lowercase, no spaces or accents, numbered).
+- Name: `hero_walk_01.png` (lowercase, no spaces or accents, numbered).
 - A timing table in `art.md`: animation, frames, milliseconds, loops or not, hit frame.
 
 ```bash

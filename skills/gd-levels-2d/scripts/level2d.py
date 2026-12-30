@@ -124,7 +124,8 @@ class Fase:
                         for beira in ((0, .49 * s) if s and not esp else (0,)):
                             v, pouso = self.simular(x, y, s * k * self.vx, v0 * f, esp * self.a.subida, beira)
                             if f or pouso:
-                                tocou.update(v)
+                                # quem morre no pulo não leva a moeda. A saída vale, porque a fase acaba nela
+                                tocou.update(v if pouso else [q for q in v if self.c(*q) == "E"])
                             if pouso and pouso != p:
                                 vai.add(pouso)
         self.cache[chave] = (tocou, vai)
@@ -207,6 +208,9 @@ def conferir(a):
                 g = Fase(texto, a, fator)
                 if any(e in g.explorar(s)[1] for e in fim):
                     print("Caminho até a saída " + nome)
+                    if fator == .95:
+                        prob += 1
+                        print("Essa faixa é só para segredo e caminho opcional: encurte o vão obrigatório")
                     break
             else:
                 prob += 1

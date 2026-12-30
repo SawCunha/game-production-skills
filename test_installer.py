@@ -460,6 +460,66 @@ class Teste(unittest.TestCase):
         self.assertNotIn("Sem registro", self.script("project.py", "status"))
         self.script("work.py", "check")
 
+    def test_folha_da_tela(self):
+        """A folha de teste da arte 3D mede claro e escuro, e recusa ponto fora da tela."""
+        faz = lambda *a: subprocess.run(["uv", "run", "-q", str(AQUI / "skills/art-direction-3d/scripts/screens.py"), *map(str, a)], capture_output=True, text=True, encoding="utf-8")
+        tela = self.jogo / "tela.ppm"
+        tela.write_bytes(b"P6 900 600 255\n" + (b"\x20\x20\x20" * 450 + b"\xd8\x36\x1c" * 450) * 600)
+        r = faz(tela, "--out", self.jogo / "a/folha.png", "--spot", "escuro=100,100,40", "--spot", "carro=700,100,40", "--spot", "par=100,300,40")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((self.jogo / "a/folha.png").stat().st_size > 1000)
+        self.assertRegex(r.stdout, r"escuro e carro: diferença de claro e escuro de \d\d em 255\n")
+        self.assertIn("escuro e par: diferença de claro e escuro de 0 em 255. Pouca", r.stdout)
+        self.assertIn("Cor forte: 50%", r.stdout)
+        r = faz(tela, "--out", self.jogo / "c.png", "--spot", "chao=100,100,40", "--spot", "carro=700,100,40", "--spot", "borda=450,300,80", "--against", "chao")
+        self.assertNotIn("carro e borda", r.stdout)
+        self.assertRegex(r.stdout, r"borda: .*coisas diferentes")
+        self.assertNotEqual(faz(tela, "--out", self.jogo / "d.png", "--against", "nada").returncode, 0)
+        self.assertNotEqual(faz(tela, "--out", self.jogo / "b.png", "--spot", "x=5000,1,10").returncode, 0)
+
+    def test_modelo_3d(self):
+        """O check_model.py mede o GLB com escala e posição dos objetos, e recusa o que passa do limite."""
+        def glb(nome, escala, sobe, normais=True):
+            at = {"POSITION": 0, "TEXCOORD_0": 0} | ({"NORMAL": 0} if normais else {})
+            doc = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "materials": [{}],
+                   "nodes": [{"children": [1], "scale": [escala] * 3}, {"name": "body", "mesh": 0, "translation": [0, sobe, 0]}],
+                   "meshes": [{"primitives": [{"attributes": at, "indices": 1, "material": 0}]}],
+                   "accessors": [{"count": 24, "min": [-1, -1, -2], "max": [1, 1, 2]}, {"count": 36}]}
+            j = json.dumps(doc).encode()
+            j += b" " * (-len(j) % 4)
+            (self.jogo / nome).write_bytes(b"glTF" + (2).to_bytes(4, "little") + (20 + len(j)).to_bytes(4, "little") + len(j).to_bytes(4, "little") + b"JSON" + j)
+            return self.jogo / nome
+        faz = lambda *a: subprocess.run([sys.executable, str(AQUI / "skills/art-import-3d/scripts/check_model.py"), *map(str, a)], capture_output=True, text=True, encoding="utf-8")
+        r = faz(glb("certo.glb", 0.5, 1), "--height", 1, "--max-triangles", 12, "--max-materials", 1)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("1.00 de largura, 1.00 de altura e 2.00 de fundo", r.stdout)
+        self.assertIn("  Certo", r.stdout)
+        r = faz(glb("grande.glb", 100, 0, False), "--height", 1.6, "--max-triangles", 10)
+        self.assertEqual(r.returncode, 1)
+        for t in ("altura de 200.00 m", "12 triângulos, e o limite é 10", "centímetros", "pivô não está", "sem normais: body"):
+            self.assertIn(t, r.stdout)
+        (self.jogo / "ruim.glb").write_bytes(b"glTF\x02")
+        r = faz(self.jogo / "ruim.glb", self.jogo / "carro.fbx")
+        self.assertEqual((r.returncode, r.stderr), (1, ""))
+        self.assertIn("só leio .glb e .gltf", r.stdout)
+
+    def test_arte_2d(self):
+        """O sheet.py troca o * pelos nomes e confere a paleta; o level2d.py não dá a moeda a quem morre."""
+        (self.jogo / "f").mkdir()
+        cria = "from PIL import Image\nim = Image.new('RGBA', (8, 8))\nim.putpixel((3, 3), (255, 0, 0, 255))\nim.save(r'%s')\n"
+        subprocess.run(["uv", "run", "-q", "--with", "pillow", "python", "-c", cria % (self.jogo / "f/a_1.png")], check=True)
+        folha = lambda pal: subprocess.run(["uv", "run", "-q", str(AQUI / "skills/art-import-2d/scripts/sheet.py"), "check", str(self.jogo / "f" / "*.png"), "--palette", str(pal)], capture_output=True, text=True, encoding="utf-8")
+        for cor, codigo in (("ff0000", 0), ("00ff00", 1)):
+            (self.jogo / "p.hex").write_text(cor + "\n", encoding="utf-8")
+            r = folha(self.jogo / "p.hex")
+            self.assertEqual(r.returncode, codigo, r.stdout + r.stderr)
+        self.assertIn("1 cor(es) fora da paleta: #ff0000", r.stdout)
+        fase = lambda t: subprocess.run([sys.executable, str(AQUI / "skills/gd-levels-2d/scripts/level2d.py"), "check", str(t)], capture_output=True, text=True, encoding="utf-8")
+        m = self.jogo / "m.txt"
+        m.write_text("\n".join([" " * 24, " " * 24, "          o             ".ljust(24), " ".ljust(24), "E S" + " " * 21, "#####" + "^" * 19]) + "\n", encoding="utf-8")
+        r = fase(m)
+        self.assertIn("Coletável: 0 de 1", r.stdout, r.stderr)
+
     def test_opencode(self):
         """O plugin entra com os lembretes, sai com eles, e o hook decide no formato dele."""
         self.instala("--para", "opencode")

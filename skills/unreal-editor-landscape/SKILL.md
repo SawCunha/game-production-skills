@@ -13,7 +13,7 @@ description: Creates and sculpts terrain in Unreal Editor 5 with Landscape, incl
 
 1. **Version** in the `.uproject`. Read that version's Landscape pages.
 2. **How it works and is applied:** `references/research.md`, with the size table.
-3. **What is expected:** the plan in `docs/design/levels/` and references of real relief.
+3. **What is expected:** the plan in `docs/design/levels/` and references of real relief. If the map was not played in gray yet, `../gd-level-design/references/map-prototype.md` first.
 
 ## Steps
 
@@ -32,6 +32,8 @@ description: Creates and sculpts terrain in Unreal Editor 5 with Landscape, incl
 6. **Paint with few layers**, each with one message. Let slope and height decide rock and snow inside the material.
 7. **Vegetation last:** by hand with Foliage mode in the places that count, by rule with `unreal-editor-pcg` elsewhere.
 
+**A real place:** elevation data with a license that allows selling, registered in `art.md`; 16 bits, in a size from the table; height scale calculated from the data. Then shrink and simplify for the game: `../gd-level-design/references/map-prototype.md`, "Map of a real place".
+
 ## Check
 
 - *Lit > Visualizers > Layer Contribution* shows each layer has only what it should.
@@ -42,7 +44,7 @@ description: Creates and sculpts terrain in Unreal Editor 5 with Landscape, incl
 
 ## Pitfalls
 
-- **Default limit of 8 layers** per Landscape, adjustable in Project Settings, Landscape. Plan their use.
+- **Default limit of 8 edit layers** per Landscape (it is not the number of paint layers), adjustable in Project Settings, Landscape. Plan their use.
 - **Collapse All Layers is destructive** and removes Blueprint Brushes. Copy the level first.
 - **Deleting a layer deletes what is on it**, brushes included. Prefer hiding.
 - **Splines and Patches layers do not accept a brush.** If the brush does not work, check the active layer.

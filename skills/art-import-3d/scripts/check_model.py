@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# ///
+"""Mede modelos glTF e GLB antes de importar: tamanho em metros, pivô, triângulos, materiais, texturas, normais, UV e esqueleto.
+
+  uv run check_model.py carro.glb
+  uv run check_model.py Modelos/*.glb --height 1.6 --max-triangles 6000 --max-materials 2 --max-texture 1024
+
+Os limites são opcionais. Sai com 1 se algum arquivo tiver FALHA. FBX não é lido: peça uma cópia em GLB ou meça no editor.
+"""
+import argparse
+import base64
+import binascii
+import json
+import math
+import pathlib
+import struct
+import sys
+import urllib.parse
+
+FOLGA = 0.10  # diferença aceita na altura pedida
+Mat = list[list[float]]
+
+
+def abre(p: pathlib.Path) -> tuple[dict, bytes]:
+    """O JSON do modelo e o pedaço binário, se houver."""
+    b = p.read_bytes()
+    if b[:4] != b"glTF":
+        return json.loads(b.decode("utf-8-sig")), b""
+    doc, extra, i = None, b"", 12
+    while i + 8 <= len(b):
+        n, tipo = struct.unpack_from("<II", b, i)
+        parte = b[i + 8:i + 8 + n]
+        if tipo == 0x4E4F534A:
+            doc = json.loads(parte)
+        elif tipo == 0x004E4942:
+            extra = parte
+        i += 8 + n
+    if doc is None:
+        raise ValueError("GLB sem a parte JSON")
+    return doc, extra
+
+
+def matriz(no: dict) -> Mat:
+    if "matrix" in no:
+        m = no["matrix"]
+        return [[m[c * 4 + li] for c in range(4)] for li in range(4)]
+    x, y, z, w = no.get("rotation", (0, 0, 0, 1))
+    s, t = no.get("scale", (1, 1, 1)), no.get("translation", (0, 0, 0))
+    r = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+    return [[r[li][c] * s[c] for c in range(3)] + [t[li]] for li in range(3)] + [[0, 0, 0, 1]]
+
+
+def vezes(a: Mat, b: Mat) -> Mat:
+    return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+
+
+def lado(dado: bytes) -> tuple[int, int] | None:
+    """Largura e altura de um PNG ou JPEG, sem abrir a imagem."""
+    if dado[:8] == b"\x89PNG\r\n\x1a\n":
+        return struct.unpack_from(">II", dado, 16)
+    if dado[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(dado) and dado[i] == 0xFF:
+            if 0xC0 <= dado[i + 1] <= 0xCF and dado[i + 1] not in (0xC4, 0xC8, 0xCC):
+                h, w = struct.unpack_from(">HH", dado, i + 5)
+                return w, h
+            i += 2 + struct.unpack_from(">H", dado, i + 2)[0]
+    return None
+
+
+def textura(img: dict, doc: dict, extra: bytes, pasta: pathlib.Path) -> tuple[int, int] | None:
+    if "bufferView" in img:
+        v = doc["bufferViews"][img["bufferView"]]
+        # só o buffer embutido do GLB está em mãos
+        return lado(extra[v.get("byteOffset", 0):][:v["byteLength"]]) if extra and v.get("buffer", 0) == 0 else None
+    uri = img.get("uri", "")
+    try:
+        if uri.startswith("data:"):
+            return lado(base64.b64decode(uri.split(",", 1)[1]))
+        f = (pasta / urllib.parse.unquote(uri)).resolve()
+        # o arquivo vem de fora: não segue caminho que saia da pasta dele
+        return lado(f.read_bytes()) if uri and f.is_relative_to(pasta.resolve()) and f.is_file() else None
+    except (binascii.Error, IndexError, OSError):
+        return None
+
+
+def mede(p: pathlib.Path, a) -> int:
+    doc, extra = abre(p)
+    nos, malhas, acc = doc.get("nodes", []), doc.get("meshes", []), doc.get("accessors", [])
+    minimo, maximo = [math.inf] * 3, [-math.inf] * 3
+    tri = 0
+    avisos: list[str] = []
+    falhas: list[str] = []
+    sem: dict[str, set[str]] = {"normais": set(), "UV": set()}
+    espelhado: set[str] = set()
+    usados: set[int] = set()
+    cenas = doc.get("scenes") or [{"nodes": list(range(len(nos)))}]
+    pilha = [(n, [[float(i == j) for j in range(4)] for i in range(4)], 0) for n in cenas[doc.get("scene", 0)].get("nodes", [])]
+    while pilha:
+        i, pai, fundo = pilha.pop()
+        if fundo > 200:
+            raise ValueError("objetos em ciclo")
+        no = nos[i]
+        m = vezes(pai, matriz(no))
+        pilha += [(f, m, fundo + 1) for f in no.get("children", [])]
+        if "mesh" not in no:
+            continue
+        malha = malhas[no["mesh"]]
+        nome = no.get("name") or malha.get("name") or f"objeto {i}"
+        det = sum(m[0][c] * (m[1][(c + 1) % 3] * m[2][(c + 2) % 3] - m[1][(c + 2) % 3] * m[2][(c + 1) % 3]) for c in range(3))
+        if det < 0:
+            espelhado.add(nome)
+        for q in malha["primitives"]:
+            at = q["attributes"]
+            pos = acc[at["POSITION"]]
+            n = acc[q["indices"]]["count"] if "indices" in q else pos["count"]
+            tri += {4: n // 3, 5: max(0, n - 2), 6: max(0, n - 2)}.get(q.get("mode", 4), 0)
+            if "NORMAL" not in at:
+                sem["normais"].add(nome)
+            if "TEXCOORD_0" not in at:
+                sem["UV"].add(nome)
+            if "material" in q:
+                usados.add(q["material"])
+            for k in range(8):
+                v = [pos["max" if k >> e & 1 else "min"][e] for e in range(3)] + [1]
+                for e in range(3):
+                    c = sum(m[e][j] * v[j] for j in range(4))
+                    minimo[e], maximo[e] = min(minimo[e], c), max(maximo[e], c)
+    print(f"\n{p.name}")
+    if math.inf in minimo:
+        print("  FALHA: nenhuma malha na cena")
+        return 1
+    x, y, z = (maximo[e] - minimo[e] for e in range(3))
+    print(f"  Tamanho: {x:.2f} de largura, {y:.2f} de altura e {z:.2f} de fundo, em metros")
+    if max(x, y, z) > 100 or max(x, y, z) < 0.05:
+        avisos.append("tamanho estranho para uma peça: confira se saiu em centímetros ou milímetros")
+    if a.height and abs(y - a.height) > a.height * FOLGA:
+        falhas.append(f"altura de {y:.2f} m, e o pedido é {a.height:g} m")
+    base, meio = minimo[1], ((minimo[0] + maximo[0]) / 2, (minimo[2] + maximo[2]) / 2)
+    print(f"  Pivô: a base está a {base:+.2f} m dele, e o centro a {meio[0]:+.2f} e {meio[1]:+.2f} m")
+    if abs(base) > 0.02 * max(y, 0.5) or max(map(abs, meio)) > 0.1 * max(x, z):
+        avisos.append("o pivô não está no centro da base. Certo só para porta, torre, peça de encaixe e o que gira")
+    peles = max((len(s["joints"]) for s in doc.get("skins", [])), default=0)
+    print(f"  Triângulos: {tri}. Materiais: {len(usados)}. Objetos com malha: {sum('mesh' in n for n in nos)}. Ossos: {peles}. Animações: {len(doc.get('animations', []))}")
+    if peles:
+        avisos.append("tem esqueleto: o tamanho acima é o da pose original da malha, confira no editor")
+    if a.max_triangles and tri > a.max_triangles:
+        falhas.append(f"{tri} triângulos, e o limite é {a.max_triangles}")
+    if a.max_materials and len(usados) > a.max_materials:
+        falhas.append(f"{len(usados)} materiais, e o limite é {a.max_materials}")
+    for k, img in enumerate(doc.get("images", [])):
+        nome, t = img.get("name") or img.get("uri", "")[:40] or f"imagem {k}", textura(img, doc, extra, p.parent)
+        print(f"  Textura {nome}: " + (f"{t[0]}x{t[1]}" if t else "não consegui ler o tamanho"))
+        if t and a.max_texture and max(t) > a.max_texture:
+            falhas.append(f"textura {nome} com {max(t)} px, e o limite é {a.max_texture}")
+    for o, quais in sem.items():
+        if quais:
+            avisos.append(f"sem {o}: {', '.join(sorted(quais)[:5])}")
+    if espelhado:
+        avisos.append(f"escala negativa (espelhado), pode sair com a luz ao contrário: {', '.join(sorted(espelhado)[:5])}")
+    for t in falhas:
+        print(f"  FALHA: {t}")
+    for t in avisos:
+        print(f"  Aviso: {t}")
+    if not falhas and not avisos:
+        print("  Certo")
+    return int(bool(falhas))
+
+
+def main() -> None:
+    for s in (sys.stdout, sys.stderr):
+        s.reconfigure(encoding="utf-8")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("modelos", nargs="+", type=pathlib.Path)
+    p.add_argument("--height", type=float, help="altura pedida, em metros")
+    p.add_argument("--max-triangles", type=int)
+    p.add_argument("--max-materials", type=int)
+    p.add_argument("--max-texture", type=int, help="maior lado, em pixels")
+    a = p.parse_args()
+    ruim = 0
+    for m in a.modelos:
+        if m.suffix.lower() not in (".glb", ".gltf"):
+            print(f"\n{m.name}\n  FALHA: só leio .glb e .gltf. Peça uma cópia em GLB ou meça no editor")
+            ruim = 1
+            continue
+        try:
+            ruim |= mede(m, a)
+        except (OSError, ValueError, KeyError, IndexError, TypeError, struct.error) as e:
+            print(f"\n{m.name}\n  FALHA: não consegui ler o arquivo ({type(e).__name__}: {e})")
+            ruim = 1
+    sys.exit(ruim)
+
+
+if __name__ == "__main__":
+    main()

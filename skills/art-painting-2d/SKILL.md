@@ -46,8 +46,8 @@ Draw for the bones:
 - **Paint under the joint:** each part continues, rounded, inside its neighbor, otherwise the elbow opens a hole.
 - Neutral pose, arms away from the body, no shadow overlap between parts.
 - Eyes and mouths as swappable pieces.
-- Same names in every character: `braco_cima_E`. One skeleton then serves several.
-- Deliver as **PSD or PSB** for Unity's PSD Importer. Krita saves PSD: reopen it and check layers and blend modes, because not everything carries over.
+- Same names in every character: `arm_upper_L`. One skeleton then serves several.
+- Deliver as **PSB**, or PSD, for Unity's PSD Importer. A `.psd` needs the importer chosen by hand (`art-import-2d`). Krita saves PSD: reopen it and check layers and blend modes, because not everything carries over.
 
 ## When Claude draws
 
@@ -60,7 +60,7 @@ If the user has the `desenho-anime` skill installed, it covers anatomy, faces an
 - [ ] Recognizable in silhouette and in grayscale
 - [ ] No light fringe at the edge
 - [ ] Named layers, no "Layer 37"
-- [ ] Original saved in `arte/`, with the export separate
+- [ ] Original saved in the project's folder for sources, with the export separate
 - [ ] Parts rotated 45° open no holes
 
 ## Pitfalls

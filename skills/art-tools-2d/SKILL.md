@@ -64,17 +64,21 @@ Craft Apps ship an MCP server. With locked folders, it reads and writes only whe
 
 ```bash
 claude mcp add anicraft -- /path/anicraft-cli mcp --headless \
-  --automation-read-root "$PWD/arte" --automation-write-root "$PWD/arte"
+  --automation-read-root "$PWD/art" --automation-write-root "$PWD/art"
 ```
+
+The programs are young and options change: confirm with `--help`.
 
 To work in the open window, enable in the program's preferences the option that lets agents use it. Pixelorama has a **community** MCP that can run code inside the program: use it on a committed project.
 
 ## Folders
 
+Follow the names the project already uses. Example:
+
 ```
-arte/                  editable originals (.pxo .kra .svg .anicraft .ldtk), in Git LFS
-  personagens/ cenario/ interface/ efeitos/
-Assets/Arte or Content/Arte    only exported files
+art/                   editable originals (.pxo .kra .svg .anicraft .ldtk), in Git LFS
+  characters/ scenery/ interface/ effects/
+Assets/Art or Content/Art      only exported files
 ```
 
 Never keep the original **only** in the engine. Lose the editable file and you lose the piece.

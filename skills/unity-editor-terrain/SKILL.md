@@ -13,7 +13,7 @@ description: Creates and sculpts terrain in the Unity 6 Editor with the Terrain 
 
 1. **Version:** of Unity and of `com.unity.terrain-tools` in `Packages/manifest.json`.
 2. **How it works and is applied:** `references/research.md`.
-3. **What is expected:** read the plan in `docs/design/levels/` and gather 3 photos or relief maps of the place.
+3. **What is expected:** read the plan in `docs/design/levels/` and gather 3 photos or relief maps of the place. If the map was not played in gray yet, `../gd-level-design/references/map-prototype.md` first.
 
 Decide whether Terrain is really needed. A small-map, top-down or stylized game is usually simpler with meshes from `unity-editor-blockout`.
 
@@ -31,6 +31,8 @@ Decide whether Terrain is really needed. A small-map, top-down or stylized game 
 6. **Open caves** with Paint Holes and close them with a mesh.
 7. **Vegetation last:** trees and details dense off the path and sparse on it. The clearing guides the eye.
 8. **Split large maps** into neighboring Terrains and keep the borders connected.
+
+**A real place:** elevation data with a license that allows selling, registered in `art.md`. Import it as 16-bit RAW in the Terrain's settings (*Import Raw*) or by the Terrain Toolbox, square, 2ⁿ + 1 points per side, and take width, length and height from the data. Then shrink and simplify for the game: `../gd-level-design/references/map-prototype.md`, "Map of a real place".
 
 ## Check
 

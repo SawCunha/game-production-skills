@@ -22,7 +22,7 @@ If the editor is connected through Epic's official plugin (`unreal-mcp`), execut
 ## Prepare
 
 1. Start from the closest template (Third Person, First Person or Top Down), to already have a character and camera.
-2. Turn on grid snapping in the viewport. Use 100 for masses and 25 or 10 for adjustments.
+2. Turn on grid snapping in the viewport. Use 100 for masses and 50 or 10 for adjustments. CubeGrid has a cell of its own: set it to the same value with Ctrl + E and Ctrl + Q.
 3. Leave a mannequin in the scene as a ruler.
 
 ## Build with CubeGrid
@@ -48,7 +48,7 @@ If the editor is connected through Epic's official plugin (`unreal-mcp`), execut
 
 ## Colors by function
 
-Create a master material with a color parameter and one Material Instance per function. Use the same colors across the project: gray static, blue interactive, red breaks or hurts, green critical path, yellow goal. Add a signal besides color. A **Text Render Actor** can annotate the intention in the scene.
+Create a master material with a color parameter and one Material Instance per function. Use the same colors across the project: gray static, blue interactive, red breaks or hurts, green critical path, yellow goal. These colors are for the **ground and walls**. Units, towers and items use the colors of their role in `art.md`. Add a signal besides color. A **Text Render Actor** can annotate the intention in the scene.
 
 ## Hand over to art
 

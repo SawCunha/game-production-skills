@@ -1,0 +1,59 @@
+# Unreal
+
+Verified on pages of 5.9, with some of 5.6. Confirm in the project's version.
+
+## Contents
+- Before exporting
+- Import
+- Collision
+- Sockets
+- Skeleton
+- Nanite and levels of detail
+- A standard for all
+
+## Before exporting
+
+- **Centimeters.** A person has 180, not 1.8.
+- **The pivot is the origin of the file** (0,0,0), not the center of the object. Put the piece on it before exporting.
+- One file per piece, or named objects if they go together.
+
+## Import
+
+- **Interchange** is the new importer. The documentation still marks its FBX path as experimental, behind a flag: FBX uses the established path unless the project decided otherwise. glTF already goes through it.
+- Do not create materials and textures on every import: use an instance of the project's master material.
+- *Combine Meshes* joins everything into one: off for what has moving parts.
+
+## Collision
+
+Names in the file, and the engine recognizes them:
+
+| Prefix | Shape |
+|---|---|
+| `UBX_Piece_01` | Box |
+| `USP_Piece_01` | Sphere |
+| `UCP_Piece_01` | Capsule |
+| `UCX_Piece_01` | Any closed and convex shape. Several for a shape with a hole |
+
+- **Simple** serves movement and physics. **Complex** is the mesh itself, for precise queries such as shots.
+- *Use Complex Collision As Simple*: still scenery only. What uses it cannot be simulated by physics.
+- See it: Static Mesh editor, or *Show > Collision* in the viewport.
+
+## Sockets
+
+An object named `SOCKET_Piece_01` in the file becomes a socket: muzzle of the weapon, point of smoke, place for loot. It may also be created in the editor.
+
+## Skeleton
+
+- Skeletal Mesh only for what bends. Turret and wheels can be separate Static Meshes in a Blueprint, except in Chaos Vehicles, which asks for a skeleton with a bone per wheel.
+- To share animations between skeletons: **IK Rig** and **IK Retargeter** (`ue-animation-system`).
+
+## Nanite and levels of detail
+
+- **Nanite** for solid and opaque pieces: it replaces the levels of detail. It does not serve translucent. Masked materials (leaves) cost much more than opaque ones: Epic recommends real geometry.
+- Movement of vertices in the material (wind, wobble) also costs: limit it by distance and with the maximum displacement.
+- Without Nanite, generate levels of detail with a *LOD Group*. All levels share the pivot.
+- Weak machine, phone, VR or web: decide without Nanite from the beginning.
+
+## A standard for all
+
+Import settings are remembered from one time to the next, and that is not a standard. Write the project's in `docs/`, use *LOD Groups* and the *Data Validation* plugin to refuse names and settings outside the rule, and an Editor Utility or Python script for batches.

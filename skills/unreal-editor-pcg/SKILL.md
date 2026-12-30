@@ -20,11 +20,12 @@ description: Scatters content by rule in Unreal Editor 5 with PCG, in graphs tha
 1. **Enable the plugin** *Procedural Content Generation Framework*. To sample Static Meshes, also enable PCG's *Geometry Script Interop*.
 2. **Create the graph:** Content Browser, *Procedural > PCG > PCG Graph*.
 3. **Place it in the level** by dragging the graph or with a **PCG Volume**, and link the graph in the PCG component.
-4. **Build in order: generate, filter, vary, create.**
+4. **Build in order: read, generate, filter, vary, create.**
 
    | Stage | Typical nodes |
    |---|---|
-   | Generate points | Surface Sampler on the Landscape, Spline Sampler |
+   | Read the world | Get Landscape Data, Get Spline Data |
+   | Generate points | Surface Sampler, Spline Sampler |
    | Filter by terrain | Normal To Density and Density Filter for slope |
    | Remove from play areas | Difference with volumes and trail splines |
    | Avoid overlap | Self Pruning |

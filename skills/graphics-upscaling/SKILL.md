@@ -24,7 +24,7 @@ And measure first. Upscaling relieves the **GPU**. If the limit is the CPU, it h
 | Situation | Start with |
 |---|---|
 | Small game, one person | Only the engine's: **STP** (Unity) or **TSR** (Unreal). Runs on any card |
-| PC with a varied audience | The engine's, plus **DLSS** and **FSR** |
+| PC with a varied audience | The engine's, plus **DLSS** and **FSR** (in Unity's URP, from 6.7 on) |
 | Intel cards matter | Add **XeSS** |
 | Native Linux | The engine's. The others only after testing |
 | Mac and iPhone | MetalFX |
@@ -41,7 +41,7 @@ And measure first. Upscaling relieves the **GPU**. If the limit is the CPU, it h
    - a texture sharpness adjustment (mip bias) of `log2(internal ÷ final resolution)`, for example −0.58 at 67%;
    - history reset on camera cuts and teleports.
 2. **Enable the engine's one** and make it good. The others use the same data, so a flaw that shows here will show in all.
-3. **Unity:** in the URP asset, *Quality* section, the **Upscaler Priority** list. NVIDIA's and AMD's need the built-in package. In HDRP, *Advanced Upscalers By Priority*. The first in the list that the card accepts is used.
+3. **Unity, URP from 6.7:** in the URP asset, *Quality* section, the **Upscaler Priority** list. NVIDIA's and AMD's need the built-in package. **URP before 6.7** has only the **Upscaling Filter** field, with FSR 1 and STP: for DLSS and FSR 2 or later, move to 6.7 or HDRP. In HDRP, *Advanced Upscalers By Priority*. The first in the list that the card accepts is used.
 4. **Unreal:** *Project Settings > Rendering*, Anti-Aliasing Method on **TSR**; scale with `r.ScreenPercentage`. DLSS, FSR and XeSS come through the maker's plugin, one at a time.
 5. **Options menu:** technique, quality, sharpness and frame generation **separate**. Show only what the card accepts. Pick a default automatically.
 

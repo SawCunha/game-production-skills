@@ -13,7 +13,7 @@ description: Lights scenes in the Unity 6 Editor with URP or HDRP, covering main
 
 1. **Version and pipeline:** `ProjectVersion.txt` and *Edit > Project Settings > Graphics*. URP, HDRP and Built-in have different options, and 6.7 changed defaults (see the reference).
 2. **How it works and is applied:** `references/research.md`.
-3. **What is expected:** 3 reference images of the mood and the plan with the critical path.
+3. **What is expected:** read `docs/design/art.md` if it exists (camera, colors by role, light, tone mapping: `art-direction-3d`), and follow it. Then 3 reference images of the mood and the plan with the critical path.
 
 ## Choose the strategy first
 
@@ -28,13 +28,15 @@ Switching midway through production redoes the lighting of every level.
 
 ## Steps
 
+In **HDRP**, fix the exposure first, and set ambient, sky and fog in the Volume (*Visual Environment*, *Gradient Sky* or *Physically Based Sky*, *Fog*, *Exposure*), not in the Lighting window. HDRP no longer receives new features, and Unity points new projects to URP: do not switch to it without the user deciding.
+
 1. **Reset:** remove loose lights and keep the blockout gray. Good light shows on gray.
 2. **Main light:** one directional. Elevation of 35° to 50°, sideways to the path, to give volume. Overhead sun flattens everything.
 3. **Ambient:** *Window > Rendering > Lighting*, Environment tab. Use Gradient with a cool sky and warm ground, so shadows are not dead gray.
 4. **Guide:** make the goal lighter or differently colored than its surroundings. One idea per screen.
 5. **Supporting lights with a visible reason:** window, lamp, fire. Check how many cast shadows.
 6. **Fog** to separate planes and hide the end of the map.
-7. **Global Volume:** *GameObject > Volume > Global Volume*, with Tonemapping first, then exposure or Color Adjustments and discreet Bloom. Check that the camera has **Post Processing** on.
+7. **Global Volume:** *GameObject > Volume > Global Volume*, with Tonemapping first (the one in `art.md`, if decided), then exposure or Color Adjustments and discreet Bloom. Check that the camera has **Post Processing** on.
 8. **If baked:** mark fixed objects as static for GI, ensure lightmap UVs and bake at low quality until the layout freezes.
 9. **Moving objects** need probes: Light Probe Group or Adaptive Probe Volumes.
 

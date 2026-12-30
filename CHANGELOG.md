@@ -14,7 +14,14 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 - **Fontes no pacote `cores`:** o instalador traz também a `typography` e a `font-maker`, inclusive para quem já tinha as de cores.
 - **Regra para imagens:** opções ficam fora do git, e só a escolhida entra em `docs/`.
 - **Quem faz não confere, também em falas, arte e protótipos.** A IA avisa antes se for fazer sozinha, o `work.py` registra quem fez e quem conferiu, e o `status` e um hook acusam o que ficou sem.
-- **Skill nova `art-direction-3d`:** câmera, escala, polígonos, materiais, contorno e luz de um jogo 3D.
+- **Skill nova `art-direction-3d`:** da sensação à imagem-alvo aprovada, com guias de câmera, luz e sombra, reflexos, texturas, contorno, efeitos e orçamento, e as fontes de cada um. O `screens.py` transforma uma tela do jogo em uma folha de teste.
+- **Skill nova `art-ui-3d`:** a interface de um jogo 3D. O que fica na tela, barras e setas no mundo, menus com cena 3D, ícones feitos dos modelos, e como desenhar depois dos efeitos de imagem na Unity e na Unreal.
+- **Skill nova `art-import-3d`:** o que pedir a quem faz o modelo, como importar e padronizar. O `check_model.py` mede arquivos GLB e glTF antes de entrarem.
+- **Skill nova `game-systems-3d`:** a tecnologia do 3D que não tinha guia: veículos, posicionar em terreno, muitas unidades, água, vento, efeitos e destruição, com um mapa de qual skill cuida de cada assunto.
+- **Protótipo de mapas e terrenos** em `gd-level-design`: sete etapas, do papel ao mapa pronto, com medidas para jogo visto de cima e mapas de lugares reais.
+- **Cores e fontes ligadas:** as skills de arte e de interface dizem quando chamar cada skill de cor e de fonte, e com que comando.
+- **Revisão das skills de 3D e de 2D**, com 36 achados de revisores independentes. Entre eles: luz pré-calculada na Unreal, upscaling na Unity antes da 6.7, câmera de estratégia, luz de verdade em 2D, tamanhos de letra e PSD na Unity.
+- `sheet.py` aceita `*.png` no Windows e confere as cores pela paleta (`--palette`). `level2d.py` não conta mais a moeda pega num pulo que mata, e reprova o caminho obrigatório que exige 80% do pulo.
 - **`docs/skills-feedback.md`:** um lugar para anotar o que não funcionou nas skills.
 - **Lembretes por tipo de arquivo** para Claude Code, Antigravity e OpenCode: código, testes, cenas, pacotes, documentos e história.
 - **Proteção de arquivos.** A IA não edita `.meta`, `.uasset`, pastas geradas nem senhas, e pergunta antes de mexer em cena ou prefab pelo texto.

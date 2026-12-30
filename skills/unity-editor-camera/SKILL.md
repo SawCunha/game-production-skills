@@ -13,7 +13,7 @@ description: Configures game cameras in the Unity 6 Editor with Cinemachine 3, s
 
 1. **Version:** `com.unity.cinemachine` in `Packages/manifest.json`. Version 3 renamed parts of 2: *Virtual Camera* became **Cinemachine Camera**. Do not mix tutorials.
 2. **How it works and is applied:** `references/research.md`.
-3. **What is expected:** in `docs/design/`, what must the player see at the worst moment (enemy behind, next platform, whole map)?
+3. **What is expected:** `docs/design/art.md` locks angle, distance and field of view of a 3D game: follow it. In `docs/design/`, what must the player see at the worst moment (enemy behind, next platform, whole map)?
 
 ## Steps
 
@@ -28,6 +28,8 @@ description: Configures game cameras in the Unity 6 Editor with Cinemachine 3, s
    | Over-the-shoulder aim | Targeted Cameras > Third Person Aim Camera | Third Person Follow |
    | Several targets | Targeted Cameras > Target Group Camera | Group Framing |
    | Rail | Dolly Camera with Spline | Spline Dolly |
+   | Strategy, seen from above | A plain Cinemachine Camera on an empty pivot | Position Composer or Follow |
+   | Vehicle being driven | Targeted Cameras > Follow Camera | Follow and Rotation Composer |
 
 3. **Adjust in this order:** distance and lens, position on screen, **Dead Zone**, **Damping**, and only then **Lookahead**. Each depends on the previous.
 4. **Avoid obstacles and set limits:**
@@ -36,6 +38,17 @@ description: Configures game cameras in the Unity 6 Editor with Cinemachine 3, s
 5. **Transitions:** one camera per situation; the active one with the highest **Priority** takes over. Adjust the blend in **Default Blend** on the Brain.
 6. **Shake:** **Impulse Source** on the cause and **Impulse Listener** on the camera. Offer an option to turn it off.
 7. **Tune while playing:** tick **Save During Play** on any Cinemachine Camera. What changes in Play stays saved.
+
+## Seen from above, strategy
+
+1. The camera follows an **empty pivot on the ground**, and the input moves the pivot: keys, edge of the screen, dragging, stick. Speed grows with the zoom.
+2. **Zoom** changes the distance (perspective) or the orthographic size, between two limits, toward the pointer. Steps with smoothing.
+3. **Limits** on the pivot, so that the map never leaves the screen. Clamp the position by code, or *Confiner 3D* with a box.
+4. Rotation: none, or in steps of 90 or 45 degrees, with a key that goes back. Free rotation makes people lost.
+5. A key goes to the point of danger, and another to the base.
+6. Shake is weak and never moves the pivot: whoever is aiming loses the point.
+
+**Vehicle:** follow the position and only the horizontal direction, without the roll. Lookahead and field of view grow a little with speed.
 
 ## Starting points
 

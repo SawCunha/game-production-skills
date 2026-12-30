@@ -1,4 +1,4 @@
-# As 70 skills
+# As 73 skills
 
 Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro` escolhe.
 
@@ -31,7 +31,10 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `store-steam`, `store-epic`, `store-xbox`: cadastro, prazos, página, envio e revisão de cada uma
 
 **Arte 2D**, com programas grátis
-- `art-direction-3d`: câmera, escala, polígonos, materiais, contorno e luz de um jogo 3D
+- `art-import-3d`: modelos 3D que chegam: o que pedir ao artista, medir, importar e padronizar
+- `art-ui-3d`: interface de jogo 3D: HUD, barras e setas no mundo, menus com cena e ícones feitos dos modelos
+- `game-systems-3d`: a tecnologia do 3D: veículos, posicionar no terreno, muitas unidades, água, efeitos e destruição
+- `art-direction-3d`: o visual de um jogo 3D: câmera, luz, sombra, reflexo, textura, contorno, cor, efeitos e orçamento
 - `art-direction-2d`: estilo, paleta, tamanhos e lista de peças
 - `art-tools-2d`: Craft Apps do ArtCraft, Krita, Pixelorama, LDtk e outros
 - `art-pixel`, `art-painting-2d`: sprite em pixels, arte pintada e vetor
@@ -96,6 +99,8 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 |---|---|
 | `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
 | `game-maestro/scripts/docs.py` | Faz o índice de `docs/`, lê só a seção que importa e divide arquivo grande |
+| `art-import-3d/scripts/check_model.py` | Mede um GLB ou glTF antes de importar: tamanho, pivô, triângulos, materiais, texturas |
+| `art-direction-3d/scripts/screens.py` | Folha para julgar uma tela do jogo: cinza, borrada, em três tons, pequena e só a força da cor |
 | `game-maestro/scripts/work.py` | Registra quem fez e quem conferiu falas, cenas, arte e protótipos |
 | `game-maestro/scripts/hooks.py` | O que roda sozinho em cada conversa. [Como funciona](automation.md) |
 | `game-maestro/scripts/plan.py` | Confere o plano e mostra o que pode ser feito ao mesmo tempo |

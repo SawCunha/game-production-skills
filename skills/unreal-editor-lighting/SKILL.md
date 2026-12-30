@@ -13,14 +13,14 @@ description: Lights levels in Unreal Editor 5 with Environment Light Mixer, Lume
 
 1. **Version** in the `.uproject`, target platform and frame rate target.
 2. **How it works and is applied:** `references/research.md`.
-3. **What is expected:** 3 references of the mood and the plan with the critical path.
+3. **What is expected:** read `docs/design/art.md` if it exists (camera, colors by role, light, tone mapping: `art-direction-3d`), and follow it. Then 3 references of the mood and the plan with the critical path.
 
 ## Choose the strategy first
 
 | Target | Starting strategy |
 |---|---|
 | Current PC and console | Lumen |
-| 60 frames with less slack, or handheld | Lumen Lite (5.8 or newer) |
+| 60 frames with less slack, or handheld | Lumen Lite (5.8 or newer, beta: check its state) |
 | Many small shadow-casting lights | MegaLights (production-ready since 5.8) |
 | Weak machine or mobile | Baked light or a simple solution; test early |
 
@@ -35,6 +35,15 @@ description: Lights levels in Unreal Editor 5 with Environment Light Mixer, Lume
 7. **Local lights with a visible reason**, with an attenuation radius only as large as needed.
 8. **Post-processing last:** contrast and color, with a light hand.
 9. **Check in the game**, with the real character and camera.
+
+## If the light is baked
+
+1. Project Settings, *Rendering*: *Dynamic Global Illumination Method* and *Reflection Method* without Lumen, and *Allow Static Lighting* on. It recompiles shaders: decide at the beginning.
+2. Lights as **Static** (all baked) or **Stationary** (bounce baked, own shadow in real time). What never moves, *Mobility* Static.
+3. Each piece needs a lightmap UV without overlap, and a resolution that fits its size.
+4. Place a **Lightmass Importance Volume** around the playable area, and reflection captures.
+5. *Build > Build Lighting Only*, in low quality until the layout freezes. Changed the geometry, build again.
+6. Things that move take the baked light from the volume: test one walking from light to shadow.
 
 ## Check
 

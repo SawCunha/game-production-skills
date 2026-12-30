@@ -65,12 +65,13 @@ If the folder holds a game but no `docs/STATUS.md`, use `game-adopt`, which conv
 Skills by subject:
 
 - **Machine and editor connection:** `game-tools`
-- **Design:** `gd-economy`, `gd-balancing`, `gd-difficulty`, `gd-tutorial`, `gd-level-design`
+- **Design:** `gd-economy`, `gd-balancing`, `gd-difficulty`, `gd-tutorial`, `gd-level-design` (levels, and the prototypes of map, terrain and pieces, in order)
 - **Unity editor:** `unity-editor-scene-prefabs`, `unity-editor-blockout`, `unity-editor-terrain`, `unity-editor-lighting`, `unity-editor-camera`, `unity-editor-timeline`, `unity-editor-ai-behavior`, `unity-editor-visual-scripting`
 - **Unreal editor:** `unreal-editor-world`, `unreal-editor-blockout`, `unreal-editor-landscape`, `unreal-editor-lighting`, `unreal-editor-sequencer`, `unreal-editor-pcg`, `unreal-editor-data`
 - **Graphics:** `graphics-upscaling` (DLSS, FSR and others), `graphics-raytracing`, `graphics-directx12`, `graphics-vulkan`
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
-- **3D art:** `art-direction-3d`
+- **3D art:** `art-direction-3d` (look), `art-import-3d` (models that arrive), `art-ui-3d` (interface, marks in the world, icons)
+- **3D technology:** `game-systems-3d` (vehicles, placing on terrain, many units, water, effects, destruction, and who handles each of the others)
 - **2D art:** `art-direction-2d`, `art-tools-2d`, `art-pixel`, `art-painting-2d`, `art-animation-2d`, `art-background-2d`, `art-ui-2d`, `art-import-2d`, using free programs
 - **Colors, in 2D or 3D, if installed:** `color-palette` (choose), `color-game` (roles, light and shadow), `color-check` (contrast and color blindness), `color-site` (the game's page)
 - **Fonts, if installed:** `typography` (choose, sizes, license), `font-maker` (a font of the game's own)

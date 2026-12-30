@@ -47,6 +47,7 @@ Build one level with the 13-piece set before facing the 47.
 | **Game** | 1 | Highest contrast and saturation |
 | Front | 1.2 to 1.4 | Dark, sparse, only at the edges |
 
+- **In the engine:** `layer.x = start + camera.x * (1 - value)`, after the camera moves. With 0 the layer goes along with the camera and looks infinitely far; with 1 it stays in the world.
 - The farther away, the closer to the sky color.
 - Each layer repeats horizontally and is wider than the screen.
 - Background motion bothers some people: offer an option to turn it off.
