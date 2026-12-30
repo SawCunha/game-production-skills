@@ -41,6 +41,8 @@ The script reads `docs/` and prints the phase, the task board, problems and one 
 
 **Work is separated by version.** Read only the current folder in `docs/versions/`. Earlier ones are consulted only when needed, through `uv run scripts/project.py search "words" --root GAME_FOLDER`. Details in `references/templates.md`.
 
+**The order it follows:** a blocker, then what is in review or being done, then missing documents of the phase, then serious fixes, then the test plan, then ready tasks whose dependencies are finished, then the story steps, then preparing the next task. Do not skip ahead: final art before the tested prototype, or lines before the approved scenes, is work done twice.
+
 The suggested next step is only a suggestion. If the user asked for something else, do that and mention in one line anything left behind.
 
 ## Life cycle
@@ -48,7 +50,7 @@ The suggested next step is only a suggestion. If the user asked for something el
 | Part | Phase | Question | Skills | Advance only when |
 |---|---|---|---|---|
 | **Start** | `idea` | Is it worth making? | `gd-idea`, `gd-validate-idea`, `gd-concept`, `gd-core-loop`, prototype, `gd-playtest` | Outsiders played the prototype and the killer question was answered |
-| **Start** | `plan` | What will we make, in what order? | `gd-scope`, `game-architecture`, `game-milestones` and the system `gd-` skills | A first playable milestone exists, broken into tasks |
+| **Start** | `plan` | What will we make, in what order? | `gd-scope`, `game-architecture`, the system `gd-` skills, `gd-story` if there is a story, and at the end `game-milestones` | A first playable milestone exists, broken into tasks |
 | **Middle** | `build` | What is missing for a complete game? | `game-task`, `game-milestones`, editor skills, partner code skills | The game plays from start to finish in a test round that passed (`game-test-rounds`) and no fix is blocking |
 | **End** | `release` | Can it go public? | `game-release` | Version published and checked by someone who downloaded it from the store |
 | **After** | `live` | What should improve now? | `game-improve`, `game-fix`, `game-release` | Never ends: each loop produces a version |

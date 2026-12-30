@@ -145,12 +145,21 @@ class Padrao(unittest.TestCase):
                     r = subprocess.run([sys.executable, str(S / "game-maestro/scripts/route.py"), "search", q, "--engine", engine], capture_output=True, text=True, encoding="utf-8")
                     self.assertIn(certa, re.findall(r"^(?:call|read)  (\S+)", r.stdout, re.M))
 
+    def test_o_que_uma_escreve_outra_le(self):
+        """Arquivo que ninguém lê é trabalho perdido: cada um da história e do nome tem quem escreve e quem usa."""
+        for arquivo, escreve, leem in (("story/story.md", "gd-story", ("gd-dialogue", "game-milestones")), ("story/bible.md", "gd-story-bible", ("art-direction-2d",)),
+                                       ("story/scenes/", "gd-scene-script", ("game-task", "game-milestones", "game-test-rounds")), ("story/lines.csv", "gd-dialogue", ()),
+                                       ("story/storyboards/", "gd-storyboard", ("unity-editor-timeline", "unreal-editor-sequencer", "art-direction-2d")), ("design/naming.md", "gd-naming", ("store-steam", "store-epic", "store-xbox"))):
+            for skill in (escreve, *leem):
+                with self.subTest(f"{skill} {arquivo}"):
+                    self.assertIn(arquivo, (S / skill / "SKILL.md").read_text(encoding="utf-8"))
+
     def test_uma_skill_leva_a_outra(self):
         """O caminho do planejamento ao teste e à publicação está nos passos, e não só nas armadilhas."""
         for de, para in (("game-maestro", "game-milestones"), ("game-milestones", "game-test-rounds"), ("game-milestones", "game-task"), ("game-task", "game-planner"), ("game-task", "game-programmer"),
                          ("game-task", "game-reviewer"), ("game-task", "game-tester"), ("game-task", "game-test-rounds"), ("game-test-rounds", "game-planner"), ("game-test-rounds", "game-tester"),
                          ("game-test-rounds", "game-fix"), ("game-fix", "game-test-rounds"), ("game-release", "game-test-rounds"), ("game-release", "game-improve"), ("game-improve", "game-task"),
-                         ("game-maestro", "gd-story"), ("gd-story", "game-writer"), ("gd-story", "gd-validate-idea"), ("gd-story", "gd-validate-story"), ("gd-story", "gd-dialogue"), ("gd-story", "gd-story-bible"), ("gd-story", "gd-naming"), ("gd-concept", "gd-naming"), ("store-steam", "gd-naming"), ("game-maestro", "gd-naming"), ("gd-story", "gd-scene-script"), ("gd-story", "gd-storyboard"), ("gd-scene-script", "gd-storyboard"), ("gd-scene-script", "gd-validate-story"), ("gd-story", "game-milestones"),
+                         ("game-maestro", "gd-story"), ("gd-story", "game-writer"), ("gd-story", "gd-validate-idea"), ("gd-story", "gd-validate-story"), ("gd-story", "gd-dialogue"), ("gd-story", "gd-story-bible"), ("gd-story", "gd-naming"), ("gd-concept", "gd-naming"), ("store-steam", "gd-naming"), ("game-maestro", "gd-naming"), ("gd-story", "gd-scene-script"), ("gd-story", "gd-storyboard"), ("gd-scene-script", "gd-storyboard"), ("gd-scene-script", "gd-validate-story"), ("gd-story", "game-milestones"), ("gd-validate-story", "gd-scene-script"), ("gd-dialogue", "gd-storyboard"), ("gd-idea", "gd-naming"), ("unreal-editor-sequencer", "gd-storyboard"), ("art-direction-2d", "gd-story-bible"), ("game-milestones", "gd-scene-script"),
                          ("gd-validate-story", "game-story-editor"), ("gd-dialogue", "game-writer"), ("gd-idea", "gd-validate-idea"), ("gd-validate-idea", "gd-concept")):
             with self.subTest(f"{de} -> {para}"):
                 corpo = (S / de / "SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[1]

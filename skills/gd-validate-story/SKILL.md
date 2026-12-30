@@ -107,6 +107,6 @@ Keep / revise / cut: / Changes: / Test again with:
 
 ## Next
 
-`gd-story` for structure, `gd-dialogue` for lines, `gd-playtest` for the session. What overturns a decision becomes `game-change`.
+Passed on paper: `gd-story-bible` and `gd-scene-script` detail it. With flaws: `gd-story` for structure, `gd-scene-script` for a scene, `gd-dialogue` for lines, `gd-playtest` for the session. What overturns a decision becomes `game-change`.
 
 Sources in `references/research.md`.

@@ -138,6 +138,7 @@ def nova(a, raiz):
             print(f"Aviso: '{nome}' parece ter mais de uma funcionalidade. Cada tarefa é uma só, pequena e testável.")
         campos.append(f"milestone: {a.entrega or 'none'}")
         campos.append("skills: to choose")
+        campos.append("depends: none")
     if a.tipo == "fix":
         campos.append(f"severity: {a.gravidade}")
         campos.append("skills: to choose")
@@ -322,6 +323,41 @@ def campo(m):
     return f"{CAMPOS.get(chave, chave)}: {VALORES.get(valor.strip().lower(), valor)}"
 
 
+def historia(raiz):
+    """(passo de 1 a 10, o que falta, skill) da história, na ordem da gd-story. None se não há história ou já terminou."""
+    d = raiz / "docs/design/story"
+    if not (d / "story.md").exists():
+        d = raiz / "docs/design"
+        if not (d / "story.md").exists():
+            return None
+    ler = lambda f: f.read_text(encoding="utf-8-sig") if f.exists() else ""
+    t = ler(d / "story.md")
+    if re.search(r"^(- )?\**Step:?\**:? *done", t, re.M | re.I):
+        return None
+    cenas = list(dict.fromkeys(re.findall(r"^\| *(S\d+) *\|", t, re.M)))
+    if not cenas:
+        return 5, "terminar sinopse, personagens e tabela de cenas", "gd-story"
+    if not any((d / x).exists() for x in ("validation.md", "story-validation.md")):
+        return 6, "validar o resumo antes de detalhar", "gd-validate-story"
+    roteiros, falas = {f.stem for f in (d / "scenes").glob("S*.md")}, set(re.findall(r"^[^,\n]+, *(S\d+) *,", ler(d / "lines.csv"), re.M))
+    if not (d / "bible.md").exists():
+        # Jogo com pouco texto para no resumo e escreve as falas
+        return None if set(cenas) <= falas else (7, "fazer as fichas, ou ir direto às falas (gd-dialogue) se o jogo tem pouco texto", "gd-story-bible")
+    if f := [c for c in cenas if c not in roteiros]:
+        return 8, f"escrever o roteiro de {', '.join(f)}", "gd-scene-script"
+    if f := [c for c in cenas if c not in falas]:
+        return 9, f"escrever as falas de {', '.join(f)}, ou anotar que são sem fala", "gd-dialogue"
+    if not list((d / "storyboards").glob("S*.md")):
+        return 10, "desenhar as cenas especiais, ou pôr 'Step: done' em story.md se não há", "gd-storyboard"
+    return None
+
+
+def presas(tarefas):
+    """{tarefa: [de quem ela depende e que ainda não terminou]}, pela chave depends da ficha."""
+    estado = {t["id"]: t["status"] for t in tarefas}
+    return {t["id"]: f for t in tarefas if (f := [x for x in re.findall(r"T\d+", t.get("depends", "")) if estado.get(x, "done") not in FIM])}
+
+
 def situacao(a, raiz):
     d = raiz / "docs"
     if not (d / "STATUS.md").exists():
@@ -355,6 +391,10 @@ def situacao(a, raiz):
             avisos.append(f"{i['id']} está em '{i['status']}' com a ficha incompleta")
         if i["status"] in ("ready", "doing", "review") and i.get("skills", "").strip() in ("to choose", "none", "nenhuma"):
             avisos.append(f"{i['id']} está em '{i['status']}' sem skill escolhida. Ache com route.py search e anote em skills, ou 'none: motivo'")
+    preso = presas(tarefas)
+    for i in fazendo:
+        if i["id"] in preso:
+            avisos.append(f"{i['id']} está em 'doing' antes de {', '.join(preso[i['id']])}, de que ela depende")
     ids = {e["id"]: e for e in entregas}
     for t in tarefas:
         e = t.get("milestone", "none")
@@ -368,7 +408,7 @@ def situacao(a, raiz):
     docs = {
         ("idea", "fast"): [("design/game.md", "gd-idea se ainda não pesquisou parecidos, depois gd-concept e gd-core-loop")],
         ("idea", "full"): [("design/idea.md", "gd-idea"), ("design/idea-validation.md", "gd-validate-idea"), ("design/concept.md", "gd-concept"), ("design/loop.md", "gd-core-loop")],
-        ("plan", "full"): [("design/scope.md", "gd-scope"), ("tecnico/architecture.md", "game-architecture")],
+        ("plan", "full"): [("design/scope.md", "gd-scope"), ("technical/architecture.md", "game-architecture")],
     }
     faltam = []
     for f in FASES[:FASES.index(fase) + 1]:
@@ -384,7 +424,9 @@ def situacao(a, raiz):
 
     ordem = {g: n for n, g in enumerate(GRAVIDADES)}
     corr_ab = sorted((c for c in corr if c["status"] not in FIM), key=lambda c: ordem.get(c.get("severity"), 9))
-    por = lambda e: [i for i in trab if i["status"] == e]
+    # O que espera outra tarefa vai para o fim da fila
+    por = lambda e: sorted((i for i in trab if i["status"] == e), key=lambda i: i["id"] in preso)
+    hist = historia(raiz) if fase in ("plan", "build") else None
     fechar = [e for e in entregas if e["status"] not in FIM and (ts := [t for t in tarefas if t.get("milestone") == e["id"]])
               and all(t["status"] in FIM for t in ts)]
     vazias = [e for e in entregas if e["status"] not in FIM and not any(t.get("milestone") == e["id"] for t in tarefas)]
@@ -427,11 +469,17 @@ def situacao(a, raiz):
         passo = f"Consertar {corr_ab[0]['titulo']} (game-fix)"
     elif sem_testes:
         passo = "Fazer o plano de testes da versão: o que testar, quem e quando (game-test-rounds)"
-    elif por("ready"):
+    elif por("ready") and por("ready")[0]["id"] not in preso:
         i = por("ready")[0]
         passo = f"Fazer {i['titulo']} ({skill(i)})"
-    elif [t for t in tarefas if t["status"] == "backlog"]:
-        passo = f"Preparar {[t for t in tarefas if t['status'] == 'backlog'][0]['titulo']} (game-task)"
+    elif hist and (hist[0] <= 6 or not por("backlog") or vazias):
+        passo = f"História, passo {hist[0]} de 10: {hist[1]} ({hist[2]})"  # as tarefas de cena saem daqui
+    elif por("backlog"):
+        i = por("backlog")[0]
+        passo = f"Preparar {i['titulo']} (game-task)" + (f", mas antes resolva {', '.join(preso[i['id']])}: ela depende disso" if i["id"] in preso else "")
+    elif por("ready"):
+        i = por("ready")[0]
+        passo = f"Resolver {', '.join(preso[i['id']])}, de que {i['titulo']} depende. Se for um círculo, corrija depends nas fichas (game-milestones)"
     elif vazias and fase in ("plan", "build"):
         passo = f"Quebrar em tarefas a entrega {vazias[0]['titulo']} (game-milestones)"
     elif fase == "idea":
@@ -464,6 +512,10 @@ def situacao(a, raiz):
     for e in entregas:
         ts = [t for t in tarefas if t.get("milestone") == e["id"] and t["status"] != "cancelled"]
         print(f"  {e['titulo']} [{e['status']}] {sum(t['status'] == 'done' for t in ts)}/{len(ts)} tarefas")
+    if hist:
+        print(f"História: passo {hist[0]} de 10, falta {hist[1]} ({hist[2]})")
+    if preso:
+        print("Esperando outra tarefa: " + ", ".join(f"{t} espera {'+'.join(f)}" for t, f in preso.items()))
     print("\nEm andamento:")
     vivos = [i for i in trab if i["status"] in ("doing", "review", "ready")]
     print("\n".join(f"  {i['status']:<8} {i['titulo']}" for i in vivos) or "  nada")

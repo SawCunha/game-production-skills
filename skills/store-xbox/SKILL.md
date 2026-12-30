@@ -7,7 +7,7 @@ description: Conducts publishing a game on Xbox, on console and Xbox on PC, with
 
 **Single goal:** take the game from ID@Xbox registration to certification and launch, on PC, console or both.
 
-Title, short and long description: written and checked with `gd-naming`.
+Title, short and long description: written and checked with `gd-naming`, in `docs/design/naming.md`. If it exists, take them from there.
 
 **Team:** check deadlines and rules with `game-researcher` (Haiku), one per subject. Accounts and submission belong to the user. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 

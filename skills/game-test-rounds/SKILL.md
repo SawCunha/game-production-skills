@@ -17,7 +17,7 @@ One file per version, `docs/versions/v0.1.0/test-plan.md`. Make it as soon as th
 
 1. **Research**, with one `game-researcher` per question, all in the same message: how this project already writes tests, what the engine offers, what usually breaks in this genre and in what this version changes. The questions and the known patterns are in `references/planning.md`.
 2. **Create the file.** `uv run ../game-maestro/scripts/rounds.py plan --root .` brings the tests of the previous version.
-3. **`game-planner` fills it in**, with the research, the tasks of the version and `references/planning.md`. Each test says what, risk, type, **who** executes it, **when**, how, what is expected, **where** it is written down, how fast it is, which files it covers and which task it belongs to.
+3. **`game-planner` fills it in**, with the research, the tasks of the version and `references/planning.md`. A story scene brings its tests ready in the "what if the player" table of `docs/design/story/scenes/`. Each test says what, risk, type, **who** executes it, **when**, how, what is expected, **where** it is written down, how fast it is, which files it covers and which task it belongs to.
 4. **Check:** `uv run ../game-maestro/scripts/rounds.py check-plan --root .` refuses a test without an owner and shows how many each one has.
 5. **Show the user** how much work is theirs and what will not be tested.
 6. **Distribute.** `automatic` tests become part of the task under `Task`, written by `game-programmer` with `code-tests-unity` or `code-tests-unreal`. `live` ones enter the rounds. `playtest` ones go to `gd-playtest`.

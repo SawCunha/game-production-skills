@@ -28,17 +28,18 @@ Update `status` in the file at every step. That is what lets work stop midway an
    - It does not fit one session.
 
    "Tower shoots, upgrades and can be sold" is three tasks: shoot, upgrade, sell. Create the others in `backlog`, tell the user how you split it and start with the first. A request with several features is never built as one.
-3. **Check the fit.** Does it contradict a pillar, a locked decision or the scope? Stop and use `game-change`.
-4. **Research what matters**, in the current version and the code. Look at earlier versions only if the task touches something done there and the design documents do not explain it: `uv run ../game-maestro/scripts/project.py search "words" --root .` answers in a few lines. One `game-researcher` per question, all in the same message: how it works in the project today, how it is done in this engine version, and what players expect to see.
-5. **Fill in the file.** "Done when" needs at least one item that can be tested alone, by an automated test or by playing:
+3. **If it is a story scene,** cite in the task its script in `docs/design/story/scenes/`, its lines in `lines.csv` and its storyboard, if there is one. What the script says for failing, waiting, skipping and reloading becomes acceptance criteria.
+4. **Check the fit.** Does it contradict a pillar, a locked decision or the scope? Stop and use `game-change`.
+5. **Research what matters**, in the current version and the code. Look at earlier versions only if the task touches something done there and the design documents do not explain it: `uv run ../game-maestro/scripts/project.py search "words" --root .` answers in a few lines. One `game-researcher` per question, all in the same message: how it works in the project today, how it is done in this engine version, and what players expect to see.
+6. **Fill in the file.** "Done when" needs at least one item that can be tested alone, by an automated test or by playing:
 
    - Weak: "tower working well".
    - Strong: "Given a drone 5 m away, when it enters the range, then the tower shoots within 0.5 s".
 
-6. **Take the tests of this task** from `test-plan.md`, if the version has one: the lines with its id under `Task`. They go into the plan, and `plan.py` rejects a plan that leaves one out.
-7. **Choose the skill now** and record it under `skills:`. If it comes from another author: `uv run ../game-maestro/scripts/route.py search "subject" --engine unity`. Whoever builds does not search again.
-8. If a decision belongs to the user, ask now, once. Decide and note the rest.
-9. **Request the plan** from `game-planner`: `docs/versions/v0.1.0/plans/T012.md`, with what will be developed, how it will be, how it will be tested and the acceptance criteria, split into packages. Validate it with `uv run ../game-maestro/scripts/plan.py check`.
+7. **Take the tests of this task** from `test-plan.md`, if the version has one: the lines with its id under `Task`. They go into the plan, and `plan.py` rejects a plan that leaves one out.
+8. **Choose the skill now** and record it under `skills:`. If it comes from another author: `uv run ../game-maestro/scripts/route.py search "subject" --engine unity`. Whoever builds does not search again.
+9. If a decision belongs to the user, ask now, once. Decide and note the rest.
+10. **Request the plan** from `game-planner`: `docs/versions/v0.1.0/plans/T012.md`, with what will be developed, how it will be, how it will be tested and the acceptance criteria, split into packages. Validate it with `uv run ../game-maestro/scripts/plan.py check`.
 
 For a minimal change (color, number, text), the task file can have three lines (result, done when, evidence) and serves as the plan for a single programmer.
 

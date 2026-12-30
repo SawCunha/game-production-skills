@@ -28,7 +28,7 @@ description: Builds a game's story step by step with the user, the way film, TV 
 
 ## Save at each step
 
-Everything goes in `docs/design/story/`, one subject per file and one file per scene, so that whoever works on scene 6 opens only scene 6. **Write as soon as a step is approved,** not at the end: the conversation may stop, and the next one continues from `Step:` in `story.md`.
+Everything goes in `docs/design/story/`, one subject per file and one file per scene, so that whoever works on scene 6 opens only scene 6. **Write as soon as a step is approved,** not at the end: the conversation may stop, and the next one continues from there: `project.py status` looks at which files exist and says the step that is missing. When nothing else will be written, put `Step: done` at the top of `story.md`.
 
 | Step | File | Who writes the text |
 |---|---|---|

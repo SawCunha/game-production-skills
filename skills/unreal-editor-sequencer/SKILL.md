@@ -13,7 +13,7 @@ description: Builds cutscenes and gameplay sequences in Unreal Editor 5 with Seq
 
 1. **Version** in the `.uproject`. 5.9 changed how playing and dragging the cursor behave.
 2. **How it works and is applied:** `references/research.md`.
-3. **What is expected:** the beat in `docs/design/story/narrative.md`, and the frames in `docs/design/story/storyboards/`, if there are any: framing, camera, line and seconds are decided there. If it can be shown through play, do not make a cutscene.
+3. **What is expected:** the beat in `docs/design/story/narrative.md`, and the frames in `docs/design/story/storyboards/`, if there are any (`gd-storyboard`): framing, camera, line and seconds are decided there. If it can be shown through play, do not make a cutscene.
 
 ## Steps
 

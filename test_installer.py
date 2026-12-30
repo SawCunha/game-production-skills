@@ -596,6 +596,42 @@ class Teste(unittest.TestCase):
         self.assertIn("docs/INDEX.md", self.script("project.py", "status"))
         self.assertIn("`loop.md`", (d / "INDEX.md").read_text(encoding="utf-8"))
 
+    def test_ordem(self):
+        """O próximo passo segue a ordem: documentos da fase, história passo a passo e tarefas depois das que elas esperam."""
+        d = self.jogo / "docs"
+        self.script("project.py", "init", "--track", "full", "--engine", "Unity 6000.3")
+        st = d / "STATUS.md"
+        fase = lambda f: st.write_text(re.sub(r"phase: \w+", f"phase: {f}", st.read_text(encoding="utf-8"), count=1), encoding="utf-8")
+        passo = lambda: self.script("project.py", "status").split("Próximo passo: ")[1].splitlines()[0]
+        def cria(nome, texto="# x\n"):
+            (d / nome).parent.mkdir(parents=True, exist_ok=True)
+            (d / nome).write_text(texto, encoding="utf-8")
+        fase("plan")
+        for doc in ("design/idea.md", "design/idea-validation.md", "design/concept.md", "design/loop.md", "design/scope.md", "technical/architecture.md"):
+            self.assertIn(doc, passo())
+            cria(doc)
+        self.assertNotIn("docs/", passo())
+        cria("design/story/story.md", "# H\n\n## Sinopse\n")
+        self.assertIn("passo 5 de 10", passo())
+        cria("design/story/story.md", "# H\n\n| Scene | Level |\n|---|---|\n| S1 | 1 |\n| S2 | 2 |\n")
+        for arquivo, texto, antes in (("validation.md", "x", "gd-validate-story"), ("bible.md", "x", "gd-story-bible"), ("scenes/S1.md", "x", "roteiro de S1, S2 (gd-scene-script)"), ("scenes/S2.md", "x", "roteiro de S2 (gd-scene-script)"),
+                                      ("lines.csv", "id,scene,text\na,S1,oi\nb,S2,oi\n", "falas de S1, S2"), ("storyboards/S2.md", "x", "gd-storyboard")):
+            self.assertIn(antes, passo())
+            cria(f"design/story/{arquivo}", texto)
+        self.assertNotIn("História", passo())
+        fase("build")
+        for n in ("Um", "Dois"):
+            self.script("project.py", "new", "task", n)
+        t1, t2 = sorted((d / "versions/v0.1.0/tasks").glob("*.md"))
+        muda = lambda f, a, b: f.write_text(f.read_text(encoding="utf-8").replace(a, b, 1), encoding="utf-8")
+        muda(t1, "depends: none", "depends: T002")
+        for f in (t1, t2):
+            muda(f, "status: backlog", "status: ready")
+        self.assertIn("T002", passo())
+        self.assertIn("T001 espera T002", self.script("project.py", "status"))
+        muda(t2, "status: ready", "status: done")
+        self.assertIn("T001", passo())
+
     def test_nomes(self):
         roda = lambda *a, ok=True: self.solto("gd-naming/scripts/names.py", *a, ok=ok)
         r = roda("title", "Sopa", "Elias 2: o farol", "Cassa", "Caça")

@@ -88,4 +88,4 @@ Up to 40 characters per line and 2 lines at a time; name of who speaks; size adj
 
 ## Next
 
-`gd-validate-story` before recording, `game-task` to put it in the game, `game-test-rounds` to see subtitles on screen. Cutscene: `unity-editor-timeline`, `unreal-editor-sequencer`.
+`gd-storyboard` for the special scenes, `gd-validate-story` before recording, `game-task` to put it in the game, `game-test-rounds` to see subtitles on screen. Cutscene: `unity-editor-timeline`, `unreal-editor-sequencer`.

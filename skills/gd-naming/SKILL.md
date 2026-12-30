@@ -114,6 +114,6 @@ Title: / Alternatives: / Chosen on: / Why:
 
 ## Next
 
-`store-steam` and others for the page, `art-direction-2d` for the logo, `gd-story-bible` for the glossary.
+`store-steam` and others for the page, `art-direction-2d` for the logo, `gd-story` and `gd-story-bible` for the names and the glossary.
 
 Sources in `references/research.md`.
