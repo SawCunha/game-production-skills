@@ -67,6 +67,8 @@ def fio(quadros):
 def lista():
     """As skills de docs/skills.md, em grupos. Erra se faltar alguma."""
     minhas = {p.name for p in (RAIZ / "skills").iterdir() if (p / "SKILL.md").exists()}
+    usos = {x["skill"]: x for x in csv.DictReader(ler(RAIZ / "tools/pedidos.csv").splitlines())}
+    assert set(usos) == minhas, f"tools/pedidos.csv: confira {sorted(set(usos) ^ minhas)}"
     t, vistas, saida = ler(DOCS / "skills.md").split("## Como a maestro")[0], set(), []
     for titulo, corpo in re.findall(r"^\*\*(.+?)\*\*.*?\n((?:- .+\n?)+)", t, re.M):
         linhas = []
@@ -78,8 +80,10 @@ def lista():
                 nomes.append(base + n if n.startswith("-") else n)
             nomes = [n for n in nomes if n in minhas]
             vistas |= set(nomes)
-            if nomes:
-                linhas.append(f'<li data-n="{len(nomes)}">' + ", ".join(f"<code>{n}</code>" for n in nomes) + (f": {e(texto).replace('`', '')}" if texto else "") + "</li>")
+            for n in nomes:
+                diz = texto or usos[n]["faz"]
+                assert diz, f"falta dizer o que a {n} faz"
+                linhas.append(f'<li data-n="1"><code>{n}</code>: {e(diz).replace("`", "")}<q>{e(usos[n]["pedido"])}</q></li>')
         if linhas:
             saida.append(f'<div class="gr"><h3>{e(titulo)}</h3><ul>{"".join(linhas)}</ul></div>')
     assert vistas == minhas, f"docs/skills.md não cita: {sorted(minhas - vistas)}"

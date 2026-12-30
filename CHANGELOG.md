@@ -13,7 +13,7 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 - **As skills de história conversam com as outras.** As tarefas e os testes saem do roteiro de cada cena, a arte lê a aparência nas fichas e as lojas usam os textos do `naming.md`. Um teste confere que cada arquivo tem quem escreve e quem lê.
 - **O orquestrador respeita a ordem.** O `status` diz em que passo a história está e o que falta, e cada tarefa tem `depends:`: ele não sugere uma antes das que ela espera.
 - **Correção:** na trilha completa, o `status` pedia sempre o documento de arquitetura, mesmo pronto, e não saía dali.
-- **Site do projeto,** com um exemplo que toca na página: uma cena, do pedido à tarefa pronta. Ele é feito por `tools/site.py` com o que está no repositório, e um teste acusa quando fica velho.
+- **Site do projeto,** com um exemplo que toca na página, uma cena do pedido à tarefa pronta, e um pedido de exemplo para cada skill. Ele é feito por `tools/site.py` com o que está no repositório, e um teste acusa quando fica velho.
 - **Endereço novo:** o repositório agora é `SawCunha/game-production-skills`, e o das cores, `SawCunha/color-and-type`. Os endereços antigos redirecionam, e quem já instalou não precisa mudar nada.
 - A história passa a ter uma pasta própria, `docs/design/story/`. Projeto de antes continua funcionando; `docs.py tidy` leva os arquivos para lá.
 
