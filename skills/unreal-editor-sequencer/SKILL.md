@@ -28,7 +28,8 @@ description: Builds cutscenes and gameplay sequences in Unreal Editor 5 with Seq
 7. **Sound** in an Audio Track. Cut on the beat of the sound.
 8. **Notify the game** with an **Event Track**: open a door, release an enemy, return control.
 9. **Decide the end of each track:** **Restore State** returns to what it was; **Keep State** keeps it.
-10. **Skipping:** it must leave the world in the same state as watching.
+10. **Start it:** *Auto Play* on the Level Sequence Actor, for the opening, or a call to *Play* on its player from a trigger or event.
+11. **Skipping:** it must leave the world in the same state as watching.
 
 ## Taking and returning control
 

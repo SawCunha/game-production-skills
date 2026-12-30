@@ -78,6 +78,23 @@ O texto é escrito por vários agentes ao mesmo tempo, e cada passo aprovado é 
 | `storyboards/S6.md`... | Os quadros, só das cenas especiais | Um escritor por cena |
 | `storybook.html` | Tudo junto para você ler. A IA não abre este | Um script |
 
+## História longa: uma pasta por episódio
+
+Com mais de 10 cenas, ou contada em partes, como capítulos, regiões ou missões secundárias, cada parte ganha uma pasta:
+
+```
+docs/design/story/
+├── story.md        a campanha: sinopse, personagens, promessas que atravessam episódios e a ordem deles
+├── bible.md        o que aparece em mais de um episódio
+└── episodes/E1/    episode.md, scenes/E1-S1.md..., storyboards/, lines.csv
+```
+
+**Diga:** "Divide a história por episódio." As cenas que já existem mudam de lugar sozinhas e ganham o nome novo (`S1` vira `E1-S1`). Os scripts continuam conferindo tudo junto: uma promessa plantada em um episódio e paga em outro é conferida, mesmo antes de o segundo ter cenas.
+
+**O jogador escolhe a ordem?** Diga isso, e a tabela de episódios ganha uma coluna com o que vem antes de cada um: um, os dois ou qualquer um deles. O script passa a conferir pelo caminho mais curto e avisa quando alguém pode chegar a uma virada sem ter visto as pistas. Vale também para escolhas dentro de um episódio, em que a cena se divide em caminhos, e para um episódio que impede o outro. O que ele não acompanha são as opções de resposta dentro de uma fala.
+
+A IA trabalha em um episódio por vez, e o `status` diz qual está aberto e o que falta nele.
+
 ## A história em detalhe
 
 **Diga:** "Escreve o roteiro completo das cenas" ou "Faz o storyboard da cena 6."

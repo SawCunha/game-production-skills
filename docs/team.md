@@ -31,7 +31,27 @@ flowchart TD
 | `game-reviewer` | Sonnet, esforço alto | Procura defeito no resultado, sem ter visto a construção |
 | `game-tester` | Sonnet, esforço alto | Testa o jogo rodando e anota o que viu. Um por vez, porque o editor é um só |
 | `game-writer` | Sonnet, esforço alto | Escreve uma versão da história, sem ver as dos outros. Três ou quatro ao mesmo tempo |
-| `game-story-editor` | Sonnet, esforço alto | Lê a história sem ter escrito, conta o que entendeu e dá um veredito |
+| `game-story-editor` | Sonnet, esforço alto | Lê a história sem ter escrito, conta o que entendeu e dá um veredito. Ou segue um fio só, caçando furos |
+| `game-artist` | Sonnet, esforço alto | Faz uma opção de estilo ou um grupo de peças, sem ver as dos outros |
+| `game-art-reviewer` | Sonnet, esforço alto | Olha a arte sem ter feito, mede e compara com a direção aprovada |
+
+## Os nomes
+
+Na conversa, cada agente tem um nome. Troque em `.skills-jogo/config.toml`, na parte `[agents]`, ou peça: "a revisora se chama Clara".
+
+| Nome | Agente | Faz |
+|---|---|---|
+| Íris | `game-researcher` | Pesquisa |
+| Otto | `game-planner` | Planeja |
+| Bento | `game-programmer` | Programa |
+| Rita | `game-reviewer` | Revisa o que foi construído |
+| Téo | `game-tester` | Joga e testa |
+| Lia | `game-writer` | Escreve a história |
+| Dora | `game-story-editor` | Lê a história e acha furos |
+| Nina | `game-artist` | Faz a arte |
+| Gil | `game-art-reviewer` | Olha a arte |
+
+O nome é só para conversar. Nos arquivos fica o id, para o registro continuar certo depois de uma troca. No painel da ferramenta aparece o id também.
 
 Se a parceira [`ponytail`](https://github.com/DietrichGebert/ponytail) estiver instalada, o planejador e o programador a usam para escrever só o código necessário, e o revisor para apontar o que sobra.
 
@@ -52,6 +72,16 @@ Onda 2: 1 programador(es)
 ```
 
 Cada plano é de uma funcionalidade. Aqui, atirar (T012) e vender (T013) andam juntos. Ele recusa plano com mais de 3 pacotes ou 10 critérios, critério sem teste, critério que nenhum pacote entrega ou dependência em círculo. Dois pacotes no mesmo arquivo, ou dois no editor, nunca caem na mesma onda.
+
+## Falas, arte e protótipos também
+
+Quem faz não confere, e isso vale para tudo, não só para código. Uma cena é escrita por um agente e lida por outro. Um protótipo é feito por um e jogado por outro. A arte é feita por um e olhada por outro.
+
+- **Se a IA for fazer sozinha, ela avisa antes,** com o motivo.
+- **Fica registrado** em `docs/versions/VERSÃO/work.csv`: o trabalho, quem fez e quem conferiu.
+- **O `status` acusa** as falas, cenas, arte e protótipos sem registro.
+
+A regra é um pedido à IA, e ela pode esquecer. O registro e o aviso existem para você ver quando isso acontece.
 
 ## Usar as skills é obrigatório
 

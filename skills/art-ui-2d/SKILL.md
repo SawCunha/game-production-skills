@@ -1,13 +1,13 @@
 ---
 name: art-ui-2d
-description: Draws the interface art of a 2D game, with icons, buttons, panels that stretch without distortion (nine-slice), bars, cursor, font and controller buttons. Use when the user mentions HUD art, icons, buttons, frames, panels, nine-slice, the game font or a cursor. Not for deciding screens and navigation (partner game-ui-ux) or programming the interface (create-ui, ue-ui-umg-slate).
+description: Draws the flat pieces of a game's interface, with icons, buttons, panels that stretch without distortion (nine-slice), bars, cursor, font and controller buttons. Use when the user mentions HUD art, icons, buttons, frames, panels, nine-slice, the game font or a cursor. Not for deciding screens and navigation (partner game-ui-ux), interface over a 3D scene, marks in the world and icons from models (art-ui-3d) or programming the interface (create-ui, ue-ui-umg-slate).
 ---
 
 # Interface art
 
 **Single goal:** readable interface pieces that stretch and belong to the game's world.
 
-**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-programmer` (Sonnet) each, after the style is approved. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
+**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-artist` each, after the style is approved, and `game-art-reviewer` looks at them. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
 ## Research before drawing
 
@@ -18,7 +18,7 @@ description: Draws the interface art of a 2D game, with icons, buttons, panels t
 ## Steps
 
 1. **Icons** on a single grid (16, 24 or 32), with the same line weight and light. One idea per icon. Test at 1× and in grayscale.
-2. **Nine-slice panel:** fixed corner, repeating side, filling middle. Draw small: a 24×24 panel with 8-pixel corners becomes any size. No detail on the side that stretches.
+2. **Nine-slice panel:** fixed corner, repeating side, filling middle. Draw small: a 24×24 panel with 8-pixel corners becomes any size. No detail on the side that stretches. Setting it up in each engine: `art-import-2d`.
 3. **Buttons with every state:** normal, focused, pressed, disabled. Focus is the most forgotten, and with a controller it matters most.
 4. **Bars:** frame, background and fill as separate pieces. Change shape or number together with color.
 5. **Font:** must include `ã ç é õ Ü` and punctuation. Long text in a pixel font is tiring: use it for titles. Check the license for **games**.
@@ -27,12 +27,14 @@ description: Draws the interface art of a 2D game, with icons, buttons, panels t
 
 ## Starting sizes
 
+These are heights of the **drawn letter**, not the font size typed in the engine. `typography` converts for each font.
+
 | Where | Text | Touch target |
 |---|---|---|
-| PC, 1080p | 18 px or more | |
-| TV | 28 px or more | |
-| Phone | 14 pt or more | 9 mm |
-| Steam Deck | at least 12 px at 1280×800 | |
+| PC, 1080p | 18 px, from the top of `b` to the bottom of `p` | |
+| TV | 26 px, measured the same way | |
+| Phone | 11 pt at least, 17 to read | 9 mm |
+| Steam Deck | Letters of 9 px at least, 12 advised, at 1280×800 | |
 
 German takes about 30% more space: leave slack.
 
@@ -51,6 +53,6 @@ German takes about 30% more space: leave slack.
 
 ## Skills to combine
 
-`color-check` (contrast and color blindness, if installed), `game-ui-ux`, `create-ui` (Unity), `ue-ui-umg-slate` (Unreal), `art-import-2d`.
+If installed: `color-game` (the same roles in the game and in the interface), `color-check` (contrast and color blindness), `typography` (fonts and text sizes) and `font-maker` (title or numbers of the game's own). Read `.skill-cores/config.toml` first: what is approved there is not chosen again. Also `art-ui-3d`, `game-ui-ux`, `create-ui` (Unity), `ue-ui-umg-slate` (Unreal), `art-import-2d`.
 
-Text and target sizes are a common starting point in the field. Check the guidelines of the store where the game will be published.
+Text sizes come from Xbox guideline 101, Valve and Apple, through `typography`; the touch target is a common starting point. Check the guidelines of the store where the game will be published.

@@ -1,13 +1,13 @@
 ---
 name: art-direction-2d
-description: Defines the art direction of a 2D game on one page, with style, palette, sprite size, outline, light, view and an asset list with time estimates, and records each asset's license. Use when the user mentions visual style, art direction, palette, style guide, game resolution, drawings that look like they come from different games, an asset list or placeholders. Not for drawing (art-pixel, art-painting-2d) or choosing a program (art-tools-2d).
+description: Defines the art direction of a 2D game on one page, with style, palette, sprite size, outline, light, view and an asset list with time estimates, and records each asset's license. Use when the user mentions visual style, art direction, palette, style guide, game resolution, drawings that look like they come from different games, an asset list or placeholders. Not for a 3D game (art-direction-3d), drawing (art-pixel, art-painting-2d) or choosing a program (art-tools-2d).
 ---
 
 # 2D art direction
 
 **Single goal:** decide, before drawing, the rules that make every piece look like the same game.
 
-**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-programmer` (Sonnet) each, after the style is approved. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
+**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-artist` each, after the style is approved, and `game-art-reviewer` looks at them. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
 ## Research before deciding
 
@@ -33,19 +33,39 @@ Run the **one-day test**: a character, an enemy and a piece of scenery **in the 
 2. **Pixels per unit:** a single value for everything. Mixing sprites of different scales is the flaw that most gives away amateur work.
 3. **View:** side, top, three-quarter or isometric. Changing later means redoing everything.
 4. **Palette:** 16 to 32 colors for the game. If the `color-palette` skill is installed, load it to offer 3 combinations, then `color-game` to build the approved one, with roles, light and shadow. Otherwise pick a ready one (Lospec has hundreds) and adjust. Reserve one color **only** for danger and another **only** for pickups.
-5. **Outline:** none, black, or the piece's darkest color. One rule for all characters.
-6. **Light:** where it comes from, always the same.
-7. **Separation:** character with more contrast than the scenery. Lighter or duller background.
+5. **Fonts:** with `typography`, if installed: 3 pairs drawn, for the user to choose. A letter of the game's own, `font-maker`.
+6. **Outline:** none, black, or the piece's darkest color. One rule for all characters.
+7. **Light, painted or real:**
+   - **Painted** in the drawing: where it comes from, always the same. Simple, and works everywhere.
+   - **Real**, in the engine (Light 2D in Unity's URP, lit sprite material in Unreal): the drawing stays almost without a directional shadow, and a normal map gives the volume. It costs one more image per piece. `unity-2d-lighting`.
+   - In both: color of the shadow (never pure black), shadow of contact under what touches the ground, and what may glow.
+8. **Separation:** character with more contrast than the scenery. Lighter or duller background.
+9. **Reading order:** what is seen first, second and third, and by which channel: color, shape, light, movement.
+10. **Camera and zoom:** how many pixels tall the character is on the screen, at each zoom. Up to about 60, only silhouette and two colors exist.
+11. **Effects:** in the same style and pixel size, short, with the strongest brightness reserved for danger and big hits. At most three flashes per second, with an option to reduce.
+12. **States:** how each piece looks when hurt, disabled, selected, destroyed. Shape or movement changes, not only color.
+13. **Budget:** how many large transparent layers over each other, and the size of the sheets. Measure in the fullest scene (`code-performance`).
+14. **Target picture:** one picture of the game being played, with interface, enemies and effects. It is the measure for each new piece.
 
-## The three tests
+## The tests
 
 - **Silhouette:** paint everything black. Can you still tell who is who?
 - **Grayscale:** remove color. Does the character pop from the background?
 - **Real size:** 1 meter from the screen, or on the phone, is it readable?
 
+The sheet with gray, blur, three tones and small size comes from a screenshot:
+
+```bash
+uv run ../art-direction-3d/scripts/screens.py screen.png --out .skills-jogo/evidence/sheet.png
+```
+
 If `color-check` is installed, run it on a screenshot too: it measures contrast and simulates color blindness.
 
 Color is never the only signal: add a shape or icon, for people who do not distinguish colors.
+
+## Options to choose
+
+Show them drawn, from `.skills-jogo/evidence/`. Only the chosen one enters `docs/design/art/` (`../game-maestro/references/templates.md`, "Images").
 
 ## Asset list
 
@@ -70,7 +90,9 @@ Every piece that is not yours enters the list with author, address, license and 
 Feeling in three words: / References and what to take from each:
 View: / Internal resolution: / Pixels per unit: / Character:
 Palette: [.gpl or .hex file, and the combination number if it came from `color-palette`] / Danger color: / Item color:
-Outline: / Light: / Background versus character:
+Fonts: / Outline: / Light, painted or real: / Shadow: / What glows: / Background versus character:
+Read first, second, third: / Character on screen: ___ px
+Effects: / States: / Budget: / Target picture:
 Never:
 ## Pieces
 ## Origin and license
@@ -88,4 +110,4 @@ Never:
 
 ## Next
 
-`art-tools-2d`, `art-pixel` or `art-painting-2d`. For the colors, `color-palette`, if installed.
+**Before asking for a piece**, a short sheet: what it is for, silhouette, size, colors by role, animations and what may be invented. `art-tools-2d`, `art-pixel` or `art-painting-2d`, then `art-animation-2d`, `art-background-2d`, `art-ui-2d` and `art-import-2d`. For the colors, `color-palette`, and for the letters, `typography`, if installed.

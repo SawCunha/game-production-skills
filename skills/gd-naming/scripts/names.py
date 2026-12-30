@@ -73,7 +73,7 @@ def elenco(raiz):
     if not f:
         sys.exit("Erro: não achei docs/design/story/story.md.")
     nomes, dentro = [], False
-    for x in f.read_text(encoding="utf-8-sig").splitlines():
+    for x in "\n\n".join(p.read_text(encoding="utf-8-sig") for p in [f, *sorted(d.glob("story/episodes/*/episode.md"))]).splitlines():
         c = x.strip().strip("|").split("|")[0].strip() if x.lstrip().startswith("|") else None
         if c is None:
             dentro = False

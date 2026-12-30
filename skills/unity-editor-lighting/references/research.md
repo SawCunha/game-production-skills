@@ -4,7 +4,7 @@ Checked on 2026-12-28 in the 6.7 (6000.7) release news.
 
 ## What changed in 6.7 LTS
 - **GTAO** became the default ambient occlusion. SSAO remains, now adjusted by Volume.
-- **Surface Cache GI** (URP): real-time diffuse indirect light, without baking. It needs its own Renderer Feature and Volume override. It is new: test on the target machine before betting the game on it.
+- **Surface Cache GI** (URP): real-time diffuse indirect light, without baking. It needs its own Renderer Feature and Volume override, **Static Batching off** (updated projects keep it on) and *Default Mesh Buffer Target* on Raw. It is new: test on the target machine before betting the game on it.
 - **Screen Space Reflections** in URP, through a Renderer Feature plus Volume.
 - **Fixed exposure** by Volume, after enabling Use Exposure in the Graphics settings.
 - **AgX** as a Tonemapping option, beside Neutral and ACES.

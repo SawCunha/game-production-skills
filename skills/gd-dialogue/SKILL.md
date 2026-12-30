@@ -41,7 +41,11 @@ No accent written letter by letter and no stereotype. Region appears in the choi
 
 Read aloud. The user reading one conversation aloud finds more than ten reviews.
 
+**Who checks is not who wrote.** One `game-writer` per scene, then `game-story-editor` reads all of them in order, as a player who knows nothing. Record it with `../game-maestro/scripts/work.py add`.
+
 ## 3. The table: `docs/design/story/lines.csv`
+
+Story divided by episode: one table in each, `episodes/E1/lines.csv`, with ids like `E1_S3_KING_010` and scene `E1-S3`. `lines.py` joins all of them.
 
 One line per balloon. Headers in English, in this order:
 

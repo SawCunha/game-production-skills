@@ -7,7 +7,7 @@ description: Draws pixel art sprites for games, from silhouette to shading, with
 
 **Single goal:** a sprite readable at real size, in which every pixel was decided.
 
-**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-programmer` (Sonnet) each, after the style is approved. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
+**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-artist` each, after the style is approved, and `game-art-reviewer` looks at them. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
 ## Research before drawing
 
@@ -54,12 +54,12 @@ Write the sprite as a **text grid**, one character per pixel, and generate the P
 ## Check
 
 ```bash
-uv run ../art-import-2d/scripts/sheet.py check sprites/hero*.png --pixel --colors 32
+uv run ../art-import-2d/scripts/sheet.py check sprites/hero*.png --pixel --palette docs/design/art/palette.hex
 ```
 
 - [ ] Recognizable in black, at 1×
 - [ ] No half-transparent pixel
-- [ ] Only palette colors
+- [ ] Only palette colors: the script says which ones are outside. The `.hex` comes from `color-game` or Lospec, one color per line
 - [ ] Same light and outline as the others
 
 ## Pitfalls

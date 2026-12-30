@@ -40,6 +40,8 @@ Everything goes in `docs/design/story/`, one subject per file and one file per s
 | 10 | `storyboards/S6.md`, only the special ones | One writer per storyboard |
 | Any | `storybook.html`, generated for people | `book.py build` |
 
+**More than 10 scenes, or a story in parts** (states, chapters, side quests): one folder per episode, before writing the scripts. `story.md` keeps the campaign, and each episode has its own `episode.md`, `scenes/`, `storyboards/` and `lines.csv`, so that whoever writes one does not pay for the others. It also holds stories in which the player chooses the order. How: `references/episodes.md`.
+
 Writers **return** text and the coordinator saves it, so two of them never write to the same file. Do not leave partial files behind. A sheet file over 200 lines: keep in it what is used, and cut the rest before splitting.
 
 ## 1. Brief
@@ -99,7 +101,7 @@ Each scene happens **while playing** whenever possible. A scene that is only rea
 Write the tables below. How to build a scene, plant and pay, and hide a twist: `references/craft.md`. Then:
 
 ```bash
-uv run scripts/story.py check --root .
+uv run scripts/story.py check --root .       # joins story.md and every episode
 ```
 
 It finds: a scene where nothing changes, "and then" links, a character without a scene, a setup nobody pays, a payoff before the setup, and a twist with fewer than three clues.
@@ -135,6 +137,7 @@ Chosen on: / Options refused and why:
 | P1 | twist | The king always knew | S1, S2, S3 | S4 |
 ```
 
+- **The player chooses the path?** Add the column `From`: `references/episodes.md`, "When the player chooses".
 - **Link** with the previous scene: `start`, `therefore`, `but` or `meanwhile` (another storyline).
 - **Kind:** `setup`, `question` or `twist`.
 - **What changes a scene** is a value: safe to hunted, together to alone. It goes up or down. Three in a row in the same direction get monotonous.
@@ -159,6 +162,6 @@ Ask `game-writer` for many pitches of up to four sentences and keep the few that
 
 ## Next
 
-`gd-validate-story`, then `gd-story-bible`, `gd-scene-script`, `gd-dialogue` and `gd-storyboard`. Choices, endings and environment: `gd-narrative`. Levels: `gd-levels-2d`, `gd-level-design`. Partner: `visual-novel`.
+`gd-validate-story`, and `gd-plot-holes` when the scenes are ready and after any change in them. Then `gd-story-bible`, `gd-scene-script`, `gd-dialogue` and `gd-storyboard`. Choices, endings and environment: `gd-narrative`. Levels: `gd-levels-2d`, `gd-level-design`. Partner: `visual-novel`.
 
 Sources and how strong each one is: `references/research.md`.

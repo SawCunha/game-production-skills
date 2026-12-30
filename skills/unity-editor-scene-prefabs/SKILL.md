@@ -28,7 +28,7 @@ If the Editor is connected through the official plugin (`using-unity`, with `uni
 5. **Nest** what repeats inside others (a torch inside the wall).
 6. **Treat overrides as debt.** In the instance's Inspector, open *Overrides* and decide: *Apply* (valid for all) or *Revert*. A difference that must stay in many instances calls for a variant.
 7. **Pivot and grid:** pivot at the corner or center of the base, always the same within the kit, and measures in multiples of one unit.
-8. **Split the scene:** one scene for systems (camera, light, interface) and content scenes loaded additively. Two people in different scenes do not conflict.
+8. **Split the scene:** one scene for systems (camera, light, interface) and content scenes loaded additively. Two people in different scenes do not conflict. Ambient light, sky and fog come from the **active** scene: decide which one it is, and set it by code after loading (`SceneManager.SetActiveScene`).
 9. **Build two support scenes:** a gym (to measure movement) and a zoo (all pieces side by side, with floating names).
 
 ## Check

@@ -20,7 +20,8 @@ description: Plans, enables and optimizes ray tracing in Unity (HDRP) and Unreal
 | Game | Answer |
 |---|---|
 | 2D, mobile, VR, or already at the GPU limit | No |
-| Unity with URP | No ray-traced effects. Its Surface Cache lighting can use the hardware on its own |
+| Unity with an orthographic camera, common in strategy | No: HDRP's rays do not support it |
+| Unity with URP | No ray-traced effects. Its Surface Cache lighting (from 6.7) can use the hardware on its own |
 | Dynamic light, interiors, many lamps, wet or metallic surfaces | Yes, start with one effect |
 | Still scene with fixed light | Baked light looks better and costs less |
 | Trailer, stills, reference | Path tracer, outside the game |
@@ -37,6 +38,8 @@ One at a time, in this order of gain per cost for most games. Measure each befor
 4. **Ambient occlusion**: the smallest gain, and usually already inside global illumination.
 
 ## Unity (HDRP)
+
+HDRP is in maintenance: it works and is supported, without new features planned, and Unity recommends URP for new projects. Do not move a project to HDRP only for the rays without the user deciding.
 
 1. *Window > Rendering > HDRP Wizard*, **HDRP + DXR** tab, **Fix All**. It sets DirectX 12 and turns off static batching, which do not go together with ray tracing in Play.
 2. In the **HDRP Asset**, *Rendering*: **Realtime Ray Tracing** and **Supported Ray Tracing Mode**. **Performance** for the game, **Quality** for demos.

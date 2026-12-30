@@ -1,4 +1,4 @@
-# As 69 skills
+# As 82 skills
 
 Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro` escolhe.
 
@@ -27,8 +27,23 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `xr-vr`: conforto, locomoção, texto, desempenho e teste sem o aparelho
 - `xr-ar`: celular e headset com passthrough, superfície, âncora e privacidade da câmera
 
+**Sistemas, público e dados**
+- `game-systems-common`: salvar, opções, pausa e velocidade, inventário, missões e conquistas
+- `audio-direction`: que som o jogo tem, de onde vem, licença e contrato
+- `gd-accessibility`: as opções que deixam mais gente jogar, e as etiquetas das lojas
+- `game-localization`: traduzir o jogo, da chave ao teste na tela
+- `gd-multiplayer`: se vale a pena, qual jeito, custo e teste com rede ruim
+- `game-marketing`: página, trailer, demo, festivais, streamers e semana de lançamento
+- `game-telemetry`: o que medir, erros dos jogadores, consentimento e LGPD
+
 **Lojas**
 - `store-steam`, `store-epic`, `store-xbox`: cadastro, prazos, página, envio e revisão de cada uma
+
+**3D**
+- `art-direction-3d`: o visual de um jogo 3D: câmera, luz, sombra, reflexo, textura, contorno, cor, efeitos e orçamento
+- `art-import-3d`: modelos 3D que chegam: o que pedir ao artista, medir, importar e padronizar
+- `art-ui-3d`: interface de jogo 3D: HUD, barras e setas no mundo, menus com cena e ícones feitos dos modelos
+- `game-systems-3d`: a tecnologia do 3D: veículos, posicionar no terreno, muitas unidades, água, efeitos, destruição, física e personagem
 
 **Arte 2D**, com programas grátis
 - `art-direction-2d`: estilo, paleta, tamanhos e lista de peças
@@ -38,16 +53,19 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `art-background-2d`, `art-ui-2d`: tiles, fundos, ícones e painéis
 - `art-import-2d`: conferência, folha de sprites e importação
 
-**Cores**, do pacote [`cores`](https://github.com/SawCunha/color-and-type), que o instalador traz junto
+**Cores e fontes**, do pacote [`cores`](https://github.com/SawCunha/color-and-type), que o instalador traz junto
 - `color-palette`: escolhe a combinação com você
 - `color-game`: papéis, luz, sombra e arquivos para a engine
 - `color-check`: contraste e daltonismo, em cores soltas ou em uma imagem da tela
 - `color-site`: a página do jogo
+- `typography`: escolhe as fontes com você, desenhadas lado a lado, e confere acentos e licença
+- `font-maker`: cria uma fonte só do jogo
 - Para deixar de fora: `--pular cores`
 
 **História e fases 2D**
 - `gd-story`: cria com você, de várias opções até a tabela de cenas
-- `gd-validate-story`: acha furo e clichê, e testa com pessoas se entenderam
+- `gd-plot-holes`: caça furos de roteiro: contradição, quem sabe demais, saída fácil e história que briga com o jogo
+- `gd-validate-story`: diz se funciona, aponta clichê e testa com pessoas se entenderam
 - `gd-story-bible`: fichas de personagens, lugares, regras do mundo e quem sabe o quê
 - `gd-scene-script`: roteiro completo de cada cena, com mapa e o que acontece se o jogador falhar ou pular
 - `gd-storyboard`: a cena em quadros, com esboço 2D, câmera, fala, som e tempo
@@ -65,6 +83,7 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 **Game design**
 - `gd-idea`: pesquisa se já existe algo parecido, em lojas, GitHub, jams e jogos em desenvolvimento, e constrói versões da ideia
 - `gd-validate-idea`: testes baratos para decidir entre seguir, mudar e parar
+- `gd-genres`: o que cada tipo de jogo pede: ação, corrida, estratégia, simulação, furtividade, terror, luta, esporte, mundo aberto, cooperativo
 - `gd-concept`, `gd-core-loop`, `gd-scope`, `gd-balancing`, `gd-economy`, `gd-difficulty`, `gd-tutorial`, `gd-level-design`, `gd-playtest`
 
 **Editor da Unity**
@@ -92,7 +111,12 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 | Script | Faz |
 |---|---|
 | `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
-| `game-maestro/scripts/docs.py` | Faz o índice de `docs/` e lê só a seção que importa |
+| `game-maestro/scripts/docs.py` | Faz o índice de `docs/`, lê só a seção que importa e divide arquivo grande |
+| `gd-plot-holes/scripts/facts.py` | Confere os fatos da história entre as cenas, em qualquer ordem que o jogador siga |
+| `art-import-3d/scripts/check_model.py` | Mede um GLB ou glTF antes de importar: tamanho, pivô, triângulos, materiais, texturas |
+| `art-direction-3d/scripts/screens.py` | Folha para julgar uma tela do jogo: cinza, borrada, em três tons, pequena e só a força da cor |
+| `game-maestro/scripts/work.py` | Registra quem fez e quem conferiu falas, cenas, arte e protótipos |
+| `game-maestro/scripts/hooks.py` | O que roda sozinho em cada conversa. [Como funciona](automation.md) |
 | `game-maestro/scripts/plan.py` | Confere o plano e mostra o que pode ser feito ao mesmo tempo |
 | `game-maestro/scripts/testruns.py` | Diz quais testes rodar agora e quais pular, lê os relatórios e lista os mais pesados |
 | `game-maestro/scripts/rounds.py` | Cria e confere o plano de testes; cria, registra e fecha as rodadas |

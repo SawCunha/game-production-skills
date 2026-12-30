@@ -11,7 +11,7 @@ description: Plans a level on paper before the blockout, with character metrics,
 
 ## Research before writing
 
-Read `loop.md`, `difficulty.md` and `references/research.md`. Look for:
+Read `loop.md`, `difficulty.md` and `references/research.md`. For the order from paper to final art, and what to prove in each step, `references/map-prototype.md`. Look for:
 
 1. **How it works:** 5 to 10 references of the place (photo, floor plan, map) and of similar levels.
 2. **How it is applied:** the plan of an admired level of the genre: where are the landmark, the rest and the shortcut?
@@ -19,13 +19,14 @@ Read `loop.md`, `difficulty.md` and `references/research.md`. Look for:
 
 ## Steps
 
+0. **Seen from above, strategy, tower defense or vehicles?** Beats of a walking character do not apply. Use the measures and tests of `references/map-prototype.md`, and the partner `tower-defense`. The steps below serve levels that someone walks through.
 1. **Measure the character in the running game:** speed, jump (height and distance), height, width, weapon range, enemy detection distance. If the controls are not ready, note assumptions and measure later. Camera and controls are part of the level: if one changes, measure again.
 2. **Write the intention in one sentence** and what is new here.
-3. **List the beats:** each has a type (learn, explore, combat, puzzle, rest, vista, climax), an intensity from 0 to 1 and the distance to the next.
-4. **Check the pacing:**
+3. **List the beats:** each has a name, a type (learn, explore, combat, puzzle, rest, vista, climax), an intensity from 0 to 1, how many seconds it lasts and the distance to the next, in meters.
+4. **Check the pacing.** Save the beats in `docs/design/levels/[name].json`, with the fields of `assets/example-level.json`, and run:
 
    ```bash
-   uv run scripts/check_pacing.py assets/example-level.json
+   uv run scripts/check_pacing.py docs/design/levels/[name].json
    ```
 
    The script computes duration, empty stretches and peaks without rest.
@@ -42,7 +43,7 @@ Intention: ___ | Novelty: ___ | Target length: ___ min
 ## Metrics used
 | Measure | Value | Measured or assumed |
 ## Beats
-| # | Place | Type | Intensity | Distance | What the player sees, decides and learns |
+| # | Place | Type | Intensity | Seconds | Distance | What the player sees, decides and learns |
 ## Plan
 [drawing or diagram with critical path, golden path and detours]
 ## Encounters
@@ -80,4 +81,4 @@ A third-person camera needs more space than the character: ceiling and walls mus
 
 ## Next
 
-Blockout: `unity-editor-blockout` or `unreal-editor-blockout`. Partners: `level-design` (lock checks in code), `procedural-gen`.
+The order: paper, metrics room, map in gray, terrain, landmarks, one finished corner, whole map (`references/map-prototype.md`). Blockout: `unity-editor-blockout` or `unreal-editor-blockout`. Partners: `level-design` (lock checks in code), `procedural-gen`.

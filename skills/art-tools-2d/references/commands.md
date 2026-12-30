@@ -15,7 +15,7 @@ Checked by running on Linux, compiled from source on 2026-12-28 (needs Rust; abo
 git clone --depth 1 https://github.com/storytold/anicraft && cd anicraft
 cargo build --release --locked -p anicraft-cli      # output in target/release/anicraft-cli
 
-anicraft-cli commands > comandos.json               # every command and parameter
+anicraft-cli commands > commands.json               # every command and parameter
 anicraft-cli formats                                # export formats
 ```
 
@@ -23,7 +23,7 @@ A spinning coin, from nothing to a sheet:
 
 ```bash
 anicraft-cli new --out coin.anicraft --width 64 --height 64 --fps 12
-anicraft-cli run coin.anicraft assets/coin-script.json --save coin.anicraft --in-place
+anicraft-cli run coin.anicraft <folder of art-tools-2d>/assets/coin-script.json --save coin.anicraft --in-place
 anicraft-cli export coin.anicraft --format sprite-sheet --out coin.png --from 1 --to 8 --options '{"columns": 8, "padding": 2}'
 ```
 
@@ -42,8 +42,8 @@ Check exact syntax with `--help`: the program is in alpha and changes.
 
 ```bash
 photocraft-cli --help
-photocraft-cli batch --actions acoes.json --in ./bruto --out ./pronto
-photocraft-cli mcp --headless --automation-read-root ./arte --automation-write-root ./arte
+photocraft-cli batch --actions actions.json --in ./raw --out ./done
+photocraft-cli mcp --headless --automation-read-root ./art --automation-write-root ./art
 ```
 
 In the AppImage: `./photocraft-VERSION-linux-x86_64.AppImage --cli --help`. It opens layered `.kra` read-only: save as `.ora`. Not tested by this set.

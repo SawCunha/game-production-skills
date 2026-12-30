@@ -38,8 +38,10 @@ GRAVIDADES = ["blocker", "high", "medium", "low"]
 FIM = {"done", "cancelled"}
 # Relidos toda hora: acima disso, custam a cada conversa
 TETO_LINHAS = 200
+PESADOS, TETO_MB = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".psd", ".kra", ".ttf", ".otf", ".woff", ".woff2", ".mp4", ".wav", ".mp3", ".ogg"}, 5
 CRESCEM = {
-    "STATUS.md": "Passe as decisões que não valem mais para o summary.md da versão em que mudaram",
+    "STATUS.md": "As decisões ficam em docs/decisions.md: rode docs.py tidy",
+    "decisions.md": "Passe as que não valem mais para o summary.md da versão em que mudaram, e junte as que dizem o mesmo",
     "improvements.md": "Tire o que já foi feito ou recusado (game-improve)",
     "design/game.md": "Passe para a trilha completa, com um arquivo por assunto (game-maestro)",
     "technical/architecture.md": "Junte regras parecidas e leve os motivos para docs/technical/decisions/",
@@ -113,6 +115,7 @@ def iniciar(a, raiz):
         sys.exit("Erro: " + ANTIGO)
     escrever(d / "STATUS.md", f"---\ntrack: {a.trilha}\nphase: idea\nengine: {a.engine}\nworking_version: {a.versao}\npublished_version: none\n---\n"
              + texto["status"].format(hoje=datetime.date.today().isoformat(), inicio=texto["started"], trilha=a.trilha))
+    escrever(d / "decisions.md", texto["decisions"])
     escrever(d / "improvements.md", texto["improvements"])
     escrever(raiz / "CHANGELOG.md", texto["changelog"])
     for t in TIPOS:
@@ -331,25 +334,75 @@ def historia(raiz):
         if not (d / "story.md").exists():
             return None
     ler = lambda f: f.read_text(encoding="utf-8-sig") if f.exists() else ""
+    pronta = lambda t: re.search(r"^(- )?\**(Step|Passo):?\**:? *\**(done|pront|conclu|terminad)", t, re.M | re.I)
     t = ler(d / "story.md")
-    if re.search(r"^(- )?\**Step:?\**:? *done", t, re.M | re.I):
+    if pronta(t):
         return None
-    cenas = list(dict.fromkeys(re.findall(r"^\| *(S\d+) *\|", t, re.M)))
-    if not cenas:
+    validada = any((d / x).exists() for x in ("validation.md", "story-validation.md"))
+    adiantada = any(d.glob("**/scenes/*.md"))  # já passou do resumo: mandar voltar não ajuda
+    validar = (6, "testar com pessoas o que já está escrito e anotar em validation.md" if adiantada else "validar o resumo antes de detalhar", "gd-validate-story")
+    tabela = re.search(r"^\| *Episode *\|.*\n\|[-| :]+\|\n((?:\|.*\n?)*)", t, re.M | re.I)
+    eps = re.findall(r"^\| *\**([A-Z][A-Z0-9]*)\** *\|", tabela[1], re.M) if tabela else []
+    if eps:
+        if not validada:
+            return validar
+        for n in eps:
+            p = d / "episodes" / n
+            if not (texto := ler(p / "episode.md")):
+                return 5, f"episódio {n}: escrever episode.md, com a tabela de cenas", "gd-story"
+            if not pronta(texto) and (falta := detalhe(p, texto, ler, True)):
+                return falta[0], f"episódio {n}: {falta[1]}", falta[2]
+        return None
+    if not re.search(CENA, t, re.M):
         return 5, "terminar sinopse, personagens e tabela de cenas", "gd-story"
-    if not any((d / x).exists() for x in ("validation.md", "story-validation.md")):
-        return 6, "validar o resumo antes de detalhar", "gd-validate-story"
-    roteiros, falas = {f.stem for f in (d / "scenes").glob("S*.md")}, set(re.findall(r"^[^,\n]+, *(S\d+) *,", ler(d / "lines.csv"), re.M))
-    if not (d / "bible.md").exists():
+    if not validada:
+        return validar
+    return detalhe(d, t, ler, (d / "bible.md").exists())
+
+
+CENA = r"^\| *((?:[A-Z0-9]+-)?S\d+) *\|"
+
+
+def detalhe(d, t, ler, fichas):
+    """O que falta nas cenas de uma pasta, a da história ou a de um episódio."""
+    cenas = list(dict.fromkeys(re.findall(CENA, t, re.M)))
+    if not cenas:
+        return 5, "fazer a tabela de cenas", "gd-story"
+    roteiros, falas = {f.stem for f in (d / "scenes").glob("*.md")}, set(re.findall(r"^[^,\n]+, *((?:[A-Z0-9]+-)?S\d+) *,", ler(d / "lines.csv"), re.M))
+    if not fichas:
         # Jogo com pouco texto para no resumo e escreve as falas
         return None if set(cenas) <= falas else (7, "fazer as fichas, ou ir direto às falas (gd-dialogue) se o jogo tem pouco texto", "gd-story-bible")
     if f := [c for c in cenas if c not in roteiros]:
         return 8, f"escrever o roteiro de {', '.join(f)}", "gd-scene-script"
     if f := [c for c in cenas if c not in falas]:
         return 9, f"escrever as falas de {', '.join(f)}, ou anotar que são sem fala", "gd-dialogue"
-    if not list((d / "storyboards").glob("S*.md")):
-        return 10, "desenhar as cenas especiais, ou pôr 'Step: done' em story.md se não há", "gd-storyboard"
+    if not list((d / "storyboards").glob("*.md")):
+        return 10, "desenhar as cenas especiais, ou pôr 'Step: done' no topo se não há", "gd-storyboard"
     return None
+
+
+def prototipos(raiz):
+    """Os BRIEF.md da prototype-fast: a pergunta, se já tem resposta, e se ela é a dúvida que mata o jogo."""
+    achados = []
+    for base in ("prototypes", "Prototypes", "Assets/Prototypes", "Assets/_Project/Prototypes", "Content/Prototypes", "*/Assets/Prototypes", "*/Content/Prototypes"):
+        for f in sorted(raiz.glob(f"{base}/*/BRIEF.md")):
+            if any(f.samefile(x["arquivo"]) for x in achados):
+                continue  # Windows e macOS não separam maiúscula
+            t = f.read_text(encoding="utf-8-sig")
+            campo = lambda n: m[1].strip() if (m := re.search(rf"^\W*{n}\W*?:[ \t*]*(.*)$", t, re.M | re.I)) else ""
+            r = campo("RESULT")
+            achados.append({"arquivo": f, "nome": f.parent.relative_to(raiz).as_posix(), "pergunta": campo("QUESTION"), "killer": campo("KILLER").lower()[:3],
+                            "falta": not r or bool(re.search(r"\bprovis|\bpendente|\bpending|not tested|sem testar|\b(?:falta|faltam|needs?) (?:algu|gente|pesso|o teste|testar|jogar|people|a test|testing)", r, re.I)) or bool(re.match(r"\W*(pend|provis|parcial|partial|aguard|awaiting|ainda|not yet|sem resposta|simula|todo|tbd|to do|falta|none|nenhum|a definir|\.\.\.|___|\[)", r, re.I))})
+    return achados
+
+
+def duvida(d):
+    """A dúvida que mata, de game.md ou concept.md."""
+    for n in ("game.md", "concept.md"):
+        if (f := d / "design" / n).exists() and (m := re.search(r"^## [^\n]*(?:Killer question|Dúvida que mata|Dúvida mortal)[^\n]*\n(.*?)(?=^## |\Z)", f.read_text(encoding="utf-8-sig"), re.M | re.S | re.I)):
+            if (x := " ".join(m[1].split())) and "___" not in x:
+                return x
+    return ""
 
 
 def presas(tarefas):
@@ -426,12 +479,19 @@ def situacao(a, raiz):
     corr_ab = sorted((c for c in corr if c["status"] not in FIM), key=lambda c: ordem.get(c.get("severity"), 9))
     # O que espera outra tarefa vai para o fim da fila
     por = lambda e: sorted((i for i in trab if i["status"] == e), key=lambda i: i["id"] in preso)
-    hist = historia(raiz) if fase in ("plan", "build") else None
+    hist = historia(raiz)
     fechar = [e for e in entregas if e["status"] not in FIM and (ts := [t for t in tarefas if t.get("milestone") == e["id"]])
               and all(t["status"] in FIM for t in ts)]
     vazias = [e for e in entregas if e["status"] not in FIM and not any(t.get("milestone") == e["id"] for t in tarefas)]
     lanc = versao(raiz) / "release.md"
     testou = any((d / "design" / "playtests").glob("*.md"))
+    protos = prototipos(raiz) if fase in ("idea", "plan") else []
+    mata = duvida(d) if protos else ""
+    # Só o protótipo que testa a dúvida que mata decide a fase. Sem a marca KILLER, ainda não se sabe se é ele
+    sem_marca = [p for p in protos if not p["killer"]] if mata and not any(p["killer"] == "yes" for p in protos) else []
+    decide = [p for p in protos if p["killer"] == "yes" or (not mata and p["killer"] != "no")]
+    if protos:  # com BRIEF.md, a resposta está nele
+        testou = any(not p["falta"] for p in decide)
     skill = lambda i: "game-fix" if i["id"].startswith("C") else "game-task"
 
     import testruns
@@ -472,7 +532,7 @@ def situacao(a, raiz):
     elif por("ready") and por("ready")[0]["id"] not in preso:
         i = por("ready")[0]
         passo = f"Fazer {i['titulo']} ({skill(i)})"
-    elif hist and (hist[0] <= 6 or not por("backlog") or vazias):
+    elif hist and fase in ("plan", "build") and (hist[0] <= 6 or not por("backlog") or vazias):
         passo = f"História, passo {hist[0]} de 10: {hist[1]} ({hist[2]})"  # as tarefas de cena saem daqui
     elif por("backlog"):
         i = por("backlog")[0]
@@ -484,7 +544,9 @@ def situacao(a, raiz):
         passo = f"Quebrar em tarefas a entrega {vazias[0]['titulo']} (game-milestones)"
     elif fase == "idea":
         passo = ("Se a dúvida mortal foi respondida, mudar phase para plan (game-maestro)" if testou
-                 else "Testar o protótipo com pessoas (gd-playtest). Se ainda não há protótipo, crie uma tarefa para ele")
+                 else f"Testar com pessoas o protótipo {decide[0]['nome']} (gd-playtest)" if decide
+                 else f"Ver se {' ou '.join(p['nome'] for p in sem_marca)} testa a dúvida que mata, e anotar KILLER no BRIEF.md (gd-playtest)" if sem_marca
+                 else "Fazer o protótipo da dúvida que mata (prototype-fast) e testar com pessoas (gd-playtest)")
     elif fase == "plan":
         feito = any(t["status"] == "done" for t in tarefas)
         passo = "Escolher as próximas tarefas e passar para build (game-milestones)" if feito or not tarefas else "Passar phase para build (game-maestro)"
@@ -512,6 +574,10 @@ def situacao(a, raiz):
     for e in entregas:
         ts = [t for t in tarefas if t.get("milestone") == e["id"] and t["status"] != "cancelled"]
         print(f"  {e['titulo']} [{e['status']}] {sum(t['status'] == 'done' for t in ts)}/{len(ts)} tarefas")
+    for p in protos:
+        print(f"Protótipo {p['nome']}: {'falta a resposta' if p['falta'] else 'respondido'}" + (", não testa a dúvida que mata" if p["killer"] == "no" else ""))
+    if sem_marca:
+        avisos.append(f"A dúvida que mata: '{mata[:160]}'. " + " ".join(f"{p['nome']} pergunta: '{p['pergunta'][:120]}'." for p in sem_marca) + " É a mesma? Confira no protótipo se dá para fazer o que ela pede, e anote 'KILLER: yes' ou 'KILLER: no' no BRIEF.md")
     if hist:
         print(f"História: passo {hist[0]} de 10, falta {hist[1]} ({hist[2]})")
     if preso:
@@ -519,6 +585,23 @@ def situacao(a, raiz):
     print("\nEm andamento:")
     vivos = [i for i in trab if i["status"] in ("doing", "review", "ready")]
     print("\n".join(f"  {i['status']:<8} {i['titulo']}" for i in vivos) or "  nada")
+    if len(re.findall(r"^\| *\d{4}-\d\d-\d\d", secao((d / "STATUS.md").read_text(encoding="utf-8-sig"), "(?:Locked decisions|Decisões travadas)"), re.M)) > 5:
+        avisos.append("As decisões estão em STATUS.md, que é lido sempre. Rode docs.py tidy para levar a docs/decisions.md")
+    import docs as indice  # aqui dentro porque docs.py também usa este arquivo
+    avisos += indice.misturados(raiz)
+    if soltas := indice.quebradas(raiz):
+        avisos.append(f"Ligação para arquivo que não existe: {', '.join(soltas[:4])}" + (f" e mais {len(soltas) - 4}" if len(soltas) > 4 else ""))
+    import work  # aqui dentro porque work.py também usa este arquivo
+    if sem := work.faltam(raiz):
+        avisos.append(f"Sem registro de quem conferiu: {', '.join(sem[:6])}" + (f" e mais {len(sem) - 6}" if len(sem) > 6 else "") + ". Quem fez não confere. Chame quem confere (team.md, 'Work that is not code') e anote com work.py add")
+    if soltas := indice.sugestoes(raiz):
+        onde = {}
+        for r, *_ in soltas:
+            onde[r] = onde.get(r, 0) + 1
+        print(f"\nEsperando a pessoa decidir: {len(soltas)} sugestão(ões), em " + ", ".join(f"{r} ({n})" for r, n in onde.items()) + ". Liste com docs.py pending e pergunte as que travam o próximo passo")
+    pesados = [f for f in d.rglob("*") if f.is_file() and f.suffix.lower() in PESADOS and "versions" not in f.relative_to(d).parts]
+    if (mb := sum(f.stat().st_size for f in pesados) / 1e6) > TETO_MB:
+        avisos.append(f"docs/ tem {mb:.0f} MB em {len(pesados)} imagens e fontes. Guarde as escolhidas e tire as opções recusadas (templates.md, 'Images')")
     for caminho, dica in CRESCEM.items():
         p = d / caminho
         if p.exists() and (n := len(p.read_text(encoding="utf-8-sig").splitlines())) > TETO_LINHAS:
@@ -528,7 +611,6 @@ def situacao(a, raiz):
     if avisos:
         print("\nAvisos:")
         print("\n".join(f"  - {x}" for x in juntar(avisos)))
-    import docs as indice  # aqui dentro porque docs.py também usa este arquivo
     if g := indice.gravar(raiz):
         print(f"\nÍndice: docs/INDEX.md (~{g[0]} tokens, no lugar de ~{g[1]} para ler tudo). Leia ele antes de abrir outro documento")
     alvo = next((i for i in fazendo + por("review") + por("ready") if i["id"] in passo), None)

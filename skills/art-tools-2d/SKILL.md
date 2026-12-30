@@ -7,7 +7,7 @@ description: Chooses, installs and operates free 2D art programs for games, incl
 
 **Single goal:** the right free program, installed, with the agent able to operate it when possible.
 
-**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-programmer` (Sonnet) each, after the style is approved. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
+**Team:** references and program versions with `game-researcher` (Haiku). Independent pieces go to one `game-artist` each, after the style is approved, and `game-art-reviewer` looks at them. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
 ## Research before choosing
 
@@ -64,17 +64,21 @@ Craft Apps ship an MCP server. With locked folders, it reads and writes only whe
 
 ```bash
 claude mcp add anicraft -- /path/anicraft-cli mcp --headless \
-  --automation-read-root "$PWD/arte" --automation-write-root "$PWD/arte"
+  --automation-read-root "$PWD/art" --automation-write-root "$PWD/art"
 ```
+
+The programs are young and options change: confirm with `--help`.
 
 To work in the open window, enable in the program's preferences the option that lets agents use it. Pixelorama has a **community** MCP that can run code inside the program: use it on a committed project.
 
 ## Folders
 
+Follow the names the project already uses. Example:
+
 ```
-arte/                  editable originals (.pxo .kra .svg .anicraft .ldtk), in Git LFS
-  personagens/ cenario/ interface/ efeitos/
-Assets/Arte or Content/Arte    only exported files
+art/                   editable originals (.pxo .kra .svg .anicraft .ldtk), in Git LFS
+  characters/ scenery/ interface/ effects/
+Assets/Art or Content/Art      only exported files
 ```
 
 Never keep the original **only** in the engine. Lose the editable file and you lose the piece.

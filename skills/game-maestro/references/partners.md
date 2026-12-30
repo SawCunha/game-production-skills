@@ -45,7 +45,7 @@ With a terminal, prefer `route.py search`: it returns only the line that matters
 | Game feel | | | `game-feel` |
 | Branching dialogue | | | `dialogue-systems` |
 | 2D art | `unity-2d-animation`, `configure-2d-pixel-perfect`, `unity-tilemap-2d` | | `art-direction-2d` and the other `art-` skills (this set), Pixelorama skills |
-| Colors | | | `color-palette`, `color-game`, `color-check`, `color-site` (package `cores`) |
+| Colors and fonts | | | `color-palette`, `color-game`, `color-check`, `color-site`, `typography`, `font-maker` (package `cores`) |
 | Story and 2D levels | | | `gd-story`, `gd-validate-story`, `gd-dialogue`, `gd-story-bible`, `gd-scene-script`, `gd-storyboard`, `gd-levels-2d` (this set) |
 | Art and style | | | `create-game-assets` (careful: also covers AI generation) |
 | Genre rules | | | `tower-defense`, `roguelike`, `platformer`, `puzzle`, `card-game`, `rpg`, `fps-shooter`, `survival-crafting`, `visual-novel` |

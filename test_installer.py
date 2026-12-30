@@ -9,6 +9,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -280,6 +281,561 @@ class Teste(unittest.TestCase):
         p = self.jogo / config.PROJETO
         p.parent.mkdir(exist_ok=True)
         p.write_text(f'[core]\ndocument_output_language = "{qual}"\n', encoding="utf-8")
+
+    def test_rules_e_protecao(self):
+        """Cada ferramenta recebe no seu formato, só da engine, e o que é da pessoa fica."""
+        s = self.jogo / ".claude/settings.json"
+        s.parent.mkdir()
+        s.write_text('{"permissions": {"deny": ["Edit(*.meta)", "Bash(rm *)"]}, "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "meu"}]}]}}')
+        antes = json.loads(s.read_text())
+        r = self.instala("--para", "todos")
+        self.assertIn("barra git perigoso", r)
+        d = json.loads(s.read_text(encoding="utf-8"))
+        self.assertEqual(d["permissions"]["deny"].count("Edit(*.meta)"), 1)
+        self.assertIn("Edit(*.unity)", d["permissions"]["ask"])
+        self.assertEqual([len(d["hooks"][x]) for x in ("SessionStart", "PreToolUse", "SubagentStop", "Stop")], [1, 1, 1, 2])
+        claude, agy = ((self.jogo / x / "rules/game-code.md").read_text(encoding="utf-8") for x in (".claude", ".agents"))
+        self.assertIn('paths:\n  - "**/Assets/**/*.cs"\n', claude)
+        self.assertIn('trigger: glob\nglobs: "**/Assets/**/*.cs, **/Packages/**/*.cs"', agy)
+        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 10)
+        self.assertNotIn("Unreal", claude)
+        # A pessoa tira uma proteção e muda uma rule: atualizar não desfaz
+        d["permissions"]["ask"].remove("Edit(*.asset)")
+        s.write_text(json.dumps(d))
+        (self.jogo / ".claude/rules/game-docs.md").write_text("minha")
+        self.roda()
+        self.assertNotIn("Edit(*.asset)", s.read_text(encoding="utf-8"))
+        self.assertEqual((self.jogo / ".claude/rules/game-docs.md").read_text(), "minha")
+        foto = self.foto()
+        self.roda()
+        self.assertEqual(foto, self.foto())
+        self.roda("--sem-hooks", "--sem-rules")
+        d = json.loads(s.read_text(encoding="utf-8"))
+        self.assertEqual({k: d[k] for k in antes}, antes)
+        self.assertFalse((self.jogo / ".agents/hooks.json").exists())
+        self.roda()  # a escolha fica
+        self.assertNotIn("hooks.py", s.read_text(encoding="utf-8"))
+        self.roda("--com-hooks")
+        self.assertIn("hooks.py", s.read_text(encoding="utf-8"))
+        self.roda("--remover", "--sim")
+        self.assertEqual(json.loads(s.read_text(encoding="utf-8")), antes)
+
+    def test_hooks(self):
+        """Os scripts recebem o que cada ferramenta manda e respondem no formato dela."""
+        self.instala("--para", "claude,agy")
+        def hook(quando, e, agy=False, cru=False):
+            pasta = ".agents" if agy else ".claude"
+            r = subprocess.run([sys.executable, str(self.jogo / pasta / "skills/game-maestro/scripts/hooks.py"), quando, *(["--tool", "agy"] if agy else [])], cwd=self.jogo / "Assets",
+                               input=e if cru else json.dumps(e), capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"})
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return json.loads(r.stdout) if r.stdout else None
+        def git(comando, agente="", agy=False):
+            e = {"toolCall": {"name": "run_command", "args": {"CommandLine": comando}}, "conversationId": agente or "a", "rootConversationId": "a"} if agy else {"tool_name": "Bash", "tool_input": {"command": comando}, "agent_type": agente}
+            r = hook("guard", e, agy)
+            return r and (r["decision"] if agy else r["hookSpecificOutput"]["permissionDecision"])
+        self.assertIsNone(hook("start", {}))  # projeto ainda sem docs/
+        for comando, agente, espera in (
+                ("git stash", "game-programmer", "deny"), ("cd x && git -C . reset --hard", "game-programmer", "deny"), ('bash -c "git checkout ."', "game-tester", "deny"),
+                ("git stash", "", None), ("git stash", "general-purpose", None), ("git stash list", "game-reviewer", None), ("git log; git diff", "game-reviewer", None),
+                ('echo "git stash"', "game-programmer", None), ("grep -r 'git reset' .", "game-programmer", None),
+                ("git push --force", "", "ask"), ("git push origin +main", "", "ask"), ("git push -fu origin x", "", "ask"), ("git push origin main", "", None), ("git push origin v1.2.0", "", "ask"),
+                ("gh release create v1", "", "ask"), ("gh release view", "", None), ("steamcmd +login x +run_app_build a.vdf +quit", "", "ask"), ("butler push build saw/jogo:win", "", "ask"),
+                ("git commit -m \"$(cat <<'EOF'\nit's done, no git push --force here\nEOF\n)\"", "", None)):
+            with self.subTest(comando):
+                self.assertEqual(git(comando, agente), espera)
+        self.assertEqual(git("git stash", "b", agy=True), "deny")
+        self.assertIsNone(git("git stash", agy=True))
+        def arquivo(p):
+            r = hook("guard", {"toolCall": {"name": "edit_file", "args": {"Path": p}}}, agy=True)
+            return r and r["decision"]
+        self.assertEqual([arquivo(x) for x in ("/j/Assets/a.cs.meta", "/j/Assets/F.unity", "/j/Library/x.txt", "/j/Assets/a.cs", "/j/.env")], ["deny", "ask", "deny", None, "deny"])
+        # Situação, índice e conferência
+        self.script("project.py", "init", "--engine", "Unity 6000.3")
+        self.assertIn("Próximo passo", hook("start", {"source": "compact"})["hookSpecificOutput"]["additionalContext"])
+        self.assertIn("Próximo passo", hook("start", {}, agy=True)["injectSteps"][0]["systemMessage"]["systemMessage"])
+        self.assertIsNone(hook("finish", {}))
+        d = self.jogo / "docs"
+        (d / "design").mkdir(exist_ok=True)
+        (d / "design/novo.md").write_text("# Novo assunto\n", encoding="utf-8")
+        git("git add -A && git commit -m x")
+        self.assertIn("novo.md", (d / "INDEX.md").read_text(encoding="utf-8"))
+        boa = re.search(r"```markdown\n(# Story.*?)```", (AQUI / "skills/gd-story/SKILL.md").read_text(encoding="utf-8"), re.S)[1]
+        (d / "design/story").mkdir()
+        (d / "design/story/story.md").write_text(boa, encoding="utf-8")
+        self.assertIsNone(hook("finish", {}))
+        ruim = re.sub(r"(?m)^\| S2 .*\n", "", boa)
+        (d / "design/story/story.md").write_text(ruim, encoding="utf-8")
+        r = hook("finish", {})
+        self.assertEqual(r["decision"], "block")
+        self.assertIn("story.py", r["reason"])
+        self.assertIsNone(hook("finish", {}))  # avisa uma vez, não prende
+        (d / "design/story/story.md").write_text(ruim + "\n", encoding="utf-8")
+        self.assertIsNone(hook("finish", {"stop_hook_active": True}))
+        # Desligar no config, e entrada estranha não derruba nada
+        c = self.jogo / ".skills-jogo/config.toml"
+        c.write_text(c.read_text(encoding="utf-8").replace("git = true", "git = false").replace("resume = true", "resume = false"), encoding="utf-8")
+        self.assertIsNone(git("git stash", "game-programmer"))
+        self.assertIsNone(hook("start", {}))
+        self.assertIsNone(hook("guard", "isto não é json", cru=True))
+
+    def test_episodios(self):
+        """História por episódio: as cenas mudam de lugar, tudo é conferido junto e cada um tem o seu índice."""
+        self.script("project.py", "init")
+        d = self.jogo / "docs/design/story"
+        (d / "scenes").mkdir(parents=True)
+        modelo = lambda s: re.search(r"```markdown\n(---.*?|# .*?)```", (AQUI / f"skills/{s}/SKILL.md").read_text(encoding="utf-8"), re.S)[1]
+        (d / "story.md").write_text(modelo("gd-story"), encoding="utf-8")
+        (d / "scenes/S3.md").write_text("# S3: O tabuleiro\nComo na S1.\n", encoding="utf-8")
+        (d / "lines.csv").write_text("id,scene,speaker,text,context,max,status\nS3_KING_010,S3,King Brás,Joga.,Ao Tomé,,draft\n", encoding="utf-8")
+        roda = lambda *a, ok=True: self.solto("gd-story/scripts/story.py", *a, "--root", self.jogo, ok=ok)
+        roda("episode", "ab", ok=False)
+        self.assertIn("4 cena(s)", roda("episode", "AB", "--title", "O castelo"))
+        self.assertIn("Como na AB-S1", (d / "episodes/AB/scenes/AB-S3.md").read_text(encoding="utf-8"))
+        self.assertIn("S3_KING_010,AB-S3,", (d / "episodes/AB/lines.csv").read_text(encoding="utf-8"))
+        self.assertIn("AB-S1, AB-S2, AB-S3 | AB-S4", (d / "episodes/AB/episode.md").read_text(encoding="utf-8"))
+        self.assertFalse((d / "scenes").exists())
+        self.assertIn("4 cena(s)", roda("check"))
+        self.solto("gd-dialogue/scripts/lines.py", "check", "--root", self.jogo)
+        # Promessa que atravessa: vale citar episódio sem cenas, e a ordem é conferida
+        f = d / "story.md"
+        base = f.read_text(encoding="utf-8").replace("| AB | O castelo | | draft |", "| AB | O castelo | | draft |\n| CD | A volta | | idea |")
+        promessa = "\n## Campanha\n| Promise | Kind | What | Planted | Paid |\n|---|---|---|---|---|\n| P9 | setup | x | {} | {} |\n"
+        f.write_text(base + promessa.format("AB-S1", "CD"), encoding="utf-8")
+        self.assertIn("2 episódio(s)", roda("check"))
+        f.write_text(base + promessa.format("CD", "AB-S1"), encoding="utf-8")
+        roda("check", ok=False)
+        f.write_text(base + promessa.format("ZZ", "CD"), encoding="utf-8")
+        self.assertIn("ZZ", roda("check", ok=False))
+        f.write_text(base, encoding="utf-8")
+        (d / "validation.md").write_text("# ok\n", encoding="utf-8")
+        self.assertIn("episódio AB: escrever o roteiro de AB-S1, AB-S2, AB-S4", self.script("project.py", "status"))
+        e = d / "episodes/AB/episode.md"
+        e.write_text(e.read_text(encoding="utf-8").replace("**Step:**", "**Step:** done"), encoding="utf-8")
+        self.assertIn("episódio CD: escrever episode.md", self.script("project.py", "status"))
+        geral = (self.jogo / "docs/INDEX.md").read_text(encoding="utf-8")
+        self.assertRegex(geral, r"(?m)^AB/ \d+ 1 scenes")
+        self.assertNotIn("AB-S3.md", geral)
+        self.assertIn("AB-S3.md", (d / "episodes/AB/INDEX.md").read_text(encoding="utf-8"))
+
+    def test_quem_fez_nao_confere(self):
+        """O registro recusa quem fez e conferiu, o status acusa o que falta, e o hook lembra uma vez."""
+        self.instala("--para", "claude,opencode")
+        self.script("project.py", "init")
+        d = self.jogo / "docs/design/story"
+        d.mkdir(parents=True)
+        h = self.jogo / ".agents/skills/game-maestro/scripts/hooks.py"
+        def hook(quando, dados):
+            r = subprocess.run([sys.executable, str(h), quando, "--tool", "opencode"], input=json.dumps(dados), capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual((r.returncode, r.stderr), (0, ""))
+            return json.loads(r.stdout) if r.stdout.strip() else None
+        hook("start", {})
+        falas = lambda n: "id,scene,speaker,text,context,max,status\n" + "".join(f"BARK_ANA_{i:03},BARK,Ana,Vai logo que a onda vem aí.,Para todos no fim da onda,60,draft\n" for i in range(10, 10 + n))
+        (d / "lines.csv").write_text(falas(3), encoding="utf-8")
+        self.assertIsNone(hook("finish", {}))  # pouco: não incomoda
+        (d / "lines.csv").write_text(falas(60), encoding="utf-8")
+        s = hook("finish", {})["text"]
+        self.assertIn("no game-writer and no game-story-editor", s)
+        self.assertIsNone(hook("finish", {}))
+        hook("guard", {"agent": "game-writer"})
+        hook("guard", {"agent": "game:game-story-editor"})
+        (d / "lines.csv").write_text(falas(120), encoding="utf-8")
+        self.assertIsNone(hook("finish", {}))
+        p = self.jogo / "prototypes/a"
+        p.mkdir(parents=True)
+        (p / "BRIEF.md").write_text("QUESTION: x\nRESULT: 2026-01-02, keep provisório. Falta gente de fora\n", encoding="utf-8")
+        (p / "index.html").write_text("x" * 5000, encoding="utf-8")
+        hook("guard", {"agent": "game-programmer"})
+        self.assertIn("no game-tester was called", hook("finish", {})["text"])
+        s = self.script("project.py", "status")
+        self.assertIn("Sem registro de quem conferiu: docs/design/story/lines.csv, prototypes/a.", s)
+        self.assertIn("Protótipo prototypes/a: falta a resposta", s)
+        f = "docs/design/story/lines.csv"
+        a = lambda *x, ok=True: self.script("work.py", "add", "Falas", "--files", *x, ok=ok)
+        a(f, "--by", "game-writer x2", "--checked", "game-writer", ok=False)
+        a(f, "--by", "main", ok=False)
+        a("nada.md", "--by", "main", "--checked", "user", ok=False)
+        a(f, "--by", "game-writer x2", "--checked", "game-story-editor")
+        self.assertIn("conferiu: prototypes/a.", self.script("project.py", "status"))
+        a("prototypes/a/index.html", "--by", "main", "--why", "só para medir")
+        self.assertNotIn("Sem registro", self.script("project.py", "status"))
+        self.script("work.py", "check")
+
+    def test_folha_da_tela(self):
+        """A folha de teste da arte 3D mede claro e escuro, e recusa ponto fora da tela."""
+        faz = lambda *a: subprocess.run(["uv", "run", "-q", str(AQUI / "skills/art-direction-3d/scripts/screens.py"), *map(str, a)], capture_output=True, text=True, encoding="utf-8")
+        tela = self.jogo / "tela.ppm"
+        tela.write_bytes(b"P6 900 600 255\n" + (b"\x20\x20\x20" * 450 + b"\xd8\x36\x1c" * 450) * 600)
+        r = faz(tela, "--out", self.jogo / "a/folha.png", "--spot", "escuro=100,100,40", "--spot", "carro=700,100,40", "--spot", "par=100,300,40")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((self.jogo / "a/folha.png").stat().st_size > 1000)
+        self.assertRegex(r.stdout, r"escuro e carro: diferença de claro e escuro de \d\d em 255\n")
+        self.assertIn("escuro e par: diferença de claro e escuro de 0 em 255. Pouca", r.stdout)
+        self.assertIn("Cor forte: 50%", r.stdout)
+        r = faz(tela, "--out", self.jogo / "c.png", "--spot", "chao=100,100,40", "--spot", "carro=700,100,40", "--spot", "borda=450,300,80", "--against", "chao")
+        self.assertNotIn("carro e borda", r.stdout)
+        self.assertRegex(r.stdout, r"borda: .*coisas diferentes")
+        self.assertNotEqual(faz(tela, "--out", self.jogo / "d.png", "--against", "nada").returncode, 0)
+        self.assertNotEqual(faz(tela, "--out", self.jogo / "b.png", "--spot", "x=5000,1,10").returncode, 0)
+
+    def test_modelo_3d(self):
+        """O check_model.py mede o GLB com escala e posição dos objetos, e recusa o que passa do limite."""
+        def glb(nome, escala, sobe, normais=True):
+            at = {"POSITION": 0, "TEXCOORD_0": 0} | ({"NORMAL": 0} if normais else {})
+            doc = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "materials": [{}],
+                   "nodes": [{"children": [1], "scale": [escala] * 3}, {"name": "body", "mesh": 0, "translation": [0, sobe, 0]}],
+                   "meshes": [{"primitives": [{"attributes": at, "indices": 1, "material": 0}]}],
+                   "accessors": [{"count": 24, "min": [-1, -1, -2], "max": [1, 1, 2]}, {"count": 36}]}
+            j = json.dumps(doc).encode()
+            j += b" " * (-len(j) % 4)
+            (self.jogo / nome).write_bytes(b"glTF" + (2).to_bytes(4, "little") + (20 + len(j)).to_bytes(4, "little") + len(j).to_bytes(4, "little") + b"JSON" + j)
+            return self.jogo / nome
+        faz = lambda *a: subprocess.run([sys.executable, str(AQUI / "skills/art-import-3d/scripts/check_model.py"), *map(str, a)], capture_output=True, text=True, encoding="utf-8")
+        r = faz(glb("certo.glb", 0.5, 1), "--height", 1, "--max-triangles", 12, "--max-materials", 1)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("1.00 de largura, 1.00 de altura e 2.00 de fundo", r.stdout)
+        self.assertIn("  Certo", r.stdout)
+        r = faz(glb("grande.glb", 100, 0, False), "--height", 1.6, "--max-triangles", 10)
+        self.assertEqual(r.returncode, 1)
+        for t in ("altura de 200.00 m", "12 triângulos, e o limite é 10", "centímetros", "pivô não está", "sem normais: body"):
+            self.assertIn(t, r.stdout)
+        (self.jogo / "ruim.glb").write_bytes(b"glTF\x02")
+        r = faz(self.jogo / "ruim.glb", self.jogo / "carro.fbx")
+        self.assertEqual((r.returncode, r.stderr), (1, ""))
+        self.assertIn("só leio .glb e .gltf", r.stdout)
+        certo = (self.jogo / "certo.glb").read_bytes()
+        (self.jogo / "cortado.glb").write_bytes(certo[:8] + (len(certo) + 50).to_bytes(4, "little") + certo[12:])
+        malha = {"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 0, "TEXCOORD_0": 0}}]}
+        base = {"meshes": [malha], "accessors": [{"count": 36, "min": [-1, 0, -1], "max": [1, 2, 1]}], "scenes": [{"nodes": [0, 1, 2]}]}
+        def gltf(nome, **k):
+            (self.jogo / nome).write_text(json.dumps(base | k), encoding="utf-8")
+            return self.jogo / nome
+        r = faz(gltf("lod.gltf", nodes=[{"name": n, "mesh": 0} for n in ("Car", "Car_LOD1", "UCX_Car_01")]), "--max-triangles", 12, "--height", 2)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        r = faz(gltf("pele.gltf", nodes=[{"name": "a", "mesh": 0, "skin": 0, "scale": [100] * 3}, {}, {}], skins=[{"joints": [1]}]), "--height", 2)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        ruins = [self.jogo / "cortado.glb", gltf("dobro.gltf", nodes=[{"children": [1, 1]}, {}, {}]), gltf("texto.gltf", nodes=["x", "y", "z"]),
+                 gltf("bin.gltf", nodes=[{"mesh": 0}, {}, {}], buffers=[{"uri": "falta.bin"}])]
+        r = faz(*ruins)
+        self.assertEqual((r.returncode, r.stderr, r.stdout.count("FALHA")), (1, "", 4), r.stdout)
+
+    def test_arte_2d(self):
+        """O sheet.py troca o * pelos nomes e confere a paleta; o level2d.py não dá a moeda a quem morre."""
+        (self.jogo / "f").mkdir()
+        cria = "from PIL import Image\nim = Image.new('RGBA', (8, 8))\nim.putpixel((3, 3), (255, 0, 0, 255))\nim.save(r'%s')\n"
+        subprocess.run(["uv", "run", "-q", "--with", "pillow", "python", "-c", cria % (self.jogo / "f/a_1.png")], check=True)
+        folha = lambda pal: subprocess.run(["uv", "run", "-q", str(AQUI / "skills/art-import-2d/scripts/sheet.py"), "check", str(self.jogo / "f" / "*.png"), "--palette", str(pal)], capture_output=True, text=True, encoding="utf-8")
+        for cor, codigo in (("ff0000", 0), ("00ff00", 1)):
+            (self.jogo / "p.hex").write_text(cor + "\n", encoding="utf-8")
+            r = folha(self.jogo / "p.hex")
+            self.assertEqual(r.returncode, codigo, r.stdout + r.stderr)
+        self.assertIn("1 cor(es) fora da paleta: #ff0000", r.stdout)
+        fase = lambda t: subprocess.run([sys.executable, str(AQUI / "skills/gd-levels-2d/scripts/level2d.py"), "check", str(t)], capture_output=True, text=True, encoding="utf-8")
+        m = self.jogo / "m.txt"
+        m.write_text("\n".join([" " * 24, " " * 24, "          o             ".ljust(24), " ".ljust(24), "E S" + " " * 21, "#####" + "^" * 19]) + "\n", encoding="utf-8")
+        r = fase(m)
+        self.assertIn("Coletável: 0 de 1", r.stdout, r.stderr)
+
+    def test_furos_de_roteiro(self):
+        """O facts.py acha a contradição, e na ordem livre avisa quando ela só existe em algum caminho."""
+        d = self.jogo / "docs/design/story"
+        d.mkdir(parents=True)
+        cena = lambda s, quem="Ana": f"| {s} | 1 | {quem} | x | y | a{s} | b{s} | {'start' if s.endswith('1') and s in ('S1', 'E1-S1') else 'but'} | |"
+        topo = "| Character | Wants | Voice |\n|---|---|---|\n| Ana | a | b |\n| Rui | a | b |\n\n"
+        tab = "| Scene | Level | Who | Wants | Obstacle | Before | After | Link | Promises |\n|---|---|---|---|---|---|---|---|---|\n"
+        (d / "story.md").write_text(topo + tab + "\n".join([cena("S1"), cena("S2", "Ana, Rui"), cena("S3"), cena("S4", "Rui")]) + "\n", encoding="utf-8")
+        script = AQUI / "skills/gd-plot-holes/scripts/facts.py"
+        def faz(linhas, acao="check"):
+            (d / "facts.csv").write_text("scene,kind,who,what,value,why,note\n" + linhas, encoding="utf-8")
+            r = subprocess.run([sys.executable, str(script), acao, "--root", str(self.jogo)], capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.stderr, "")
+            return r.returncode, r.stdout
+        c, s = faz("0,learns,Rui,segredo,,\nS1,is,Porta,state,open,,\nS2,learns,Ana,segredo,,,Rui conta\nS3,knows,Ana,segredo,,\nS4,knows,Rui,segredo,,\nS4,needs,Porta,state,open,\nS1,time,,day,1,\nS4,time,,day,3,\n")
+        self.assertEqual(c, 0, s)
+        c, s = faz("S1,knows,Ana,segredo,,\nS2,learns,Ana,Segredo,,\nS2,is,Porta,state,shut,vento\nS4,needs,Porta,state,open,\nS3,is,Rui,status,dead,\nS1,time,,day,5,\nS3,time,,day,2,\nS4,knows,Rui,senha,,\nS9,is,a,b,c,\n")
+        self.assertEqual(c, 1)
+        for t in ("S1: Ana já sabe 'segredo', e só aprende depois, em S2", "mas está shut desde S2", "S4: Rui aparece, mas está dead desde S3", "S3: acontece em 2", "S4: Rui já sabe 'senha', e nenhuma cena", "não existe a cena S9"):
+            self.assertIn(t, s)
+        # a nota não cala a mudança, a ordem das linhas vale dentro da cena, e o roteiro diz quem está nela
+        (d / "scenes").mkdir()
+        (d / "scenes/S4.md").write_text("# S4\n\n- when: 7 noite\n- who: Rui, Ana\n\n## Knowledge\n| Fact | Learned by | Used by |\n|---|---|---|\n| F1 | Ana, Player | Rui |\n", encoding="utf-8")
+        c, s = faz("0,is,Porta,state,open,,\nS1,is,Porta,state,shut,,estava assim\nS1,needs,Porta,state,open,,\nS2,needs,Porta,state,shut,,\nS2,is,Porta,state,open,vento,\nS3,is,Ana,status,dead,tiro,\nS3,is,Rui,status,partiu,,\n")
+        for t in ("S1: Porta, state passa de open para shut, sem motivo", "S1: precisa de Porta, state = open, mas está shut desde S1", "S4: Ana aparece, mas está dead", "não têm as mesmas pessoas: Ana", "status 'partiu' não diz"):
+            self.assertIn(t, s)
+        self.assertNotIn("S2: precisa", s)
+        (d / "facts.csv").unlink()
+        self.solto("gd-plot-holes/scripts/facts.py", "create", "--root", self.jogo)
+        self.assertIn("S4,time,,day,7,,7 noite\nS4,learns,Ana,F1,,,do roteiro\nS4,learns,Player,F1", (d / "facts.csv").read_text(encoding="utf-8"))
+        eps = "| Episode | Title | After |\n|---|---|---|\n| E1 | a | |\n| E2 | b | E1 |\n| E3 | c | E1 |\n| E4 | d | E2 or E3 |\n"
+        (d / "story.md").write_text(topo + eps, encoding="utf-8")
+        for n in range(1, 5):
+            (d / f"episodes/E{n}").mkdir(parents=True)
+            (d / f"episodes/E{n}/episode.md").write_text(tab + cena(f"E{n}-S1") + "\n", encoding="utf-8")
+        c, s = faz("E2-S1,learns,Ana,segredo,,\nE4-S1,knows,Ana,segredo,,\n")
+        self.assertIn("há um caminho em que não passou por E2-S1", s)
+        self.assertEqual(faz("E2-S1,learns,Ana,segredo,,\nE3-S1,learns,Ana,segredo,,\nE4-S1,knows,Ana,segredo,,\n")[0], 0)
+
+    def test_arquivo_pesado(self):
+        """Mais de 50 MB fora do LFS pede confirmação; no LFS, passa."""
+        self.instala("--para", "opencode")
+        git = lambda *a: subprocess.run(["git", "-C", str(self.jogo), *a], check=True, capture_output=True)
+        git("init", "-q")
+        (self.jogo / "Assets").mkdir(exist_ok=True)
+        with open(self.jogo / "Assets/carro ção.fbx", "wb") as f:
+            f.truncate(51 * 1024 * 1024)
+        h = self.jogo / ".agents/skills/game-maestro/scripts/hooks.py"
+        def guard(c):
+            r = subprocess.run([sys.executable, str(h), "guard", "--tool", "opencode"], input=json.dumps({"command": c}), capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual((r.returncode, r.stderr), (0, ""))
+            return r.stdout
+        s = json.loads(guard("git add . && git commit -m x"))
+        self.assertEqual(s["decision"], "ask")
+        self.assertIn("carro ção.fbx", s["reason"])
+        self.assertEqual(guard("git status"), "")
+        (self.jogo / ".gitattributes").write_text("*.fbx filter=lfs diff=lfs merge=lfs -text\n", encoding="utf-8")
+        self.assertEqual(guard("git add ."), "")
+
+    def test_parte_nova_na_configuracao(self):
+        """Quem atualiza ganha as partes novas do config.toml, sem perder o que escreveu."""
+        self.instala()
+        cfg = self.jogo / ".skills-jogo/config.toml"
+        velho = cfg.read_text(encoding="utf-8").split("[agents]")[0].replace("max_programmers = 4", "max_programmers = 2")
+        cfg.write_text(velho, encoding="utf-8")
+        self.instala()
+        novo = cfg.read_text(encoding="utf-8")
+        self.assertTrue(novo.startswith(velho.rstrip()))
+        self.assertEqual(novo.count("[agents]"), 1)
+        self.assertIn("Configuração certa", self.script("config.py", "check"))
+        self.instala()
+        self.assertEqual(cfg.read_text(encoding="utf-8"), novo)
+
+    def test_achados_do_pedagio(self):
+        """Pendência escrita de outro jeito, ligação quebrada, caminho refeito ao mover a cena e promessa fora do formato."""
+        self.script("project.py", "init")
+        d = self.jogo / "docs/design"
+        (d / "maps").mkdir(parents=True, exist_ok=True)
+        (d / "story/scenes").mkdir(parents=True, exist_ok=True)
+        (d / "maps/mg.md").write_text("# Mapa\n", encoding="utf-8")
+        (d / "game.md").write_text("# Jogo\n\n**A aprovar:** cor.\n\n## Peças (proposta)\n\n## Histórico\n\nIdeia velha (sugestão)\n\n### Mais\nX (sugestão)\n\n## Hoje\n\nVeja [mapa](maps/mg.md) e [nada](maps/rj.md).\n", encoding="utf-8")
+        s = self.solto("game-maestro/scripts/docs.py", "pending", "--root", self.jogo)
+        self.assertEqual(s.count("game.md:"), 2, s)
+        s = self.script("project.py", "status")
+        self.assertIn("design/game.md -> maps/rj.md", s)
+        self.assertNotIn("-> maps/mg.md", s)
+        (d / "story/story.md").write_text("# H\n\n| Character | Wants | Voice |\n|---|---|---|\n| Ana | a | b |\n\n| Scene | Level | Who | Wants | Obstacle | Before | After | Link | Promises |\n|---|---|---|---|---|---|---|---|---|\n| S1 | 1 | Ana | [m](../maps/mg.md) | b | c | d | start | |\n\nVeja [cena](scenes/S1.md).\n\n### Da campanha\n\n| Campanha | Plantada | Resolvida |\n|---|---|---|\n| X | S1 | GO |\n", encoding="utf-8")
+        (d / "story/scenes/S1.md").write_text("# S1\n\nMarco em `../../maps/mg.md`, e `../../maps/nada.md`. Veja `../lines.csv`.\n", encoding="utf-8")
+        self.assertIn("começa por 'Campanha' parece de promessas", self.solto("gd-story/scripts/story.py", "check", "--root", self.jogo))
+        self.assertIn("testar com pessoas o que já está escrito", self.script("project.py", "status"))
+        self.solto("gd-story/scripts/story.py", "episode", "E1", "--root", self.jogo)
+        s = (d / "story/episodes/E1/scenes/E1-S1.md").read_text(encoding="utf-8")
+        self.assertIn("`../../../../maps/mg.md`", s)
+        self.assertIn("`../../maps/nada.md`", s)
+        self.assertIn("`../lines.csv`", s)
+        self.assertIn("(episodes/E1/scenes/E1-S1.md)", (d / "story/story.md").read_text(encoding="utf-8"))
+        self.assertIn("(../../../maps/mg.md)", (d / "story/episodes/E1/episode.md").read_text(encoding="utf-8"))
+        (d / "game.md").write_text("# Prehistoric Park\n\nA aprovar: cor\n\n## Centro histórico\n\n| Peça | a aprovar |\n\nO carro aguarda aprovação do Detran. Um pedido (proposta de casamento).\n\nÀ espera da aprovação de alguém.\n\n[a](<maps/meu mapa.md>) [c](maps/a(1).md) `[x](y.md)`\n", encoding="utf-8")
+        for n in ("meu mapa", "a(1)"):
+            (d / f"maps/{n}.md").write_text("# X\n", encoding="utf-8")
+        s = self.solto("game-maestro/scripts/docs.py", "pending", "--root", self.jogo)
+        self.assertEqual(s.count("game.md:"), 3, s)
+        self.assertNotIn("design/game.md ->", self.script("project.py", "status"))
+
+    def test_nomes_dos_agentes(self):
+        """O nome vem da configuração, não repete, e o registro guarda o id."""
+        self.instala()
+        cfg = self.jogo / ".skills-jogo/config.toml"
+        self.assertIn('game-reviewer = "Rita"', cfg.read_text(encoding="utf-8"))
+        cfg.write_text(cfg.read_text(encoding="utf-8").replace('"Rita"', '"Dona Clara"').replace('"Otto"', '""'), encoding="utf-8")
+        s = self.script("config.py", "show")
+        self.assertIn('agents.game-reviewer = "Dona Clara"', s)
+        self.script("project.py", "init")
+        (self.jogo / "docs/design/art/styles").mkdir(parents=True)
+        (self.jogo / "docs/design/art/styles/a.png").write_bytes(b"x" * 30000)
+        self.assertIn("docs/design/art/styles", self.script("project.py", "status"))
+        self.script("work.py", "add", "Estilos", "--files", "docs/design/art/styles", "--by", "nina x3", "--checked", "Gil")
+        self.assertNotIn("Sem registro", self.script("project.py", "status"))
+        self.assertIn("game-artist x3,game-art-reviewer", next((self.jogo / "docs/versions").glob("*/work.csv")).read_text(encoding="utf-8"))
+        cfg.write_text(cfg.read_text(encoding="utf-8").replace('"Téo"', '"Nina"'), encoding="utf-8")
+        self.assertIn("o mesmo nome de", self.script("config.py", "check", ok=False))
+
+    def test_opencode(self):
+        """O plugin entra com os lembretes, sai com eles, e o hook decide no formato dele."""
+        self.instala("--para", "opencode")
+        js, regra = self.jogo / ".opencode/plugins/game-skills.js", self.jogo / ".opencode/rules/game-code.md"
+        self.assertTrue(js.is_file() and regra.is_file())
+        h = self.jogo / ".agents/skills/game-maestro/scripts/hooks.py"
+        def guard(**d):
+            r = subprocess.run([sys.executable, str(h), "guard", "--tool", "opencode"], input=json.dumps(d), capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual((r.returncode, r.stderr), (0, ""))
+            return json.loads(r.stdout)["decision"] if r.stdout.strip() else None
+        self.assertEqual(guard(files=["Assets/a.unity", "Assets/a.cs.meta"]), "deny")
+        self.assertEqual(guard(files=["Assets/a.unity"]), "ask")
+        self.assertIsNone(guard(files=["Assets/a.cs"]))
+        self.assertEqual(guard(command="git stash", sub=True), "deny")
+        self.instala("--sem-hooks")
+        self.assertIsNone(guard(command="git push --force"))
+        self.assertEqual(guard(files=["Assets/a.cs.meta"]), "deny")  # a proteção é das rules
+        self.instala("--sem-hooks", "--sem-rules")
+        self.assertFalse(js.exists() or regra.exists())
+
+    def test_prototipo_e_sugestoes(self):
+        """O status lê o BRIEF.md, compara com a dúvida que mata, conta sugestões e avisa de imagem demais."""
+        self.script("project.py", "init")
+        st = lambda: self.script("project.py", "status")
+        g = self.jogo / "docs/design/game.md"
+        g.parent.mkdir(exist_ok=True)
+        g.write_text("O marcado com **(sugestão)** falta aprovar.\n\n## Dúvida que mata (sugestão)\nSe recolher for sempre melhor, não funciona.\n\n## Técnico\n3D **(sugestão)**. Mouse.\n", encoding="utf-8")
+        self.assertIn("Fazer o protótipo da dúvida que mata", st())
+        b = self.jogo / "prototypes/fase-1/BRIEF.md"
+        b.parent.mkdir(parents=True)
+        b.write_text("# P\n\nQUESTION:   A pessoa muda a defesa?\nRESULT:     pendente. Falta o teste\n", encoding="utf-8")
+        s = st()
+        self.assertIn("Ver se prototypes/fase-1 testa a dúvida que mata", s)
+        self.assertIn("A dúvida que mata: 'Se recolher", s)
+        self.assertIn("pergunta: 'A pessoa muda a defesa?'", s)
+        self.assertIn("2 sugestão(ões), em design/game.md (2)", s)
+        self.assertIn("design/game.md:7 3D", self.script("docs.py", "pending"))
+        t = b.read_text(encoding="utf-8")
+        b.write_text(t + "KILLER: yes\n", encoding="utf-8")
+        self.assertIn("Testar com pessoas o protótipo prototypes/fase-1", st())
+        for quase in ("provisório. Falta alguém jogar", "ainda sem teste", "simulado, 9 de 12", ""):  # nada disso é resposta
+            b.write_text(t.replace("pendente. Falta o teste", quase) + "KILLER: yes\n", encoding="utf-8")
+            self.assertIn("falta a resposta", st(), quase)
+        b.write_text(t + "KILLER: no\n", encoding="utf-8")
+        s = st()
+        self.assertIn("não testa a dúvida que mata", s)
+        self.assertIn("Fazer o protótipo da dúvida que mata", s)
+        self.assertNotIn("É a mesma?", s)
+        b.write_text(t.replace("pendente. Falta o teste", "4 de 5 mudaram") + "KILLER: yes\n", encoding="utf-8")
+        self.assertIn("mudar phase para plan", st())
+        (self.jogo / "docs/design/a.png").write_bytes(b"0" * 6_000_000)
+        self.assertIn("docs/ tem 6 MB em 1 imagens", st())
+
+    def test_busca_sem_certeza(self):
+        """Pedidos do dia a dia, e quando não sabe, a busca diz e aponta a lista de nomes."""
+        for q, s in (("teste com pessoas", "gd-playtest"), ("protótipo rápido", "prototype-fast"), ("quebrou do nada", "game-fix"), ("código C# ruim", "code-quality-csharp"), ("por onde começo", "game-maestro"), ("daltonismo", "color-check"), ("falta dinheiro", "gd-economy")):
+            saida = self.script("route.py", "search", q, "--engine", "unity")
+            self.assertTrue(s in saida, f"{q}: {saida}")
+        self.assertIn("route.py names", self.script("route.py", "search", "xilofone roxo voador", "--engine", "unity"))
+
+    def test_ordem_livre(self):
+        """Quando o jogador escolhe a ordem, vale o caminho mais curto, e ordem livre não vira erro à toa."""
+        d = self.jogo / "docs/design/story"
+        def historia(eps, promessas, textos=None, coluna="After"):
+            shutil.rmtree(d, ignore_errors=True)
+            (d / "episodes").mkdir(parents=True)
+            linhas = "".join(f"| {n} | t | {a} |\n" for n, a in eps)
+            (d / "story.md").write_text("# H\n\n| Character | Wants | Voice |\n|---|---|---|\n| Ana | x | y |\n\n"
+                f"| Episode | Title | {coluna} |\n|---|---|---|\n{linhas}\n| Promise | Kind | What | Planted | Paid |\n|---|---|---|---|---|\n"
+                + "".join(f"| {p} | {k} | x | {a} | {b} |\n" for p, k, a, b in promessas), encoding="utf-8")
+            for i, (n, a) in enumerate(eps):
+                (d / f"episodes/{n}/scenes").mkdir(parents=True)
+                liga = "start" if not i or coluna == "After" and not a else "but"
+                (d / f"episodes/{n}/episode.md").write_text("| Scene | Level | Who | Wants | Obstacle | Before | After | Link | Promises |\n|---|---|---|---|---|---|---|---|---|\n"
+                    f"| {n}-S1 | 1 | Ana | a | b | c | d | {liga} | |\n| {n}-S2 | 1 | Ana | a | b | c | d | but | |\n", encoding="utf-8")
+                if textos and n in textos:
+                    (d / f"episodes/{n}/scenes/{n}-S1.md").write_text(textos[n], encoding="utf-8")
+        def diz(ok=True, script="story.py"):
+            return self.solto(f"gd-story/scripts/{script}", "check", "--root", self.jogo, ok=ok)
+        rede = [("E1", ""), ("E2", "E1"), ("E3", "E1"), ("E4", "E2 or E3"), ("E5", "E2, E3")]
+        historia(rede, [("P1", "setup", "E1", "E3-S1"), ("P2", "setup", "E2-S1, E3-S2", "E4-S1"), ("P3", "twist", "E1-S1, E2-S1, E3-S1", "E5"), ("P4", "setup", "E4-S1", "E4")])
+        diz()
+        historia(rede, [("P1", "setup", "E2-S1", "E3-S1")])
+        self.assertIn("chega a E3-S1 sem ter visto", diz(ok=False))
+        historia(rede, [("P1", "setup", "E2-S1", "E4-S1")])
+        self.assertIn("chega a E4-S1 sem ter visto", diz(ok=False))
+        historia(rede, [("P1", "twist", "E1-S1, E2-S1, E3-S1", "E4-S1")])
+        self.assertIn("2 pista(s) antes dela no caminho mais curto", diz(ok=False))
+        historia(rede, [("P1", "setup", "E4-S1", "E1-S1")])
+        self.assertIn("paga antes de ser plantada", diz(ok=False))
+        historia([("E1", ""), ("E2", "")], [("P1", "setup", "E1", "E1-S2")])  # dois começos
+        diz()
+        historia([("E1", "E2"), ("E2", "E1")], [])
+        self.assertIn("ninguém consegue chegar a E1, E2", diz(ok=False))
+        historia([("E1", ""), ("E2", "E1 or E3"), ("E3", "E1 or E2")], [("P1", "setup", "E1", "E3")])  # um hub dá voltas, e vale
+        diz()
+        historia([("E1", ""), ("E2", "E1, not E3"), ("E3", "E1, not E2"), ("E4", "E2 or E3")], [("P1", "setup", "E2", "E4")])
+        self.assertIn("chega a E4 sem ter visto", diz(ok=False))
+        historia([("E1", ""), ("E2", "E1, not E3"), ("E3", "E1"), ("E4", "E2, E3")], [])
+        self.assertIn("ninguém consegue chegar a E4", diz(ok=False))
+        historia([("E1", ""), ("E2", "E1, not E3"), ("E3", "E1")], [("P1", "setup", "E2", "E3")])
+        self.assertIn("paga antes de ser plantada", diz(ok=False))
+        historia([("E1", ""), ("e2", "E1")], [])
+        self.assertIn("'e2' precisa ser em maiúsculas", diz(ok=False))
+        historia([("E1", "")], [])
+        (d / "episodes/E7").mkdir()
+        self.assertIn("só com notas: E7", diz())
+        historia([("E1", ""), ("E2", "E9")], [])
+        self.assertIn("não existe o episódio E9", diz(ok=False))
+        historia([("E1", ""), ("E2", "")], [("P1", "setup", "E1-S1", "E2-S1")], coluna="Status")  # sem After, a ordem da tabela
+        diz()
+        # Escolha dentro da história curta, com a coluna From
+        def ramos(planta, paga, volta="S2 or S3", tipo="setup"):
+            shutil.rmtree(d, ignore_errors=True)
+            d.mkdir(parents=True)
+            cenas = "".join(f"| {s} | {de} | Ana | a | b | c | d | {'start' if s == 'S1' else 'but'} |\n" for s, de in (("S1", ""), ("S2", "S1"), ("S3", "S1"), ("S4", volta), ("S5", "")))
+            (d / "story.md").write_text("| Character | Wants | Voice |\n|---|---|---|\n| Ana | x | y |\n\n| Scene | From | Who | Wants | Obstacle | Before | After | Link |\n|---|---|---|---|---|---|---|---|\n"
+                + cenas + f"\n| Promise | Kind | What | Planted | Paid |\n|---|---|---|---|---|\n| P1 | {tipo} | x | {planta} | {paga} |\n", encoding="utf-8")
+        for a, b in (("S1", "S5"), ("S2, S3", "S4"), ("S4", "S5")):
+            ramos(a, b)
+            diz()
+        ramos("S2", "S4")
+        self.assertIn("chega a S4 sem ter visto", diz(ok=False))
+        ramos("S2", "S3")  # caminhos que se excluem
+        self.assertIn("paga antes de ser plantada", diz(ok=False))
+        ramos("S1, S2, S3", "S5", tipo="twist")
+        self.assertIn("2 pista(s) antes dela no caminho mais curto", diz(ok=False))
+        ramos("S1", "S5", volta="S9")
+        self.assertIn("em From, não existe neste episódio a cena S9", diz(ok=False))
+        # Dia, fato e estado do jogo, conforme a ordem
+        cena = "- when: {}\n- who: Ana\n- reads: {}\n- writes: {}\n\n| Fact | Learned by | Used by |\n|---|---|---|\n| F1 | {} | {} |\n"
+        def livro(eps, **t):
+            historia(eps, [], {n: cena.format(*x) for n, x in t.items()})
+            (d / "bible.md").write_text("| Fact | Truth | Known by |\n|---|---|---|\n| F1 | v | |\n", encoding="utf-8")
+            return diz(ok=False, script="book.py")
+        t = dict(E2=("5 dia", "", "viu", "Ana", ""), E3=("2 dia", "viu", "", "", "Ana"))
+        s = livro(rede, **t)
+        self.assertNotIn("volta do dia", s)
+        self.assertNotIn("lê 'viu'", s)
+        self.assertIn("em alguma ordem, ainda não passou por E2-S1", s)
+        s = livro([("E1", ""), ("E3", "E1"), ("E2", "E3")], **t)
+        self.assertIn("sem ter descoberto", s)
+        self.assertIn("lê 'viu', que nenhuma cena anterior", s)
+        self.assertIn("volta do dia 5", livro([("E1", ""), ("E2", "E1"), ("E3", "E2")], **t))
+
+    def test_dividir_e_decisoes(self):
+        """Dividir não perde nem muda texto, e recusa o que daria errado. As decisões saem do STATUS.md."""
+        self.script("project.py", "init")
+        d = self.jogo / "docs"
+        (d / "design").mkdir(exist_ok=True)
+        partes = "".join(f"### {i}. {n}: Grupo\n\nTexto {n} ação. {'palavra ' * 200}\n\n#### Dentro\n- x\n\n```\n#### comentário\n```\n\n" for i, n in enumerate("AA BB CC DD EE FF GG HH II JJ KK".split()))
+        (d / "design/groups.md").write_text(f"# Grupos\nIntro.\n\n## Lista\n\n{partes}## Fim\nÚltimo.\n", encoding="utf-8")
+        self.assertIn("11 partes", self.script("project.py", "status"))
+        corta = lambda *a, ok=True: self.script("docs.py", "split", "design/groups.md", "--level", "3", *a, ok=ok)
+        corta("--to", "design/g/igual.md", ok=False)
+        corta("--to", "../fora/{name}.md", ok=False)
+        self.assertFalse((self.jogo / "fora").exists())
+        (d / "design/outro.md").write_text("# O\nVer `groups.md`, \"BB\".\n", encoding="utf-8")
+        self.assertIn("design/outro.md:2", corta("--name", r"\b([A-Z]{2}):", "--to", "design/g/{name}.md"))
+        bb = (d / "design/g/BB.md").read_text(encoding="utf-8")
+        self.assertTrue(bb.startswith("# 1. BB: Grupo\n\nTexto BB ação."), bb[:60])
+        self.assertIn("\n## Dentro\n- x\n", bb)
+        self.assertIn("```\n#### comentário\n```", bb)
+        resto = (d / "design/groups.md").read_text(encoding="utf-8")
+        self.assertIn("## Fim\nÚltimo.", resto)
+        self.assertNotIn("Texto", resto)
+        s = d / "STATUS.md"
+        s.write_text(s.read_text(encoding="utf-8").replace("As decisões travadas estão em `decisions.md`.", "## Decisões travadas\n| Data | Decisão | Motivo |\n|---|---|---|\n" + "| 2026-01-02 | Sem mapa | Pedido |\n" * 6), encoding="utf-8")
+        (d / "decisions.md").unlink()
+        self.assertIn("docs.py tidy", self.script("project.py", "status"))
+        self.script("docs.py", "tidy")
+        self.assertNotIn("Sem mapa", s.read_text(encoding="utf-8"))
+        self.assertEqual((d / "decisions.md").read_text(encoding="utf-8").count("Sem mapa"), 6)
+        self.assertIn("Dúvidas", s.read_text(encoding="utf-8"))
+        s.write_text(s.read_text(encoding="utf-8").replace("As decisões travadas estão em `decisions.md`.", "## Decisões travadas\n| Data | Decisão | Motivo |\n|---|---|---|\n| 2026-01-02 | Sem mapa | Pedido |\n| 2026-01-03 | Anotada depois | x |\n"), encoding="utf-8")
+        self.script("docs.py", "tidy")  # com decisions.md já lá, junta sem repetir
+        juntas = (d / "decisions.md").read_text(encoding="utf-8")
+        self.assertEqual((juntas.count("Sem mapa"), juntas.count("Anotada depois")), (6, 1))
+        self.assertNotIn("Anotada", s.read_text(encoding="utf-8"))
 
     def test_plano(self):
         self.script("project.py", "init")
@@ -579,8 +1135,8 @@ class Teste(unittest.TestCase):
         self.assertIn("4 cena(s)", self.solto("gd-story/scripts/story.py", "check", "--root", self.jogo))
         self.assertIn("Já está arrumado", roda("tidy"))
         t = (d / "INDEX.md").read_text(encoding="utf-8")
-        self.assertRegex(t, r"`bible\.md` ~\d+ Mundo: O reino da sopa ruim")
-        linha = int(re.search(r"Corte (\d+)", t)[1])
+        self.assertRegex(t, r"(?m)^bible\.md \d+ Mundo: O reino da sopa ruim")
+        linha = int(re.search(r"(\d+) Corte", t)[1])
         self.assertEqual((d / "design/story/bible.md").read_text(encoding="utf-8").splitlines()[linha - 1], "## Corte")
         self.assertNotIn("falso", t)
         self.assertNotIn("Segredo", t)
@@ -591,10 +1147,16 @@ class Teste(unittest.TestCase):
         (d / "design/story/lines.csv").write_text('id,scene,text\na,S1,"Oi, rei"\nb,S2,Tchau\n', encoding="utf-8")
         self.assertEqual(roda("read", "design/story/lines.csv", "s1").strip(), 'id,scene,text\na,S1,"Oi, rei"')
         roda("read", "../CLAUDE.md", ok=False)
+        gangues = "".join(f"### Gangue {n}\n" + "Carros e motivo. " * 40 + "\n" for n in range(9))
+        (d / "design/story/gangs.md").write_text("# Gangues\n\n## Todas\n" + gangues + "## Risco\nPouco.\n", encoding="utf-8")
+        roda("index")
+        t = (d / "INDEX.md").read_text(encoding="utf-8")
+        self.assertRegex(t, r"3 Todas \{4 Gangue 0; .*Gangue 8\}; \d+ Risco")  # seção grande mostra o que tem dentro
+        self.assertNotIn("**", t)
         self.assertRegex(roda("find", "dedos queimados noite"), r"^design/story/bible\.md:\d+ \[Corte\]")
         (d / "design/loop.md").write_text("# Laço\n", encoding="utf-8")
         self.assertIn("docs/INDEX.md", self.script("project.py", "status"))
-        self.assertIn("`loop.md`", (d / "INDEX.md").read_text(encoding="utf-8"))
+        self.assertIn("\nloop.md ", (d / "INDEX.md").read_text(encoding="utf-8"))
 
     def test_ordem(self):
         """O próximo passo segue a ordem: documentos da fase, história passo a passo e tarefas depois das que elas esperam."""

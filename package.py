@@ -21,7 +21,7 @@ RAIZ = pathlib.Path(__file__).resolve().parent
 S = RAIZ / "skills"
 DIST = RAIZ / "dist"
 VERSAO = (RAIZ / "VERSION").read_text(encoding="utf-8").strip()
-CONTEUDO = ["README.md", "CHANGELOG.md", "VERSION", "install.sh", "install.ps1", "install.py", ".claude-plugin", "docs", "agents", "skills"]
+CONTEUDO = ["README.md", "CHANGELOG.md", "VERSION", "install.sh", "install.ps1", "install.py", ".claude-plugin", "docs", "agents", "rules", "skills"]
 
 if not re.fullmatch(r"\d+\.\d+\.\d+", VERSAO):
     raise SystemExit(f"Erro: VERSION precisa ser como 1.2.0, não '{VERSAO}'.")
@@ -68,7 +68,7 @@ def zipar(pasta, destino):
 tmp = tempfile.TemporaryDirectory()
 O = pathlib.Path(tmp.name) / "game-maestro"
 (O / "guides").mkdir(parents=True)
-G=[('Idea and design','gd-'),('Conducting the project','game-'),('Unity editor','unity-'),('Unreal editor','unreal-'),('Code','code-'),('2D art','art-'),('Graphics','graphics-'),('VR and AR','xr-'),('Stores','store-')]
+G=[('Idea and design','gd-'),('Conducting the project','game-'),('Unity editor','unity-'),('Unreal editor','unreal-'),('Code','code-'),('2D art','art-'),('Graphics','graphics-'),('VR and AR','xr-'),('Stores','store-'),('Sound','audio-')]
 linhas={}
 for d in sorted(S.iterdir()):
     if not d.is_dir(): continue

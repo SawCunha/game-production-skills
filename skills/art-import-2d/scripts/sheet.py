@@ -5,13 +5,14 @@
 # ///
 """Confere PNG de jogo 2D, monta folha de sprites e acha emenda em tile.
 
-  uv run sheet.py check frames/*.png [--pixel] [--colors 32]
+  uv run sheet.py check frames/*.png [--pixel] [--colors 32] [--palette palette.hex]
   uv run sheet.py build frames/*.png --output sheet.png [--columns 8] [--spacing 2] [--ms 100]
   uv run sheet.py seam tiles.png --tile 32
 
 Não altera as imagens de entrada. Sai com código 1 se achar problema.
 """
 import argparse
+import glob
 import json
 import pathlib
 import re
@@ -25,6 +26,8 @@ def ordem(p):
 
 
 def abrir(nomes):
+    # no Windows, o terminal entrega o * sem trocar pelos nomes
+    nomes = [m for n in nomes for m in ([n] if pathlib.Path(n).exists() else sorted(glob.glob(n)) or [n])]
     arqs = sorted({pathlib.Path(n) for n in nomes}, key=ordem)
     fora = []
     for p in arqs:
@@ -44,9 +47,17 @@ def grupo(p):
 
 
 def conferir(a):
-    total, tamanhos = 0, {}
+    total, tamanhos, paleta = 0, {}, None
+    if a.paleta:
+        try:
+            linhas = pathlib.Path(a.paleta).read_text(encoding="utf-8").split()
+        except (OSError, UnicodeDecodeError) as e:
+            sys.exit(f"Erro: não li a paleta {a.paleta}: {e}")
+        paleta = {tuple(bytes.fromhex(m)) for x in linhas for m in re.findall(r"^#?([0-9a-fA-F]{6})$", x)}
+        if not paleta:
+            sys.exit(f"Erro: {a.paleta} não tem cores no formato RRGGBB, uma por linha.")
     for p, im, tem_alfa in abrir(a.imagens):
-        prob = []
+        prob, nota = [], ""
         alfa = im.getchannel("A")
         hist = alfa.histogram()
         meio = sum(hist[1:255])
@@ -54,7 +65,7 @@ def conferir(a):
         if not caixa:
             prob.append("imagem vazia")
         elif not tem_alfa or hist[255] == im.width * im.height:
-            prob.append("sem transparência (normal em tile cheio e fundo)")
+            nota = "sem transparência: certo só em tile cheio e fundo"
         elif caixa[0] == 0 or caixa[1] == 0 or caixa[2] == im.width or caixa[3] == im.height:
             prob.append("desenho encosta na borda")
         if a.pixel and meio:
@@ -64,11 +75,15 @@ def conferir(a):
             n = len({c[:3] for _, c in cores if c[3]})
             if n > a.cores:
                 prob.append(f"{n} cores (limite {a.cores})")
+        if paleta:
+            fora = {c[:3] for _, c in im.getcolors(im.width * im.height) or [] if c[3]} - paleta
+            if fora:
+                prob.append(f"{len(fora)} cor(es) fora da paleta: " + " ".join("#%02x%02x%02x" % c for c in sorted(fora)[:5]))
         if not re.fullmatch(r"[a-z0-9_-]+", p.stem):
             prob.append("nome com espaço, acento ou maiúscula")
         tamanhos.setdefault((p.parent, grupo(p)), {}).setdefault(im.size, []).append(p.name)
         total += len(prob)
-        print(f"{'ATENÇÃO' if prob else 'ok':8} {p.name}  {im.width}x{im.height}" + (f"  {'; '.join(prob)}" if prob else ""))
+        print(f"{'ATENÇÃO' if prob else 'ok':8} {p.name}  {im.width}x{im.height}" + (f"  {'; '.join(prob)}" if prob else "") + (f"  ({nota})" if nota else ""))
     for (_, g), ts in tamanhos.items():
         if len(ts) > 1:
             total += 1
@@ -137,6 +152,7 @@ def main():
     c = s.add_parser("check")
     c.add_argument("--pixel", action="store_true", help="exige borda dura")
     c.add_argument("--colors", dest="cores", type=int, help="máximo de cores por imagem")
+    c.add_argument("--palette", dest="paleta", help="arquivo .hex, uma cor RRGGBB por linha")
     m = s.add_parser("build")
     m.add_argument("--output", dest="saida", required=True)
     m.add_argument("--columns", dest="colunas", type=int)

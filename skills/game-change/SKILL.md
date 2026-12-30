@@ -11,7 +11,7 @@ description: Conducts a change of direction in the game, measuring the impact on
 
 ## Is it a change or a task?
 
-It is a change if it touches **at least one**: a pillar, a locked decision in `STATUS.md`, essential scope, the architecture, or three or more written tasks. Otherwise use `game-task` and save the process.
+It is a change if it touches **at least one**: a pillar, a locked decision in `docs/decisions.md`, essential scope, the architecture, or three or more written tasks. Otherwise use `game-task` and save the process.
 
 ## Steps
 
@@ -35,7 +35,7 @@ It is a change if it touches **at least one**: a pillar, a locked decision in `S
 7. **If accepted**, in the same session:
    - update every document listed in the change table;
    - cancel and create tasks;
-   - replace the decision in `STATUS.md`, with date, reason and change id. The old one leaves that file: the change file already tells it;
+   - replace the decision in `docs/decisions.md`, with date, reason and change id. The old one leaves that file: the change file already tells it;
    - `status: accepted`.
 8. **If refused**, `status: refused` with the reason. That avoids the same conversation a month from now.
 

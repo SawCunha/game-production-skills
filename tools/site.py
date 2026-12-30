@@ -109,7 +109,7 @@ def tokens(texto_indice):
     biblia = ler(raiz / "docs/design/story/bible.md")
     fichas = "".join("\n".join(biblia.splitlines()[a[2] - 1:a[3]]) for a in indice.secoes(biblia) if a[1] in ("Nazário", "Rei Baltasar"))
     falas = "\n".join(x for x in ler(raiz / "docs/design/story/lines.csv").splitlines() if x.startswith((f"{CENA}_", "id,")))
-    return tudo, indice.tokens(texto_indice + ler(raiz / f"docs/design/story/scenes/{CENA}.md") + falas + fichas)
+    return tudo, indice.tokens(texto_indice["INDEX.md"] + ler(raiz / f"docs/design/story/scenes/{CENA}.md") + falas + fichas)
 
 
 def montar():

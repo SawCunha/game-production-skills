@@ -40,7 +40,7 @@ description: Builds a level blockout in the Unity 6 Editor with ProBuilder, grid
    | Green | Critical path |
    | Yellow | Goal or reward |
 
-   Add a signal besides color (shape or text) for people who do not distinguish colors.
+   These colors are for the **ground and walls**. Units, towers and items use the colors of their role in `art.md`. Add a signal besides color (shape or text) for people who do not distinguish colors.
 6. **Triggers:** *Tools > ProBuilder > Object > Set Trigger* creates the trigger collider and hides it in Play.
 7. **Turn into a prefab** every piece used three times or more (`unity-editor-scene-prefabs`).
 8. **Annotate the scene:** floating texts with the intention ("here the player sees the tower").

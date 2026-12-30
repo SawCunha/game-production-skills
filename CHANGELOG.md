@@ -2,6 +2,39 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.6.0 (2026-12-30)
+
+- **História dividida por episódio.** Campanha longa ganha `episodes/E1/`, com cenas, falas e índice próprios. `story.py episode` leva as cenas que já existem, e os conferidores juntam tudo: promessa que atravessa episódios passa a ser conferida. Serve também quando o jogador escolhe a ordem, ou o caminho dentro de um episódio: a conferência segue o caminho mais curto. História curta continua como estava.
+- **Decisões em `docs/decisions.md`,** por assunto. O `STATUS.md`, lido sempre, fica pequeno. `docs.py tidy` leva as que já existem.
+- **`docs.py split` divide um arquivo grande** com muitas partes iguais, sem a IA reescrever nada, e o `status` avisa quando vale a pena.
+- **O índice agora é feito para a IA:** compacto, com as partes de dentro das seções grandes. Antes, um arquivo com muitas partes aparecia como uma seção só.
+- **O `status` conhece o protótipo.** Ele lê o `BRIEF.md`, diz se falta o teste com pessoas e pede para comparar a pergunta do protótipo com a dúvida que mata o jogo.
+- **Sugestões esperando você:** o `status` conta o que está marcado com (sugestão), e `docs.py pending` lista.
+- **Busca de skills melhor,** com palavras do dia a dia em português. Quando não tem certeza, ela diz, e `route.py names` mostra todos os nomes para a IA escolher.
+- **Fontes no pacote `cores`:** o instalador traz também a `typography` e a `font-maker`, inclusive para quem já tinha as de cores.
+- **Regra para imagens:** opções ficam fora do git, e só a escolhida entra em `docs/`.
+- **Quem faz não confere, também em falas, arte e protótipos.** A IA avisa antes se for fazer sozinha, o `work.py` registra quem fez e quem conferiu, e o `status` e um hook acusam o que ficou sem.
+- **Skill nova `art-direction-3d`:** da sensação à imagem-alvo aprovada, com guias de câmera, luz e sombra, reflexos, texturas, contorno, efeitos e orçamento, e as fontes de cada um. O `screens.py` transforma uma tela do jogo em uma folha de teste.
+- **Skill nova `art-ui-3d`:** a interface de um jogo 3D. O que fica na tela, barras e setas no mundo, menus com cena 3D, ícones feitos dos modelos, e como desenhar depois dos efeitos de imagem na Unity e na Unreal.
+- **Skill nova `art-import-3d`:** o que pedir a quem faz o modelo, como importar e padronizar. O `check_model.py` mede arquivos GLB e glTF antes de entrarem.
+- **Skill nova `game-systems-3d`:** a tecnologia do 3D que não tinha guia: veículos, posicionar em terreno, muitas unidades, água, vento, efeitos e destruição, com um mapa de qual skill cuida de cada assunto.
+- **Skill nova `gd-plot-holes`:** caça furos de roteiro. Os fatos de cada cena vão para uma planilha, o `facts.py` acha as contradições, e um leitor por fio procura o que script não vê: motivo, saída fácil e história que briga com o jogo.
+- **Oito skills para o que faltava:** `gd-genres` (o que cada tipo de jogo pede), `game-systems-common` (salvar, opções, pausa, inventário, missões), `audio-direction`, `gd-accessibility`, `game-localization`, `gd-multiplayer`, `game-marketing` e `game-telemetry`. A `gd-economy` ganhou um guia de preço e leis, com a proibição de caixa de recompensa em jogo para menores no Brasil, e a `game-systems-3d`, um de física e personagem.
+- **O que o OUltimoPedagio mostrou:** `docs.py pending` acha também "a aprovar", "proposta" e "à espera da aprovação", e pula o histórico. O `status` acusa ligação para arquivo que não existe e não manda mais voltar ao resumo quando as cenas estão prontas. O `story.py episode` refaz os caminhos ao mover as cenas e avisa de tabela de promessas com outro título. Fato que só se revela mais tarde tem a coluna `Revealed in`. Achado das skills agora é `K01`, para não confundir com fato e furo.
+- **Dois agentes novos para a arte:** `game-artist` faz e `game-art-reviewer` olha sem ter feito. Antes, quem fazia era o programador e quem olhava era o revisor de código. O `status` e o hook `team` agora também acusam arte sem conferência.
+- **Quatro lembretes novos:** arte, mapas, shaders e telas em UI Toolkit. **Um hook novo, `size`:** pergunta antes de pôr no git um arquivo de mais de 50 MB fora do LFS.
+- **Os agentes têm nome** na conversa, em `[agents]` do `config.toml`. Dá para trocar.
+- **Protótipo de mapas e terrenos** em `gd-level-design`: sete etapas, do papel ao mapa pronto, com medidas para jogo visto de cima e mapas de lugares reais.
+- **Cores e fontes ligadas:** as skills de arte e de interface dizem quando chamar cada skill de cor e de fonte, e com que comando.
+- **Revisão das skills de 3D e de 2D**, com 36 achados de revisores independentes. Entre eles: luz pré-calculada na Unreal, upscaling na Unity antes da 6.7, câmera de estratégia, luz de verdade em 2D, tamanhos de letra e PSD na Unity.
+- `sheet.py` aceita `*.png` no Windows e confere as cores pela paleta (`--palette`). `level2d.py` não conta mais a moeda pega num pulo que mata, e reprova o caminho obrigatório que exige 80% do pulo.
+- **`docs/skills-feedback.md`:** um lugar para anotar o que não funcionou nas skills.
+- **Lembretes por tipo de arquivo** para Claude Code, Antigravity e OpenCode: código, testes, cenas, pacotes, documentos e história.
+- **Proteção de arquivos.** A IA não edita `.meta`, `.uasset`, pastas geradas nem senhas, e pergunta antes de mexer em cena ou prefab pelo texto.
+- **Hooks, já ligados:** contar em que pé está o jogo ao abrir, impedir subagente de descartar trabalho, perguntar antes de publicar, conferir a história e o plano no fim, e manter o índice em dia. O instalador avisa antes de pôr. [Como desligar](docs/automation.md).
+- **OpenCode com hooks,** por um plugin que o instalador põe.
+- **Correções:** o índice não perde mais os resumos quando a pasta passa de 6 arquivos; o passo da história aparece em qualquer fase, e `Step:` aceita português. O jogo pode ficar em uma subpasta, como `jogo/`.
+
 ## 1.5.0 (2026-12-30)
 
 - **História em detalhe, cena por cena.** A `gd-scene-script` (nova) escreve a trama, o que o jogador faz, o som, o mapa visto de cima e o que acontece se ele falhar, ficar parado, explorar, sair, pular ou carregar o save.

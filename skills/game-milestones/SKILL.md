@@ -12,7 +12,7 @@ description: Splits a game into playable milestones and small tasks in the right
 
 ## Research before writing
 
-1. **How it works:** read `game.md`, or `scope.md`, `loop.md` and `architecture.md`. If the game has a story, the `## Scenes` table of `docs/design/story/story.md` too: one task per scene or per level, citing its script in `docs/design/story/scenes/`. A scene without a script goes through `gd-scene-script` first.
+1. **How it works:** read `game.md`, or `scope.md`, `loop.md` and `architecture.md`. If the game has a story, the `## Scenes` table of `docs/design/story/story.md` too: one task per scene or per level, citing its script in `docs/design/story/scenes/`. A story divided by episode has the table in each `episodes/ID/episode.md`: one milestone per episode. A scene without a script goes through `gd-scene-script` first.
 2. **How it is applied:** in finished tasks, see how long this type of thing took.
 3. **What is expected:** what will an outsider be able to play when this ends?
 

@@ -7,7 +7,7 @@
 
   uv run config.py show --root .     o que vale agora, com os dois arquivos somados
   uv run config.py check --root .    só diz se há erro
-  uv run config.py create --root .       cria os arquivos que faltam; nunca sobrescreve
+  uv run config.py create --root .       cria os arquivos que faltam e acrescenta partes novas; nunca muda o que está escrito
 
 .skills-jogo/config.toml é do projeto e vai no git. .skills-jogo/config.user.toml é de cada pessoa e vence.
 """
@@ -38,6 +38,22 @@ CHAVES = {
     "team.lean_code": (True, bool),
     "skills.list": ("short", ["short", "full"]),
     "skills.partners": ("latest", ["latest", "checked"]),
+    "hooks.resume": (True, bool),
+    "hooks.git": (True, bool),
+    "hooks.publish": (True, bool),
+    "hooks.check": (True, bool),
+    "hooks.index": (True, bool),
+    "hooks.team": (True, bool),
+    "hooks.size": (True, bool),
+    "agents.game-researcher": ("Íris", None),
+    "agents.game-planner": ("Otto", None),
+    "agents.game-programmer": ("Bento", None),
+    "agents.game-reviewer": ("Rita", None),
+    "agents.game-tester": ("Téo", None),
+    "agents.game-writer": ("Lia", None),
+    "agents.game-story-editor": ("Dora", None),
+    "agents.game-artist": ("Nina", None),
+    "agents.game-art-reviewer": ("Gil", None),
     "core.user_name": ("", None),
     "core.communication_language": (IDIOMA, None),
     "core.user_skill_level": ("intermediate", ["beginner", "intermediate", "expert"]),
@@ -73,6 +89,26 @@ lean_code = {team.lean_code}  # usa a parceira ponytail, se instalada
 [skills]
 list = {skills.list}  # short gasta menos tokens; full mostra a descrição inteira. Depois de mudar, rode o instalador
 partners = {skills.partners}  # skills de outros autores: latest pega a última publicada; checked, a que foi conferida
+
+[hooks]  # o que roda sozinho no agente. false desliga
+resume = {hooks.resume}  # mostra a situação do projeto ao abrir a conversa
+git = {hooks.git}  # barra git perigoso nos subagentes e pergunta antes de push --force
+publish = {hooks.publish}  # pergunta antes de publicar uma versão
+check = {hooks.check}  # confere história e planos que mudaram
+index = {hooks.index}  # mantém o docs/INDEX.md em dia
+team = {hooks.team}  # avisa se falas, cenas, arte ou protótipo saíram sem outro agente conferir
+size = {hooks.size}  # pergunta antes de pôr no git um arquivo de mais de 50 MB fora do LFS
+
+[agents]  # como cada agente se chama na conversa. Troque à vontade. Vazio usa a função: "o revisor"
+game-researcher = {agents.game-researcher}  # pesquisa
+game-planner = {agents.game-planner}  # escreve o plano
+game-programmer = {agents.game-programmer}  # programa e monta no editor
+game-reviewer = {agents.game-reviewer}  # procura defeito no que foi construído
+game-tester = {agents.game-tester}  # joga e registra a prova
+game-writer = {agents.game-writer}  # escreve a história e as falas
+game-story-editor = {agents.game-story-editor}  # lê a história sem ter escrito
+game-artist = {agents.game-artist}  # faz a arte
+game-art-reviewer = {agents.game-art-reviewer}  # olha a arte sem ter feito
 """
 TEXTO_PESSOA = """# As suas preferências. Este arquivo não vai para o git.
 # Dá para repetir aqui qualquer chave de config.toml: a sua vence.
@@ -88,6 +124,9 @@ length = {response.length}  # short, normal ou detailed
 show_code = {response.show_code}  # none, excerpt (só o trecho que importa) ou full
 explain_code = {response.explain_code}  # none, why (só o motivo) ou step-by-step
 """
+
+
+NOMES_DE_OUTROS = {"user", "main"}  # no work.csv, a pessoa e a conversa principal
 
 
 def achatar(d, antes=""):
@@ -108,7 +147,10 @@ def erro_em(chave, v):
         return "use " + ", ".join(aceita)
     if isinstance(aceita, tuple) and not aceita[0] <= v <= aceita[1]:
         return f"use de {aceita[0]} a {aceita[1]}"
-    if aceita is None and chave != "core.user_name" and not v.strip():
+    if chave.startswith("agents."):
+        if v and not re.fullmatch(r"[^\W\d_][\w .'’-]{0,29}", v):
+            return "um nome de até 30 letras, sem símbolos, ou vazio"
+    elif aceita is None and chave != "core.user_name" and not v.strip():
         return "não pode ficar vazio"
     return None
 
@@ -130,6 +172,13 @@ def ler(raiz):
                 erros.append(f"{nome}: {k} = {json.dumps(v, ensure_ascii=False, default=str)}: {e}")
             else:
                 vale[k] = v
+    vistos = {}
+    for k in [k for k in vale if k.startswith("agents.") and vale[k]]:
+        n = vale[k].casefold()
+        if n in vistos or n in NOMES_DE_OUTROS:
+            erros.append(f"{k} = {vale[k]}: " + (f"o mesmo nome de {vistos[n]}" if n in vistos else "já quer dizer outra coisa no registro de trabalho"))
+            vale[k] = ""
+        vistos[n] = k
     return vale, erros
 
 
@@ -149,7 +198,14 @@ def do_bmad(raiz):
 
 def textos(valores=None):
     v = {k: p for k, (p, _) in CHAVES.items()} | (valores or {})
-    return {n: re.sub(r"\{([\w.]+)\}", lambda m: json.dumps(v[m[1]], ensure_ascii=False), t) for n, t in ((PROJETO, TEXTO_PROJETO), (PESSOA, TEXTO_PESSOA))}
+    return {n: re.sub(r"\{([\w.-]+)\}", lambda m: json.dumps(v[m[1]], ensure_ascii=False), t) for n, t in ((PROJETO, TEXTO_PROJETO), (PESSOA, TEXTO_PESSOA))}
+
+
+def partes_que_faltam(atual, modelo):
+    """As partes [assim] do modelo que o arquivo não tem, para pôr no fim. O que já está escrito não muda."""
+    tem = set(re.findall(r"(?m)^\s*\[([\w.-]+)\]", atual))
+    novas = [p for p in re.split(r"(?m)^(?=\[)", modelo)[1:] if re.match(r"\[([\w.-]+)\]", p)[1] not in tem]
+    return "\n" + "\n".join(p.strip() + "\n" for p in novas) if novas else ""
 
 
 def main():
@@ -165,7 +221,11 @@ def main():
     if a.acao == "create":
         for nome, t in textos(do_bmad(raiz)).items():
             if (raiz / nome).exists():
-                print(f"já existe  {nome}")
+                faltam = partes_que_faltam((raiz / nome).read_text(encoding="utf-8-sig"), t)
+                if faltam:
+                    with (raiz / nome).open("a", encoding="utf-8", newline="\n") as f:
+                        f.write(faltam)
+                print(f"{'completado' if faltam else 'já existe '} {nome}")
                 continue
             (raiz / nome).parent.mkdir(exist_ok=True)
             (raiz / nome).write_text(t, encoding="utf-8", newline="\n")

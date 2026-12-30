@@ -715,7 +715,7 @@
  },
  "cores": {
   "url": "https://github.com/SawCunha/color-and-type.git",
-  "commit": "93305d2381e0b1ea4c9fee40ebf150aa743a8605",
+  "commit": "4ee9771374ca3e0d1d0667ea5acfecfbfe9a0b0f",
   "grupos": [
    "comum"
   ],
@@ -724,17 +724,21 @@
    "skills/color-check",
    "skills/color-game",
    "skills/color-palette",
-   "skills/color-site"
+   "skills/color-site",
+   "skills/font-maker",
+   "skills/typography"
   ],
   "autor": "SawCunha",
   "oficial": false,
-  "para": "paletas do Sanzo Wada, luz e sombra, contraste e daltonismo",
+  "para": "paletas do Sanzo Wada, contraste, daltonismo, escolha e criação de fontes",
   "skills": [
    "color-check",
    "color-game",
    "color-palette",
-   "color-site"
+   "color-site",
+   "font-maker",
+   "typography"
   ],
-  "tag": "v1.0.0"
+  "tag": "v1.1.0"
  }
 }

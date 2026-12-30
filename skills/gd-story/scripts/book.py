@@ -11,7 +11,7 @@
   uv run book.py new scene S3 --root .          cria docs/design/story/scenes/S3.md
   uv run book.py new storyboard S3 --root .     cria docs/design/story/storyboards/S3.md
 
-Lê docs/design/story/: story.md, bible.md, lines.csv, scenes/ e storyboards/. Só usa a biblioteca padrão.
+Lê docs/design/story/: story.md, bible.md, lines.csv, scenes/, storyboards/ e o mesmo em cada episodes/ID/. Com --episode ID, só um. Só usa a biblioteca padrão.
 """
 import argparse
 import csv
@@ -77,21 +77,33 @@ def tempo(t, fps):
 
 
 def ler(raiz):
-    d = story.pasta(raiz)
-    h = story.ler(d / "story.md")
+    h = story.juntar(raiz)
+    d = h["pasta"]
     if not h["cenas"]:
-        sys.exit("Erro: story.md não tem a tabela de cenas. Comece pela gd-story.")
+        sys.exit("Erro: não achei a tabela de cenas em story.md nem em episodes/. Comece pela gd-story.")
     b = texto(d / "bible.md")
-    h |= {"pasta": d, "biblia": b, "lugares": story.tabela(b, "place"), "fatos": story.tabela(b, "fact"), "falas": {}, "roteiros": {}, "quadros": {}}
-    if t := texto(d / "lines.csv"):
-        h["falas"] = {x.get("id"): x for x in csv.DictReader(io.StringIO(t, newline=""))}
+    partes = [b, *(texto(d / "episodes" / n / "episode.md") for n, _ in h["episodios"])]  # lugar e fato de um episódio só podem ficar nele
+    h |= {"biblia": b, "lugares": [x for t in partes for x in story.tabela(t, "place")], "fatos": [x for t in partes for x in story.tabela(t, "fact")], "falas": {}, "roteiros": {}, "quadros": {}}
+    for p in (d, *(d / "episodes" / n for n, _ in h["episodios"])):
+        if t := texto(p / "lines.csv"):
+            h["falas"] |= {x.get("id"): x for x in csv.DictReader(io.StringIO(t, newline=""))}
     for c in h["cenas"]:
         s = c["scene"]
-        if t := texto(d / "scenes" / f"{s}.md"):
+        if t := texto(h["de"][s] / "scenes" / f"{s}.md"):
             h["roteiros"][s] = {**topo(t), "_texto": t, "_acoes": story.tabela(t, "beat"), "_quando": story.tabela(t, "when"), "_fatos": story.tabela(t, "fact"), "_mapa": story.tabela(t, "mark")}
-        if t := texto(d / "storyboards" / f"{s}.md"):
+        if t := texto(h["de"][s] / "storyboards" / f"{s}.md"):
             h["quadros"][s] = {**topo(t), "_texto": t, "_cortes": story.tabela(t, "cut")}
     return h
+
+
+def so_um(h, n):
+    """A história com as cenas de um episódio só, para mostrar."""
+    cenas = dict(h["episodios"]).get(n)
+    if not cenas:
+        sys.exit(f"Erro: não há cenas no episódio {n}. Tem: {', '.join(x for x, c in h['episodios'] if c) or 'nenhum'}.")
+    corta = lambda d: {k: v for k, v in d.items() if k in cenas}
+    return {**h, "cenas": [c for c in h["cenas"] if c["scene"] in cenas], "roteiros": corta(h["roteiros"]), "quadros": corta(h["quadros"]),
+            "falas": {k: v for k, v in h["falas"].items() if v.get("scene") in cenas}, "promessas": [p for p in h["promessas"] if any(x == n or x in cenas for x in story.lista(p.get("planted")) + story.lista(p.get("paid")))]}
 
 
 def ritmo(q):
@@ -156,8 +168,17 @@ def conferir(h):
     erros, avisos = story.conferir(h)
     ordem, gente = [c["scene"] for c in h["cenas"]], [p["character"] for p in h["personagens"]]
     lugares, fatos = [x["place"] for x in h["lugares"]], {f["fact"]: f for f in h["fatos"]}
-    sabe = {(n, f) for f, x in fatos.items() for n in story.lista(x.get("known by"))}  # quem sabe o quê até aqui
-    escritos, dia, tensoes, onde = set(), 0, [], {}
+    sabe = {(n, f) for f, x in fatos.items() for n in story.lista(x.get("known by"))}  # quem já começa sabendo
+    # Antes de olhar cena a cena, porque o jogador pode escolher a ordem dos episódios
+    aprende, escreve, dias, tensoes, onde = {}, {}, {}, [], {}
+    for s, r in ((s, h["roteiros"][s]) for s in ordem if s in h["roteiros"]):
+        for x in story.lista(r.get("writes")):
+            escreve.setdefault(x, []).append(s)
+        for x in r["_fatos"]:
+            for n in story.lista(x.get("learned by")):
+                aprende.setdefault((n, x["fact"]), []).append(s)
+        if (m := re.match(r"(\d+)", r.get("when", ""))) and r.get("flashback") != "yes":
+            dias[s] = int(m[1])
     for s in ordem:
         r = h["roteiros"].get(s)
         if not r:
@@ -180,19 +201,17 @@ def conferir(h):
             erros.append(f"{s}: o lugar '{r['place']}' não está em bible.md")
         # O tempo da história: dia primeiro, e só volta se for lembrança
         if m := re.match(r"(\d+)", r.get("when", "")):
+            dia = max((d for o, d in dias.items() if story.sempre_antes(h, o, s)), default=0)
             if int(m[1]) < dia and r.get("flashback") != "yes":
                 erros.append(f"{s}: volta do dia {dia} para o {m[1]}. Se é lembrança, ponha '- flashback: yes'")
-            elif r.get("flashback") != "yes":
-                dia = int(m[1])
             for x in quem:
                 outra = onde.setdefault((x, r["when"]), (s, r.get("place")))
-                if outra[1] != r.get("place"):
+                if outra[1] != r.get("place") and (story.sempre_antes(h, outra[0], s) or story.sempre_antes(h, s, outra[0])):
                     avisos.append(f"{x} está em dois lugares em '{r['when']}': {outra[0]} e {s}")
         elif r.get("when"):
             erros.append(f"{s}: when começa pelo dia, como '2 noite'")
         # Estado do jogo
-        erros += [f"{s}: lê '{x}', que nenhuma cena anterior escreve" for x in story.lista(r.get("reads")) if x not in escritos]
-        escritos |= set(story.lista(r.get("writes")))
+        erros += [f"{s}: lê '{x}', que nenhuma cena anterior escreve" for x in story.lista(r.get("reads")) if not any(story.pode_antes(h, o, s) for o in escreve.get(x, []))]
         # O que acontece, passo a passo
         if not r["_acoes"]:
             erros.append(f"{s}: sem a tabela de momentos, com a primeira coluna 'Beat'")
@@ -220,11 +239,15 @@ def conferir(h):
             if x["fact"] not in fatos:
                 erros.append(f"{s}: o fato {x['fact']} não está em bible.md")
                 continue
-            novos = {(n, x["fact"]) for n in story.lista(x.get("learned by"))}
             for n in story.lista(x.get("used by")):
-                if (n, x["fact"]) not in sabe | novos:
-                    erros.append(f"{s}: {n} age sabendo {x['fact']} ({fatos[x['fact']].get('truth')}) sem ter descoberto")
-            sabe |= novos
+                fontes = aprende.get((n, x["fact"]), [])
+                if (n, x["fact"]) in sabe or s in fontes or fontes and story.menos_visto(h, fontes, s):
+                    continue
+                diz = f"{s}: {n} age sabendo {x['fact']} ({fatos[x['fact']].get('truth')}) "
+                if any(story.pode_antes(h, o, s) for o in fontes):
+                    avisos.append(diz + f"e, em alguma ordem, ainda não passou por {', '.join(fontes)}. Diga na cena o que muda")
+                else:
+                    erros.append(diz + "sem ter descoberto")
         for m in r["_mapa"]:
             if m.get("kind") not in MARCAS:
                 erros.append(f"{s} mapa {m['mark']}: kind é {', '.join(MARCAS)}")
@@ -244,15 +267,15 @@ def conferir(h):
     cheios = [t for _, t in tensoes if t]
     if len(cheios) == len(ordem) and len(ordem) > 3:
         for i in range(len(tensoes) - 2):
-            if len({t for _, t in tensoes[i:i + 3]}) == 1:
+            if len({t for _, t in tensoes[i:i + 3]}) == 1 and (not (h["livre"] or h["ramos"]) or len({h["de"][s] for s, _ in tensoes[i:i + 3]}) == 1):
                 avisos.append(f"{tensoes[i][0]} a {tensoes[i + 2][0]}: tensão igual em três cenas seguidas")
                 break
         pico = max(i for i, t in enumerate(cheios) if t == max(cheios))
-        if pico < len(cheios) * 0.6:
+        if pico < len(cheios) * 0.6 and not (h["livre"] or h["ramos"]):
             avisos.append(f"o ponto mais tenso é {ordem[pico]}, cedo demais. A segunda metade cai")
     for f, x in fatos.items():
-        if h["roteiros"] and len(h["roteiros"]) == len(ordem) and not any(n.lower() in JOGADOR and g == f for n, g in sabe):
-            avisos.append(f"{f} ({x.get('truth')}): o jogador nunca descobre. É de propósito?")
+        if not (x.get("revealed in") or "").strip(" -—") and h["roteiros"] and len(h["roteiros"]) == len(ordem) and not any(n.lower() in JOGADOR and g == f for n, g in {*sabe, *aprende}):
+            avisos.append(f"{f} ({x.get('truth')}): o jogador nunca descobre. Se é depois, diga onde na coluna 'Revealed in' de Facts")
     return list(dict.fromkeys(erros)), list(dict.fromkeys(avisos))
 
 
@@ -583,20 +606,23 @@ def main():
     ne.add_argument("tipo", choices=["scene", "storyboard"])
     ne.add_argument("cena")
     bu.add_argument("--output", dest="saida")
+    for x in (ch, ov, bu):
+        x.add_argument("--episode", dest="episodio", help="só este episódio")
     for x in (ch, ov, bu, ne):
         x.add_argument("--root", dest="raiz", default=".")
     a = p.parse_args()
     h = ler(a.raiz)
     if a.acao == "new":
         if a.cena not in [c["scene"] for c in h["cenas"]]:
-            sys.exit(f"Erro: {a.cena} não está na tabela de cenas de story.md.")
-        f = h["pasta"] / ("scenes" if a.tipo == "scene" else "storyboards") / f"{a.cena}.md"
+            sys.exit(f"Erro: {a.cena} não está em nenhuma tabela de cenas.")
+        f = h["de"][a.cena] / ("scenes" if a.tipo == "scene" else "storyboards") / f"{a.cena}.md"
         if f.exists():
             sys.exit(f"Erro: {f} já existe.")
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text((CENA if a.tipo == "scene" else QUADROS).format(s=a.cena, q="\n".join(f"| {x} | |" for x in SITUACOES)), encoding="utf-8", newline="\n")
         print(f)
     elif a.acao == "overview":
+        h = so_um(h, a.episodio) if a.episodio else h
         for c in h["cenas"]:
             r = h["roteiros"].get(c["scene"], {})
             t = int(numero(r.get("tension")) or 0)
@@ -605,12 +631,15 @@ def main():
         print(f"\n{len(h['roteiros'])} de {len(h['cenas'])} cenas com roteiro, {soma:.0f} min, {len(h['falas'])} falas, {palavras(h, h['falas'])} palavras, {len({r.get('place') for r in h['roteiros'].values()})} lugares")
     else:
         erros, avisos = conferir(h)
+        if a.episodio:  # confere tudo, porque um fato pode vir de antes, e mostra só o que é dele
+            h = so_um(h, a.episodio)
+            erros, avisos = ([x for x in xs if f"{a.episodio}-" in x or f"episodes/{a.episodio} " in x] for xs in (erros, avisos))
         for x in erros:
             print(f"Erro: {x}")
         for x in avisos:
             print(f"Aviso: {x}")
         if a.acao == "build":
-            f = pathlib.Path(a.saida) if a.saida else h["pasta"] / "storybook.html"
+            f = pathlib.Path(a.saida) if a.saida else (h["pasta"] / "episodes" / a.episodio if a.episodio else h["pasta"]) / "storybook.html"
             f.write_text(pagina(h), encoding="utf-8", newline="\n")
             print(f"Página em {f}" + (f", com {len(erros)} erro(s) para corrigir" if erros else ""))
         elif erros:

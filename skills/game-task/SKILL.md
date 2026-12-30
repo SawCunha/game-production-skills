@@ -68,7 +68,7 @@ Failed? Back to `doing` with the reason written down.
 ### 4. Close (done)
 
 1. Under evidence: what was tested, how, and the screenshot, video or commit. If something could **not** be tested, for example because the editor was not connected, write that and leave it in `review`.
-2. New decisions go to `STATUS.md`. A design document that no longer matches the game is updated now.
+2. New decisions go to `docs/decisions.md`, one line, under their subject. A design document that no longer matches the game is updated now.
 3. If players will notice, add a line to the next version in `CHANGELOG.md`.
 4. Commit with the id: `T012 Tower shoots the nearest`.
 5. Suggest a new conversation for the next task. The state is in the files, and the context starts clean.
