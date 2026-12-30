@@ -2,6 +2,14 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.4.1 (2026-12-30)
+
+- **O instalador traz as skills de cores.** O pacote novo `cores` vem do [skill-cores](https://github.com/SawCunha/skill-cores), sempre na última versão publicada. Para deixar de fora: `--pular cores`.
+- A `art-direction-2d` oferece 3 combinações pela `color-palette` e monta a aprovada com a `color-game`. A iluminação e a interface também apontam para elas.
+- A maestro e a busca acham as skills de cores, em português ou inglês.
+- Se elas já foram instaladas à parte no projeto, o instalador não mexe nelas.
+- A publicação não espera mais o teste do macOS, que roda à parte.
+
 ## 1.4.0 (2026-12-30)
 
 - **Criação de história refeita**, no processo que cinema, TV e jogos usam: conversa, várias opções, sinopse com o final, personagens, cenas e só então falas. Você escolhe e aprova em cada passo.

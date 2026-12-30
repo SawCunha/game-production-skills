@@ -4,7 +4,7 @@ Pacotes que o instalador traz junto, de onde vêm e como desligar.
 
 [Voltar ao README](../README.md)
 
-Na Unity são 13 pacotes com 88 skills; na Unreal, 15 com 106. Das 65 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
+Na Unity são 14 pacotes com 92 skills; na Unreal, 16 com 110. Das 65 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
 
 | Pacote | De quem | Engine | Para |
 |---|---|---|---|
@@ -12,6 +12,7 @@ Na Unity são 13 pacotes com 88 skills; na Unreal, 15 com 106. Das 65 deste conj
 | `epic-oficial` | **Epic Games, oficial** | Unreal | controlar o Unreal Editor por MCP |
 | `unreal-cpp` | quodsoler | Unreal | C++ na Unreal: jogabilidade, IA, rede, interface |
 | `gamedev` | gamedev-skills | as duas | gêneros de jogo, interface, som, salvamento e lojas |
+| `cores` | SawCunha, o mesmo deste conjunto | as duas | paletas do Sanzo Wada, luz e sombra, contraste e daltonismo |
 | `ponytail` | DietrichGebert | as duas | código enxuto, revisão do que sobra e lista de atalhos |
 | `dotnet-oficial` | **Microsoft, oficial** | Unity | refatorar C# e revisar testes |
 | `unity-csharp` | dmitriyyukhanov | Unity | escrever e testar C# na Unity |
@@ -33,11 +34,12 @@ Na Unity são 13 pacotes com 88 skills; na Unreal, 15 com 106. Das 65 deste conj
 **Como entram:**
 
 - Na pasta de skills do agente, junto das outras. Você chama qualquer uma pelo nome.
-- São baixadas com git, na **última versão que o autor publicou**. Rodar o instalador de novo atualiza. Onze dos 21 pacotes não publicam versões que sirvam: destes, vem o estado atual do repositório.
+- São baixadas com git, na **última versão que o autor publicou**. Rodar o instalador de novo atualiza. Onze dos 22 pacotes não publicam versões que sirvam: destes, vem o estado atual do repositório.
 - Se a versão nova não baixar ou perder alguma skill, entra a que este conjunto conferiu, e o instalador avisa.
 - Texto novo de outro autor entra sem ter sido lido antes, e a IA o segue como instrução. Para usar só as versões conferidas, ponha `partners = "checked"` em `.skills-jogo/config.toml` e rode o instalador.
 - Só as pastas das skills são copiadas: nenhum plugin ou gancho é ativado.
 - Quando uma tem erro conhecido, entra uma nota no começo do `SKILL.md` dela.
+- As do `cores` também têm [instalador próprio](https://github.com/SawCunha/skill-cores), para sites e apps. Se você já o usou neste projeto, o daqui não mexe nas que achar.
 - As do Pixelorama ganham o prefixo `pixelorama-`, porque os nomes originais (`fix`, `review`, `export`) se confundem com outros comandos.
 - Do `ponytail` entram 4 das 7. Os subagentes o chamam pelo nome, porque ele não costuma se ativar sozinho quando é instalado só como arquivo. Fica de fora a `ponytail-task-to-pr`, que envia código para o GitHub por conta própria.
 - `router` e `game-loop`, do `gamedev`, ficam de fora: elas também conduzem o projeto e brigariam com a maestro.

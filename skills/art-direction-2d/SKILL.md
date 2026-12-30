@@ -32,7 +32,7 @@ Run the **one-day test**: a character, an enemy and a piece of scenery **in the 
 1. **Internal resolution** and character size. In pixel art the screen is a whole multiple: 320×180 fits exactly in 720p, 1080p, 1440p and 4K. So does 640×360.
 2. **Pixels per unit:** a single value for everything. Mixing sprites of different scales is the flaw that most gives away amateur work.
 3. **View:** side, top, three-quarter or isometric. Changing later means redoing everything.
-4. **Palette:** 16 to 32 colors for the game. Pick a ready one (Lospec has hundreds) and adjust. Reserve one color **only** for danger and another **only** for pickups.
+4. **Palette:** 16 to 32 colors for the game. If the `color-palette` skill is installed, load it to offer 3 combinations, then `color-game` to build the approved one, with roles, light and shadow. Otherwise pick a ready one (Lospec has hundreds) and adjust. Reserve one color **only** for danger and another **only** for pickups.
 5. **Outline:** none, black, or the piece's darkest color. One rule for all characters.
 6. **Light:** where it comes from, always the same.
 7. **Separation:** character with more contrast than the scenery. Lighter or duller background.
@@ -42,6 +42,8 @@ Run the **one-day test**: a character, an enemy and a piece of scenery **in the 
 - **Silhouette:** paint everything black. Can you still tell who is who?
 - **Grayscale:** remove color. Does the character pop from the background?
 - **Real size:** 1 meter from the screen, or on the phone, is it readable?
+
+If `color-check` is installed, run it on a screenshot too: it measures contrast and simulates color blindness.
 
 Color is never the only signal: add a shape or icon, for people who do not distinguish colors.
 
@@ -67,7 +69,7 @@ Every piece that is not yours enters the list with author, address, license and 
 # Art
 Feeling in three words: / References and what to take from each:
 View: / Internal resolution: / Pixels per unit: / Character:
-Palette: [.gpl or .hex file] / Danger color: / Item color:
+Palette: [.gpl or .hex file, and the combination number if it came from `color-palette`] / Danger color: / Item color:
 Outline: / Light: / Background versus character:
 Never:
 ## Pieces
@@ -86,4 +88,4 @@ Never:
 
 ## Next
 
-`art-tools-2d`, `art-pixel` or `art-painting-2d`.
+`art-tools-2d`, `art-pixel` or `art-painting-2d`. For the colors, `color-palette`, if installed.
