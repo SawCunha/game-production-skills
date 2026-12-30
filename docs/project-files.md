@@ -14,6 +14,7 @@ meu-jogo/
 │   ├── INDEX.md                  gerado, para a IA: o que há em cada arquivo, o tamanho e as seções
 │   ├── STATUS.md                 fase, versão atual e dúvidas abertas
 │   ├── decisions.md              decisões que valem, por assunto
+│   ├── skills-feedback.md        o que não funcionou nas skills, para melhorar este conjunto
 │   ├── improvements.md           ideias ainda não escolhidas
 │   ├── design/                   o que o jogo é hoje: game.md, ou um arquivo por assunto
 │   │   ├── naming.md             nome do jogo, dos personagens e descrições
@@ -30,6 +31,7 @@ meu-jogo/
 │           ├── changes/          M001-...md
 │           ├── test-plan.md      o que testar, quem, quando e onde fica anotado
 │           ├── rounds/           R01-...md, rodadas de teste
+│           ├── work.csv          quem fez e quem conferiu falas, arte e protótipos
 │           ├── plans/            T001.md, o plano dos subagentes
 │           └── release.md
 └── Assets/ (Unity) ou Content/ (Unreal)

@@ -3,13 +3,13 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""O que o Claude Code e o Antigravity rodam sozinhos. O instalador liga; ninguém precisa chamar à mão.
+"""O que o Claude Code, o Antigravity e o OpenCode rodam sozinhos. O instalador liga; ninguém precisa chamar à mão.
 
   hooks.py start    ao abrir, retomar ou compactar a conversa: mostra a situação do projeto
-  hooks.py guard    antes de um comando: git perigoso, publicação e, no Antigravity, arquivos protegidos
+  hooks.py guard    antes de um comando: git perigoso, publicação e, no Antigravity e no OpenCode, arquivos protegidos
   hooks.py finish   no fim da resposta: refaz o índice e confere história e planos que mudaram
 
-  --tool claude ou agy    muda o formato da entrada e da saída
+  --tool claude, agy ou opencode   muda o formato da entrada e da saída
 
 Cada parte se desliga em [hooks], no .skills-jogo/config.toml. Se algo falha aqui dentro, o trabalho segue:
 isto ajuda a lembrar, não é uma trava de segurança.
@@ -24,6 +24,7 @@ import re
 import shlex
 import subprocess
 import sys
+import time
 
 sys.dont_write_bytecode = True
 import config  # noqa: E402
@@ -33,6 +34,7 @@ import project  # noqa: E402
 AQUI = pathlib.Path(__file__).resolve()
 RAIZ = AQUI.parents[4]  # RAIZ/.claude/skills/game-maestro/scripts/hooks.py
 ESTADO = ".skills-jogo/state.json"
+CHAMADOS = ".skills-jogo/agents.log"
 TETO = 4000  # letras da situação no contexto
 # Formato do .gitignore, o mesmo das permissões do Claude Code
 SEGREDOS = [".env", ".env.local", "*.keystore", "*.jks", "*.p12"]
@@ -42,6 +44,11 @@ PROTECAO = {
 }
 # Vários subagentes dividem a mesma pasta: um destes apaga ou mistura o trabalho dos outros
 GIT_SO_DO_COORDENADOR = {"stash", "reset", "checkout", "switch", "restore", "clean", "commit", "rebase", "merge", "pull", "push", "cherry-pick", "revert"}
+
+
+# tipo de arquivo: (quem faz, quem confere, a partir de quantos bytes mudados)
+EQUIPE = {"lines": ("game-writer", "game-story-editor", 1500), "scenes": ("game-writer", "game-story-editor", 1500), "prototype": ("game-programmer", "game-tester", 3000)}
+CODIGO = {".html", ".js", ".ts", ".cs", ".cpp", ".h", ".py", ".gd", ".shader", ".hlsl"}
 
 
 def comandos(texto):
@@ -129,13 +136,56 @@ def fotografar():
             if x.is_file() and x.suffix in (".md", ".csv"):
                 s = x.stat()
                 f[x.relative_to(RAIZ).as_posix()] = [tipo, s.st_mtime_ns, s.st_size]
+    for p in project.prototipos(RAIZ):
+        for x in p["arquivo"].parent.rglob("*"):
+            if x.is_file() and x.suffix in CODIGO and "node_modules" not in x.parts:
+                s = x.stat()
+                f[x.relative_to(RAIZ).as_posix()] = ["prototype", s.st_mtime_ns, s.st_size]
     return f
 
 
-def lembrar(foto):
+def estado():
+    try:
+        return json.loads((RAIZ / ESTADO).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def lembrar(foto, equipe=None):
     p = RAIZ / ESTADO
     if p.parent.is_dir():
-        p.write_text(json.dumps({"seen": foto}), encoding="utf-8")
+        antes = estado()
+        p.write_text(json.dumps({"seen": foto, "since": antes.get("since", time.time()), "team": equipe if equipe is not None else antes.get("team", {})}), encoding="utf-8")
+
+
+def chamou(agente):
+    """Anota que um subagente foi chamado. Uma linha por vez, porque vários saem na mesma mensagem."""
+    if (RAIZ / CHAMADOS).parent.is_dir():
+        with open(RAIZ / CHAMADOS, "a", encoding="utf-8") as f:
+            f.write(f"{time.time():.0f} {str(agente).split(':')[-1]}\n")
+
+
+def sozinha(antes, foto, desde, equipe):
+    """O que cresceu muito sem um subagente para fazer ou para conferir."""
+    mudou = {}
+    for f in {*antes, *foto}:
+        tipo = "lines" if f.endswith("lines.csv") else "scenes" if "/scenes/" in f and f.endswith(".md") else (foto.get(f) or antes[f])[0]
+        if tipo in EQUIPE and antes.get(f) != foto.get(f):
+            mudou.setdefault(tipo, []).append((f, abs((foto.get(f) or [0, 0, 0])[2] - (antes.get(f) or [0, 0, 0])[2])))
+    try:
+        log = [x.split(maxsplit=1) for x in (RAIZ / CHAMADOS).read_text(encoding="utf-8").splitlines()]
+    except OSError:
+        log = []
+    ditos = []
+    for tipo, fs in mudou.items():
+        faz, confere, minimo = EQUIPE[tipo]
+        if sum(n for _, n in fs) < minimo:
+            continue
+        vistos = {a for q, a in log if float(q) >= equipe.get(tipo, desde)}
+        equipe[tipo] = time.time()
+        if falta := [x for x in (faz, confere) if x not in vistos]:
+            ditos.append(f"{', '.join(f for f, _ in fs[:3])}: no {' and no '.join(falta)} was called")
+    return "\n".join(ditos)
 
 
 def conferir(mudou):
@@ -159,6 +209,9 @@ def conferir(mudou):
     return "\n\n".join(ruins)
 
 
+PROBLEMAS = "The checkers found problems in what changed. Fix what is an error of this work. If something is unfinished on purpose or needs the user's choice, say so and stop.\n\n"
+
+
 def comecar(e, vale):
     lembrar(fotografar())
     if not vale["hooks.resume"] or not (RAIZ / "docs/STATUS.md").exists():
@@ -173,12 +226,33 @@ def comecar(e, vale):
     return "Project status, already up to date (project.py status). Use it when the user wants to go on with the game; do not recite it.\n\n" + (t if len(t) <= TETO else t[:TETO] + "\n(cut: run project.py status)")
 
 
+def vigiar_opencode(e, vale):
+    if e.get("agent"):
+        return chamou(e["agent"])
+    f = ficha()
+    if "rules" not in f.get("fora", []):
+        achados = [r for x in e.get("files", []) if (r := protegido(str(x), f["engine"]))]
+        if achados:
+            return max(achados)  # "deny" vence "ask"
+    texto = str(e.get("command", ""))
+    r = julgar(texto, bool(e.get("sub")), vale)
+    if not r and vale["hooks.index"] and any(do_git(p)[0] in ("add", "commit") for p in comandos(texto)):
+        indice.gravar(RAIZ)
+    return r
+
+
+def ficha():
+    return json.loads((RAIZ / ".skills-jogo/install.json").read_text(encoding="utf-8"))
+
+
 def vigiar(e, vale, agy):
     chamada = e.get("toolCall", {})
     args = chamada.get("args", {}) if agy else e.get("tool_input", {})
     if agy and chamada.get("name") in ("write_file", "edit_file"):
-        ficha = json.loads((RAIZ / ".skills-jogo/install.json").read_text(encoding="utf-8"))
-        return protegido(str(args.get("Path", "")), ficha["engine"]) if "rules" not in ficha.get("fora", []) else None
+        f = ficha()
+        return protegido(str(args.get("Path", "")), f["engine"]) if "rules" not in f.get("fora", []) else None
+    if e.get("tool_name") in ("Agent", "Task"):
+        return chamou(args.get("subagent_type") or "general-purpose")
     texto = str(args.get("CommandLine" if agy else "command", ""))
     sub = e.get("conversationId") != e.get("rootConversationId") if agy else str(e.get("agent_type", "")).startswith("game-")
     r = julgar(texto, sub, vale)
@@ -191,16 +265,19 @@ def terminar(e, vale, agy):
     if vale["hooks.index"] and (RAIZ / "docs/STATUS.md").exists():
         indice.gravar(RAIZ)
     foto = fotografar()
-    try:
-        antes = json.loads((RAIZ / ESTADO).read_text(encoding="utf-8"))["seen"]
-    except (OSError, ValueError, KeyError):
-        antes = {}
+    e_antes = estado()
+    antes, equipe = e_antes.get("seen", {}), e_antes.get("team", {})
     if foto == antes:
         return None
-    lembrar(foto)  # avisa uma vez por mudança: não prende a conversa até tudo passar
-    if not vale["hooks.check"] or e.get("continuationActive" if agy else "stop_hook_active"):
+    so = sozinha(antes, foto, e_antes.get("since", 0), equipe) if e_antes and vale["hooks.team"] and not agy else ""
+    lembrar(foto, equipe)  # avisa uma vez por mudança: não prende a conversa até tudo passar
+    if e.get("continuationActive" if agy else "stop_hook_active"):
         return None
-    return conferir({f: m for f, m in foto.items() if antes.get(f) != m})
+    ruins = conferir({f: m for f, m in foto.items() if antes.get(f) != m}) if vale["hooks.check"] else ""
+    if so:
+        so = ("Large work done without the team:\n" + so + "\nWhoever made it does not check it. Call the one that checks now, or tell the user in one line that you did not and why. "
+              "Then record it: work.py add. If this change came from git or from the user, ignore this.")
+    return "\n\n".join(x for x in (ruins and PROBLEMAS + ruins, so) if x)
 
 
 def main():
@@ -208,18 +285,26 @@ def main():
         x.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("quando", choices=["start", "guard", "finish"])
-    p.add_argument("--tool", choices=["claude", "agy"], default="claude")
+    p.add_argument("--tool", choices=["claude", "agy", "opencode"], default="claude")
     a = p.parse_args()
     e = json.loads(sys.stdin.read() or "{}")
     agy, vale, saida = a.tool == "agy", config.ler(RAIZ)[0], None
-    if a.quando == "start":
+    if a.tool == "opencode":
+        if "hooks" in ficha().get("fora", []):  # o plugin fica, por causa dos arquivos protegidos
+            vale = {k: False if k.startswith("hooks.") else v for k, v in vale.items()}
+        if a.quando == "guard":
+            r = vigiar_opencode(e, vale)
+            saida = r and {"decision": r[0], "reason": r[1]}
+        elif t := comecar(e, vale) if a.quando == "start" else terminar(e, vale, False):
+            saida = {"text": t}
+    elif a.quando == "start":
         if t := comecar(e, vale):
             saida = {"injectSteps": [{"systemMessage": {"systemMessage": t}}]} if agy else {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": t}}
     elif a.quando == "guard":
         if r := vigiar(e, vale, agy):
             saida = {"decision": r[0], "reason": r[1]} if agy else {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": r[0], "permissionDecisionReason": r[1]}}
     elif t := terminar(e, vale, agy):
-        saida = {"decision": "continue" if agy else "block", "reason": "The checkers found problems in what changed. Fix what is an error of this work. If something is unfinished on purpose or needs the user's choice, say so and stop.\n\n" + t}
+        saida = {"decision": "continue" if agy else "block", "reason": t}
     if saida:
         print(json.dumps(saida, ensure_ascii=False))
 

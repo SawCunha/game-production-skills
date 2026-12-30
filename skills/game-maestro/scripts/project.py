@@ -390,7 +390,7 @@ def prototipos(raiz):
             campo = lambda n: m[1].strip() if (m := re.search(rf"^\W*{n}\W*?:[ \t*]*(.*)$", t, re.M | re.I)) else ""
             r = campo("RESULT")
             achados.append({"arquivo": f, "nome": f.parent.relative_to(raiz).as_posix(), "pergunta": campo("QUESTION"), "killer": campo("KILLER").lower()[:3],
-                            "falta": not r or bool(re.match(r"\W*(pend|provis|parcial|partial|aguard|awaiting|ainda|not yet|sem resposta|simula|todo|tbd|to do|falta|none|nenhum|a definir|\.\.\.|___|\[)", r, re.I))})
+                            "falta": not r or bool(re.search(r"\bprovis|\bpendente|\bpending|not tested|sem testar|\b(?:falta|faltam|needs?) (?:algu|gente|pesso|o teste|testar|jogar|people|a test|testing)", r, re.I)) or bool(re.match(r"\W*(pend|provis|parcial|partial|aguard|awaiting|ainda|not yet|sem resposta|simula|todo|tbd|to do|falta|none|nenhum|a definir|\.\.\.|___|\[)", r, re.I))})
     return achados
 
 
@@ -587,6 +587,9 @@ def situacao(a, raiz):
         avisos.append("As decisões estão em STATUS.md, que é lido sempre. Rode docs.py tidy para levar a docs/decisions.md")
     import docs as indice  # aqui dentro porque docs.py também usa este arquivo
     avisos += indice.misturados(raiz)
+    import work  # aqui dentro porque work.py também usa este arquivo
+    if sem := work.faltam(raiz):
+        avisos.append(f"Sem registro de quem conferiu: {', '.join(sem[:6])}" + (f" e mais {len(sem) - 6}" if len(sem) > 6 else "") + ". Quem fez não confere. Chame quem confere (team.md, 'Work that is not code') e anote com work.py add")
     if soltas := indice.sugestoes(raiz):
         onde = {}
         for r, *_ in soltas:

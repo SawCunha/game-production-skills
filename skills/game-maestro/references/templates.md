@@ -10,6 +10,7 @@
 - STATUS.md
 - game.md (fast track)
 - Frontmatter and states
+- Skills feedback
 
 ## Folder tree
 
@@ -18,6 +19,7 @@ docs/
 ├── INDEX.md                  generated: what each file holds, its size and sections. Read first
 ├── STATUS.md                 phase, track, current version, open questions
 ├── decisions.md              locked decisions still in force, by subject
+├── skills-feedback.md        what in these skills did not work here
 ├── improvements.md           ideas and requests not chosen yet
 ├── design/                   what the game is today
 │   ├── game.md               fast track: everything on one page
@@ -41,6 +43,7 @@ docs/
 │       ├── changes/          M001-name.md
 │       ├── test-plan.md      what is tested, by whom, when and where
 │       ├── rounds/           R01-name.md, live test rounds
+│       ├── work.csv          who made and who checked lines, art and prototypes (`work.py`)
 │       ├── plans/            T001.md, the subagents' plan
 │       └── release.md
 └── closing.md
@@ -164,4 +167,19 @@ uv run scripts/project.py new task "Tower shoots the nearest" --root . --milesto
 uv run scripts/project.py new fix "Drone goes through the wall" --root . --severity high
 uv run scripts/project.py new change "Swap fixed routes for a maze" --root .
 uv run scripts/project.py new milestone "One playable route" --root .
+```
+
+## Skills feedback
+
+`docs/skills-feedback.md`, one section per finding. Ideas for the game stay in `improvements.md`. The user takes it to the skills' repository.
+
+```markdown
+## F01. Short title
+State: open, sent or refused / Version used:
+**How it appeared.**
+**What the skill asks and what was done.**
+**Effect.**
+**Causes.** Separate what was checked from what is likely
+**Suggestion.**
+**How to know it was solved.**
 ```

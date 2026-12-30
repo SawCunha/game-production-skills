@@ -53,6 +53,16 @@ Onda 2: 1 programador(es)
 
 Cada plano é de uma funcionalidade. Aqui, atirar (T012) e vender (T013) andam juntos. Ele recusa plano com mais de 3 pacotes ou 10 critérios, critério sem teste, critério que nenhum pacote entrega ou dependência em círculo. Dois pacotes no mesmo arquivo, ou dois no editor, nunca caem na mesma onda.
 
+## Falas, arte e protótipos também
+
+Quem faz não confere, e isso vale para tudo, não só para código. Uma cena é escrita por um agente e lida por outro. Um protótipo é feito por um e jogado por outro.
+
+- **Se a IA for fazer sozinha, ela avisa antes,** com o motivo.
+- **Fica registrado** em `docs/versions/VERSÃO/work.csv`: o trabalho, quem fez e quem conferiu.
+- **O `status` acusa** as falas, cenas e protótipos sem registro.
+
+A regra é um pedido à IA, e ela pode esquecer. O registro e o aviso existem para você ver quando isso acontece.
+
 ## Usar as skills é obrigatório
 
 - **Regra do projeto:** o `CLAUDE.md` e o `AGENTS.md` mandam abrir a maestro antes de começar e a skill do assunto antes de cada trabalho. Só você pode dispensar, dizendo na conversa.

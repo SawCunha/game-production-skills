@@ -4,7 +4,7 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 
 ## 1.6.0 (2026-12-30)
 
-- **História dividida por episódio.** Campanha longa ganha `episodes/E1/`, com cenas, falas e índice próprios. `story.py episode` leva as cenas que já existem, e os conferidores juntam tudo: promessa que atravessa episódios passa a ser conferida. Serve também quando o jogador escolhe a ordem: a conferência segue o caminho mais curto. História curta continua como estava.
+- **História dividida por episódio.** Campanha longa ganha `episodes/E1/`, com cenas, falas e índice próprios. `story.py episode` leva as cenas que já existem, e os conferidores juntam tudo: promessa que atravessa episódios passa a ser conferida. Serve também quando o jogador escolhe a ordem, ou o caminho dentro de um episódio: a conferência segue o caminho mais curto. História curta continua como estava.
 - **Decisões em `docs/decisions.md`,** por assunto. O `STATUS.md`, lido sempre, fica pequeno. `docs.py tidy` leva as que já existem.
 - **`docs.py split` divide um arquivo grande** com muitas partes iguais, sem a IA reescrever nada, e o `status` avisa quando vale a pena.
 - **O índice agora é feito para a IA:** compacto, com as partes de dentro das seções grandes. Antes, um arquivo com muitas partes aparecia como uma seção só.
@@ -13,10 +13,14 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 - **Busca de skills melhor,** com palavras do dia a dia em português. Quando não tem certeza, ela diz, e `route.py names` mostra todos os nomes para a IA escolher.
 - **Fontes no pacote `cores`:** o instalador traz também a `typography` e a `font-maker`, inclusive para quem já tinha as de cores.
 - **Regra para imagens:** opções ficam fora do git, e só a escolhida entra em `docs/`.
-- **Lembretes por tipo de arquivo** para Claude Code e Antigravity: código, testes, cenas, pacotes, documentos e história.
+- **Quem faz não confere, também em falas, arte e protótipos.** A IA avisa antes se for fazer sozinha, o `work.py` registra quem fez e quem conferiu, e o `status` e um hook acusam o que ficou sem.
+- **Skill nova `art-direction-3d`:** câmera, escala, polígonos, materiais, contorno e luz de um jogo 3D.
+- **`docs/skills-feedback.md`:** um lugar para anotar o que não funcionou nas skills.
+- **Lembretes por tipo de arquivo** para Claude Code, Antigravity e OpenCode: código, testes, cenas, pacotes, documentos e história.
 - **Proteção de arquivos.** A IA não edita `.meta`, `.uasset`, pastas geradas nem senhas, e pergunta antes de mexer em cena ou prefab pelo texto.
 - **Hooks, já ligados:** contar em que pé está o jogo ao abrir, impedir subagente de descartar trabalho, perguntar antes de publicar, conferir a história e o plano no fim, e manter o índice em dia. O instalador avisa antes de pôr. [Como desligar](docs/automation.md).
-- **Correções:** o passo da história aparece em qualquer fase, e `Step:` aceita português. O jogo pode ficar em uma subpasta, como `jogo/`.
+- **OpenCode com hooks,** por um plugin que o instalador põe.
+- **Correções:** o índice não perde mais os resumos quando a pasta passa de 6 arquivos; o passo da história aparece em qualquer fase, e `Step:` aceita português. O jogo pode ficar em uma subpasta, como `jogo/`.
 
 ## 1.5.0 (2026-12-30)
 

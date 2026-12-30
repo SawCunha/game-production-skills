@@ -22,6 +22,7 @@ O que ele faz, tudo dentro do projeto:
                                    os subagentes que pesquisam, planejam, programam e revisam
   .claude/settings.json            no Claude Code, o espaço da lista de skills, os arquivos protegidos e os hooks
   .claude/rules/                   lembretes por tipo de arquivo. No Antigravity, .agents/rules e .agents/hooks.json
+                                   No OpenCode, .opencode/rules e .opencode/plugins/game-skills.js
   .skills-jogo/install.json     versão e escolhas, para atualizar e remover direito
   .skills-jogo/config.toml         idiomas, código e equipe; config.user.toml guarda as suas preferências
   .skills-jogo/licenses/           a licença de cada pacote de outro autor
@@ -54,7 +55,7 @@ BLOCO = f"""{INICIO}
 **Using these skills is mandatory** for any work on this game: idea, design, code, editor, art, test, fix, release. Before the first action, load `game-maestro`, and before each subject, the skill for it. Your own knowledge completes a skill and does not replace it. Only the user can waive this, by saying so. A question or a chat needs no skill. If none exists for the subject, say so and go on.
 The project state is in `docs/`. **Read `docs/INDEX.md` first** and open only the files, or the sections, that the task needs: `uv run PASTA/game-maestro/scripts/docs.py read FILE "Section"`, `... find "words"`. After changing `docs/`, `... docs.py index`.
 Development always uses subagents: `game-researcher` researches, `game-planner` writes the plan, `game-programmer`
-builds each package (several at once), `game-reviewer` reviews and `game-tester` tests the running game. How: `PASTA/game-maestro/references/team.md`.
+builds each package (several at once), `game-reviewer` reviews and `game-tester` tests the running game. Story, lines, art and prototypes too: **whoever makes it does not check it**. Not using a subagent where the skill asks for one? Say so before starting, in one line, with the reason, and record it with `uv run PASTA/game-maestro/scripts/work.py add`. How: `PASTA/game-maestro/references/team.md`.
 Unsure which skill to use: `uv run PASTA/game-maestro/scripts/route.py search "subject" --engine ENGINE`.
 The skill list shows shortened descriptions, so search when a name looks close.
 
@@ -69,14 +70,15 @@ AGENTES = {
     "opencode": ("OpenCode", ".agents/skills", "AGENTS.md"),
     "agy": ("Antigravity (agy)", ".agents/skills", "AGENTS.md"),
 }
-PASTA_REGRAS = {"claude": ".claude/rules", "agy": ".agents/rules"}
+PASTA_REGRAS = {"claude": ".claude/rules", "agy": ".agents/rules", "opencode": ".opencode/rules"}
+PLUGIN = ".opencode/plugins/game-skills.js"
 PASTA_SUB = {"claude": ".claude/agents", "opencode": ".opencode/agents", "agy": ".agents/agents"}
 # Usados se o OpenCode não responder na hora de instalar
 MODELOS_OPENCODE = {"haiku": "anthropic/claude-haiku-5-5", "sonnet": "anthropic/claude-sonnet-5-6", "opus": "anthropic/claude-opus-5-6"}
 # Fração do contexto para a lista de skills. O padrão do Claude Code é 0.01 e corta descrições com mais de cem skills.
 AJUSTE, LISTA = "skillListingBudgetFraction", 0.12
 COMENTARIO = "# Skills de jogo: refaça com o instalador"
-IGNORAR = [".skills-jogo/previous/", ".skills-jogo/evidence/", ".skills-jogo/state.json", ".skills-jogo/config.user.toml"]
+IGNORAR = [".skills-jogo/previous/", ".skills-jogo/evidence/", ".skills-jogo/state.json", ".skills-jogo/agents.log", ".skills-jogo/config.user.toml"]
 # Continuam com a descrição inteira na lista: são a porta de entrada. As outras ficam com o começo dela
 FRENTE = {"game-maestro", "game-adopt", "game-task", "game-fix", "game-improve", "game-change", "game-release", "game-test-rounds", "game-tools", "gd-idea", "gd-story"}
 ANTIGAS = [".skills-jogo/biblioteca/"]  # linha que versões antigas punham
@@ -330,6 +332,8 @@ def regra(texto, ferramenta, engine):
         return None
     if ferramenta == "claude":
         return "---\npaths:\n" + "".join(f'  - "{g}"\n' for g in c["globs"].split(", ")) + "---\n" + corpo
+    if ferramenta == "opencode":  # quem lê é o nosso plugin
+        return f'---\nglobs: {c["globs"]}\n---\n' + corpo
     titulo = re.search(r"^# (.+)", corpo, re.M)[1]
     return f'---\ntrigger: glob\nglobs: "{c["globs"]}"\ndescription: "{titulo}"\n---\n' + corpo
 
@@ -341,7 +345,7 @@ def meu_hook(x):
 def hooks_claude():
     def h(quando, tempo):
         return [{"type": "command", "command": "uv", "args": ["run", "--quiet", "--no-project", "--script", "${CLAUDE_PROJECT_DIR}/.claude/skills/game-maestro/scripts/hooks.py", quando], "timeout": tempo}]
-    return {"SessionStart": [{"hooks": h("start", 20)}], "PreToolUse": [{"matcher": "Bash|PowerShell", "hooks": h("guard", 10)}],
+    return {"SessionStart": [{"hooks": h("start", 20)}], "PreToolUse": [{"matcher": "Bash|PowerShell|Agent|Task", "hooks": h("guard", 10)}],
             "SubagentStop": [{"matcher": "game-planner", "hooks": h("finish", 60)}], "Stop": [{"hooks": h("finish", 60)}]}
 
 
@@ -582,12 +586,15 @@ class Instalador:
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(novo, encoding="utf-8", newline="\n")
 
-    def por_regras(self, para, engine, quer):
-        novos = {}
+    def por_regras(self, para, engine, fora=()):
+        novos, quer = {}, "rules" not in fora
         for ferramenta in para if quer else []:
             for f in sorted(REGRAS.glob("*.md")) if ferramenta in PASTA_REGRAS else []:
                 if t := regra(f.read_text(encoding="utf-8"), ferramenta, engine):
                     novos[f"{PASTA_REGRAS[ferramenta]}/game-{re.sub('-(unity|unreal)$', '', f.stem)}.md"] = t
+        if "opencode" in para and not {"hooks", "rules"} <= set(fora):
+            novos[PLUGIN] = (ORIGEM / "game-maestro/assets/opencode-plugin.js").read_text(encoding="utf-8")
+            self.diz("plugin", PLUGIN)
         self.manter(novos, self.regras)
         for ferramenta in para:
             if n := sum(x.startswith(PASTA_REGRAS.get(ferramenta, "-")) for x in novos):
@@ -742,10 +749,10 @@ def avisar(engine, fora):
     """Hook roda código no computador da pessoa: diz o que é antes de pôr."""
     if "hooks" not in fora:
         print("""
-Hooks: rodam sozinhos no Claude Code e no Antigravity, pelo script game-maestro/scripts/hooks.py
+Hooks: rodam sozinhos no agente, pelo script game-maestro/scripts/hooks.py
   - ao abrir a conversa: mostra a situação do projeto
   - antes de um comando: barra git perigoso nos subagentes; pergunta antes de push --force e de publicar
-  - no fim da resposta: refaz o docs/INDEX.md e confere história e planos que mudaram
+  - no fim da resposta: refaz o docs/INDEX.md, confere história e planos que mudaram e avisa se um trabalho grande saiu sem outro agente conferir
   Desligue um em [hooks], no .skills-jogo/config.toml, ou todos com --sem-hooks.""")
     if "rules" not in fora:
         p = hooks.PROTECAO[engine]
@@ -793,7 +800,7 @@ def remover(i, sim):
     for arquivo in ("CLAUDE.md", "AGENTS.md"):
         i.instrucao(arquivo, None)
     i.por_subagentes([])
-    i.por_regras([], None, False)
+    i.por_regras([], None)
     i.por_hooks_agy(False)
     i.ajustes(False)
     i.gitignore(False)
@@ -810,7 +817,8 @@ def remover(i, sim):
         elif p.exists():
             i.diz("mantido", f"{nome}, que você editou")
     i.ficha.unlink(missing_ok=True)
-    (i.raiz / hooks.ESTADO).unlink(missing_ok=True)
+    for x in (hooks.ESTADO, hooks.CHAMADOS):
+        (i.raiz / x).unlink(missing_ok=True)
     i.limpar(i.base, *(p for o in i.pastas() for p in (i.raiz / o, (i.raiz / o).parent)), i.raiz / ".claude")
     print("\nRemovido. O uv e o Python continuam na sua pasta pessoal.")
 
@@ -844,11 +852,11 @@ def conferir(i):
     fora = a.get("fora", [])
     if "rules" not in fora and set(a["para"]) & set(PASTA_REGRAS):
         somem = [x for x in i.regras if not (i.raiz / x).is_file()]
-        ver(i.regras and not somem, f"{len(i.regras)} rules", f"rules que faltam: {', '.join(somem) or 'todas'}")
+        ver(i.regras and not somem, f"{sum(x.endswith('.md') for x in i.regras)} rules", f"rules que faltam: {', '.join(somem) or 'todas'}")
     if "hooks" not in fora:
-        for x, onde in (("claude", ".claude/settings.json"), ("agy", ".agents/hooks.json")):
+        for x, onde in (("claude", ".claude/settings.json"), ("agy", ".agents/hooks.json"), ("opencode", PLUGIN)):
             if x in a["para"]:
-                ver(meu_hook(ler(i.raiz / onde)[0]), f"hooks em {onde}", f"os hooks de {onde} sumiram")
+                ver("game-maestro/scripts/hooks.py" in ler(i.raiz / onde)[0] if x == "opencode" else meu_hook(ler(i.raiz / onde)[0]), f"hooks em {onde}", f"os hooks de {onde} sumiram")
         ver(shutil.which("uv"), "uv no terminal, que os hooks usam", "o uv não está no terminal: feche e abra de novo, ou os hooks não rodam")
     for arquivo in dict.fromkeys(AGENTES[x][2] for x in a["para"]):
         ver(INICIO in ler(i.raiz / arquivo)[0], f"bloco no {arquivo}", f"o bloco do {arquivo} sumiu")
@@ -970,7 +978,7 @@ def main():
     i.por_subagentes(para, engine)
     for onde, arquivo in dict.fromkeys(v[1:] for v in AGENTES.values()):
         i.instrucao(arquivo, engine if onde in destinos else None, onde)
-    i.por_regras(para, engine, "rules" not in fora)
+    i.por_regras(para, engine, fora)
     i.por_hooks_agy("agy" in para and "hooks" not in fora)
     ajuste = i.ajustes("claude" in para, engine, fora)
     i.limpar(raiz / ".claude", i.licencas)

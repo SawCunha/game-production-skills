@@ -137,6 +137,7 @@ Chosen on: / Options refused and why:
 | P1 | twist | The king always knew | S1, S2, S3 | S4 |
 ```
 
+- **The player chooses the path?** Add the column `From`: `references/episodes.md`, "When the player chooses".
 - **Link** with the previous scene: `start`, `therefore`, `but` or `meanwhile` (another storyline).
 - **Kind:** `setup`, `question` or `twist`.
 - **What changes a scene** is a value: safe to hunted, together to alone. It goes up or down. Three in a row in the same direction get monotonous.

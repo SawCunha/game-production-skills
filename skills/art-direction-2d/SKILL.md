@@ -1,6 +1,6 @@
 ---
 name: art-direction-2d
-description: Defines the art direction of a 2D game on one page, with style, palette, sprite size, outline, light, view and an asset list with time estimates, and records each asset's license. Use when the user mentions visual style, art direction, palette, style guide, game resolution, drawings that look like they come from different games, an asset list or placeholders. Not for drawing (art-pixel, art-painting-2d) or choosing a program (art-tools-2d).
+description: Defines the art direction of a 2D game on one page, with style, palette, sprite size, outline, light, view and an asset list with time estimates, and records each asset's license. Use when the user mentions visual style, art direction, palette, style guide, game resolution, drawings that look like they come from different games, an asset list or placeholders. Not for a 3D game (art-direction-3d), drawing (art-pixel, art-painting-2d) or choosing a program (art-tools-2d).
 ---
 
 # 2D art direction

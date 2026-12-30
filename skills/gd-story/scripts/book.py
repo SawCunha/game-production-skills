@@ -267,11 +267,11 @@ def conferir(h):
     cheios = [t for _, t in tensoes if t]
     if len(cheios) == len(ordem) and len(ordem) > 3:
         for i in range(len(tensoes) - 2):
-            if len({t for _, t in tensoes[i:i + 3]}) == 1 and (not h["livre"] or len({h["de"][s] for s, _ in tensoes[i:i + 3]}) == 1):
+            if len({t for _, t in tensoes[i:i + 3]}) == 1 and (not (h["livre"] or h["ramos"]) or len({h["de"][s] for s, _ in tensoes[i:i + 3]}) == 1):
                 avisos.append(f"{tensoes[i][0]} a {tensoes[i + 2][0]}: tensão igual em três cenas seguidas")
                 break
         pico = max(i for i, t in enumerate(cheios) if t == max(cheios))
-        if pico < len(cheios) * 0.6 and not h["livre"]:
+        if pico < len(cheios) * 0.6 and not (h["livre"] or h["ramos"]):
             avisos.append(f"o ponto mais tenso é {ordem[pico]}, cedo demais. A segunda metade cai")
     for f, x in fatos.items():
         if h["roteiros"] and len(h["roteiros"]) == len(ordem) and not any(n.lower() in JOGADOR and g == f for n, g in {*sabe, *aprende}):

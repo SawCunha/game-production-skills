@@ -60,15 +60,30 @@ Without the column `After`, each episode comes after the row above. With it, the
 | empty | Open from the start. More than one row may be empty |
 | `E2, E3` | Both |
 | `E2 or E3` | At least one: paths that split and meet again, or a hub |
+| `E1, not E3` | After `E1`, and never together with `E3`: doing one closes the other |
+
+**A choice inside an episode** goes in the scene table, in the column `From`, with the same writing. Empty means the scene of the row above, and `start`, the beginning of the episode:
+
+```markdown
+| Scene | From | Level | Who | ... |
+|---|---|---|---|---|
+| E4-S1 | | 4 | Ana | the choice |
+| E4-S2 | E4-S1 | 4 | Ana | she tells the truth |
+| E4-S3 | E4-S1 | 4 | Ana | she lies |
+| E4-S4 | E4-S2 or E4-S3 | 4 | Ana | the two paths meet |
+```
+
+The episode ends in any scene that leads to no other. A short story, with all its scenes in `story.md`, may use `From` too.
 
 What the scripts then check, on the **shortest** path to each scene:
 
 - A promise needs to have been planted in something everyone does first, or in each of the alternatives. A twist needs its three clues there.
 - Someone who acts on a fact that depends on the order becomes a warning: write in the scene what changes for those who do not know it yet.
 - The game state a scene `reads` may come from an optional episode: that is what it is for.
+- A scene or episode nobody can reach is an error.
 - The day of the story only has to move forward between episodes that always come one after the other.
 
-It does not understand scenes that split **inside** an episode, nor two episodes that exclude each other. Different endings: one episode each. For choices scene by scene, `gd-narrative` and the partner `dialogue-systems`.
+Different endings: one scene each, or one episode each if they are long. It does not follow choices made line by line inside a scene: for those, `gd-narrative` and the partner `dialogue-systems`.
 
 ## A big file with one part per episode
 

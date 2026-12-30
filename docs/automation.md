@@ -6,11 +6,11 @@ Lembretes, proteção de arquivos e pequenos scripts que o agente dispara. Já v
 
 | | O que é | Claude Code | Antigravity | OpenCode |
 |---|---|---|---|---|
-| Lembretes | Texto curto, lido só ao mexer naquele tipo de arquivo | Sim | Sim | Não |
-| Proteção | Arquivo que a IA não edita, ou pergunta antes | Sim | Pelo hook | Não |
-| Hooks | Script que roda em certos momentos | Sim | Sim | Não |
+| Lembretes | Texto curto, lido só ao mexer naquele tipo de arquivo | Sim | Sim | Sim |
+| Proteção | Arquivo que a IA não edita, ou pergunta antes | Sim | Pelo hook | Pelo plugin |
+| Hooks | Script que roda em certos momentos | Sim | Sim, menos `team` | Pelo plugin |
 
-O OpenCode só aceita hooks por um plugin próprio, que este conjunto ainda não tem.
+No OpenCode, tudo passa por `.opencode/plugins/game-skills.js`, que o instalador põe. Um plugin não consegue abrir a pergunta do OpenCode: em vez disso, ele barra a ação, a IA pergunta na conversa, e só depois da sua resposta ela consegue repetir.
 
 ## Lembretes
 
@@ -35,6 +35,7 @@ Vale para a edição direta do arquivo. Mudar uma cena pelo editor da Unity cont
 | `git` | Antes de um comando de git | Impede subagente de descartar trabalho (`stash`, `reset`, `checkout`) e pergunta antes de `push --force` |
 | `publish` | Antes de publicar | Pergunta antes de mandar para a Steam ou criar uma versão no GitHub |
 | `check` | No fim da resposta | Se mudou história, falas ou plano, roda os conferidores. Com erro, a IA conserta antes de terminar. Avisa uma vez, não prende |
+| `team` | No fim da resposta | Se falas, cenas ou protótipo mudaram muito e nenhum outro agente fez ou conferiu, lembra a IA de chamar quem confere, ou de contar para você. Uma vez por mudança |
 | `index` | Antes do commit e no fim da resposta | Refaz o `docs/INDEX.md` |
 
 Se um hook falhar, ele sai do caminho e a conversa segue. Nenhum manda nada para a internet.

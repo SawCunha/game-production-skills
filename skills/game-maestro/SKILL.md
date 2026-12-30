@@ -70,6 +70,7 @@ Skills by subject:
 - **Unreal editor:** `unreal-editor-world`, `unreal-editor-blockout`, `unreal-editor-landscape`, `unreal-editor-lighting`, `unreal-editor-sequencer`, `unreal-editor-pcg`, `unreal-editor-data`
 - **Graphics:** `graphics-upscaling` (DLSS, FSR and others), `graphics-raytracing`, `graphics-directx12`, `graphics-vulkan`
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
+- **3D art:** `art-direction-3d`
 - **2D art:** `art-direction-2d`, `art-tools-2d`, `art-pixel`, `art-painting-2d`, `art-animation-2d`, `art-background-2d`, `art-ui-2d`, `art-import-2d`, using free programs
 - **Colors, in 2D or 3D, if installed:** `color-palette` (choose), `color-game` (roles, light and shadow), `color-check` (contrast and color blindness), `color-site` (the game's page)
 - **Fonts, if installed:** `typography` (choose, sizes, license), `font-maker` (a font of the game's own)
@@ -120,7 +121,10 @@ Read the engine version from the project: `ProjectSettings/ProjectVersion.txt`, 
    ```
 
    It says whether to call it by name (`call`) or read it by path (`read`). Use one, at most two per task, and record the name under `skills:` in the task file. Details in `references/routing.md`.
-4. At the end, update the task file and, if they changed, `STATUS.md` and `decisions.md`.
+4. **Whoever makes it does not check it**, also for lines, art and prototypes: `references/team.md`, "Work that is not code". Skipping the team is said before, not when the user asks.
+5. At the end, update the task file and, if they changed, `STATUS.md` and `decisions.md`.
+
+A skill was skipped, did not fit or got in the way? Write it in `docs/skills-feedback.md`, with what it asks, what was done and the effect (`references/templates.md`, "Skills feedback"). Do not wait for the user to notice.
 
 ## Changing phase
 

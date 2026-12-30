@@ -417,6 +417,69 @@ class Teste(unittest.TestCase):
         self.assertNotIn("AB-S3.md", geral)
         self.assertIn("AB-S3.md", (d / "episodes/AB/INDEX.md").read_text(encoding="utf-8"))
 
+    def test_quem_fez_nao_confere(self):
+        """O registro recusa quem fez e conferiu, o status acusa o que falta, e o hook lembra uma vez."""
+        self.instala("--para", "claude,opencode")
+        self.script("project.py", "init")
+        d = self.jogo / "docs/design/story"
+        d.mkdir(parents=True)
+        h = self.jogo / ".agents/skills/game-maestro/scripts/hooks.py"
+        def hook(quando, dados):
+            r = subprocess.run([sys.executable, str(h), quando, "--tool", "opencode"], input=json.dumps(dados), capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual((r.returncode, r.stderr), (0, ""))
+            return json.loads(r.stdout) if r.stdout.strip() else None
+        hook("start", {})
+        falas = lambda n: "id,scene,speaker,text,context,max,status\n" + "".join(f"BARK_ANA_{i:03},BARK,Ana,Vai logo que a onda vem aí.,Para todos no fim da onda,60,draft\n" for i in range(10, 10 + n))
+        (d / "lines.csv").write_text(falas(3), encoding="utf-8")
+        self.assertIsNone(hook("finish", {}))  # pouco: não incomoda
+        (d / "lines.csv").write_text(falas(60), encoding="utf-8")
+        s = hook("finish", {})["text"]
+        self.assertIn("no game-writer and no game-story-editor", s)
+        self.assertIsNone(hook("finish", {}))
+        hook("guard", {"agent": "game-writer"})
+        hook("guard", {"agent": "game:game-story-editor"})
+        (d / "lines.csv").write_text(falas(120), encoding="utf-8")
+        self.assertIsNone(hook("finish", {}))
+        p = self.jogo / "prototypes/a"
+        p.mkdir(parents=True)
+        (p / "BRIEF.md").write_text("QUESTION: x\nRESULT: 2026-01-02, keep provisório. Falta gente de fora\n", encoding="utf-8")
+        (p / "index.html").write_text("x" * 5000, encoding="utf-8")
+        hook("guard", {"agent": "game-programmer"})
+        self.assertIn("no game-tester was called", hook("finish", {})["text"])
+        s = self.script("project.py", "status")
+        self.assertIn("Sem registro de quem conferiu: docs/design/story/lines.csv, prototypes/a.", s)
+        self.assertIn("Protótipo prototypes/a: falta a resposta", s)
+        f = "docs/design/story/lines.csv"
+        a = lambda *x, ok=True: self.script("work.py", "add", "Falas", "--files", *x, ok=ok)
+        a(f, "--by", "game-writer x2", "--checked", "game-writer", ok=False)
+        a(f, "--by", "main", ok=False)
+        a("nada.md", "--by", "main", "--checked", "user", ok=False)
+        a(f, "--by", "game-writer x2", "--checked", "game-story-editor")
+        self.assertIn("conferiu: prototypes/a.", self.script("project.py", "status"))
+        a("prototypes/a/index.html", "--by", "main", "--why", "só para medir")
+        self.assertNotIn("Sem registro", self.script("project.py", "status"))
+        self.script("work.py", "check")
+
+    def test_opencode(self):
+        """O plugin entra com os lembretes, sai com eles, e o hook decide no formato dele."""
+        self.instala("--para", "opencode")
+        js, regra = self.jogo / ".opencode/plugins/game-skills.js", self.jogo / ".opencode/rules/game-code.md"
+        self.assertTrue(js.is_file() and regra.is_file())
+        h = self.jogo / ".agents/skills/game-maestro/scripts/hooks.py"
+        def guard(**d):
+            r = subprocess.run([sys.executable, str(h), "guard", "--tool", "opencode"], input=json.dumps(d), capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual((r.returncode, r.stderr), (0, ""))
+            return json.loads(r.stdout)["decision"] if r.stdout.strip() else None
+        self.assertEqual(guard(files=["Assets/a.unity", "Assets/a.cs.meta"]), "deny")
+        self.assertEqual(guard(files=["Assets/a.unity"]), "ask")
+        self.assertIsNone(guard(files=["Assets/a.cs"]))
+        self.assertEqual(guard(command="git stash", sub=True), "deny")
+        self.instala("--sem-hooks")
+        self.assertIsNone(guard(command="git push --force"))
+        self.assertEqual(guard(files=["Assets/a.cs.meta"]), "deny")  # a proteção é das rules
+        self.instala("--sem-hooks", "--sem-rules")
+        self.assertFalse(js.exists() or regra.exists())
+
     def test_prototipo_e_sugestoes(self):
         """O status lê o BRIEF.md, compara com a dúvida que mata, conta sugestões e avisa de imagem demais."""
         self.script("project.py", "init")
@@ -490,7 +553,15 @@ class Teste(unittest.TestCase):
         historia([("E1", ""), ("E2", "")], [("P1", "setup", "E1", "E1-S2")])  # dois começos
         diz()
         historia([("E1", "E2"), ("E2", "E1")], [])
-        self.assertIn("nenhum começa: E1, E2", diz(ok=False))
+        self.assertIn("ninguém consegue chegar a E1, E2", diz(ok=False))
+        historia([("E1", ""), ("E2", "E1 or E3"), ("E3", "E1 or E2")], [("P1", "setup", "E1", "E3")])  # um hub dá voltas, e vale
+        diz()
+        historia([("E1", ""), ("E2", "E1, not E3"), ("E3", "E1, not E2"), ("E4", "E2 or E3")], [("P1", "setup", "E2", "E4")])
+        self.assertIn("chega a E4 sem ter visto", diz(ok=False))
+        historia([("E1", ""), ("E2", "E1, not E3"), ("E3", "E1"), ("E4", "E2, E3")], [])
+        self.assertIn("ninguém consegue chegar a E4", diz(ok=False))
+        historia([("E1", ""), ("E2", "E1, not E3"), ("E3", "E1")], [("P1", "setup", "E2", "E3")])
+        self.assertIn("paga antes de ser plantada", diz(ok=False))
         historia([("E1", ""), ("e2", "E1")], [])
         self.assertIn("'e2' precisa ser em maiúsculas", diz(ok=False))
         historia([("E1", "")], [])
@@ -500,6 +571,24 @@ class Teste(unittest.TestCase):
         self.assertIn("não existe o episódio E9", diz(ok=False))
         historia([("E1", ""), ("E2", "")], [("P1", "setup", "E1-S1", "E2-S1")], coluna="Status")  # sem After, a ordem da tabela
         diz()
+        # Escolha dentro da história curta, com a coluna From
+        def ramos(planta, paga, volta="S2 or S3", tipo="setup"):
+            shutil.rmtree(d, ignore_errors=True)
+            d.mkdir(parents=True)
+            cenas = "".join(f"| {s} | {de} | Ana | a | b | c | d | {'start' if s == 'S1' else 'but'} |\n" for s, de in (("S1", ""), ("S2", "S1"), ("S3", "S1"), ("S4", volta), ("S5", "")))
+            (d / "story.md").write_text("| Character | Wants | Voice |\n|---|---|---|\n| Ana | x | y |\n\n| Scene | From | Who | Wants | Obstacle | Before | After | Link |\n|---|---|---|---|---|---|---|---|\n"
+                + cenas + f"\n| Promise | Kind | What | Planted | Paid |\n|---|---|---|---|---|\n| P1 | {tipo} | x | {planta} | {paga} |\n", encoding="utf-8")
+        for a, b in (("S1", "S5"), ("S2, S3", "S4"), ("S4", "S5")):
+            ramos(a, b)
+            diz()
+        ramos("S2", "S4")
+        self.assertIn("chega a S4 sem ter visto", diz(ok=False))
+        ramos("S2", "S3")  # caminhos que se excluem
+        self.assertIn("paga antes de ser plantada", diz(ok=False))
+        ramos("S1, S2, S3", "S5", tipo="twist")
+        self.assertIn("2 pista(s) antes dela no caminho mais curto", diz(ok=False))
+        ramos("S1", "S5", volta="S9")
+        self.assertIn("em From, não existe neste episódio a cena S9", diz(ok=False))
         # Dia, fato e estado do jogo, conforme a ordem
         cena = "- when: {}\n- who: Ana\n- reads: {}\n- writes: {}\n\n| Fact | Learned by | Used by |\n|---|---|---|\n| F1 | {} | {} |\n"
         def livro(eps, **t):

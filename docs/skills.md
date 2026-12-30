@@ -1,4 +1,4 @@
-# As 69 skills
+# As 70 skills
 
 Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro` escolhe.
 
@@ -31,6 +31,7 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `store-steam`, `store-epic`, `store-xbox`: cadastro, prazos, página, envio e revisão de cada uma
 
 **Arte 2D**, com programas grátis
+- `art-direction-3d`: câmera, escala, polígonos, materiais, contorno e luz de um jogo 3D
 - `art-direction-2d`: estilo, paleta, tamanhos e lista de peças
 - `art-tools-2d`: Craft Apps do ArtCraft, Krita, Pixelorama, LDtk e outros
 - `art-pixel`, `art-painting-2d`: sprite em pixels, arte pintada e vetor
@@ -95,6 +96,7 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 |---|---|
 | `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
 | `game-maestro/scripts/docs.py` | Faz o índice de `docs/`, lê só a seção que importa e divide arquivo grande |
+| `game-maestro/scripts/work.py` | Registra quem fez e quem conferiu falas, cenas, arte e protótipos |
 | `game-maestro/scripts/hooks.py` | O que roda sozinho em cada conversa. [Como funciona](automation.md) |
 | `game-maestro/scripts/plan.py` | Confere o plano e mostra o que pode ser feito ao mesmo tempo |
 | `game-maestro/scripts/testruns.py` | Diz quais testes rodar agora e quais pular, lê os relatórios e lista os mais pesados |

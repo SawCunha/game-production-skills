@@ -11,7 +11,8 @@
                                             cria episodes/E1/. As cenas que estavam soltas em story/ passam para ele
 
 História longa se divide em episodes/ID/, cada um com episode.md, scenes/, storyboards/ e lines.csv. O check junta todos.
-A ordem é a da tabela. Se o jogador escolhe, a coluna After diz o que vem antes de cada um: "E1, E2" são os dois, "E2 or E3" é qualquer um, vazio abre a história.
+A ordem é a da tabela. Se o jogador escolhe, a coluna After diz o que vem antes de cada um: "E1, E2" são os dois, "E2 or E3" é qualquer um, vazio abre a história,
+"not E3" é o que impede. Escolha dentro do episódio: a coluna From da tabela de cenas, com a mesma escrita. Vazio é a cena de cima.
 
 Confere se a história está inteira e coerente no papel. Não diz se ela é boa. Só usa a biblioteca padrão.
 """
@@ -76,7 +77,12 @@ def juntar(raiz):
     linhas = tabela(h["texto"], "episode")
     na_tabela = {x["episode"].strip("* ") for x in linhas}
     h["livre"] = any("after" in x for x in linhas)
-    depois = {x["episode"].strip("* "): [re.split(r"\s+(?:or|ou)\s+", g) for g in lista(x.get("after"))] for x in linhas}
+    depois, h["impede"] = {}, set()
+    for x in linhas:
+        n = x["episode"].strip("* ")
+        gs, nao = grupos(x.get("after"))
+        depois[n] = gs
+        h["impede"] |= {frozenset((n, y)) for y in nao}
     for n, p in episodios(d, h["texto"]):
         x = ler(p / "episode.md") if (p / "episode.md").exists() else {"texto": "", "personagens": [], "cenas": [], "promessas": []}
         h["episodios"].append((n, [c["scene"] for c in x["cenas"]]))
@@ -93,80 +99,129 @@ def juntar(raiz):
     fila = {n: [[ids[i - 1]]] if i else [] for i, n in enumerate(ids)}
     if h["livre"]:
         h["soltos"] += [f"{n}: em After, não existe o episódio {x}" for n, gs in depois.items() for g in gs for x in g if x not in ids]
+        h["soltos"] += [f"em After, não existe o episódio {x}, de 'not'" for par in h["impede"] for x in par if x not in ids]
         depois = {n: [g for g in ([x for x in g if x in ids] for g in depois.get(n, [])) if g] for n in ids}
-        if voltas := girando(depois):
-            h["soltos"].append(f"em After, um espera pelo outro e nenhum começa: {', '.join(voltas)}")
-            depois = fila
     h["depois"] = depois if h["livre"] else fila
     return h
 
 
 # ---------- o que vem antes do quê
+# Cada cena é um nó. '^E1' é o começo do episódio e '$E1', o fim. O de nome vazio é a própria story.md, antes de todos.
+# O que um nó espera é uma lista de grupos: precisa de um de cada grupo.
 
-def girando(depois):
-    """Os episódios que nunca podem começar, porque esperam uns pelos outros."""
-    abertos = set()
-    while novos := [n for n in depois if n not in abertos and all(any(x in abertos for x in g) for g in depois[n])]:
-        abertos |= set(novos)
-    return [n for n in depois if n not in abertos]
-
-
-def lugar(h, x, fim=False):
-    """(episódio, posição). O episódio vazio é a própria story.md, que vem antes de todos. Um episódio inteiro vale do começo, ou até o fim."""
-    if "_lugar" not in h:
-        h["_lugar"] = {c["scene"]: ("", i) for i, c in enumerate(h["cenas"])}
-        for n, cenas in h.get("episodios", []):
-            h["_lugar"] |= {s: (n, i) for i, s in enumerate(cenas)}
-    if x in h["_lugar"]:
-        return h["_lugar"][x]
-    return (x, 10**6 if fim else -1) if x in h.get("depois", {}) else None
+def grupos(t):
+    """'E1, E2 or E3, not E4' vira ([[E1], [E2, E3]], [E4])."""
+    partes = lista(t)
+    nao = [m[1] for x in partes if (m := re.fullmatch(r"(?:not|não|nao)\s+(\S+)", x, re.I))]
+    return [re.split(r"\s+(?:or|ou)\s+", x) for x in partes if not re.match(r"(?:not|não|nao)\s", x, re.I)], nao
 
 
-def certos(h, ep, andando=()):
-    """Os episódios que todo jogador já terminou ao começar este."""
-    memo = h.setdefault("_certos", {})
-    if ep not in memo:
-        memo[ep] = set()
-        for g in h.get("depois", {}).get(ep, []) if ep not in andando else []:
-            memo[ep] |= set.intersection(*(certos(h, x, (*andando, ep)) | {x} for x in g))
-    return memo[ep]
+def montar(h):
+    """h['espera'] = {nó: grupos}, com o que está escrito errado em h['soltos']."""
+    if "espera" in h:
+        return h["espera"]
+    por_id, ep_de, espera = {c["scene"]: c for c in h["cenas"]}, {}, {}
+    nos = [("", [c["scene"] for c in h["cenas"] if not any(c["scene"] in cs for _, cs in h.get("episodios", []))]), *h.get("episodios", [])]
+    for ep, cenas in nos:
+        espera[f"^{ep}"] = [[f"${x}" for x in g] for g in h.get("depois", {}).get(ep, [])] + ([["$"]] if ep else [])
+        seguidas = set()
+        for i, s in enumerate(cenas):
+            ep_de[s] = ep
+            gs, nao = grupos(por_id[s].get("from"))
+            if nao:
+                h.setdefault("soltos", []).append(f"{s}: em From, 'not' não vale. Separe os caminhos com cenas diferentes")
+            ruins = [x for g in gs for x in g if x not in cenas and x.lower() != "start"]
+            if ruins:
+                h.setdefault("soltos", []).append(f"{s}: em From, não existe neste episódio a cena {', '.join(ruins)}")
+                gs = []
+            gs = [[f"^{ep}" if x.lower() == "start" else x for x in g] for g in gs] or [[cenas[i - 1] if i else f"^{ep}"]]
+            espera[s] = gs
+            seguidas |= {x for g in gs for x in g}
+        # Termina em qualquer uma das cenas que não levam a outra
+        espera[f"${ep}"] = [[s for s in cenas if s not in seguidas] or [f"^{ep}"]]
+    h["ep_de"], h["ramos"] = ep_de, any(c.get("from") for c in h["cenas"])
+    h["espera"] = espera
+    h["alcanca"] = {n for n, c in caminhos(h, ()).items() if c}
+    return espera
+
+
+def caminhos(h, contam):
+    """{nó: menores conjuntos, entre os que contam, vistos antes de chegar nele}. Vazio: ninguém chega."""
+    espera, impede = h["espera"], h.get("impede", set())
+    conta = {*contam, *(f"^{x}" for par in impede for x in par)}
+    pares = [frozenset(f"^{x}" for x in par) for par in impede]
+    c = dict.fromkeys(espera, frozenset())
+    mudou = True
+    while mudou:  # repete porque a ordem livre pode dar voltas: E2 depois de E1 ou E3, E3 depois de E1 ou E2
+        mudou = False
+        for n, gs in espera.items():
+            tem = {frozenset()}
+            for g in gs:
+                op = {s | ({x} & conta) for x in g for s in c.get(x, ())}
+                tem = {a | b for a in tem for b in op}
+                tem = {s for s in tem if not any(o < s for o in tem)}
+            proprio = {n} & conta
+            tem = frozenset(s for s in tem if not any(p <= s | proprio for p in pares))
+            if tem != c[n]:
+                c[n], mudou = tem, True
+    return c
+
+
+def certos(h):
+    """{nó: tudo o que todo jogador já viu ao chegar nele}."""
+    if "certos" not in h:
+        espera, c = montar(h), {}
+        mudou = True
+        while mudou:
+            mudou = False
+            for n, gs in espera.items():
+                partes = [[c[x] | {x} for x in g if x in c] for g in gs]
+                if all(partes):
+                    novo = frozenset().union(*(frozenset.intersection(*p) for p in partes))
+                    if c.get(n) != novo:
+                        c[n], mudou = novo, True
+        h["certos"] = c
+    return h["certos"]
+
+
+def no(h, x, fim=False):
+    """O nó de uma cena ou de um episódio inteiro, ou None. O episódio vale do começo quando planta, e até o fim quando paga."""
+    espera = montar(h)
+    return x if x in h["ep_de"] else f"{'$' if fim else '^'}{x}" if x and f"^{x}" in espera else None
 
 
 def sempre_antes(h, a, b):
     """Em qualquer ordem que o jogador escolha, a cena a acontece antes da b."""
-    (ea, pa), (eb, pb) = lugar(h, a), lugar(h, b, fim=True)
-    return pa < pb if ea == eb else ea == "" or ea in certos(h, eb)
+    return no(h, a) in certos(h).get(no(h, b, True), ())
 
 
 def pode_antes(h, a, b):
     """Em alguma ordem, a acontece antes de b."""
-    (ea, pa), (eb, pb) = lugar(h, a), lugar(h, b, fim=True)
-    return pa < pb if ea == eb else ea == "" or (eb != "" and eb not in certos(h, ea))
+    a, b = no(h, a), no(h, b, True)
+    ea, eb = (h["ep_de"].get(x, x[1:]) for x in (a, b))
+    if ea == eb:  # dentro do episódio, só se há caminho de um ao outro: o ramo ao lado não conta
+        vistos, fila = set(), [b]
+        while fila:
+            for g in h["espera"][fila.pop()]:
+                fila += [x for x in g if x not in vistos and not x.startswith("^")]
+                vistos |= set(g)
+        return a in vistos
+    return frozenset((ea, eb)) not in h.get("impede", ()) and (ea == "" or (eb != "" and f"${eb}" not in certos(h).get(a, ())))
 
 
 def menos_visto(h, fontes, alvo):
     """No pior caminho até o alvo, quantas destas cenas o jogador já viu."""
-    ep, pos = lugar(h, alvo, fim=True)
-    fontes = {f: lugar(h, f) for f in fontes}
-    aqui = {f for f, (e, p) in fontes.items() if (e == ep and p < pos) or (e == "" and ep != "")}
-    conta, memo = {e for e, _ in fontes.values()} - {"", ep}, {}
-
-    def caminhos(n, andando=()):
-        """Os menores conjuntos de episódios, entre os que contam, terminados antes de n."""
-        if n in andando:
-            return {frozenset()}
-        if n not in memo:
-            tem = {frozenset()}
-            for g in h.get("depois", {}).get(n, []):
-                op = {s | ({x} & conta) for x in g for s in caminhos(x, (*andando, n))}
-                tem = {a | b for a in tem for b in op}
-                tem = {s for s in tem if not any(o < s for o in tem)}
-            memo[n] = tem
-        return memo[n]
-    return min(len(aqui | {f for f, (e, _) in fontes.items() if e in c}) for c in caminhos(ep))
+    f = frozenset(no(h, x) for x in fontes)
+    memo = h.setdefault("_caminhos", {})
+    if f not in memo:
+        montar(h)
+        memo[f] = caminhos(h, f)
+    return min((len(s & f) for s in memo[f][no(h, alvo, True)]), default=len(f))
 
 
 def conferir(h):
+    if h["cenas"]:
+        montar(h)
     erros, avisos = list(h.get("soltos", [])), []
     if h.get("notas"):
         avisos.append(f"fora da tabela 'Episode' de story.md, só com notas: {', '.join(h['notas'])}. Ponha na ordem da história quando souber")
@@ -176,6 +231,9 @@ def conferir(h):
         return ["não achei a tabela de cenas, com a primeira coluna 'Scene'"], []
     if not nomes:
         erros.append("não achei a tabela de personagens, com a primeira coluna 'Character'")
+    if perdidos := [n for n in [*(x for x, _ in h.get("episodios", []) if f"^{x}" not in h["alcanca"]), *(s for s in ordem if s not in h["alcanca"] and f"^{h['ep_de'][s]}" in h["alcanca"])]]:
+        erros.append(f"ninguém consegue chegar a {', '.join(perdidos)}: em After ou From, um espera pelo outro, ou por algo que o impede")
+    livre = h.get("livre") or h["ramos"]
     todos = ordem + nomes + [p["promise"] for p in h["promessas"]]
     erros += [f"{x} aparece mais de uma vez" for x in dict.fromkeys(todos) if todos.count(x) > 1]
     for p in h["personagens"]:
@@ -205,7 +263,7 @@ def conferir(h):
         plantada, paga = lista(p.get("planted")), lista(p.get("paid"))
         if tipo not in TIPOS:
             erros.append(f"{n}: kind é {', '.join(sorted(TIPOS))}")
-        if soltas := [x for x in plantada + paga if not lugar(h, x)]:
+        if soltas := [x for x in plantada + paga if not no(h, x)]:
             erros.append(f"{n}: não existe a cena {', '.join(soltas)}")
             continue
         if not plantada:
@@ -215,12 +273,12 @@ def conferir(h):
         if plantada and paga:
             visto, y = min((menos_visto(h, set(plantada), y), y) for y in paga)
             pede = PISTAS if tipo == "twist" else 1
-            if not any(pode_antes(h, x, y) for x in plantada for y in paga) or (not visto and not h.get("livre")):
+            if not any(pode_antes(h, x, y) for x in plantada for y in paga) or (not visto and not livre):
                 erros.append(f"{n}: paga antes de ser plantada")
             elif not visto:
                 erros.append(f"{n}: há um caminho em que o jogador chega a {y} sem ter visto onde foi plantada. Plante também em algo que todos fazem antes")
             elif visto < pede:
-                erros.append(f"{n}: a virada tem {visto} pista(s) antes dela" + (f" no caminho mais curto até {y}" if h.get("livre") else "") + f". Ponha pelo menos {PISTAS}, em cenas diferentes")
+                erros.append(f"{n}: a virada tem {visto} pista(s) antes dela" + (f" no caminho mais curto até {y}" if livre else "") + f". Ponha pelo menos {PISTAS}, em cenas diferentes")
     if batidos := sorted({m[0] for m in BATIDOS.finditer(h["texto"])}):
         avisos.append(f"nomes ou lugares que quase toda história de IA usa: {', '.join(batidos)}")
     return erros, avisos

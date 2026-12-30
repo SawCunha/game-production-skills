@@ -1,12 +1,13 @@
 # Working with subagents
 
-All development goes through subagents. The main conversation **coordinates**: it talks to the user, hands out work, compiles, commits and closes the task file. It does not write game code.
+All development goes through subagents. The main conversation **coordinates**: it talks to the user, hands out work, compiles, commits and closes the task file. It does not write game code, prototypes included.
 
 **If you are already a subagent, this file is not for you.** Do your work directly, without calling others.
 
 ## Contents
 - Who does what
 - The workflow
+- Work that is not code
 - Skills are mandatory
 - Lean code with ponytail
 - Team size
@@ -51,6 +52,30 @@ For code. Story has its own, in `gd-story`: options, synopsis, scenes, reading, 
 8. **Review.** Call `game-reviewer` with the plan and the commit from before the first wave. Defects go back to a `game-programmer` with the reviewer's text. At most `team.review_rounds` rounds (3 by default); after that the problem is the plan.
 9. **Test live.** `testruns.py due --moment task` says what is worth running. Send `game-tester` the criteria that need playing. For a medium or large task, or several together, open a round (`game-test-rounds`): cases, evidence, fixes between rounds, until one passes. Nothing else touches the editor meanwhile.
 10. **Accept.** Tick each acceptance criterion with its evidence. What depends on feel belongs to the user. A criterion that could not be tested stays unticked, and the task stays in `review`.
+
+## Work that is not code
+
+Lines, scenes, art, prototypes and research of real places have no plan with packages, and that is where the team gets skipped. The order is short:
+
+1. **Say who does it** before starting. Not using a subagent? One line to the user, with the reason: "I will change these two lines myself: it is only a word".
+2. **Whoever makes it does not check it.** For any kind of work, always. The one who made it reads what they meant to write, not what is there.
+3. **Scripts first, then someone who reads.** `lines.py` and `book.py` see the form. A name nobody has heard yet, a caption that gives the villain away, or a tip for something the player still cannot do, only a reader sees.
+4. **Record it,** with who made and who checked:
+
+   ```bash
+   uv run scripts/work.py add "Lines of the harbor" --files docs/design/story/lines.csv --by "game-writer x2" --checked game-story-editor --root .
+   ```
+
+| Work | Who makes | Who checks |
+|---|---|---|
+| Change a color, a text or a number | You | You. No record needed |
+| Lines or script of one scene | 1 `game-writer` | 1 `game-story-editor` |
+| Of several scenes | 1 `game-writer` per scene, together | 1 `game-story-editor`, who reads everything in order |
+| Several pieces, characters or pictures | 1 `game-programmer` per group, after the style is approved | `game-reviewer` looks at the pictures, next to the rules in `art.md` |
+| Playable prototype | 1 `game-programmer` | `game-tester` plays it. Then people do (`gd-playtest`) |
+| Real places, history, prices, laws | 1 `game-researcher` per question | You open the source of what will be used |
+
+`project.py status` lists lines, scenes and prototypes without a record, and in Claude Code and OpenCode a hook reminds you when a large change comes out without the team.
 
 ## Skills are mandatory
 

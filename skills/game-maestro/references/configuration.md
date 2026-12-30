@@ -47,6 +47,7 @@ Order, strongest first: what the user asks in the conversation, `config.user.tom
 | `hooks.publish` | true | Asks before a release, a version tag or a store upload |
 | `hooks.check` | true | At the end of a reply, checks the story and plan files that changed and returns the errors once |
 | `hooks.index` | true | Keeps `docs/INDEX.md` up to date, also right before a commit |
+| `hooks.team` | true | At the end, reminds once when lines, scenes or a prototype changed a lot and no subagent made or checked it. Not on Antigravity |
 
 An existing project wins over `[code]`: if a file already has names or comments in another language, follow the file. Say so once and suggest changing the configuration.
 

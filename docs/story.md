@@ -91,7 +91,7 @@ docs/design/story/
 
 **Diga:** "Divide a história por episódio." As cenas que já existem mudam de lugar sozinhas e ganham o nome novo (`S1` vira `E1-S1`). Os scripts continuam conferindo tudo junto: uma promessa plantada em um episódio e paga em outro é conferida, mesmo antes de o segundo ter cenas.
 
-**O jogador escolhe a ordem?** Diga isso, e a tabela de episódios ganha uma coluna com o que vem antes de cada um: um, os dois ou qualquer um deles. O script passa a conferir pelo caminho mais curto e avisa quando alguém pode chegar a uma virada sem ter visto as pistas. Escolhas dentro de um episódio ele não acompanha.
+**O jogador escolhe a ordem?** Diga isso, e a tabela de episódios ganha uma coluna com o que vem antes de cada um: um, os dois ou qualquer um deles. O script passa a conferir pelo caminho mais curto e avisa quando alguém pode chegar a uma virada sem ter visto as pistas. Vale também para escolhas dentro de um episódio, em que a cena se divide em caminhos, e para um episódio que impede o outro. O que ele não acompanha são as opções de resposta dentro de uma fala.
 
 A IA trabalha em um episódio por vez, e o `status` diz qual está aberto e o que falta nele.
 
