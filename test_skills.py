@@ -92,13 +92,27 @@ class Padrao(unittest.TestCase):
         """Nada nas skills cita pasta, estado, comando ou arquivo com o nome antigo."""
         velhos = re.compile(r"producao|tecnico/|niveis/|docs/ESTADO|`(?:fila|pronta|fazendo|revisar|feita|feito|estado|trilha|fase|rapida|completa|gravidade|entrega|tarefa|aceite)`"
                             r"|^- (?:estado|arquivos|depende de|aceite):|--(?:raiz|trilha|fase|gravidade|entrega|saida|custo|peso)\b|\.py (?:buscar|conferir|novo|nova|situacao|iniciar|analisar|aplicar|mostrar|criar)\b", re.M)
-        for f in [*MDS, AQUI / "README.md"]:
+        for f in [*MDS, AQUI / "README.md", *(AQUI / "docs").glob("*.md")]:
             with self.subTest(f.relative_to(AQUI).as_posix()):
                 t = f.read_text(encoding="utf-8").replace("docs/ESTADO.md", "") if f.name in ("SKILL.md", "README.md") else f.read_text(encoding="utf-8")
                 self.assertEqual(velhos.findall(t), [])
         for d in ("references", "scripts", "assets"):
             for f in S.glob(f"*/{d}/*"):
                 self.assertNotRegex(f.name, r"pesquisa|estado|equipe|modelos|plano|projeto|exemplo|regras|fontes")
+
+    def test_links_do_readme_e_dos_guias(self):
+        """Todo link entre o README e os guias abre um arquivo e uma seção que existem, e todo guia está no README."""
+        guias = [AQUI / "README.md", *sorted((AQUI / "docs").glob("*.md"))]
+        for f in guias:
+            for alvo, secao in re.findall(r"\]\((?!https?:)([^)#]*)#?([^)]*)\)", re.sub(r"```.*?```", "", f.read_text(encoding="utf-8"), flags=re.S)):
+                with self.subTest(f"{f.name}: {alvo}#{secao}"):
+                    d = (f.parent / alvo).resolve() if alvo else f
+                    self.assertTrue(d.is_file())
+                    titulos = re.findall(r"^#+ (.+)$", d.read_text(encoding="utf-8"), re.M)
+                    if secao:
+                        self.assertIn(secao, [re.sub(r"[^\w\- ]", "", x.lower()).replace(" ", "-") for x in titulos])
+        for f in guias[1:]:
+            self.assertIn(f"(docs/{f.name}", guias[0].read_text(encoding="utf-8"))
 
     def test_referencias(self):
         """Todo arquivo citado existe, toda referência é citada pelo SKILL.md, e a longa tem índice."""

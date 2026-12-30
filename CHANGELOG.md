@@ -2,6 +2,11 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.3.2 (2026-12-30)
+
+- **O repositório agora se chama `game-maestro`.** O GitHub redireciona os endereços antigos. A pasta `.skills-jogo` dos seus jogos, o plugin e os nomes dos pacotes não mudam, então nada que já está instalado quebra.
+- **README novo**, que cabe em uma leitura: o que é, instalar, o que pedir e como funciona. Os detalhes foram para guias em `docs/`, um por assunto.
+
 ## 1.3.1 (2026-12-30)
 
 - **Menos teste repetido.** O script novo `testruns.py` guarda com quais arquivos cada teste passou. Sem mudança, pula; o rápido roda a cada onda; o demorado, uma vez por dia (`team.slow_tests_days`), no fim da entrega e antes de publicar.

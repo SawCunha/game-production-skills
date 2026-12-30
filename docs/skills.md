@@ -1,0 +1,94 @@
+# As 62 skills
+
+Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro` escolhe.
+
+[Voltar ao README](../README.md)
+
+**Condução e processo**
+- `game-maestro`: situação, próximo passo e skill certa
+- `game-adopt`: analisa um projeto existente, inclusive vindo do BMAD, e o converte
+- `game-tools`: prepara computador, editor e plugins
+- `game-architecture`: base técnica e regras do código
+- `game-milestones`: divide o plano em entregas e tarefas
+- `game-task`: faz uma tarefa, do preparo à evidência
+- `game-test-rounds`: plano de testes com dono, rodadas com o jogo rodando, até uma passar
+- `game-fix`: conserta um defeito e evita que volte
+- `game-change`: muda o rumo sem perder o fio
+- `game-release`: prepara e publica uma versão
+- `game-improve`: escolhe o que melhorar
+
+**Código**
+- `code-quality-csharp`, `code-quality-cpp`: convenção, revisão, análise automática, travamentos e defeito que só aparece no jogo empacotado
+- `code-tests-unity`, `code-tests-unreal`: o que testar, qual tipo de teste e como rodar
+- `code-performance`: meta em milissegundos, gargalo e comparação antes e depois
+- `code-documentation`: comentário, README e registro de decisão
+
+**VR e realidade aumentada**
+- `xr-vr`: conforto, locomoção, texto, desempenho e teste sem o aparelho
+- `xr-ar`: celular e headset com passthrough, superfície, âncora e privacidade da câmera
+
+**Lojas**
+- `store-steam`, `store-epic`, `store-xbox`: cadastro, prazos, página, envio e revisão de cada uma
+
+**Arte 2D**, com programas grátis
+- `art-direction-2d`: estilo, paleta, tamanhos e lista de peças
+- `art-tools-2d`: Craft Apps do ArtCraft, Krita, Pixelorama, LDtk e outros
+- `art-pixel`, `art-painting-2d`: sprite em pixels, arte pintada e vetor
+- `art-animation-2d`: quadro a quadro e por peças
+- `art-background-2d`, `art-ui-2d`: tiles, fundos, ícones e painéis
+- `art-import-2d`: conferência, folha de sprites e importação
+
+**História e fases 2D**
+- `gd-story`: do problema do personagem às cenas por fase
+- `gd-levels-2d`: pulo, telas, segredos e simulador que diz se dá para terminar
+
+**Gráficos**
+- `graphics-upscaling`: DLSS, FSR, XeSS, TSR, STP, MetalFX e geração de quadros
+- `graphics-raytracing`: o que vale ligar, custo, ruído, diferenças entre NVIDIA, AMD, Intel e outras placas, e alternativa para quem não tem
+- `graphics-directx12`: Agility SDK, Shader Model 6.10, DXR 1.2, fim do engasgo de shader
+- `graphics-vulkan`: Linux, Steam Deck, Android e recursos do Vulkan 1.4
+
+**Game design**
+- `gd-idea`: pesquisa se já existe algo parecido, em lojas, GitHub, jams e jogos em desenvolvimento, e constrói versões da ideia
+- `gd-concept`, `gd-core-loop`, `gd-scope`, `gd-balancing`, `gd-economy`, `gd-difficulty`, `gd-tutorial`, `gd-level-design`, `gd-narrative`, `gd-playtest`
+
+**Editor da Unity**
+- `unity-editor-scene-prefabs`, `-blockout`, `-terrain`, `-camera`, `-lighting`, `-timeline`, `-ai-behavior`, `-visual-scripting`
+
+**Editor da Unreal**
+- `unreal-editor-blockout`, `-landscape`, `-pcg`, `-world`, `-sequencer`, `-lighting`, `-data`
+
+## Como a maestro escolhe
+
+O agente já vê o nome e a descrição de cada skill e pode chamar a certa sozinho. Você também: é só usar o nome.
+
+Em dúvida, a maestro pergunta a um script, que lê os cabeçalhos no disco e responde em poucas linhas:
+
+```bash
+uv run .claude/skills/game-maestro/scripts/route.py search "salvar progresso" --engine unity
+```
+
+Ele devolve até 3 opções. A escolhida vai para `skills:` na ficha da tarefa, e a próxima conversa não procura de novo. A economia que mais pesa é sua: **uma tarefa por conversa**, porque o que foi lido fica no contexto até o fim.
+
+## Scripts
+
+Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv baixa sozinho.
+
+| Script | Faz |
+|---|---|
+| `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
+| `game-maestro/scripts/plan.py` | Confere o plano e mostra o que pode ser feito ao mesmo tempo |
+| `game-maestro/scripts/testruns.py` | Diz quais testes rodar agora e quais pular, lê os relatórios e lista os mais pesados |
+| `game-maestro/scripts/rounds.py` | Cria e confere o plano de testes; cria, registra e fecha as rodadas |
+| `game-test-rounds/scripts/panel.py` | Põe e tira o painel de anotações da Unity |
+| `game-maestro/scripts/config.py` | Mostra e confere a configuração |
+| `game-maestro/scripts/route.py` | Acha a skill certa |
+| `game-adopt/scripts/adopt.py` | Analisa e converte um projeto |
+| `game-tools/scripts/tools.py` | Mostra o que falta instalar |
+| `gd-idea/scripts/search_games.py` | Procura jogos parecidos na Steam, no GitHub e na App Store |
+| `gd-levels-2d/scripts/level2d.py` | Mede o pulo e simula se a fase dá para terminar |
+| `art-import-2d/scripts/sheet.py` | Confere sprite, monta folha e acha emenda em tile |
+| `code-performance/scripts/compare_frames.py` | Compara tempo por quadro e acusa piora |
+| `gd-balancing/scripts/cost_curve.py` | Aponta item forte ou fraco demais |
+| `gd-economy/scripts/simulate_economy.py` | Simula sobra e falta de recursos |
+| `gd-level-design/scripts/check_pacing.py` | Confere o ritmo de uma fase |

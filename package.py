@@ -21,7 +21,7 @@ RAIZ = pathlib.Path(__file__).resolve().parent
 S = RAIZ / "skills"
 DIST = RAIZ / "dist"
 VERSAO = (RAIZ / "VERSION").read_text(encoding="utf-8").strip()
-CONTEUDO = ["README.md", "CHANGELOG.md", "VERSION", "install.sh", "install.ps1", "install.py", ".claude-plugin", "agents", "skills"]
+CONTEUDO = ["README.md", "CHANGELOG.md", "VERSION", "install.sh", "install.ps1", "install.py", ".claude-plugin", "docs", "agents", "skills"]
 
 if not re.fullmatch(r"\d+\.\d+\.\d+", VERSAO):
     raise SystemExit(f"Erro: VERSION precisa ser como 1.2.0, não '{VERSAO}'.")

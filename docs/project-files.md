@@ -1,0 +1,53 @@
+# Como fica o projeto
+
+Os arquivos que as skills criam e leem, separados por versão do jogo.
+
+[Voltar ao README](../README.md)
+
+```
+meu-jogo/
+├── CLAUDE.md, AGENTS.md          instruções de cada agente
+├── .claude/, .agents/, .opencode/   skills e subagentes
+├── .skills-jogo/                 configuração, escolhas da instalação e licenças
+├── CHANGELOG.md
+├── docs/
+│   ├── STATUS.md                 fase, versão atual e decisões que valem
+│   ├── improvements.md           ideias ainda não escolhidas
+│   ├── design/                   o que o jogo é hoje: game.md, ou um arquivo por assunto
+│   ├── technical/                como é feito hoje: architecture.md, decisions/, survey.md
+│   └── versions/                 o trabalho, uma pasta por versão
+│       ├── v1.0.0/               fechada: só se lê se precisar
+│       │   ├── summary.md        uma linha para cada coisa feita
+│       │   └── tasks/, fixes/, ...
+│       └── v1.1.0/               atual: a única que se lê
+│           ├── milestones/       E01-...md
+│           ├── tasks/            T001-...md
+│           ├── fixes/            C001-...md
+│           ├── changes/          M001-...md
+│           ├── test-plan.md      o que testar, quem, quando e onde fica anotado
+│           ├── rounds/           R01-...md, rodadas de teste
+│           ├── plans/            T001.md, o plano dos subagentes
+│           └── release.md
+└── Assets/ (Unity) ou Content/ (Unreal)
+```
+
+Pastas, arquivos, chaves e estados têm sempre nome em inglês. O texto, com os títulos, segue o `document_output_language` da configuração.
+
+Cada ficha tem o próprio estado. Não existe um quadro à parte para manter: o `project.py` lê as fichas e calcula a situação.
+
+## Uma pasta por versão, para gastar menos
+
+A IA e os scripts leem só a versão atual. As anteriores ficam guardadas e só são consultadas quando a tarefa precisa. Os comandos abaixo a própria IA usa; você só pede.
+
+```bash
+P=.claude/skills/game-maestro/scripts/project.py      # ou .agents/skills/...
+uv run $P status                  # só a versão atual
+uv run $P version v1.2.0          # fecha a atual e abre outra
+uv run $P search "rota drone"     # procura nas anteriores, em poucas linhas
+```
+
+Ao abrir uma versão, o que terminou fica na pasta antiga, com um `summary.md`, e o que está aberto passa junto. O histórico de fases sai do `STATUS.md` e vai para esse resumo. O script também avisa quando um arquivo lido toda hora passa de 200 linhas.
+
+## Projeto com os nomes antigos
+
+Se o seu `docs/` tem `ESTADO.md`, ele é de antes da 1.2.0. Faça um commit e peça "converte o docs para o formato novo", ou rode `project.py migrate`. Ele troca pastas, nomes e estados e separa o que já foi publicado do que está aberto. O texto que você escreveu não muda.

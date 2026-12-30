@@ -1,0 +1,45 @@
+# Skills de outros autores
+
+Pacotes que o instalador traz junto, de onde vêm e como desligar.
+
+[Voltar ao README](../README.md)
+
+Na Unity são 13 pacotes com 88 skills; na Unreal, 15 com 106. Das 62 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
+
+| Pacote | De quem | Engine | Para |
+|---|---|---|---|
+| `unity-oficial` | **Unity, oficial** | Unity | guia oficial da Unity: índice com 38 assuntos de código, física, build e editor |
+| `epic-oficial` | **Epic Games, oficial** | Unreal | controlar o Unreal Editor por MCP |
+| `unreal-cpp` | quodsoler | Unreal | C++ na Unreal: jogabilidade, IA, rede, interface |
+| `gamedev` | gamedev-skills | as duas | gêneros de jogo, interface, som, salvamento e lojas |
+| `ponytail` | DietrichGebert | as duas | código enxuto, revisão do que sobra e lista de atalhos |
+| `dotnet-oficial` | **Microsoft, oficial** | Unity | refatorar C# e revisar testes |
+| `unity-csharp` | dmitriyyukhanov | Unity | escrever e testar C# na Unity |
+| `unity-profundo` | nice-wolf-studio | Unity | testes, desempenho, ECS e assíncrono na Unity |
+| `testes-jogos` | testland | as duas | testes de jogo e medição de desempenho |
+| `docs-csharp` | GitHub, awesome-copilot | Unity | comentários XML em C# |
+| `docs-decisoes` | addyosmani | as duas | documentação e registro de decisões |
+| `cpp-revisao` | n-n-code | Unreal | revisão de C++ |
+| `cpp-testes` | affaan-m | Unreal | testes em C++ |
+| `cpp-analise` | mohitmishra786 | Unreal | análise estática e sanitizers em C++ |
+| `nvidia-unreal` | **NVIDIA, oficial** | Unreal | medir o custo de GPU e abrir o jogo para testar, no Windows |
+| `nvidia-dlss` | **NVIDIA, oficial** | Unreal | pôr DLSS e Reflex no código da engine |
+| `microsoft-windbg` | **Microsoft, oficial** | as duas | ler o arquivo de travamento do Windows com o WinDbg |
+| `jetbrains-rider` | **JetBrains, oficial** | Unreal | depurar pelo Rider, com o jogo rodando |
+| `meta-xr-oficial` | **Meta, oficial** | as duas | VR e realidade mista no Quest |
+| `pixel-pixelorama` | dollarplanet | as duas | pixel art no Pixelorama |
+| `unity-2d` | claude-dev-suite | Unity | animação, luz e câmera 2D na Unity |
+
+**Como entram:**
+
+- Na pasta de skills do agente, junto das outras. Você chama qualquer uma pelo nome.
+- São baixadas com git, na **última versão que o autor publicou**. Rodar o instalador de novo atualiza. Onze dos 21 pacotes não publicam versões que sirvam: destes, vem o estado atual do repositório.
+- Se a versão nova não baixar ou perder alguma skill, entra a que este conjunto conferiu, e o instalador avisa.
+- Texto novo de outro autor entra sem ter sido lido antes, e a IA o segue como instrução. Para usar só as versões conferidas, ponha `partners = "checked"` em `.skills-jogo/config.toml` e rode o instalador.
+- Só as pastas das skills são copiadas: nenhum plugin ou gancho é ativado.
+- Quando uma tem erro conhecido, entra uma nota no começo do `SKILL.md` dela.
+- As do Pixelorama ganham o prefixo `pixelorama-`, porque os nomes originais (`fix`, `review`, `export`) se confundem com outros comandos.
+- Do `ponytail` entram 4 das 7. Os subagentes o chamam pelo nome, porque ele não costuma se ativar sozinho quando é instalado só como arquivo. Fica de fora a `ponytail-task-to-pr`, que envia código para o GitHub por conta própria.
+- `router` e `game-loop`, do `gamedev`, ficam de fora: elas também conduzem o projeto e brigariam com a maestro.
+
+**Custo:** a lista de nomes e descrições entra em toda conversa. O instalador encurta as descrições, menos as de 10 skills de entrada, e a lista fica com cerca de 5 mil tokens, tanto na Unity quanto na Unreal. Sem isso seriam 16 e 21 mil. Nada é escondido: todas continuam instaladas e chamáveis pelo nome, e a busca da maestro lê a descrição inteira. Em troca, o agente acerta menos sozinho, sem a maestro. Para voltar atrás, ponha `list = "full"` em `.skills-jogo/config.toml` e rode o instalador de novo.
