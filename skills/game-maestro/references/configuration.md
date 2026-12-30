@@ -42,6 +42,7 @@ Order, strongest first: what the user asks in the conversation, `config.user.tom
 | `team.lean_code` | true | Load the `ponytail` skills, if installed |
 | `skills.list` | `short` | Only the installer reads it |
 | `skills.partners` | `latest` | Only the installer reads it. `latest`: the newest version each author published. `checked`: the version this set verified |
+| `audio.generative` | `ask` | Sound, music and voice made by an AI generator. `ask`: only after the user decides, with cost, license and store declaration on the table (`audio-generation`). `no`: never, and `audio.py check` refuses it. `yes`: decided; the installer also brings the ElevenLabs skills |
 | `hooks.resume` | true | When a conversation opens, resumes or is compacted, the project status arrives by itself |
 | `hooks.git` | true | Subagents of this set cannot run git commands that change the folder, and a forced push asks the user |
 | `hooks.publish` | true | Asks before a release, a version tag or a store upload |

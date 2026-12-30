@@ -28,8 +28,9 @@ docs/
 │   ├── story/                story.md, bible.md, narrative.md, lines.csv, validation.md, scenes/, storyboards/, or episodes/ID/ with those
 │   │                         also facts.csv and plot-holes.md
 │   ├── places.md, factions.md, unlocks.md   what holds for the whole campaign: real places and their rights, each side, what is released and when
-│   ├── art.md, ui.md, audio.md, accessibility.md, marketing.md   one page each, when the time comes
+│   ├── art.md, ui.md, accessibility.md, marketing.md   one page each, when the time comes
 │   ├── art/                  approved images only
+│   ├── audio/                audio.md (identity and music), sounds.csv (list, origin and license)
 │   ├── levels/, maps/        one file per level or region, with the step of the prototype
 │   └── playtests/
 ├── technical/                how it is made today

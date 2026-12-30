@@ -740,5 +740,50 @@
    "typography"
   ],
   "tag": "v1.1.0"
+ },
+ "som-elevenlabs": {
+  "url": "https://github.com/elevenlabs/skills.git",
+  "commit": "0b96c4747da23706eb3dcd1a305f3424417d3c10",
+  "grupos": [
+   "comum"
+  ],
+  "licenca": "MIT",
+  "pastas": [
+   "music",
+   "sound-effects",
+   "text-to-speech"
+  ],
+  "so": [
+   "music",
+   "sound-effects",
+   "text-to-speech"
+  ],
+  "so_com": [
+   "elevenlabs",
+   "gerar",
+   "gera",
+   "generate",
+   "gerador",
+   "ia",
+   "tts"
+  ],
+  "pede": [
+   "audio.generative",
+   "yes"
+  ],
+  "avisos": {
+   "elevenlabs-music": "paid service. Load audio-generation first: decision, license by plan, cost and record. The user puts the key in ELEVENLABS_API_KEY; do not run the onboarding by yourself.",
+   "elevenlabs-sound-effects": "paid service. Load audio-generation first: decision, license by plan, cost and record. The user puts the key in ELEVENLABS_API_KEY; do not run the onboarding by yourself.",
+   "elevenlabs-text-to-speech": "paid service. Load audio-generation first: decision, license by plan, cost and record. The user puts the key in ELEVENLABS_API_KEY; do not run the onboarding by yourself."
+  },
+  "autor": "elevenlabs",
+  "oficial": true,
+  "para": "gerar efeito, música e voz com IA; só entra se você liberar",
+  "skills": [
+   "elevenlabs-music",
+   "elevenlabs-sound-effects",
+   "elevenlabs-text-to-speech"
+  ],
+  "prefixo": "elevenlabs-"
  }
 }

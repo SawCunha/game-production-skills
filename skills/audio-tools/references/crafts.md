@@ -1,0 +1,90 @@
+# SoundCraft and LoopCraft, from ArtCraft
+
+Tested on Linux on 2026-12-30, built from the source: LoopCraft 0.1.1 and SoundCraft 0.21.0, without a window, by command line. By MCP, LoopCraft opened a project, exported it and refused a path outside its folders. Of SoundCraft's MCP, only the connection was tested. The windows, Windows and macOS were not tested. They change every week: `commands` and `describe` are the truth.
+
+## Contents
+- Install
+- Connect by MCP
+- LoopCraft
+- SoundCraft
+- ffmpeg
+
+## Install
+
+Downloads, with the user's yes: https://getartcraft.com/apps, or the releases page of `github.com/storytold/soundcraft` and `github.com/storytold/loopcraft`. The command-line tool has a download of its own (`loopcraft-cli`, `soundcraft-cli`).
+
+From the source, with Rust. It took about 5 to 10 minutes each:
+
+```bash
+git clone --depth 1 https://github.com/storytold/loopcraft && cd loopcraft
+cargo build --release --locked -p loopcraft-cli      # target/release/loopcraft-cli
+```
+
+## Connect by MCP
+
+Always with folders, so that the agent only reads and writes there. Use the full path of the program:
+
+```bash
+claude mcp add loopcraft -- /path/loopcraft-cli mcp --automation-read-root /game/audio --automation-write-root /game/audio
+claude mcp add soundcraft -- /path/soundcraft-cli mcp --automation-read-root /game/audio --automation-write-root /game/audio
+```
+
+- **LoopCraft requires both folders.** SoundCraft without them has **no limit** on files: do not use it like that.
+- To work in the window that the person has open: in SoundCraft, *Settings, AI Agents*, turn on *Let AI agents use this window*, and register only `soundcraft-cli mcp`. In LoopCraft, open with `--control 9878 --control-token-file token.txt` and register with `--bridge 9878 --control-token-file token.txt`.
+- OpenCode and Antigravity: the same command and arguments in their own MCP file.
+- For something that repeats, a script on the command line is cheaper than MCP: it does not put the tools in the conversation, and stays in git.
+
+## LoopCraft
+
+```bash
+loopcraft-cli commands note                         # commands that have "note"
+loopcraft-cli describe channel.param                # one command, with an example line
+loopcraft-cli script hit.jsonl --pattern --bounce hit_01.wav --tail 0.3 --normalize -3 --save hit.loopproj
+loopcraft-cli script layers.jsonl --save layers.loopproj --quiet
+loopcraft-cli render layers.loopproj --pattern --tail wrap --rate 48000 --stems stems/     # one WAV per mixer track
+```
+
+- A script is one JSON per line: `{"id":"note.add","params":{"channel":0,"pattern":0,"start":0,"key":43,"len":24,"vel":0.9}}`.
+- **96 ticks are one beat.** Channels, patterns and notes start at 0; in the mixer, 0 is the master.
+- Start with `file.newFromTemplate {"template":"empty"}`. Without it, the project already has channels.
+- Instruments useful for effects: `drum-synth`, `fm` (metal, bell), `tone-gen` (noise), `pluck`, `granular`, `sampler` (your recording). For music, also `strings`, `piano`, `additive`, `bass-line`, `drum-machine`.
+- A wrong parameter name answers with the list of the right ones.
+- `--stems` also writes `00 Master.wav`: it is the whole mix, and not a layer.
+- **The first attempt clipped** (2 dB above the limit) with three layers at the default volume. `mixer.set` with `volume` 0.55 solved it. Measure.
+- Without `--tail`, 4 seconds are added at the end.
+
+Variations: change the `key` of the character layer and one parameter in a copy of the script, and export with another number.
+
+## SoundCraft
+
+`treat.txt`, one command per line, `id JSON`:
+
+```
+session.new {"name":"treat","sample_rate":48000,"replace":true}
+file.import_audio {"path":"hit_01.wav"}
+mix.insert {"tracks":"all","plugin":"eq_7band"}
+mix.insert {"tracks":"all","plugin":"compressor"}
+edit.select_all {}
+audiosuite.process {"process":"pitch_shift","params":{"semitones":-3}}
+file.bounce_mix {"path":"treated.wav","start":0,"end":52800,"target_lufs":-20,"true_peak_ceiling_db":-3,"replace":true}
+```
+
+```bash
+soundcraft-cli script treat.txt
+soundcraft-cli plugins                 # equalizer, compressor, reverbs, saturator, pitch...
+```
+
+- **In commands, `start` and `end` are samples** (48000 are one second), and not seconds: `1.1` exported an empty file. In `run --start --end`, they are seconds.
+- `mix.insert` puts the plugin in with neutral values. Set `params` by the names from `mix.plugin_params`.
+- `bounce_mix` answers with loudness and peak, and warns if the ceiling kept it from the target.
+- Folders of recordings: `edit.strip_silence` cuts the takes, `file.export_clips` writes one file for each.
+
+## ffmpeg
+
+Take away the low rumble, cut the silence of both ends, soften the end, mono, 48 kHz:
+
+```bash
+ffmpeg -i raw.wav -af "highpass=f=80,silenceremove=start_periods=1:start_threshold=-35dB,areverse,silenceremove=start_periods=1:start_threshold=-35dB,afade=d=0.01,areverse" -ac 1 -ar 48000 clean.wav
+```
+
+The threshold depends on the noise of the place: a quiet recording asks for a lower one. If the start of the sound was eaten, lower it.

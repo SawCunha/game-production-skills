@@ -36,7 +36,7 @@ Count backwards from the desired date:
 
 1. **Register** on Steamworks: contract, US$ 100 fee per game, bank and tax data, identity. The legal name must equal the bank's. Outside the United States there is a specific form and possible withholding: an accountant is worthwhile.
 2. **Page.** Name, short description, long description, tags, requirements, languages, images and video. The first five things seen are capsule, video, first images, short description and tags: spend the time there.
-3. **Content questionnaire**, including the use of generative AI in the game and on the page. Answer truthfully: omitting it can take the page down.
+3. **Content questionnaire**, including the use of generative AI in the game and on the page. For sound, `audio.py credits` of `audio-direction` lists it. Answer truthfully: omitting it can take the page down.
 4. **Price** with the suggested regional values, reviewing the one for the user's country. The price goes through the same review as the page.
 5. **Mark as ready for review.** Once approved it does **not** become public by itself: click *Post as Coming Soon*.
 6. **Build.** Depots, packages and upload with the partner `steam-publish`. First upload to a test branch, install through Steam and play.

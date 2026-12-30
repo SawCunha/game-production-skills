@@ -1,0 +1,12 @@
+# Metal hit, in three layers: body (low), metal (character), grit (noise). 96 ticks are one beat, 120 bpm: 48 ticks are 0.25 s.
+{"id":"file.newFromTemplate","params":{"template":"empty"}}
+{"id":"transport.tempo","params":{"bpm":120}}
+{"id":"channel.add","params":{"kind":"drum-synth","name":"body","preset":"Low Tom"}}
+{"id":"channel.add","params":{"kind":"fm","name":"metal","preset":"Bell"}}
+{"id":"channel.add","params":{"kind":"tone-gen","name":"grit","preset":"Pink Noise"}}
+{"id":"channel.param","params":{"channel":1,"param":"ratio","value":3.7}}
+{"id":"channel.param","params":{"channel":1,"param":"decay","value":0.35}}
+{"id":"channel.param","params":{"channel":1,"param":"sustain","value":0}}
+{"id":"note.add","params":{"channel":0,"pattern":0,"start":0,"key":43,"len":24,"vel":0.9}}
+{"id":"note.add","params":{"channel":1,"pattern":0,"start":0,"key":50,"len":24,"vel":0.6}}
+{"id":"note.add","params":{"channel":2,"pattern":0,"start":0,"key":60,"len":4,"vel":0.4}}

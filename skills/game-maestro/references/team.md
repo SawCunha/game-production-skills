@@ -27,7 +27,7 @@ All development goes through subagents. The main conversation **coordinates**: i
 | `game-tester` | Sonnet, high effort | Plays the running game and records what was seen | 1, because there is one open editor |
 | `game-writer` | Sonnet, high effort | One version of the story, a scene or its lines, alone | 3 or 4 for options, 1 per scene for lines |
 | `game-story-editor` | Sonnet, high effort | Reads the story without having written it and gives a verdict, or follows one thread looking for holes | 1, or 2 apart for something large. One per thread in `gd-plot-holes` |
-| `game-artist` | Sonnet, high effort | One style option, or one group of pieces, alone | 3 for options, 1 per group after the style is approved |
+| `game-artist` | Sonnet, high effort | One style option, or one group of pieces or sounds, alone | 3 for options, 1 per group after the style is approved |
 | `game-art-reviewer` | Sonnet, high effort | Looks at the pictures without having made them, measures and gives a verdict | 1 |
 
 **Names.** Each one has a name in `[agents]` of the configuration (`references/configuration.md`). Use it when talking to the user, with the role the first time. In the tool call, in the files and in `work.csv`, always the id.

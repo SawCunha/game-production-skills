@@ -87,7 +87,7 @@ Up to 40 characters per line and 2 lines at a time; name of who speaks; size adj
 ## Pitfalls
 
 - **Sentence built in pieces** (`"You have " + n + " towers"`): it breaks in other languages. One whole text with a variable, and a plural rule from the engine.
-- **Recording before testing.** Text is cheap, studio is not. Test with text or a temporary voice.
+- **Recording before testing.** Text is cheap, studio is not. Test with text or a temporary voice. An AI voice only if the user decided so: `audio-generation`.
 - **Synthetic voice of a real person.** Only with written permission.
 
 ## Next

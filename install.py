@@ -152,8 +152,9 @@ import route as rota  # noqa: E402
 MAESTROS = ("game-maestro", "jogo-maestro")  # o segundo é o nome de antes da 1.2.0
 
 
-def pacotes(engine):
-    return [n for n, _ in rota.do_grupo([engine])]
+def pacotes(engine, vale=None):
+    """Os pacotes da engine. Com a configuração em mãos, sem os que ela não libera, como os geradores de som por IA."""
+    return [n for n, r in rota.do_grupo([engine]) if not vale or not r.get("pede") or vale[r["pede"][0]] == r["pede"][1]]
 
 
 COMO = """
@@ -852,7 +853,7 @@ def conferir(i):
         mudadas = [n for n, h in skills.items() if n not in somem and impressao(i.raiz / onde / n) != h]
         if mudadas:
             print(f"  [nota] editadas por você em {onde}: {', '.join(mudadas)}. Ao atualizar, a sua versão vai para .skills-jogo/previous")
-    fora = [n for n in pacotes(a["engine"]) if n not in a["pular"] and n not in i.pacotes]
+    fora = [n for n in pacotes(a["engine"], config.ler(i.raiz)[0]) if n not in a["pular"] and n not in i.pacotes]
     ver(not fora, f"{len(i.pacotes)} pacotes de outros autores", f"pacotes que faltam: {', '.join(fora)}")
     somem = [s for s in i.subagentes if not (i.raiz / s).is_file()]
     ver(i.subagentes and not somem, f"{len(i.subagentes)} subagentes", f"subagentes que faltam: {', '.join(somem) or 'todos'}")
@@ -945,7 +946,7 @@ def main():
         pular = i.antes["pular"]
     else:
         pular = escolher_pacotes(engine, calado)
-    baixa = [n for n in pacotes(engine) if n not in pular]
+    baixa = [n for n in pacotes(engine, config.ler(raiz)[0]) if n not in pular]
     if baixa and not shutil.which("git"):
         sys.exit("Erro: o git não está instalado. Instale-o (https://git-scm.com/downloads) ou use --sem-parceiras.")
 
@@ -970,6 +971,8 @@ def main():
         fontes, manter, falhou = i.parceiras(baixa, engine, destinos, pathlib.Path(tmp), lista, vale["skills.partners"] == "checked")
         if pular:
             print(f"  de fora    {', '.join(pular)}")
+        if "som-elevenlabs" not in {*pular, *baixa}:
+            print('  desligado  som-elevenlabs: gera som com IA. Para trazer, generative = "yes" em [audio], no config.toml')
 
         print("\n2. Pôr nas pastas dos agentes")
         todas = {n: ORIGEM / n for n in nomes} | fontes

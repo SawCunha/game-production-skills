@@ -1,4 +1,4 @@
-# As 82 skills
+# As 84 skills
 
 Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro` escolhe.
 
@@ -27,9 +27,13 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `xr-vr`: conforto, locomoção, texto, desempenho e teste sem o aparelho
 - `xr-ar`: celular e headset com passthrough, superfície, âncora e privacidade da câmera
 
+**Som e música**
+- `audio-direction`: que som o jogo tem, a lista tirada das cenas, música que muda, licença e contrato
+- `audio-tools`: fazer e editar som e música sem IA, com SoundCraft, LoopCraft (do ArtCraft, por MCP) e ffmpeg
+- `audio-generation`: gerador de IA só se você decidir: qual, licença, custo e o que declarar na loja
+
 **Sistemas, público e dados**
 - `game-systems-common`: salvar, opções, pausa e velocidade, inventário, missões e conquistas
-- `audio-direction`: que som o jogo tem, de onde vem, licença e contrato
 - `gd-accessibility`: as opções que deixam mais gente jogar, e as etiquetas das lojas
 - `game-localization`: traduzir o jogo, da chave ao teste na tela
 - `gd-multiplayer`: se vale a pena, qual jeito, custo e teste com rede ruim
