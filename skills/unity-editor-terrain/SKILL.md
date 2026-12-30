@@ -32,7 +32,7 @@ Decide whether Terrain is really needed. A small-map, top-down or stylized game 
 7. **Vegetation last:** trees and details dense off the path and sparse on it. The clearing guides the eye.
 8. **Split large maps** into neighboring Terrains and keep the borders connected.
 
-**A real place:** elevation data with a license that allows selling, registered in `art.md`. Import it as 16-bit RAW in the Terrain's settings (*Import Raw*) or by the Terrain Toolbox, square, 2ⁿ + 1 points per side, and take width, length and height from the data. Then shrink and simplify for the game: `../gd-level-design/references/map-prototype.md`, "Map of a real place".
+**A real place:** elevation data with a license that allows selling, registered in `art.md`. Convert it with the commands of the guide below. Import it as 16-bit RAW in the Terrain's settings (*Import Raw*) or by the Terrain Toolbox, square, 2ⁿ + 1 points per side, and take width, length and height from the data. Then shrink and simplify for the game: `../gd-level-design/references/map-prototype.md`, "Map of a real place".
 
 ## Check
 
@@ -45,7 +45,7 @@ Decide whether Terrain is really needed. A small-map, top-down or stylized game 
 ## Pitfalls
 
 - **Duplicating the Terrain in the scene** makes both copies use the same `TerrainData`: sculpting one changes the other. Duplicate the asset too.
-- **Erosion after getting the path right** undoes the work. Erosion first, path later.
+- **Erosion undoes plateaus and paths.** Erode only after the plan passed in gray, and then set the height of plateaus and paths again, with Set Height.
 - **A mountain as an invisible wall.** If it looks climbable, players will try.
 - **Dense grass** is usually the scene's largest cost. Reduce distance and density before blaming the relief.
 

@@ -46,7 +46,7 @@ From the cheapest to the most expensive: sphere and capsule, box, several of the
 ## Levels of detail and many copies
 
 - **LOD Group:** each level is a mesh, and may change material. **Mesh LOD**, generated on import, only lowers triangles.
-- **GPU Resident Drawer** groups copies by itself, in Forward+ or Deferred+. It leaves out what uses *MaterialPropertyBlock*, what is under an *Animator*, and more than 128 materials. Different colors per unit: `../../game-systems-3d/references/many-units.md`.
+- **GPU Resident Drawer** groups copies by itself, in Forward+ (and Deferred+ in newer versions). It leaves out what uses *MaterialPropertyBlock*, what is under an *Animator*, and more than 128 materials. Different colors per unit: `../../game-systems-3d/references/many-units.md`.
 
 ## A standard for all
 

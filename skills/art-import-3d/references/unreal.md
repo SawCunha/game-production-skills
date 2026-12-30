@@ -19,13 +19,13 @@ Verified on pages of 5.9, with some of 5.6. Confirm in the project's version.
 
 ## Import
 
-- **Interchange** is the new importer. The documentation still marks its FBX path as experimental, behind a flag: FBX uses the established path unless the project decided otherwise. glTF already goes through it.
+- **Interchange** is the new importer. glTF goes through it. For FBX, the 5.9 page still calls it experimental, and what runs by default may differ: type `Interchange.FeatureFlags.Import.FBX` in the console to see which importer the project uses, and keep the same one for all pieces.
 - Do not create materials and textures on every import: use an instance of the project's master material.
 - *Combine Meshes* joins everything into one: off for what has moving parts.
 
 ## Collision
 
-Names in the file, and the engine recognizes them:
+Names in the file, and the engine recognizes them. `Piece` is the **exact** name of the visible mesh, or the collision is not linked:
 
 | Prefix | Shape |
 |---|---|

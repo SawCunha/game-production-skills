@@ -58,7 +58,7 @@ Measure and write down: speed of each unit, narrowest passage, tightest curve, s
 
 - **Ask whether it is needed.** Small map with a fixed camera: planes and blocks are simpler, and easier to change.
 - **Flat first.** Sculpt with "set height": plateaus and terraces. Then ramps, and smooth only the passages. Do not smooth everything: it looks melted.
-- **Erosion, noise and grass wait for step 7.** They hide errors and get in the way of changing.
+- **Erosion, noise and grass wait for step 7.** They hide errors and get in the way of changing. After eroding, set the height of plateaus and routes again.
 - **Height has a job:** give view, slow down, separate, hide. Height without a job becomes a flat floor.
 - Give ramps a landing at the top and at the bottom.
 - Measure the slope with the slowest and the longest unit.
@@ -102,7 +102,17 @@ Put them all in the zoo, at their real height on the screen, and only then ask f
 ## Map of a real place
 
 1. **Real data is a reference, not the map.** At real scale, a city is too big and empty to play. Keep the landmark, the direction of the relief and the order of things, and shrink the rest.
-2. Height: **Copernicus GLO-30** and **SRTM**, points about 30 meters apart. It serves mountains on the horizon and large valleys. In a map of 200 meters there would be about seven points per side: draw it by hand, from photographs.
+2. Height: **Copernicus GLO-30** and **SRTM**, points about 30 meters apart. It serves mountains on the horizon and large valleys. In a map of 200 meters there would be about seven points per side: draw it by hand, from photographs. **They measure the surface, with roofs and trees:** in a city, blocks become hills. Flatten by hand.
+   The file comes as GeoTIFF. With GDAL, reproject it to meters and convert (`MIN` and `MAX` are the lowest and highest height, from `gdalinfo -stats`):
+
+   ```bash
+   gdalwarp -t_srs EPSG:31983 -r bilinear area.tif meters.tif          # SIRGAS 2000, UTM zone 23S: most of Minas. Choose the zone of the place
+   gdal_translate -of ENVI -ot UInt16 -scale MIN MAX 0 65535 -outsize 1025 1025 meters.tif height.raw   # Unity. Unreal: -of PNG and a size from its table
+   ```
+
+   Cut a square, or the relief comes out stretched: `gdalwarp ... -te XMIN YMIN XMAX YMAX`, in meters, inside the area so that no empty corner enters.
+
+   Height of the terrain in the engine: `MAX - MIN` in meters. In Unity, byte order Windows; if it comes out mirrored, flip it on import.
 3. Streets: **OpenStreetMap**, to understand the drawing of the blocks.
 4. **Licenses.** Copernicus allows adapting and selling, and requires its credit text. OpenStreetMap requires credit and, for data derived from it, sharing under the same license: use it to look at, and ask a lawyer before converting it into the game's map. For SRTM, credit NASA and the USGS. Maps and satellite pictures of commercial services usually do not allow copying: read the terms.
 5. Exaggerate the height a little, and look in the game's camera. Too much turns a mountain into a needle.

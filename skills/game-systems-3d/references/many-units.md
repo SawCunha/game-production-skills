@@ -33,7 +33,7 @@ The bands are a starting point. The number that counts is that of your fullest s
 
 ## Drawing: Unity
 
-- Same mesh and same material: **GPU Resident Drawer** in URP (Forward+ or Deferred+, SRP Batcher on, *BatchRendererGroup Variants* on *Keep All*), or GPU instancing. The first leaves out what is under an *Animator* and what uses `MaterialPropertyBlock`.
+- Same mesh and same material: **GPU Resident Drawer** in URP (Forward+, and Deferred+ in newer versions; SRP Batcher on, *BatchRendererGroup Variants* on *Keep All*), or drawing by code with `Graphics.RenderMeshInstanced`. Ticking *GPU Instancing* in a common URP material changes nothing, because the SRP Batcher comes first. The Resident Drawer leaves out what is under an *Animator* and what uses `MaterialPropertyBlock`.
 - **Different color per unit** without leaving the group: a texture palette and UV per variation, or a few shared materials.
 - **LOD Group** or Mesh LOD, and shadow off on the far ones.
 - Thousands: Entities and Entities Graphics (`unity-ecs-dots`).

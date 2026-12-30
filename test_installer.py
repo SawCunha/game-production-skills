@@ -502,6 +502,21 @@ class Teste(unittest.TestCase):
         r = faz(self.jogo / "ruim.glb", self.jogo / "carro.fbx")
         self.assertEqual((r.returncode, r.stderr), (1, ""))
         self.assertIn("só leio .glb e .gltf", r.stdout)
+        certo = (self.jogo / "certo.glb").read_bytes()
+        (self.jogo / "cortado.glb").write_bytes(certo[:8] + (len(certo) + 50).to_bytes(4, "little") + certo[12:])
+        malha = {"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 0, "TEXCOORD_0": 0}}]}
+        base = {"meshes": [malha], "accessors": [{"count": 36, "min": [-1, 0, -1], "max": [1, 2, 1]}], "scenes": [{"nodes": [0, 1, 2]}]}
+        def gltf(nome, **k):
+            (self.jogo / nome).write_text(json.dumps(base | k), encoding="utf-8")
+            return self.jogo / nome
+        r = faz(gltf("lod.gltf", nodes=[{"name": n, "mesh": 0} for n in ("Car", "Car_LOD1", "UCX_Car_01")]), "--max-triangles", 12, "--height", 2)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        r = faz(gltf("pele.gltf", nodes=[{"name": "a", "mesh": 0, "skin": 0, "scale": [100] * 3}, {}, {}], skins=[{"joints": [1]}]), "--height", 2)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        ruins = [self.jogo / "cortado.glb", gltf("dobro.gltf", nodes=[{"children": [1, 1]}, {}, {}]), gltf("texto.gltf", nodes=["x", "y", "z"]),
+                 gltf("bin.gltf", nodes=[{"mesh": 0}, {}, {}], buffers=[{"uri": "falta.bin"}])]
+        r = faz(*ruins)
+        self.assertEqual((r.returncode, r.stderr, r.stdout.count("FALHA")), (1, "", 4), r.stdout)
 
     def test_arte_2d(self):
         """O sheet.py troca o * pelos nomes e confere a paleta; o level2d.py não dá a moeda a quem morre."""

@@ -42,7 +42,8 @@ Choose one for screens and stay with it. Marks in the world may use the other, o
 - In an overlay camera, the walls no longer hide the mark, unless it keeps the depth of the main one: look at *Clear Depth* and test behind a wall.
 - **Bars of dozens of enemies:** calculate the position on the screen and draw them in one overlay, instead of one canvas per enemy.
 - Circles on the ground: a decal or a mesh receives light and effects. Choose its color from a screenshot, or draw it in the overlay camera.
-- *Backdrop filter* (blur behind the panel) only works in the overlay mode, not in the world.
+- *Backdrop filter* (blur behind the panel) only works in the overlay mode, not in the world, and only in URP.
+- **HDRP** has no camera stack: use the overlay canvas, and calculate the position on the screen for what follows something in the world.
 
 ## Unity: scale, safe area, cost
 

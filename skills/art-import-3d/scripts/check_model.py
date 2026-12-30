@@ -15,11 +15,14 @@ import binascii
 import json
 import math
 import pathlib
+import re
 import struct
 import sys
 import urllib.parse
 
 FOLGA = 0.10  # diferença aceita na altura pedida
+A_PARTE = re.compile(r"(UBX|UCX|USP|UCP)_|.*_LOD[1-9]", re.I)  # colisão e versões de longe não contam no limite
+INTEIRO = {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}  # componentType normalizado do glTF
 Mat = list[list[float]]
 
 
@@ -28,6 +31,8 @@ def abre(p: pathlib.Path) -> tuple[dict, bytes]:
     b = p.read_bytes()
     if b[:4] != b"glTF":
         return json.loads(b.decode("utf-8-sig")), b""
+    if len(b) < 12 or len(b) < struct.unpack_from("<I", b, 8)[0]:
+        raise ValueError("GLB incompleto")
     doc, extra, i = None, b"", 12
     while i + 8 <= len(b):
         n, tipo = struct.unpack_from("<II", b, i)
@@ -96,19 +101,31 @@ def mede(p: pathlib.Path, a) -> int:
     sem: dict[str, set[str]] = {"normais": set(), "UV": set()}
     espelhado: set[str] = set()
     usados: set[int] = set()
+    outros: list[str] = []
+    vistos: set[int] = set()
+    for buf in doc.get("buffers", []):
+        uri = buf.get("uri", "data:")
+        if not uri.startswith("data:") and not (p.parent / urllib.parse.unquote(uri)).is_file():
+            falhas.append(f"falta o arquivo {uri[:60]}, que vai junto do modelo")
     cenas = doc.get("scenes") or [{"nodes": list(range(len(nos)))}]
-    pilha = [(n, [[float(i == j) for j in range(4)] for i in range(4)], 0) for n in cenas[doc.get("scene", 0)].get("nodes", [])]
+    pilha = [(n, [[float(i == j) for j in range(4)] for i in range(4)]) for n in cenas[doc.get("scene", 0)].get("nodes", [])]
     while pilha:
-        i, pai, fundo = pilha.pop()
-        if fundo > 200:
-            raise ValueError("objetos em ciclo")
+        i, pai = pilha.pop()
+        if i in vistos:
+            raise ValueError("um objeto aparece duas vezes na árvore")
+        vistos.add(i)
         no = nos[i]
         m = vezes(pai, matriz(no))
-        pilha += [(f, m, fundo + 1) for f in no.get("children", [])]
+        pilha += [(f, m) for f in no.get("children", [])]
         if "mesh" not in no:
             continue
         malha = malhas[no["mesh"]]
         nome = no.get("name") or malha.get("name") or f"objeto {i}"
+        if A_PARTE.match(nome):
+            outros.append(nome)
+            continue
+        if "skin" in no:  # o glTF manda ignorar a posição e a escala do objeto com esqueleto
+            m = matriz({})
         det = sum(m[0][c] * (m[1][(c + 1) % 3] * m[2][(c + 2) % 3] - m[1][(c + 2) % 3] * m[2][(c + 1) % 3]) for c in range(3))
         if det < 0:
             espelhado.add(nome)
@@ -123,8 +140,9 @@ def mede(p: pathlib.Path, a) -> int:
                 sem["UV"].add(nome)
             if "material" in q:
                 usados.add(q["material"])
+            div = INTEIRO.get(pos.get("componentType"), 1) if pos.get("normalized") else 1
             for k in range(8):
-                v = [pos["max" if k >> e & 1 else "min"][e] for e in range(3)] + [1]
+                v = [pos["max" if k >> e & 1 else "min"][e] / div for e in range(3)] + [1]
                 for e in range(3):
                     c = sum(m[e][j] * v[j] for j in range(4))
                     minimo[e], maximo[e] = min(minimo[e], c), max(maximo[e], c)
@@ -146,6 +164,8 @@ def mede(p: pathlib.Path, a) -> int:
     print(f"  Triângulos: {tri}. Materiais: {len(usados)}. Objetos com malha: {sum('mesh' in n for n in nos)}. Ossos: {peles}. Animações: {len(doc.get('animations', []))}")
     if peles:
         avisos.append("tem esqueleto: o tamanho acima é o da pose original da malha, confira no editor")
+    if outros:
+        print(f"  Colisão e versões de longe, fora da conta: {', '.join(sorted(outros)[:8])}")
     if a.max_triangles and tri > a.max_triangles:
         falhas.append(f"{tri} triângulos, e o limite é {a.max_triangles}")
     if a.max_materials and len(usados) > a.max_materials:
@@ -153,6 +173,8 @@ def mede(p: pathlib.Path, a) -> int:
     for k, img in enumerate(doc.get("images", [])):
         nome, t = img.get("name") or img.get("uri", "")[:40] or f"imagem {k}", textura(img, doc, extra, p.parent)
         print(f"  Textura {nome}: " + (f"{t[0]}x{t[1]}" if t else "não consegui ler o tamanho"))
+        if a.max_texture and not t:
+            falhas.append(f"textura {nome}: tamanho não conferido, abra e veja")
         if t and a.max_texture and max(t) > a.max_texture:
             falhas.append(f"textura {nome} com {max(t)} px, e o limite é {a.max_texture}")
     for o, quais in sem.items():
@@ -187,7 +209,7 @@ def main() -> None:
             continue
         try:
             ruim |= mede(m, a)
-        except (OSError, ValueError, KeyError, IndexError, TypeError, struct.error) as e:
+        except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError, struct.error) as e:
             print(f"\n{m.name}\n  FALHA: não consegui ler o arquivo ({type(e).__name__}: {e})")
             ruim = 1
     sys.exit(ruim)

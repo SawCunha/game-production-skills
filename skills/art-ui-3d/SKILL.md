@@ -44,12 +44,12 @@ If the partner skills are installed, load them. Do not choose colors or fonts fr
 |---|---|---|
 | Is anything approved? | read `.skill-cores/config.toml` and `docs/design/art.md` | Approved palette and pair are not discussed again |
 | No palette yet | `color-palette`, then `color-game` | Roles scene, player, danger and pickup, for the world **and** the interface |
-| Colors of panels and text | `color-site`, dark theme from the same combination | Background, surface, text, border, with contrast already measured |
+| Colors of panels and text | `color-site`, dark theme from the same combination | **Only** background, surface, text and border, with contrast already measured. Its primary, secondary and accent are the same colors that `color-game` gives to danger and player |
 | No fonts yet | `typography`, mode `game`, with the real platforms | Three pairs drawn, sizes by screen, tables for Unity and Unreal |
 | Title or numbers of the game's own | `font-maker` | A font file, with accents |
 | Interface ready, game running | `color-check`, commands `vision` and `area` on a screenshot | Pairs that get confused, how much of the screen each role takes |
 
-- **A role has one color in the whole game.** The blue of the ally is the blue of its bar, its icon and its circle. The interface has one accent of its own, that is not any of the four roles.
+- **A role has one color in the whole game.** The blue of the ally is the blue of its bar, its icon and its circle. The interface has one accent of its own, that is not any of the four roles: an `extra-N` from `color-game`, or, if there is none, light and shape.
 - **The interface does not go through the light.** The same code of color looks different on the piece, which is lit, and on the bar, which is not. Take the color of the bar from a **screenshot of the piece**, and compare side by side.
 - Sizes of text are those of `typography`: they come from the platform, not from taste.
 

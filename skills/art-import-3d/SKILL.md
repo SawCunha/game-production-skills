@@ -25,7 +25,7 @@ description: Receives, checks and imports 3D models into Unity and Unreal, with 
    uv run scripts/check_model.py car.glb --height 1.6 --max-triangles 6000 --max-materials 2
    ```
 
-   It reads `.glb` and `.gltf`: size in meters, pivot, triangles, materials, textures, normals, UV, skeleton. **FBX is not read:** measure it in the editor, with the list of step 5, or ask for a GLB copy.
+   It reads `.glb` and `.gltf`: size in meters, pivot, triangles, materials, textures, normals, UV, skeleton. Collision pieces (`UCX_`...) and far versions (`_LOD1`...) stay out of the count. **FBX is not read:** measure it in the editor, with the list of step 5, or ask for a GLB copy.
 4. **Import one piece**, adjust, and only then save the settings as the standard for the rest: `references/unity.md` or `references/unreal.md`.
 5. **Look at it in the test scene** next to the 1.8 m doll and an approved piece: size, front, pivot, normals, material, collision visible, each level of detail.
 6. **The original does not go into the scene.** Make a prefab (Unity) or a Blueprint or a level instance (Unreal) with the model, collision and sockets. When the model is updated, the rest stays.

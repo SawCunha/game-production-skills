@@ -85,6 +85,7 @@ def main():
             q = q.resize((lado, alto), Image.LANCZOS)
         folha.paste(q, (x, y + faixa))
     saida = pathlib.Path(a.saida)
+    saida = saida if saida.suffix else saida.with_suffix(".png")
     saida.parent.mkdir(parents=True, exist_ok=True)
     folha.save(saida)
     total = v.width * v.height
