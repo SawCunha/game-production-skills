@@ -44,6 +44,8 @@ Show the user the page, not the table. Three questions: did you understand witho
 
 ## The table: `docs/design/story/storyboards/S6.md`
 
+Story divided by episode: `episodes/MG/storyboards/MG-S6.md` (`../gd-story/references/episodes.md`).
+
 At the top, `- look: King crown beard; Cook bun apron` (how to tell each one apart in every shot: `crown`, `hat`, `bun`, `long`, `beard`, `apron`, `dress`, `glasses`), `- fps: 24` and `- speech: 2.5` (words per second: measure by reading aloud and adjust). Text in `document_output_language`, headers and values in English:
 
 | Column | Holds |

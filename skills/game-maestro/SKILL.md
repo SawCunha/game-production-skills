@@ -118,7 +118,7 @@ Read the engine version from the project: `ProjectSettings/ProjectVersion.txt`, 
    ```
 
    It says whether to call it by name (`call`) or read it by path (`read`). Use one, at most two per task, and record the name under `skills:` in the task file. Details in `references/routing.md`.
-4. At the end, update the task file and, if it changed, `STATUS.md`.
+4. At the end, update the task file and, if they changed, `STATUS.md` and `decisions.md`.
 
 ## Changing phase
 

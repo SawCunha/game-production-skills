@@ -33,6 +33,7 @@ O padrão é **pensar em inglês, responder em português e escrever todo o cód
 | `slow_tests_days` | 1 | De quantos em quantos dias repetir os testes demorados |
 | `lean_code` | `true` | Usar o `ponytail` |
 | `partners` | `latest` | Skills de outros autores: `latest`, a última publicada, ou `checked`, a conferida |
+| `hooks.resume`, `hooks.git`, `hooks.publish`, `hooks.check`, `hooks.index` | `true` | O que roda sozinho. [Cada um](automation.md) |
 | `list` | `short` | Lista de skills curta, para gastar menos tokens, ou `full` |
 
 Edite o arquivo ou peça na conversa: "quero respostas mais longas", "comentários em português". O que você pede na hora sempre vence. O idioma do raciocínio é uma instrução: o modelo costuma seguir, mas não há como obrigar.

@@ -11,7 +11,7 @@
   uv run book.py new scene S3 --root .          cria docs/design/story/scenes/S3.md
   uv run book.py new storyboard S3 --root .     cria docs/design/story/storyboards/S3.md
 
-Lê docs/design/story/: story.md, bible.md, lines.csv, scenes/ e storyboards/. Só usa a biblioteca padrão.
+Lê docs/design/story/: story.md, bible.md, lines.csv, scenes/, storyboards/ e o mesmo em cada episodes/ID/. Com --episode ID, só um. Só usa a biblioteca padrão.
 """
 import argparse
 import csv
@@ -77,21 +77,33 @@ def tempo(t, fps):
 
 
 def ler(raiz):
-    d = story.pasta(raiz)
-    h = story.ler(d / "story.md")
+    h = story.juntar(raiz)
+    d = h["pasta"]
     if not h["cenas"]:
-        sys.exit("Erro: story.md não tem a tabela de cenas. Comece pela gd-story.")
+        sys.exit("Erro: não achei a tabela de cenas em story.md nem em episodes/. Comece pela gd-story.")
     b = texto(d / "bible.md")
-    h |= {"pasta": d, "biblia": b, "lugares": story.tabela(b, "place"), "fatos": story.tabela(b, "fact"), "falas": {}, "roteiros": {}, "quadros": {}}
-    if t := texto(d / "lines.csv"):
-        h["falas"] = {x.get("id"): x for x in csv.DictReader(io.StringIO(t, newline=""))}
+    partes = [b, *(texto(d / "episodes" / n / "episode.md") for n, _ in h["episodios"])]  # lugar e fato de um episódio só podem ficar nele
+    h |= {"biblia": b, "lugares": [x for t in partes for x in story.tabela(t, "place")], "fatos": [x for t in partes for x in story.tabela(t, "fact")], "falas": {}, "roteiros": {}, "quadros": {}}
+    for p in (d, *(d / "episodes" / n for n, _ in h["episodios"])):
+        if t := texto(p / "lines.csv"):
+            h["falas"] |= {x.get("id"): x for x in csv.DictReader(io.StringIO(t, newline=""))}
     for c in h["cenas"]:
         s = c["scene"]
-        if t := texto(d / "scenes" / f"{s}.md"):
+        if t := texto(h["de"][s] / "scenes" / f"{s}.md"):
             h["roteiros"][s] = {**topo(t), "_texto": t, "_acoes": story.tabela(t, "beat"), "_quando": story.tabela(t, "when"), "_fatos": story.tabela(t, "fact"), "_mapa": story.tabela(t, "mark")}
-        if t := texto(d / "storyboards" / f"{s}.md"):
+        if t := texto(h["de"][s] / "storyboards" / f"{s}.md"):
             h["quadros"][s] = {**topo(t), "_texto": t, "_cortes": story.tabela(t, "cut")}
     return h
+
+
+def so_um(h, n):
+    """A história com as cenas de um episódio só, para mostrar."""
+    cenas = dict(h["episodios"]).get(n)
+    if not cenas:
+        sys.exit(f"Erro: não há cenas no episódio {n}. Tem: {', '.join(x for x, c in h['episodios'] if c) or 'nenhum'}.")
+    corta = lambda d: {k: v for k, v in d.items() if k in cenas}
+    return {**h, "cenas": [c for c in h["cenas"] if c["scene"] in cenas], "roteiros": corta(h["roteiros"]), "quadros": corta(h["quadros"]),
+            "falas": {k: v for k, v in h["falas"].items() if v.get("scene") in cenas}, "promessas": [p for p in h["promessas"] if any(x == n or x in cenas for x in story.lista(p.get("planted")) + story.lista(p.get("paid")))]}
 
 
 def ritmo(q):
@@ -583,20 +595,23 @@ def main():
     ne.add_argument("tipo", choices=["scene", "storyboard"])
     ne.add_argument("cena")
     bu.add_argument("--output", dest="saida")
+    for x in (ch, ov, bu):
+        x.add_argument("--episode", dest="episodio", help="só este episódio")
     for x in (ch, ov, bu, ne):
         x.add_argument("--root", dest="raiz", default=".")
     a = p.parse_args()
     h = ler(a.raiz)
     if a.acao == "new":
         if a.cena not in [c["scene"] for c in h["cenas"]]:
-            sys.exit(f"Erro: {a.cena} não está na tabela de cenas de story.md.")
-        f = h["pasta"] / ("scenes" if a.tipo == "scene" else "storyboards") / f"{a.cena}.md"
+            sys.exit(f"Erro: {a.cena} não está em nenhuma tabela de cenas.")
+        f = h["de"][a.cena] / ("scenes" if a.tipo == "scene" else "storyboards") / f"{a.cena}.md"
         if f.exists():
             sys.exit(f"Erro: {f} já existe.")
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text((CENA if a.tipo == "scene" else QUADROS).format(s=a.cena, q="\n".join(f"| {x} | |" for x in SITUACOES)), encoding="utf-8", newline="\n")
         print(f)
     elif a.acao == "overview":
+        h = so_um(h, a.episodio) if a.episodio else h
         for c in h["cenas"]:
             r = h["roteiros"].get(c["scene"], {})
             t = int(numero(r.get("tension")) or 0)
@@ -605,12 +620,15 @@ def main():
         print(f"\n{len(h['roteiros'])} de {len(h['cenas'])} cenas com roteiro, {soma:.0f} min, {len(h['falas'])} falas, {palavras(h, h['falas'])} palavras, {len({r.get('place') for r in h['roteiros'].values()})} lugares")
     else:
         erros, avisos = conferir(h)
+        if a.episodio:  # confere tudo, porque um fato pode vir de antes, e mostra só o que é dele
+            h = so_um(h, a.episodio)
+            erros, avisos = ([x for x in xs if f"{a.episodio}-" in x or f"episodes/{a.episodio} " in x] for xs in (erros, avisos))
         for x in erros:
             print(f"Erro: {x}")
         for x in avisos:
             print(f"Aviso: {x}")
         if a.acao == "build":
-            f = pathlib.Path(a.saida) if a.saida else h["pasta"] / "storybook.html"
+            f = pathlib.Path(a.saida) if a.saida else (h["pasta"] / "episodes" / a.episodio if a.episodio else h["pasta"]) / "storybook.html"
             f.write_text(pagina(h), encoding="utf-8", newline="\n")
             print(f"Página em {f}" + (f", com {len(erros)} erro(s) para corrigir" if erros else ""))
         elif erros:

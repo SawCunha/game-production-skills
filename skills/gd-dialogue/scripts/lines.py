@@ -33,6 +33,12 @@ def onde(raiz, qual):
     return ANTES[qual] if not (raiz / qual).exists() and (raiz / ANTES[qual]).exists() else qual
 
 
+def tabelas(raiz):
+    """A tabela da história e a de cada episódio, a partir da raiz."""
+    soltas = [onde(raiz, FALAS)] if (raiz / onde(raiz, FALAS)).exists() else []
+    return soltas + sorted(p.relative_to(raiz).as_posix() for p in (raiz / "docs/design/story/episodes").glob("*/lines.csv"))
+
+
 def abrir(texto, de):
     r = csv.DictReader(io.StringIO(texto.lstrip("\ufeff"), newline=""))
     if falta := [c for c in COLUNAS if c not in (r.fieldnames or [])]:
@@ -46,27 +52,35 @@ def abrir(texto, de):
 
 
 def ler(raiz):
-    try:
-        return abrir((raiz / onde(raiz, FALAS)).read_text(encoding="utf-8-sig"), FALAS)
-    except OSError:
-        sys.exit(f"Erro: não achei {FALAS}.")
-    except UnicodeDecodeError:
-        sys.exit(f"Erro: {FALAS} não está em UTF-8. Salve como 'CSV UTF-8'.")
+    if not (nomes := tabelas(raiz)):
+        sys.exit(f"Erro: não achei {FALAS}, nem em episodes/.")
+    falas = []
+    for n in nomes:
+        try:
+            falas += abrir((raiz / n).read_text(encoding="utf-8-sig"), n)
+        except UnicodeDecodeError:
+            sys.exit(f"Erro: {n} não está em UTF-8. Salve como 'CSV UTF-8'.")
+    return falas
 
 
 def do_commit(raiz):
     """As falas do último commit, por id. Vazio se não há git ou o arquivo é novo."""
+    falas = {}
     try:
-        r = subprocess.run(["git", "show", f"HEAD:./{onde(raiz, FALAS)}"], cwd=raiz, capture_output=True)
-        return {x["id"]: x for x in abrir(r.stdout.decode("utf-8"), "o último commit")} if r.returncode == 0 else {}
+        for n in {*tabelas(raiz), FALAS, ANTES[FALAS]}:
+            r = subprocess.run(["git", "show", f"HEAD:./{n}"], cwd=raiz, capture_output=True)
+            if r.returncode == 0:
+                falas |= {x["id"]: x for x in abrir(r.stdout.decode("utf-8"), "o último commit")}
     except (OSError, UnicodeDecodeError):
-        return {}
+        pass
+    return falas
 
 
 def da_historia(raiz):
-    """Personagens e cenas de story.md, se houver."""
+    """Personagens e cenas de story.md e dos episódios, se houver."""
     try:
         t = (raiz / onde(raiz, HISTORIA)).read_text(encoding="utf-8-sig")
+        t += "".join("\n\n" + f.read_text(encoding="utf-8-sig") for f in sorted((raiz / "docs/design/story/episodes").glob("*/episode.md")))
     except OSError:
         return set(), set()
     achados = {"character": set(), "scene": set()}
@@ -155,7 +169,7 @@ def export(raiz, a):
         sys.exit("Erro: diga o idioma como a Unity escreve, em --lang \"Portuguese (Brazil)(pt-BR)\".")
     saida = pathlib.Path(a.saida)
     saida = saida if saida.is_absolute() else raiz / saida
-    if saida.resolve() == (raiz / onde(raiz, FALAS)).resolve():
+    if saida.resolve() in [(raiz / n).resolve() for n in tabelas(raiz)]:
         sys.exit("Erro: a saída não pode ser a própria tabela.")
     saida.parent.mkdir(parents=True, exist_ok=True)
     nota = lambda x: f"{x['speaker']}: {x['context']}"

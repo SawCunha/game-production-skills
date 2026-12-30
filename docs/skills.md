@@ -92,7 +92,8 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 | Script | Faz |
 |---|---|
 | `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
-| `game-maestro/scripts/docs.py` | Faz o índice de `docs/` e lê só a seção que importa |
+| `game-maestro/scripts/docs.py` | Faz o índice de `docs/`, lê só a seção que importa e divide arquivo grande |
+| `game-maestro/scripts/hooks.py` | O que roda sozinho em cada conversa. [Como funciona](automation.md) |
 | `game-maestro/scripts/plan.py` | Confere o plano e mostra o que pode ser feito ao mesmo tempo |
 | `game-maestro/scripts/testruns.py` | Diz quais testes rodar agora e quais pular, lê os relatórios e lista os mais pesados |
 | `game-maestro/scripts/rounds.py` | Cria e confere o plano de testes; cria, registra e fecha as rodadas |

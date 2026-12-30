@@ -20,7 +20,8 @@ O que ele faz, tudo dentro do projeto:
   .agents/skills/ e AGENTS.md      o mesmo, para OpenCode e Antigravity
   .claude/agents/, .opencode/agents/, .agents/agents/
                                    os subagentes que pesquisam, planejam, programam e revisam
-  .claude/settings.json            no Claude Code, aumenta o espaço da lista de skills
+  .claude/settings.json            no Claude Code, o espaço da lista de skills, os arquivos protegidos e os hooks
+  .claude/rules/                   lembretes por tipo de arquivo. No Antigravity, .agents/rules e .agents/hooks.json
   .skills-jogo/install.json     versão e escolhas, para atualizar e remover direito
   .skills-jogo/config.toml         idiomas, código e equipe; config.user.toml guarda as suas preferências
   .skills-jogo/licenses/           a licença de cada pacote de outro autor
@@ -45,6 +46,7 @@ from concurrent.futures import ThreadPoolExecutor
 AQUI = pathlib.Path(__file__).resolve().parent
 ORIGEM = AQUI / "skills"
 SUBAGENTES = AQUI / "agents"
+REGRAS = AQUI / "rules"
 VERSAO = (AQUI / "VERSION").read_text(encoding="utf-8").strip()
 INICIO, FIM = "<!-- skills-jogo:inicio -->", "<!-- skills-jogo:fim -->"
 BLOCO = f"""{INICIO}
@@ -67,13 +69,14 @@ AGENTES = {
     "opencode": ("OpenCode", ".agents/skills", "AGENTS.md"),
     "agy": ("Antigravity (agy)", ".agents/skills", "AGENTS.md"),
 }
+PASTA_REGRAS = {"claude": ".claude/rules", "agy": ".agents/rules"}
 PASTA_SUB = {"claude": ".claude/agents", "opencode": ".opencode/agents", "agy": ".agents/agents"}
 # Usados se o OpenCode não responder na hora de instalar
 MODELOS_OPENCODE = {"haiku": "anthropic/claude-haiku-5-5", "sonnet": "anthropic/claude-sonnet-5-6", "opus": "anthropic/claude-opus-5-6"}
 # Fração do contexto para a lista de skills. O padrão do Claude Code é 0.01 e corta descrições com mais de cem skills.
 AJUSTE, LISTA = "skillListingBudgetFraction", 0.12
 COMENTARIO = "# Skills de jogo: refaça com o instalador"
-IGNORAR = [".skills-jogo/previous/", ".skills-jogo/evidence/", ".skills-jogo/config.user.toml"]
+IGNORAR = [".skills-jogo/previous/", ".skills-jogo/evidence/", ".skills-jogo/state.json", ".skills-jogo/config.user.toml"]
 # Continuam com a descrição inteira na lista: são a porta de entrada. As outras ficam com o começo dela
 FRENTE = {"game-maestro", "game-adopt", "game-task", "game-fix", "game-improve", "game-change", "game-release", "game-test-rounds", "game-tools", "gd-idea", "gd-story"}
 ANTIGAS = [".skills-jogo/biblioteca/"]  # linha que versões antigas punham
@@ -141,6 +144,7 @@ def escolher_agentes(raiz, sim):
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ORIGEM / "game-maestro" / "scripts"))
 import config  # noqa: E402
+import hooks  # noqa: E402
 import route as rota  # noqa: E402
 
 MAESTROS = ("game-maestro", "jogo-maestro")  # o segundo é o nome de antes da 1.2.0
@@ -318,6 +322,36 @@ def subagente(texto, ferramenta, modelos, skills=()):
     return "---\n" + "\n".join(novo) + "\n---\n" + corpo
 
 
+def regra(texto, ferramenta, engine):
+    """Uma rule no formato da ferramenta, ou None se é de outra engine."""
+    _, topo, corpo = texto.split("---\n", 2)
+    c = dict(x.split(": ", 1) for x in topo.splitlines())
+    if c["engine"] not in (engine, "both"):
+        return None
+    if ferramenta == "claude":
+        return "---\npaths:\n" + "".join(f'  - "{g}"\n' for g in c["globs"].split(", ")) + "---\n" + corpo
+    titulo = re.search(r"^# (.+)", corpo, re.M)[1]
+    return f'---\ntrigger: glob\nglobs: "{c["globs"]}"\ndescription: "{titulo}"\n---\n' + corpo
+
+
+def meu_hook(x):
+    return "game-maestro/scripts/hooks.py" in json.dumps(x)
+
+
+def hooks_claude():
+    def h(quando, tempo):
+        return [{"type": "command", "command": "uv", "args": ["run", "--quiet", "--no-project", "--script", "${CLAUDE_PROJECT_DIR}/.claude/skills/game-maestro/scripts/hooks.py", quando], "timeout": tempo}]
+    return {"SessionStart": [{"hooks": h("start", 20)}], "PreToolUse": [{"matcher": "Bash|PowerShell", "hooks": h("guard", 10)}],
+            "SubagentStop": [{"matcher": "game-planner", "hooks": h("finish", 60)}], "Stop": [{"hooks": h("finish", 60)}]}
+
+
+def hooks_agy():
+    # O caminho sai da pasta do hooks.json, que é .agents/
+    def h(quando, tempo):
+        return {"type": "command", "command": f"uv run --quiet --no-project --script skills/game-maestro/scripts/hooks.py {quando} --tool agy", "timeout": tempo}
+    return {"SessionStart": [h("start", 20)], "PreToolUse": [{"matcher": "run_command|write_file|edit_file", "hooks": [h("guard", 10)]}], "Stop": [h("finish", 60)]}
+
+
 def resumo(texto):
     return hashlib.sha256(texto.replace("\r\n", "\n").encode("utf-8")).hexdigest()[:16]
 
@@ -414,6 +448,8 @@ class Instalador:
         self.instaladas = {p: dict(s) for p, s in self.antes.get("skills", {}).items()}
         self.pacotes = dict(self.antes.get("pacotes", {}))
         self.subagentes = dict(self.antes.get("subagentes", {}))
+        self.regras = dict(self.antes.get("regras", {}))
+        self.protecao = dict(self.antes.get("protecao", {}))
 
     def pastas(self):
         """Onde há skills nossas. Sem ficha (antes da 1.1.0), só podia ser no Claude Code."""
@@ -521,6 +557,57 @@ class Instalador:
             if not self.simular and p.is_dir() and not any(p.iterdir()):
                 p.rmdir()
 
+    def manter(self, novos, feitos):
+        """Escreve {arquivo: texto} e tira os que saíram. O que a pessoa editou fica como está. 'feitos' guarda o que é nosso."""
+        for alvo in sorted(set(feitos) | set(novos)):
+            p, meu = self.raiz / alvo, feitos.get(alvo)
+            atual = resumo(ler(p)[0]) if p.exists() else None
+            novo = novos.get(alvo)
+            if atual and atual != meu and (novo is None or atual != resumo(novo)):
+                self.diz("mantido", f"{alvo}, que {'você editou' if meu else 'já existia e é seu'}")
+                if novo is None:
+                    del feitos[alvo]
+                continue
+            if novo is None:
+                if atual and not self.simular:
+                    p.unlink()
+                del feitos[alvo]
+                self.limpar(p.parent, p.parent.parent)
+                continue
+            feitos[alvo] = resumo(novo)
+            if atual != resumo(novo) and not self.simular:
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(novo, encoding="utf-8", newline="\n")
+
+    def por_regras(self, para, engine, quer):
+        novos = {}
+        for ferramenta in para if quer else []:
+            for f in sorted(REGRAS.glob("*.md")) if ferramenta in PASTA_REGRAS else []:
+                if t := regra(f.read_text(encoding="utf-8"), ferramenta, engine):
+                    novos[f"{PASTA_REGRAS[ferramenta]}/game-{re.sub('-(unity|unreal)$', '', f.stem)}.md"] = t
+        self.manter(novos, self.regras)
+        for ferramenta in para:
+            if n := sum(x.startswith(PASTA_REGRAS.get(ferramenta, "-")) for x in novos):
+                self.diz("rules", f"{PASTA_REGRAS[ferramenta]}: {n}")
+
+    def por_hooks_agy(self, quer):
+        p = self.raiz / ".agents" / "hooks.json"
+        try:
+            t, fim = ler(p)
+            d = json.loads(t) if t.strip() else {}
+            tem = "game-skills" in d
+        except (ValueError, TypeError):
+            print(f"  Aviso: não entendi {self.rel(p)} e não mexi nele.")
+            return
+        if quer:
+            d["game-skills"] = {**hooks_agy(), **({"enabled": d["game-skills"]["enabled"]} if tem and "enabled" in d["game-skills"] else {})}
+        elif tem:
+            del d["game-skills"]
+        else:
+            return
+        self.texto(p, json.dumps(d, ensure_ascii=False, indent=2) + "\n" if d else "", fim)
+        self.limpar(p.parent)
+
     def por_subagentes(self, para, engine="unity"):
         """Põe os subagentes no formato de cada ferramenta. O que a pessoa editou fica como está: é onde ela troca o modelo."""
         modelos, faltam = modelos_opencode(self.raiz) if "opencode" in para else ({}, set())
@@ -529,25 +616,7 @@ class Instalador:
             tem = set(self.instaladas.get(AGENTES[ferramenta][1], {}))
             for f in sorted(SUBAGENTES.glob("*.md")):
                 novos[f"{PASTA_SUB[ferramenta]}/{f.name}"] = subagente(f.read_text(encoding="utf-8"), ferramenta, modelos, obrigatorias(f.stem, engine, tem, enxuto))
-        for alvo in sorted(set(self.subagentes) | set(novos)):
-            p, meu = self.raiz / alvo, self.subagentes.get(alvo)
-            atual = resumo(ler(p)[0]) if p.exists() else None
-            novo = novos.get(alvo)
-            if atual and atual != meu and (novo is None or atual != resumo(novo)):
-                self.diz("mantido", f"{alvo}, que {'você editou' if meu else 'já existia e é seu'}")
-                if novo is None:
-                    del self.subagentes[alvo]
-                continue
-            if novo is None:
-                if atual and not self.simular:
-                    p.unlink()
-                del self.subagentes[alvo]
-                self.limpar(p.parent, p.parent.parent)
-                continue
-            self.subagentes[alvo] = resumo(novo)
-            if atual != resumo(novo) and not self.simular:
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text(novo, encoding="utf-8", newline="\n")
+        self.manter(novos, self.subagentes)
         for ferramenta in para:
             self.diz("subagentes", f"{PASTA_SUB[ferramenta]}: {len(list(SUBAGENTES.glob('*.md')))}")
         if "opencode" in para:
@@ -597,30 +666,49 @@ class Instalador:
             t = (t.rstrip("\n") + "\n\n" if t.strip() else "") + bloco
         self.texto(p, t, fim)
 
-    def ajustes(self, por):
-        """Devolve True se o valor em settings.json é do instalador."""
+    def ajustes(self, por, engine=None, fora=()):
+        """O settings.json do Claude Code. Devolve True se o espaço da lista é do instalador."""
         p = self.raiz / ".claude" / "settings.json"
         meu = bool(self.antes.get("ajuste"))
         try:
             t, fim = ler(p)
             d = json.loads(t.lstrip("\ufeff")) if t.strip() else {}
             atual = d.get(AJUSTE, 0)
-            if not isinstance(atual, (int, float)):
+            regras, ligados = d.get("permissions", {}), d.get("hooks", {})
+            if not isinstance(atual, (int, float)) or not all(isinstance(x, list) for x in (*(regras.get(k, []) for k in ("deny", "ask")), *ligados.values())):
                 raise ValueError
         except (ValueError, AttributeError):
             print(f"  Aviso: não entendi {self.rel(p)} e não mexi nele. " + (f'Acrescente à mão: "{AJUSTE}": {LISTA}' if por else f'Se quiser, tire "{AJUSTE}" à mão.'))
             return meu
-        if por:
-            if atual >= LISTA:
-                self.diz("igual", self.rel(p))
-                return meu
-            d[AJUSTE] = LISTA
-        elif meu and atual == LISTA:
+        if por and atual < LISTA:
+            d[AJUSTE], meu = LISTA, True
+        elif not por and meu and atual == LISTA:
             del d[AJUSTE]
-        else:
-            return False
-        self.texto(p, json.dumps(d, ensure_ascii=False, indent=2) + "\n" if d else "", fim)
-        return por
+        for k in ("deny", "ask"):
+            quer = [f"Edit({g})" for g in hooks.PROTECAO[engine][k]] if por and "rules" not in fora else []
+            antes, tem = self.protecao.get(k, []), regras.get(k, [])
+            # Se a pessoa apagou uma nossa, ela não volta
+            fica = [x for x in tem if x not in antes or x in quer] + [x for x in quer if x not in tem and x not in antes]
+            self.protecao[k] = [x for x in quer if x in antes or x not in tem]
+            if fica:
+                regras[k] = fica
+            elif k in regras:
+                del regras[k]
+        quer = hooks_claude() if por and "hooks" not in fora else {}
+        for evento in dict.fromkeys([*ligados, *quer]):
+            tem, novo = ligados.get(evento, []), quer.get(evento, [])
+            if [x for x in tem if meu_hook(x)] != novo:
+                ligados[evento] = [x for x in tem if not meu_hook(x)] + novo
+                if not ligados[evento]:
+                    del ligados[evento]
+        for k, v in (("permissions", regras), ("hooks", ligados)):
+            if v:
+                d[k] = v
+            else:
+                d.pop(k, None)
+        if d or t:
+            self.texto(p, json.dumps(d, ensure_ascii=False, indent=2) + "\n" if d else "", fim)
+        return meu and por
 
     def gitignore(self, por):
         p = self.raiz / ".gitignore"
@@ -642,9 +730,23 @@ class Instalador:
                 self.config[nome] = resumo(t)
                 self.texto(self.raiz / nome, t)
 
-    def anotar(self, engine, para, pular, ajuste, lista):
-        d = {"versao": VERSAO, "engine": engine, "para": para, "pular": pular, "ajuste": ajuste, "lista": lista, "config": self.config, "pacotes": self.pacotes, "subagentes": self.subagentes, "skills": self.instaladas}
+    def anotar(self, engine, para, pular, ajuste, lista, fora):
+        d = {"versao": VERSAO, "engine": engine, "para": para, "pular": pular, "fora": fora, "ajuste": ajuste, "protecao": self.protecao, "lista": lista, "config": self.config, "pacotes": self.pacotes, "subagentes": self.subagentes, "regras": self.regras, "skills": self.instaladas}
         self.texto(self.ficha, json.dumps(d, ensure_ascii=False, indent=1) + "\n", ler(self.ficha)[1])
+
+
+def avisar(engine, fora):
+    """Hook roda código no computador da pessoa: diz o que é antes de pôr."""
+    if "hooks" not in fora:
+        print("""
+Hooks: rodam sozinhos no Claude Code e no Antigravity, pelo script game-maestro/scripts/hooks.py
+  - ao abrir a conversa: mostra a situação do projeto
+  - antes de um comando: barra git perigoso nos subagentes; pergunta antes de push --force e de publicar
+  - no fim da resposta: refaz o docs/INDEX.md e confere história e planos que mudaram
+  Desligue um em [hooks], no .skills-jogo/config.toml, ou todos com --sem-hooks.""")
+    if "rules" not in fora:
+        p = hooks.PROTECAO[engine]
+        print("\nArquivos protegidos de edição pelo texto\n  - nega: " + ", ".join(p["deny"]) + ("\n  - pergunta: " + ", ".join(p["ask"]) if p["ask"] else "") + "\n  Para tirar, com os lembretes por tipo de arquivo: --sem-rules.")
 
 
 def perguntar_config(raiz, calado):
@@ -674,7 +776,7 @@ def remover(i, sim):
     presentes = [(o, n) for o in i.pastas() for n in sorted(set(i.instaladas.get(o, {})) or deste) if (i.raiz / o / n).is_dir()]
     if not presentes and not i.base.exists():
         sys.exit(f"Nada para remover: o conjunto não está instalado em {i.raiz}.")
-    print(f"Vou tirar de {i.raiz}: {len(presentes)} skills ({", ".join(i.pastas())}), os subagentes, o bloco do CLAUDE.md e do AGENTS.md, o ajuste do settings.json e as linhas do .gitignore.")
+    print(f"Vou tirar de {i.raiz}: {len(presentes)} skills ({", ".join(i.pastas())}), os subagentes, as rules, os hooks, o bloco do CLAUDE.md e do AGENTS.md, o que é nosso no settings.json e as linhas do .gitignore.")
     print("Ficam: docs/, CHANGELOG.md, todo o jogo e o que você editou (skills em .skills-jogo/previous).")
     if not i.simular and not sim:
         r = perguntar("Remover? (s/N): ")
@@ -688,6 +790,8 @@ def remover(i, sim):
     for arquivo in ("CLAUDE.md", "AGENTS.md"):
         i.instrucao(arquivo, None)
     i.por_subagentes([])
+    i.por_regras([], None, False)
+    i.por_hooks_agy(False)
     i.ajustes(False)
     i.gitignore(False)
     if i.simular:
@@ -703,6 +807,7 @@ def remover(i, sim):
         elif p.exists():
             i.diz("mantido", f"{nome}, que você editou")
     i.ficha.unlink(missing_ok=True)
+    (i.raiz / hooks.ESTADO).unlink(missing_ok=True)
     i.limpar(i.base, *(p for o in i.pastas() for p in (i.raiz / o, (i.raiz / o).parent)), i.raiz / ".claude")
     print("\nRemovido. O uv e o Python continuam na sua pasta pessoal.")
 
@@ -733,6 +838,15 @@ def conferir(i):
     ver(not fora, f"{len(i.pacotes)} pacotes de outros autores", f"pacotes que faltam: {', '.join(fora)}")
     somem = [s for s in i.subagentes if not (i.raiz / s).is_file()]
     ver(i.subagentes and not somem, f"{len(i.subagentes)} subagentes", f"subagentes que faltam: {', '.join(somem) or 'todos'}")
+    fora = a.get("fora", [])
+    if "rules" not in fora and set(a["para"]) & set(PASTA_REGRAS):
+        somem = [x for x in i.regras if not (i.raiz / x).is_file()]
+        ver(i.regras and not somem, f"{len(i.regras)} rules", f"rules que faltam: {', '.join(somem) or 'todas'}")
+    if "hooks" not in fora:
+        for x, onde in (("claude", ".claude/settings.json"), ("agy", ".agents/hooks.json")):
+            if x in a["para"]:
+                ver(meu_hook(ler(i.raiz / onde)[0]), f"hooks em {onde}", f"os hooks de {onde} sumiram")
+        ver(shutil.which("uv"), "uv no terminal, que os hooks usam", "o uv não está no terminal: feche e abra de novo, ou os hooks não rodam")
     for arquivo in dict.fromkeys(AGENTES[x][2] for x in a["para"]):
         ver(INICIO in ler(i.raiz / arquivo)[0], f"bloco no {arquivo}", f"o bloco do {arquivo} sumiu")
     faltam, erros = [x for x in (config.PROJETO, config.PESSOA) if not (i.raiz / x).is_file()], config.ler(i.raiz)[1]
@@ -759,6 +873,10 @@ def main():
     m.add_argument("--conferir", action="store_true", help="diz se a instalação está certa, sem mudar nada")
     m.add_argument("--remover", action="store_true", help="desfaz a instalação; docs/ e o jogo ficam")
     m.add_argument("--parceiras", action="store_true", help="lista as skills de outros autores, uma por uma, e sai")
+    for x, faz in (("hooks", "o que roda sozinho: situação, git, publicação e conferência"), ("rules", "os lembretes por tipo de arquivo e os arquivos protegidos")):
+        m = p.add_mutually_exclusive_group()
+        m.add_argument(f"--sem-{x}", dest=x, action="store_false", default=None, help=f"não põe {faz}")
+        m.add_argument(f"--com-{x}", dest=x, action="store_true", default=None, help="volta a pôr" )
     p.add_argument("--simular", action="store_true", help="mostra o que faria, sem mudar nada")
     p.add_argument("--sim", action="store_true", help="não pergunta nada: usa as escolhas padrão")
     p.add_argument("--version", action="version", version=VERSAO)
@@ -819,6 +937,9 @@ def main():
     lista = vale["skills.list"]
     for e in erros:
         print(f"  Aviso: ignorei {e}")
+    fora = [x for x in ("hooks", "rules") if (getattr(a, x) is False) or (getattr(a, x) is None and x in i.antes.get("fora", []))]
+    if set(para) & set(PASTA_REGRAS):
+        avisar(engine, fora)
     respostas = perguntar_config(raiz, calado)
     destinos = {AGENTES[x][1]: AGENTES[x][2] for x in para}
 
@@ -846,11 +967,13 @@ def main():
     i.por_subagentes(para, engine)
     for onde, arquivo in dict.fromkeys(v[1:] for v in AGENTES.values()):
         i.instrucao(arquivo, engine if onde in destinos else None, onde)
-    ajuste = i.ajustes("claude" in para)
+    i.por_regras(para, engine, "rules" not in fora)
+    i.por_hooks_agy("agy" in para and "hooks" not in fora)
+    ajuste = i.ajustes("claude" in para, engine, fora)
     i.limpar(raiz / ".claude", i.licencas)
     i.gitignore(True)
     i.configurar(respostas)
-    i.anotar(engine, para, pular, ajuste, lista)
+    i.anotar(engine, para, pular, ajuste, lista, fora)
     if (i.base / "biblioteca").exists() and not a.simular:
         apagar(i.base / "biblioteca")  # versões antigas guardavam as parceiras aqui
 

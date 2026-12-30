@@ -11,12 +11,13 @@ meu-jogo/
 ├── .skills-jogo/                 configuração, escolhas da instalação e licenças
 ├── CHANGELOG.md
 ├── docs/
-│   ├── INDEX.md                  gerado: o que há em cada arquivo, o tamanho e as seções
-│   ├── STATUS.md                 fase, versão atual e decisões que valem
+│   ├── INDEX.md                  gerado, para a IA: o que há em cada arquivo, o tamanho e as seções
+│   ├── STATUS.md                 fase, versão atual e dúvidas abertas
+│   ├── decisions.md              decisões que valem, por assunto
 │   ├── improvements.md           ideias ainda não escolhidas
 │   ├── design/                   o que o jogo é hoje: game.md, ou um arquivo por assunto
 │   │   ├── naming.md             nome do jogo, dos personagens e descrições
-│   │   └── story/                story.md, bible.md, lines.csv, scenes/S1.md..., storyboards/
+│   │   └── story/                story.md, bible.md, lines.csv, scenes/S1.md..., storyboards/, ou episodes/MG/
 │   ├── technical/                como é feito hoje: architecture.md, decisions/, survey.md
 │   └── versions/                 o trabalho, uma pasta por versão
 │       ├── v1.0.0/               fechada: só se lê se precisar
@@ -40,7 +41,7 @@ Cada ficha tem o próprio estado. Não existe um quadro à parte para manter: o 
 
 ## O índice, para gastar menos
 
-A IA não lê a pasta `docs/` inteira. Ela lê o `INDEX.md`, que diz em uma linha do que trata cada arquivo, quantos tokens ele custa e em que linha começa cada seção, e abre só o pedaço de que precisa.
+O índice é feito para a IA, não para você: é compacto e sem enfeite. A IA não lê a pasta `docs/` inteira. Ela lê o `INDEX.md`, que diz em uma linha do que trata cada arquivo, quantos tokens ele custa e em que linha começa cada seção, e abre só o pedaço de que precisa.
 
 ```bash
 D=.claude/skills/game-maestro/scripts/docs.py       # ou .agents/skills/...
@@ -53,6 +54,17 @@ uv run $D find "dedos queimados"                    # arquivo, seção e linha
 O `project.py status` refaz o índice sozinho, então ele não fica velho. No exemplo de teste, uma história de 9 cenas, a pasta inteira custa cerca de 17.000 tokens. Trabalhar na cena 6 pelo índice, com o roteiro dela, as falas dela e as fichas dos dois personagens, custa cerca de 2.300. A conta é aproximada, por número de letras.
 
 A história tem uma pasta própria, `design/story/`, com uma cena por arquivo: quem trabalha em uma não paga pelas outras. Projeto de antes da 1.5.0 continua funcionando, e `docs.py tidy` leva os arquivos para o lugar novo.
+
+### Arquivo grande demais
+
+O `status` avisa quando um arquivo grande tem muitas partes iguais, como 26 gangues em um só. A IA divide com um comando, sem reescrever nada:
+
+```bash
+uv run $D split design/enemies.md --level 2 --to "design/enemies/{name}.md"
+uv run $D tidy                                      # leva as decisões do STATUS.md para o decisions.md
+```
+
+História longa ganha [uma pasta por episódio](story.md#história-longa-uma-pasta-por-episódio), cada uma com o seu índice.
 
 ## Uma pasta por versão, para gastar menos
 

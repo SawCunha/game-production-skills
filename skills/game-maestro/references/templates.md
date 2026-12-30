@@ -3,6 +3,7 @@
 ## Contents
 - Folder tree
 - Index
+- Dividing
 - Versions
 - STATUS.md
 - game.md (fast track)
@@ -13,13 +14,14 @@
 ```
 docs/
 ├── INDEX.md                  generated: what each file holds, its size and sections. Read first
-├── STATUS.md                 phase, track, current version, locked decisions
+├── STATUS.md                 phase, track, current version, open questions
+├── decisions.md              locked decisions still in force, by subject
 ├── improvements.md           ideas and requests not chosen yet
 ├── design/                   what the game is today
 │   ├── game.md               fast track: everything on one page
 │   ├── concept.md, loop.md, scope.md, ...   full track
 │   ├── naming.md             title, names and descriptions
-│   ├── story/                story.md, bible.md, narrative.md, lines.csv, validation.md, scenes/, storyboards/
+│   ├── story/                story.md, bible.md, narrative.md, lines.csv, validation.md, scenes/, storyboards/, or episodes/ID/ with those
 │   ├── levels/
 │   └── playtests/
 ├── technical/                how it is made today
@@ -47,7 +49,7 @@ Folder names, file names, frontmatter keys and states are always in English. The
 
 ## Index
 
-`docs/INDEX.md` exists so that nobody reads the whole folder. One line per file: size in tokens, what it is about and the line where each section starts. `project.py status` rewrites it by itself, and so does `docs.py index`. Do not edit it.
+`docs/INDEX.md` exists so that nobody reads the whole folder. It is written for you, not for people: one line per file, with size in tokens, what it is about and the line where each section starts. A big section also shows, between braces, the ones inside it. `project.py status` rewrites it by itself, and so does `docs.py index`. Do not edit it.
 
 1. Read `INDEX.md`, and nothing else in `docs/` before it.
 2. Open only what the task needs. In a file over 1,000 tokens, only the section: `docs.py read design/story/bible.md "King Brás"`, or the lines the index gives.
@@ -55,7 +57,15 @@ Folder names, file names, frontmatter keys and states are always in English. The
 4. When calling a subagent, pass the files **and sections**, not "read docs".
 5. To make the index say more, write a `summary:` line at the top of the file. Otherwise it uses the title and the first sentence.
 
-A subject that grew past 200 lines becomes a folder with one file per part, as `story/scenes/` is: whoever works on one scene does not pay for the other eight. `docs.py tidy` moves story files left loose in `design/` by versions before 1.5.0.
+## Dividing
+
+**One file, one reason to open it.** What is always read stays small (`INDEX.md`, `STATUS.md`). What is read together stays together, and what is read one at a time is one file each.
+
+- **Many equal parts** (26 gangs, 40 enemies) over 3,500 tokens: one file per part. The status warns, and `docs.py split` does it without rewriting: `docs.py split design/enemies.md --level 2 --to "design/enemies/{name}.md"`.
+- **Story with more than 10 scenes, or in parts:** one folder per episode, each with its own index: `../gd-story/references/episodes.md`.
+- **A fact lives in one place.** Two files that need it: one has it, the other cites it.
+- **Do not split** what is always read together, or a file under 1,000 tokens: each file also costs a line in the index.
+- `docs.py tidy` moves what older versions left elsewhere: story files loose in `design/`, and the decisions in `STATUS.md`.
 
 ## Versions
 
@@ -87,7 +97,7 @@ published_version: none
 ---
 ```
 
-Sections: locked decisions still in force (date, decision, reason), open questions, phase log (date, phase or track change, evidence). The log goes to the summary when the version closes.
+Sections: open questions, phase log (date, phase or track change, evidence). Locked decisions are in `decisions.md` (date, decision, reason). The log goes to the summary when the version closes.
 
 ## game.md (fast track)
 

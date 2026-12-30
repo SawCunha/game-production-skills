@@ -38,6 +38,11 @@ CHAVES = {
     "team.lean_code": (True, bool),
     "skills.list": ("short", ["short", "full"]),
     "skills.partners": ("latest", ["latest", "checked"]),
+    "hooks.resume": (True, bool),
+    "hooks.git": (True, bool),
+    "hooks.publish": (True, bool),
+    "hooks.check": (True, bool),
+    "hooks.index": (True, bool),
     "core.user_name": ("", None),
     "core.communication_language": (IDIOMA, None),
     "core.user_skill_level": ("intermediate", ["beginner", "intermediate", "expert"]),
@@ -73,6 +78,13 @@ lean_code = {team.lean_code}  # usa a parceira ponytail, se instalada
 [skills]
 list = {skills.list}  # short gasta menos tokens; full mostra a descrição inteira. Depois de mudar, rode o instalador
 partners = {skills.partners}  # skills de outros autores: latest pega a última publicada; checked, a que foi conferida
+
+[hooks]  # o que roda sozinho no Claude Code e no Antigravity. false desliga
+resume = {hooks.resume}  # mostra a situação do projeto ao abrir a conversa
+git = {hooks.git}  # barra git perigoso nos subagentes e pergunta antes de push --force
+publish = {hooks.publish}  # pergunta antes de publicar uma versão
+check = {hooks.check}  # confere história e planos que mudaram
+index = {hooks.index}  # mantém o docs/INDEX.md em dia
 """
 TEXTO_PESSOA = """# As suas preferências. Este arquivo não vai para o git.
 # Dá para repetir aqui qualquer chave de config.toml: a sua vence.

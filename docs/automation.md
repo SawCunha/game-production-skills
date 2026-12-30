@@ -1,0 +1,48 @@
+# O que roda sozinho
+
+Lembretes, proteção de arquivos e pequenos scripts que o agente dispara. Já vêm ligados, e o instalador diz o que são antes de pôr.
+
+[Voltar ao README](../README.md)
+
+| | O que é | Claude Code | Antigravity | OpenCode |
+|---|---|---|---|---|
+| Lembretes | Texto curto, lido só ao mexer naquele tipo de arquivo | Sim | Sim | Não |
+| Proteção | Arquivo que a IA não edita, ou pergunta antes | Sim | Pelo hook | Não |
+| Hooks | Script que roda em certos momentos | Sim | Sim | Não |
+
+O OpenCode só aceita hooks por um plugin próprio, que este conjunto ainda não tem.
+
+## Lembretes
+
+São 9, de 100 a 160 tokens cada, em inglês porque são para a IA: código, testes, cenas e prefabs, pacotes e configurações, documentos e história. O jogo recebe só os da engine dele. Mexeu em um teste, ela lê o de testes e nenhum outro.
+
+Lembrete é orientação: a IA costuma seguir, mas nada a obriga. O que obriga são a proteção e os hooks.
+
+## Proteção de arquivos
+
+| | Unity | Unreal |
+|---|---|---|
+| **Nega** | `.meta`, `Library/` e outras pastas geradas, senhas e chaves | `.uasset`, `.umap`, pastas geradas, senhas e chaves |
+| **Pergunta** | `.unity`, `.prefab`, `.asset` | |
+
+Vale para a edição direta do arquivo. Mudar uma cena pelo editor da Unity continua normal.
+
+## Hooks
+
+| No `config.toml` | Quando | O que faz |
+|---|---|---|
+| `resume` | Ao abrir ou depois de resumir a conversa | Conta à IA em que pé está o jogo e qual é o próximo passo |
+| `git` | Antes de um comando de git | Impede subagente de descartar trabalho (`stash`, `reset`, `checkout`) e pergunta antes de `push --force` |
+| `publish` | Antes de publicar | Pergunta antes de mandar para a Steam ou criar uma versão no GitHub |
+| `check` | No fim da resposta | Se mudou história, falas ou plano, roda os conferidores. Com erro, a IA conserta antes de terminar. Avisa uma vez, não prende |
+| `index` | Antes do commit e no fim da resposta | Refaz o `docs/INDEX.md` |
+
+Se um hook falhar, ele sai do caminho e a conversa segue. Nenhum manda nada para a internet.
+
+## Desligar
+
+- **Um só:** `git = false` na parte `[hooks]` do `.skills-jogo/config.toml`, ou no `config.user.toml` para valer só para você.
+- **Todos os hooks:** rode o instalador com `--sem-hooks`.
+- **Lembretes e proteção:** `--sem-rules`.
+
+Ele lembra a escolha nas atualizações. `--com-hooks` e `--com-rules` põem de volta. Se você apagar uma linha da proteção no `settings.json`, a atualização não a põe de novo.

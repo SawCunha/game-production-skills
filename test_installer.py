@@ -281,6 +281,169 @@ class Teste(unittest.TestCase):
         p.parent.mkdir(exist_ok=True)
         p.write_text(f'[core]\ndocument_output_language = "{qual}"\n', encoding="utf-8")
 
+    def test_rules_e_protecao(self):
+        """Cada ferramenta recebe no seu formato, só da engine, e o que é da pessoa fica."""
+        s = self.jogo / ".claude/settings.json"
+        s.parent.mkdir()
+        s.write_text('{"permissions": {"deny": ["Edit(*.meta)", "Bash(rm *)"]}, "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "meu"}]}]}}')
+        antes = json.loads(s.read_text())
+        r = self.instala("--para", "todos")
+        self.assertIn("barra git perigoso", r)
+        d = json.loads(s.read_text(encoding="utf-8"))
+        self.assertEqual(d["permissions"]["deny"].count("Edit(*.meta)"), 1)
+        self.assertIn("Edit(*.unity)", d["permissions"]["ask"])
+        self.assertEqual([len(d["hooks"][x]) for x in ("SessionStart", "PreToolUse", "SubagentStop", "Stop")], [1, 1, 1, 2])
+        claude, agy = ((self.jogo / x / "rules/game-code.md").read_text(encoding="utf-8") for x in (".claude", ".agents"))
+        self.assertIn('paths:\n  - "**/Assets/**/*.cs"\n', claude)
+        self.assertIn('trigger: glob\nglobs: "**/Assets/**/*.cs, **/Packages/**/*.cs"', agy)
+        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 6)
+        self.assertNotIn("Unreal", claude)
+        # A pessoa tira uma proteção e muda uma rule: atualizar não desfaz
+        d["permissions"]["ask"].remove("Edit(*.asset)")
+        s.write_text(json.dumps(d))
+        (self.jogo / ".claude/rules/game-docs.md").write_text("minha")
+        self.roda()
+        self.assertNotIn("Edit(*.asset)", s.read_text(encoding="utf-8"))
+        self.assertEqual((self.jogo / ".claude/rules/game-docs.md").read_text(), "minha")
+        foto = self.foto()
+        self.roda()
+        self.assertEqual(foto, self.foto())
+        self.roda("--sem-hooks", "--sem-rules")
+        d = json.loads(s.read_text(encoding="utf-8"))
+        self.assertEqual({k: d[k] for k in antes}, antes)
+        self.assertFalse((self.jogo / ".agents/hooks.json").exists())
+        self.roda()  # a escolha fica
+        self.assertNotIn("hooks.py", s.read_text(encoding="utf-8"))
+        self.roda("--com-hooks")
+        self.assertIn("hooks.py", s.read_text(encoding="utf-8"))
+        self.roda("--remover", "--sim")
+        self.assertEqual(json.loads(s.read_text(encoding="utf-8")), antes)
+
+    def test_hooks(self):
+        """Os scripts recebem o que cada ferramenta manda e respondem no formato dela."""
+        self.instala("--para", "claude,agy")
+        def hook(quando, e, agy=False, cru=False):
+            pasta = ".agents" if agy else ".claude"
+            r = subprocess.run([sys.executable, str(self.jogo / pasta / "skills/game-maestro/scripts/hooks.py"), quando, *(["--tool", "agy"] if agy else [])], cwd=self.jogo / "Assets",
+                               input=e if cru else json.dumps(e), capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"})
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return json.loads(r.stdout) if r.stdout else None
+        def git(comando, agente="", agy=False):
+            e = {"toolCall": {"name": "run_command", "args": {"CommandLine": comando}}, "conversationId": agente or "a", "rootConversationId": "a"} if agy else {"tool_name": "Bash", "tool_input": {"command": comando}, "agent_type": agente}
+            r = hook("guard", e, agy)
+            return r and (r["decision"] if agy else r["hookSpecificOutput"]["permissionDecision"])
+        self.assertIsNone(hook("start", {}))  # projeto ainda sem docs/
+        for comando, agente, espera in (
+                ("git stash", "game-programmer", "deny"), ("cd x && git -C . reset --hard", "game-programmer", "deny"), ('bash -c "git checkout ."', "game-tester", "deny"),
+                ("git stash", "", None), ("git stash", "general-purpose", None), ("git stash list", "game-reviewer", None), ("git log; git diff", "game-reviewer", None),
+                ('echo "git stash"', "game-programmer", None), ("grep -r 'git reset' .", "game-programmer", None),
+                ("git push --force", "", "ask"), ("git push origin +main", "", "ask"), ("git push -fu origin x", "", "ask"), ("git push origin main", "", None), ("git push origin v1.2.0", "", "ask"),
+                ("gh release create v1", "", "ask"), ("gh release view", "", None), ("steamcmd +login x +run_app_build a.vdf +quit", "", "ask"), ("butler push build saw/jogo:win", "", "ask"),
+                ("git commit -m \"$(cat <<'EOF'\nit's done, no git push --force here\nEOF\n)\"", "", None)):
+            with self.subTest(comando):
+                self.assertEqual(git(comando, agente), espera)
+        self.assertEqual(git("git stash", "b", agy=True), "deny")
+        self.assertIsNone(git("git stash", agy=True))
+        def arquivo(p):
+            r = hook("guard", {"toolCall": {"name": "edit_file", "args": {"Path": p}}}, agy=True)
+            return r and r["decision"]
+        self.assertEqual([arquivo(x) for x in ("/j/Assets/a.cs.meta", "/j/Assets/F.unity", "/j/Library/x.txt", "/j/Assets/a.cs", "/j/.env")], ["deny", "ask", "deny", None, "deny"])
+        # Situação, índice e conferência
+        self.script("project.py", "init", "--engine", "Unity 6000.3")
+        self.assertIn("Próximo passo", hook("start", {"source": "compact"})["hookSpecificOutput"]["additionalContext"])
+        self.assertIn("Próximo passo", hook("start", {}, agy=True)["injectSteps"][0]["systemMessage"]["systemMessage"])
+        self.assertIsNone(hook("finish", {}))
+        d = self.jogo / "docs"
+        (d / "design").mkdir(exist_ok=True)
+        (d / "design/novo.md").write_text("# Novo assunto\n", encoding="utf-8")
+        git("git add -A && git commit -m x")
+        self.assertIn("novo.md", (d / "INDEX.md").read_text(encoding="utf-8"))
+        boa = re.search(r"```markdown\n(# Story.*?)```", (AQUI / "skills/gd-story/SKILL.md").read_text(encoding="utf-8"), re.S)[1]
+        (d / "design/story").mkdir()
+        (d / "design/story/story.md").write_text(boa, encoding="utf-8")
+        self.assertIsNone(hook("finish", {}))
+        ruim = re.sub(r"(?m)^\| S2 .*\n", "", boa)
+        (d / "design/story/story.md").write_text(ruim, encoding="utf-8")
+        r = hook("finish", {})
+        self.assertEqual(r["decision"], "block")
+        self.assertIn("story.py", r["reason"])
+        self.assertIsNone(hook("finish", {}))  # avisa uma vez, não prende
+        (d / "design/story/story.md").write_text(ruim + "\n", encoding="utf-8")
+        self.assertIsNone(hook("finish", {"stop_hook_active": True}))
+        # Desligar no config, e entrada estranha não derruba nada
+        c = self.jogo / ".skills-jogo/config.toml"
+        c.write_text(c.read_text(encoding="utf-8").replace("git = true", "git = false").replace("resume = true", "resume = false"), encoding="utf-8")
+        self.assertIsNone(git("git stash", "game-programmer"))
+        self.assertIsNone(hook("start", {}))
+        self.assertIsNone(hook("guard", "isto não é json", cru=True))
+
+    def test_episodios(self):
+        """História por episódio: as cenas mudam de lugar, tudo é conferido junto e cada um tem o seu índice."""
+        self.script("project.py", "init")
+        d = self.jogo / "docs/design/story"
+        (d / "scenes").mkdir(parents=True)
+        modelo = lambda s: re.search(r"```markdown\n(---.*?|# .*?)```", (AQUI / f"skills/{s}/SKILL.md").read_text(encoding="utf-8"), re.S)[1]
+        (d / "story.md").write_text(modelo("gd-story"), encoding="utf-8")
+        (d / "scenes/S3.md").write_text("# S3: O tabuleiro\nComo na S1.\n", encoding="utf-8")
+        (d / "lines.csv").write_text("id,scene,speaker,text,context,max,status\nS3_KING_010,S3,King Brás,Joga.,Ao Tomé,,draft\n", encoding="utf-8")
+        roda = lambda *a, ok=True: self.solto("gd-story/scripts/story.py", *a, "--root", self.jogo, ok=ok)
+        roda("episode", "ab", ok=False)
+        self.assertIn("4 cena(s)", roda("episode", "AB", "--title", "O castelo"))
+        self.assertIn("Como na AB-S1", (d / "episodes/AB/scenes/AB-S3.md").read_text(encoding="utf-8"))
+        self.assertIn("S3_KING_010,AB-S3,", (d / "episodes/AB/lines.csv").read_text(encoding="utf-8"))
+        self.assertIn("AB-S1, AB-S2, AB-S3 | AB-S4", (d / "episodes/AB/episode.md").read_text(encoding="utf-8"))
+        self.assertFalse((d / "scenes").exists())
+        self.assertIn("4 cena(s)", roda("check"))
+        self.solto("gd-dialogue/scripts/lines.py", "check", "--root", self.jogo)
+        # Promessa que atravessa: vale citar episódio sem cenas, e a ordem é conferida
+        f = d / "story.md"
+        base = f.read_text(encoding="utf-8").replace("| AB | O castelo | | draft |", "| AB | O castelo | | draft |\n| CD | A volta | | idea |")
+        promessa = "\n## Campanha\n| Promise | Kind | What | Planted | Paid |\n|---|---|---|---|---|\n| P9 | setup | x | {} | {} |\n"
+        f.write_text(base + promessa.format("AB-S1", "CD"), encoding="utf-8")
+        self.assertIn("2 episódio(s)", roda("check"))
+        f.write_text(base + promessa.format("CD", "AB-S1"), encoding="utf-8")
+        roda("check", ok=False)
+        f.write_text(base + promessa.format("ZZ", "CD"), encoding="utf-8")
+        self.assertIn("ZZ", roda("check", ok=False))
+        f.write_text(base, encoding="utf-8")
+        (d / "validation.md").write_text("# ok\n", encoding="utf-8")
+        self.assertIn("episódio AB: escrever o roteiro de AB-S1, AB-S2, AB-S4", self.script("project.py", "status"))
+        e = d / "episodes/AB/episode.md"
+        e.write_text(e.read_text(encoding="utf-8").replace("**Step:**", "**Step:** done"), encoding="utf-8")
+        self.assertIn("episódio CD: escrever episode.md", self.script("project.py", "status"))
+        geral = (self.jogo / "docs/INDEX.md").read_text(encoding="utf-8")
+        self.assertRegex(geral, r"(?m)^AB/ \d+ 1 scenes")
+        self.assertNotIn("AB-S3.md", geral)
+        self.assertIn("AB-S3.md", (d / "episodes/AB/INDEX.md").read_text(encoding="utf-8"))
+
+    def test_dividir_e_decisoes(self):
+        """Dividir não perde nem muda texto, e recusa o que daria errado. As decisões saem do STATUS.md."""
+        self.script("project.py", "init")
+        d = self.jogo / "docs"
+        (d / "design").mkdir(exist_ok=True)
+        partes = "".join(f"### {i}. {n}: Grupo\n\nTexto {n} ação. {'palavra ' * 200}\n\n#### Dentro\n- x\n\n" for i, n in enumerate("AA BB CC DD EE FF GG HH II JJ KK".split()))
+        (d / "design/groups.md").write_text(f"# Grupos\nIntro.\n\n## Lista\n\n{partes}## Fim\nÚltimo.\n", encoding="utf-8")
+        self.assertIn("11 partes", self.script("project.py", "status"))
+        corta = lambda *a, ok=True: self.script("docs.py", "split", "design/groups.md", "--level", "3", *a, ok=ok)
+        corta("--to", "design/g/igual.md", ok=False)
+        corta("--to", "../fora/{name}.md", ok=False)
+        self.assertFalse((self.jogo / "fora").exists())
+        corta("--name", r"\b([A-Z]{2}):", "--to", "design/g/{name}.md")
+        bb = (d / "design/g/BB.md").read_text(encoding="utf-8")
+        self.assertTrue(bb.startswith("# 1. BB: Grupo\n\nTexto BB ação."), bb[:60])
+        self.assertIn("\n## Dentro\n- x\n", bb)
+        resto = (d / "design/groups.md").read_text(encoding="utf-8")
+        self.assertIn("## Fim\nÚltimo.", resto)
+        self.assertNotIn("Texto", resto)
+        s = d / "STATUS.md"
+        s.write_text(s.read_text(encoding="utf-8").replace("As decisões travadas estão em `decisions.md`.", "## Decisões travadas\n| Data | Decisão | Motivo |\n|---|---|---|\n" + "| 2026-01-02 | Sem mapa | Pedido |\n" * 6), encoding="utf-8")
+        (d / "decisions.md").unlink()
+        self.assertIn("docs.py tidy", self.script("project.py", "status"))
+        self.script("docs.py", "tidy")
+        self.assertNotIn("Sem mapa", s.read_text(encoding="utf-8"))
+        self.assertEqual((d / "decisions.md").read_text(encoding="utf-8").count("Sem mapa"), 6)
+        self.assertIn("Dúvidas", s.read_text(encoding="utf-8"))
+
     def test_plano(self):
         self.script("project.py", "init")
         self.script("plan.py", "new", "T001", "Mira")
@@ -579,8 +742,8 @@ class Teste(unittest.TestCase):
         self.assertIn("4 cena(s)", self.solto("gd-story/scripts/story.py", "check", "--root", self.jogo))
         self.assertIn("Já está arrumado", roda("tidy"))
         t = (d / "INDEX.md").read_text(encoding="utf-8")
-        self.assertRegex(t, r"`bible\.md` ~\d+ Mundo: O reino da sopa ruim")
-        linha = int(re.search(r"Corte (\d+)", t)[1])
+        self.assertRegex(t, r"(?m)^bible\.md \d+ Mundo: O reino da sopa ruim")
+        linha = int(re.search(r"(\d+) Corte", t)[1])
         self.assertEqual((d / "design/story/bible.md").read_text(encoding="utf-8").splitlines()[linha - 1], "## Corte")
         self.assertNotIn("falso", t)
         self.assertNotIn("Segredo", t)
@@ -591,10 +754,16 @@ class Teste(unittest.TestCase):
         (d / "design/story/lines.csv").write_text('id,scene,text\na,S1,"Oi, rei"\nb,S2,Tchau\n', encoding="utf-8")
         self.assertEqual(roda("read", "design/story/lines.csv", "s1").strip(), 'id,scene,text\na,S1,"Oi, rei"')
         roda("read", "../CLAUDE.md", ok=False)
+        gangues = "".join(f"### Gangue {n}\n" + "Carros e motivo. " * 40 + "\n" for n in range(9))
+        (d / "design/story/gangs.md").write_text("# Gangues\n\n## Todas\n" + gangues + "## Risco\nPouco.\n", encoding="utf-8")
+        roda("index")
+        t = (d / "INDEX.md").read_text(encoding="utf-8")
+        self.assertRegex(t, r"3 Todas \{4 Gangue 0; .*Gangue 8\}; \d+ Risco")  # seção grande mostra o que tem dentro
+        self.assertNotIn("**", t)
         self.assertRegex(roda("find", "dedos queimados noite"), r"^design/story/bible\.md:\d+ \[Corte\]")
         (d / "design/loop.md").write_text("# Laço\n", encoding="utf-8")
         self.assertIn("docs/INDEX.md", self.script("project.py", "status"))
-        self.assertIn("`loop.md`", (d / "INDEX.md").read_text(encoding="utf-8"))
+        self.assertIn("\nloop.md ", (d / "INDEX.md").read_text(encoding="utf-8"))
 
     def test_ordem(self):
         """O próximo passo segue a ordem: documentos da fase, história passo a passo e tarefas depois das que elas esperam."""

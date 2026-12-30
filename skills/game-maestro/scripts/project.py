@@ -39,7 +39,8 @@ FIM = {"done", "cancelled"}
 # Relidos toda hora: acima disso, custam a cada conversa
 TETO_LINHAS = 200
 CRESCEM = {
-    "STATUS.md": "Passe as decisões que não valem mais para o summary.md da versão em que mudaram",
+    "STATUS.md": "As decisões ficam em docs/decisions.md: rode docs.py tidy",
+    "decisions.md": "Passe as que não valem mais para o summary.md da versão em que mudaram, e junte as que dizem o mesmo",
     "improvements.md": "Tire o que já foi feito ou recusado (game-improve)",
     "design/game.md": "Passe para a trilha completa, com um arquivo por assunto (game-maestro)",
     "technical/architecture.md": "Junte regras parecidas e leve os motivos para docs/technical/decisions/",
@@ -113,6 +114,7 @@ def iniciar(a, raiz):
         sys.exit("Erro: " + ANTIGO)
     escrever(d / "STATUS.md", f"---\ntrack: {a.trilha}\nphase: idea\nengine: {a.engine}\nworking_version: {a.versao}\npublished_version: none\n---\n"
              + texto["status"].format(hoje=datetime.date.today().isoformat(), inicio=texto["started"], trilha=a.trilha))
+    escrever(d / "decisions.md", texto["decisions"])
     escrever(d / "improvements.md", texto["improvements"])
     escrever(raiz / "CHANGELOG.md", texto["changelog"])
     for t in TIPOS:
@@ -331,24 +333,48 @@ def historia(raiz):
         if not (d / "story.md").exists():
             return None
     ler = lambda f: f.read_text(encoding="utf-8-sig") if f.exists() else ""
+    pronta = lambda t: re.search(r"^(- )?\**(Step|Passo):?\**:? *\**(done|pront|conclu|terminad)", t, re.M | re.I)
     t = ler(d / "story.md")
-    if re.search(r"^(- )?\**Step:?\**:? *done", t, re.M | re.I):
+    if pronta(t):
         return None
-    cenas = list(dict.fromkeys(re.findall(r"^\| *(S\d+) *\|", t, re.M)))
-    if not cenas:
+    validada = any((d / x).exists() for x in ("validation.md", "story-validation.md"))
+    tabela = re.search(r"^\| *Episode *\|.*\n\|[-| :]+\|\n((?:\|.*\n?)*)", t, re.M | re.I)
+    eps = re.findall(r"^\| *\**([A-Z][A-Z0-9]*)\** *\|", tabela[1], re.M) if tabela else []
+    if eps:
+        if not validada:
+            return 6, "validar o resumo antes de detalhar", "gd-validate-story"
+        for n in eps:
+            p = d / "episodes" / n
+            if not (texto := ler(p / "episode.md")):
+                return 5, f"episódio {n}: escrever episode.md, com a tabela de cenas", "gd-story"
+            if not pronta(texto) and (falta := detalhe(p, texto, ler, True)):
+                return falta[0], f"episódio {n}: {falta[1]}", falta[2]
+        return None
+    if not re.search(CENA, t, re.M):
         return 5, "terminar sinopse, personagens e tabela de cenas", "gd-story"
-    if not any((d / x).exists() for x in ("validation.md", "story-validation.md")):
+    if not validada:
         return 6, "validar o resumo antes de detalhar", "gd-validate-story"
-    roteiros, falas = {f.stem for f in (d / "scenes").glob("S*.md")}, set(re.findall(r"^[^,\n]+, *(S\d+) *,", ler(d / "lines.csv"), re.M))
-    if not (d / "bible.md").exists():
+    return detalhe(d, t, ler, (d / "bible.md").exists())
+
+
+CENA = r"^\| *((?:[A-Z0-9]+-)?S\d+) *\|"
+
+
+def detalhe(d, t, ler, fichas):
+    """O que falta nas cenas de uma pasta, a da história ou a de um episódio."""
+    cenas = list(dict.fromkeys(re.findall(CENA, t, re.M)))
+    if not cenas:
+        return 5, "fazer a tabela de cenas", "gd-story"
+    roteiros, falas = {f.stem for f in (d / "scenes").glob("*.md")}, set(re.findall(r"^[^,\n]+, *((?:[A-Z0-9]+-)?S\d+) *,", ler(d / "lines.csv"), re.M))
+    if not fichas:
         # Jogo com pouco texto para no resumo e escreve as falas
         return None if set(cenas) <= falas else (7, "fazer as fichas, ou ir direto às falas (gd-dialogue) se o jogo tem pouco texto", "gd-story-bible")
     if f := [c for c in cenas if c not in roteiros]:
         return 8, f"escrever o roteiro de {', '.join(f)}", "gd-scene-script"
     if f := [c for c in cenas if c not in falas]:
         return 9, f"escrever as falas de {', '.join(f)}, ou anotar que são sem fala", "gd-dialogue"
-    if not list((d / "storyboards").glob("S*.md")):
-        return 10, "desenhar as cenas especiais, ou pôr 'Step: done' em story.md se não há", "gd-storyboard"
+    if not list((d / "storyboards").glob("*.md")):
+        return 10, "desenhar as cenas especiais, ou pôr 'Step: done' no topo se não há", "gd-storyboard"
     return None
 
 
@@ -426,7 +452,7 @@ def situacao(a, raiz):
     corr_ab = sorted((c for c in corr if c["status"] not in FIM), key=lambda c: ordem.get(c.get("severity"), 9))
     # O que espera outra tarefa vai para o fim da fila
     por = lambda e: sorted((i for i in trab if i["status"] == e), key=lambda i: i["id"] in preso)
-    hist = historia(raiz) if fase in ("plan", "build") else None
+    hist = historia(raiz)
     fechar = [e for e in entregas if e["status"] not in FIM and (ts := [t for t in tarefas if t.get("milestone") == e["id"]])
               and all(t["status"] in FIM for t in ts)]
     vazias = [e for e in entregas if e["status"] not in FIM and not any(t.get("milestone") == e["id"] for t in tarefas)]
@@ -472,7 +498,7 @@ def situacao(a, raiz):
     elif por("ready") and por("ready")[0]["id"] not in preso:
         i = por("ready")[0]
         passo = f"Fazer {i['titulo']} ({skill(i)})"
-    elif hist and (hist[0] <= 6 or not por("backlog") or vazias):
+    elif hist and fase in ("plan", "build") and (hist[0] <= 6 or not por("backlog") or vazias):
         passo = f"História, passo {hist[0]} de 10: {hist[1]} ({hist[2]})"  # as tarefas de cena saem daqui
     elif por("backlog"):
         i = por("backlog")[0]
@@ -519,6 +545,10 @@ def situacao(a, raiz):
     print("\nEm andamento:")
     vivos = [i for i in trab if i["status"] in ("doing", "review", "ready")]
     print("\n".join(f"  {i['status']:<8} {i['titulo']}" for i in vivos) or "  nada")
+    if len(re.findall(r"^\| *\d{4}-\d\d-\d\d", secao((d / "STATUS.md").read_text(encoding="utf-8-sig"), "(?:Locked decisions|Decisões travadas)"), re.M)) > 5:
+        avisos.append("As decisões estão em STATUS.md, que é lido sempre. Rode docs.py tidy para levar a docs/decisions.md")
+    import docs as indice  # aqui dentro porque docs.py também usa este arquivo
+    avisos += indice.misturados(raiz)
     for caminho, dica in CRESCEM.items():
         p = d / caminho
         if p.exists() and (n := len(p.read_text(encoding="utf-8-sig").splitlines())) > TETO_LINHAS:
@@ -528,7 +558,6 @@ def situacao(a, raiz):
     if avisos:
         print("\nAvisos:")
         print("\n".join(f"  - {x}" for x in juntar(avisos)))
-    import docs as indice  # aqui dentro porque docs.py também usa este arquivo
     if g := indice.gravar(raiz):
         print(f"\nÍndice: docs/INDEX.md (~{g[0]} tokens, no lugar de ~{g[1]} para ler tudo). Leia ele antes de abrir outro documento")
     alvo = next((i for i in fazendo + por("review") + por("ready") if i["id"] in passo), None)

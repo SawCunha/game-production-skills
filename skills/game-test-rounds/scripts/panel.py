@@ -38,6 +38,10 @@ def main():
     p.add_argument("--root", dest="raiz", default=".")
     a = p.parse_args()
     raiz = pathlib.Path(a.raiz).resolve()
+    # O jogo pode estar em uma pasta dentro do repositório, como jogo/
+    if not (raiz / "ProjectSettings/ProjectVersion.txt").exists() and not list(raiz.glob("*.uproject")):
+        dentro = [x for x in raiz.glob("*/") if (x / "ProjectSettings/ProjectVersion.txt").exists() or list(x.glob("*.uproject"))]
+        raiz = dentro[0] if len(dentro) == 1 else raiz
     if not (raiz / "ProjectSettings" / "ProjectVersion.txt").is_file():
         sys.exit(f"Erro: {raiz} não é um projeto da Unity. Passe a pasta em --root.")
     alvo = raiz / "Packages" / NOME

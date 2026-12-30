@@ -162,11 +162,7 @@ Só o que é decisão do usuário. Se não há, escreva "nenhuma".
 """,
     "status": """# Estado do jogo
 
-## Decisões travadas
-Só as que ainda valem. As substituídas vão para o summary.md da versão em que mudaram.
-
-| Data | Decisão | Motivo |
-|---|---|---|
+As decisões travadas estão em `decisions.md`.
 
 ## Dúvidas abertas
 
@@ -174,6 +170,20 @@ Só as que ainda valem. As substituídas vão para o summary.md da versão em qu
 | Data | O que mudou | Evidência |
 |---|---|---|
 | {hoje} | {inicio}, track {trilha} | |
+""",
+    "decisions": """# Decisões travadas
+
+Só as que ainda valem, por assunto, uma linha cada. As substituídas vão para o summary.md da versão em que mudaram.
+
+## Jogo
+| Data | Decisão | Motivo |
+|---|---|---|
+
+## História
+
+## Arte e som
+
+## Técnica
 """,
     "improvements": "# Melhorias\n\nIdeias e pedidos ainda não escolhidos. Escolha com a skill game-improve. O que foi feito ou recusado sai daqui a cada versão.\n\n"
                     "| Data | De onde veio | O quê | Por quê | Quantos pediram |\n|---|---|---|---|---|\n",
@@ -337,11 +347,7 @@ Only decisions that belong to the user. If there are none, write "none".
 """,
     "status": """# Game status
 
-## Locked decisions
-Only the ones still in force. Replaced ones go to the summary.md of the version where they changed.
-
-| Date | Decision | Reason |
-|---|---|---|
+Locked decisions are in `decisions.md`.
 
 ## Open questions
 
@@ -349,6 +355,20 @@ Only the ones still in force. Replaced ones go to the summary.md of the version 
 | Date | What changed | Evidence |
 |---|---|---|
 | {hoje} | {inicio}, {trilha} track | |
+""",
+    "decisions": """# Locked decisions
+
+Only the ones still in force, by subject, one line each. Replaced ones go to the summary.md of the version where they changed.
+
+## Game
+| Date | Decision | Reason |
+|---|---|---|
+
+## Story
+
+## Art and sound
+
+## Technical
 """,
     "improvements": "# Improvements\n\nIdeas and requests not chosen yet. Choose with the game-improve skill. What was done or refused leaves this list at each version.\n\n"
                     "| Date | Origin | What | Why | How many asked |\n|---|---|---|---|---|\n",

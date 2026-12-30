@@ -58,6 +58,8 @@ uv run ../gd-story/scripts/book.py check --root .
 
 ## Output: `docs/design/story/bible.md`
 
+Story divided by episode: here, only what appears in more than one. A place, fact or character of a single episode goes in its `episode.md` (`../gd-story/references/episodes.md`).
+
 Text in `document_output_language`. Table headers in English, because the script reads them. Names equal to those in `story.md`.
 
 ```markdown

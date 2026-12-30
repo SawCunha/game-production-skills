@@ -42,6 +42,11 @@ Order, strongest first: what the user asks in the conversation, `config.user.tom
 | `team.lean_code` | true | Load the `ponytail` skills, if installed |
 | `skills.list` | `short` | Only the installer reads it |
 | `skills.partners` | `latest` | Only the installer reads it. `latest`: the newest version each author published. `checked`: the version this set verified |
+| `hooks.resume` | true | When a conversation opens, resumes or is compacted, the project status arrives by itself |
+| `hooks.git` | true | Subagents of this set cannot run git commands that change the folder, and a forced push asks the user |
+| `hooks.publish` | true | Asks before a release, a version tag or a store upload |
+| `hooks.check` | true | At the end of a reply, checks the story and plan files that changed and returns the errors once |
+| `hooks.index` | true | Keeps `docs/INDEX.md` up to date, also right before a commit |
 
 An existing project wins over `[code]`: if a file already has names or comments in another language, follow the file. Say so once and suggest changing the configuration.
 

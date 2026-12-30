@@ -7,6 +7,10 @@
 
   uv run story.py check --root .            aponta cena que não muda nada, "e então", personagem solto, promessa não paga
   uv run story.py check --file story.md     o mesmo, em um arquivo solto
+  uv run story.py episode MG --title "Minas Gerais" --root .
+                                            cria episodes/MG/. As cenas que estavam soltas em story/ passam para ele
+
+História longa se divide em episodes/ID/, cada um com episode.md, scenes/, storyboards/ e lines.csv. O check junta todos.
 
 Confere se a história está inteira e coerente no papel. Não diz se ela é boa. Só usa a biblioteca padrão.
 """
@@ -56,15 +60,48 @@ def ler(caminho):
     return {"texto": t, "personagens": tabela(t, "character"), "cenas": tabela(t, "scene"), "promessas": tabela(t, "promise")}
 
 
+def episodios(d, texto):
+    """[(id, pasta)] na ordem da tabela 'Episode' de story.md. A pasta pode ainda não existir: episódio só planejado."""
+    ids = [x["episode"].strip("* ") for x in tabela(texto, "episode")]
+    ids += sorted(p.name for p in (d / "episodes").glob("*/") if p.name not in ids) if (d / "episodes").is_dir() else []
+    return [(x, d / "episodes" / x) for x in ids]
+
+
+def juntar(raiz):
+    """story.md com as cenas, promessas e personagens de cada episódio, na ordem da história."""
+    d = pasta(raiz)
+    h = ler(d / "story.md")
+    h |= {"pasta": d, "episodios": [], "de": {c["scene"]: d for c in h["cenas"]}, "soltos": []}
+    na_tabela = {x["episode"].strip("* ") for x in tabela(h["texto"], "episode")}
+    for n, p in episodios(d, h["texto"]):
+        x = ler(p / "episode.md") if (p / "episode.md").exists() else {"texto": "", "personagens": [], "cenas": [], "promessas": []}
+        h["episodios"].append((n, [c["scene"] for c in x["cenas"]]))
+        h["de"] |= {c["scene"]: p for c in x["cenas"]}
+        for k in ("personagens", "cenas", "promessas"):
+            h[k] = h[k] + x[k]
+        h["texto"] += "\n\n" + x["texto"]
+        if n not in na_tabela and x["texto"]:
+            h["soltos"].append(f"episodes/{n} não está na tabela 'Episode' de story.md: não dá para saber a ordem")
+        h["soltos"] += [f"{c['scene']}: em episodes/{n}, a cena se chama {n}-S1, {n}-S2..." for c in x["cenas"] if not c["scene"].startswith(f"{n}-")]
+    return h
+
+
 def conferir(h):
-    erros, avisos = [], []
+    erros, avisos = list(h.get("soltos", [])), []
     nomes = [p["character"] for p in h["personagens"]]
     ordem = [c["scene"] for c in h["cenas"]]
+    onde = {x: (0, i) for i, x in enumerate(ordem)}  # cena: (episódio, posição)
+    for i, (n, cenas) in enumerate(h.get("episodios", []), 1):
+        onde |= {x: (i, j) for j, x in enumerate(cenas)}
+    # Uma promessa pode citar o episódio inteiro, enquanto as cenas dele não existem
+    planta = {**{n: (i, -1) for i, (n, _) in enumerate(h.get("episodios", []), 1)}, **onde}
+    paga_em = {**{n: (i, 10**6) for i, (n, _) in enumerate(h.get("episodios", []), 1)}, **onde}
     if not ordem:
         return ["não achei a tabela de cenas, com a primeira coluna 'Scene'"], []
     if not nomes:
         erros.append("não achei a tabela de personagens, com a primeira coluna 'Character'")
-    erros += [f"{x} aparece mais de uma vez" for x in dict.fromkeys(ordem + nomes) if (ordem + nomes).count(x) > 1]
+    todos = ordem + nomes + [p["promise"] for p in h["promessas"]]
+    erros += [f"{x} aparece mais de uma vez" for x in dict.fromkeys(todos) if todos.count(x) > 1]
     for p in h["personagens"]:
         if falta := [k for k in ("wants", "voice") if not p.get(k)]:
             avisos.append(f"{p['character']}: sem {' e '.join(falta)}")
@@ -90,7 +127,7 @@ def conferir(h):
         plantada, paga = lista(p.get("planted")), lista(p.get("paid"))
         if tipo not in TIPOS:
             erros.append(f"{n}: kind é {', '.join(sorted(TIPOS))}")
-        if soltas := [x for x in plantada + paga if x not in ordem]:
+        if soltas := [x for x in plantada + paga if x not in planta]:
             erros.append(f"{n}: não existe a cena {', '.join(soltas)}")
             continue
         if not plantada:
@@ -98,7 +135,7 @@ def conferir(h):
         if not paga:
             erros.append(f"{n}: plantada e nunca paga")
         if plantada and paga:
-            antes = {x for x in plantada if ordem.index(x) < min(ordem.index(y) for y in paga)}
+            antes = {x for x in plantada if planta[x] < min(paga_em[y] for y in paga)}
             if not antes:
                 erros.append(f"{n}: paga antes de ser plantada")
             elif tipo == "twist" and len(antes) < PISTAS:
@@ -108,13 +145,97 @@ def conferir(h):
     return erros, avisos
 
 
+MODELO = """---
+summary: {titulo}
+---
+# {id}: {titulo}
+**Step:** / **What changes in the campaign:** / **Boss:** / **What the player learns here:**
+
+## Scenes
+| Scene | Level | Who | Wants | Obstacle | Before | After | Link | Promises |
+|---|---|---|---|---|---|---|---|---|
+{cenas}
+
+## Promises
+| Promise | Kind | What | Planted | Paid |
+|---|---|---|---|---|
+{promessas}
+"""
+
+
+def cortar(t, primeira):
+    """Tira de story.md a tabela e devolve (texto sem ela, as linhas dela)."""
+    linhas = t.splitlines()
+    ini = next((i for i, x in enumerate(linhas) if re.match(rf"\| *{primeira} *\|", x, re.I)), None)
+    if ini is None:
+        return t, ""
+    fim = ini
+    while fim < len(linhas) and linhas[fim].lstrip().startswith("|"):
+        fim += 1
+    return "\n".join(linhas[:ini] + linhas[fim:]) + "\n", "\n".join(linhas[ini + 2:fim])
+
+
+def novo_episodio(raiz, n, titulo):
+    if not re.fullmatch(r"[A-Z][A-Z0-9]*", n):
+        sys.exit("Erro: o id do episódio é curto, em maiúsculas, como MG ou E1.")
+    d = pasta(raiz)
+    p, f = d / "episodes" / n, d / "story.md"
+    if (p / "episode.md").exists():
+        sys.exit(f"Erro: {p / 'episode.md'} já existe.")
+    t = ler(f)["texto"]
+    t, cenas = cortar(t, "scene")
+    promessas = ""
+    if cenas:
+        t, promessas = cortar(t, "promise")
+    renomeia = lambda x: re.sub(r"(?<![\w-])([SP]\d+)(?![\w-])", rf"{n}-\1", x)
+    p.mkdir(parents=True, exist_ok=True)
+    movidos = []
+    if cenas:
+        for sub in ("scenes", "storyboards"):
+            for x in sorted((d / sub).glob("S*.md")):
+                (p / sub).mkdir(exist_ok=True)
+                x.rename(p / sub / f"{n}-{x.name}")
+                movidos.append(f"{sub}/{x.name}")
+            if (d / sub).is_dir() and not any((d / sub).iterdir()):
+                (d / sub).rmdir()
+        if (d / "lines.csv").exists():
+            (d / "lines.csv").rename(p / "lines.csv")  # os ids das falas não mudam: tradução e áudio dependem deles
+            q = p / "lines.csv"
+            q.write_text(re.sub(r"(?m)^([^,\n]+),(S\d+),", rf"\1,{n}-\2,", q.read_text(encoding="utf-8-sig")), encoding="utf-8", newline="")
+            movidos.append("lines.csv")
+        for x in d.rglob("*.md"):
+            if x != f:
+                velho = x.read_text(encoding="utf-8-sig")
+                if (novo := renomeia(velho)) != velho:
+                    x.write_text(novo, encoding="utf-8", newline="\n")
+        t = renomeia(t)
+    if not tabela(t, "episode"):
+        t = t.rstrip("\n") + "\n\n## Episodes\nOne row per episode, in the order of the story. Its scenes live in `episodes/ID/`. A promise may cite an episode that has no scenes yet.\n\n| Episode | Title | What changes in the story | Status |\n|---|---|---|---|\n"
+    if n not in [x["episode"].strip("* ") for x in tabela(t, "episode")]:
+        linhas = t.splitlines()
+        i = next(i for i, x in enumerate(linhas) if re.match(r"\| *episode *\|", x, re.I))
+        while i + 1 < len(linhas) and linhas[i + 1].lstrip().startswith("|"):
+            i += 1
+        linhas.insert(i + 1, f"| {n} | {titulo} | | draft |")
+        t = "\n".join(linhas) + "\n"
+    f.write_text(t, encoding="utf-8", newline="\n")
+    (p / "episode.md").write_text(re.sub(r"\n{3,}", "\n\n", MODELO.format(id=n, titulo=titulo, cenas=renomeia(cenas), promessas=renomeia(promessas))), encoding="utf-8", newline="\n")
+    print(f"Criado {p / 'episode.md'}" + (f", com {len(cenas.splitlines())} cena(s) e {', '.join(movidos) or 'nenhum roteiro'}. S1 agora é {n}-S1. Reveja os títulos que ficaram vazios em story.md" if cenas else ""))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    s = p.add_subparsers(dest="acao", required=True).add_parser("check")
+    acoes = p.add_subparsers(dest="acao", required=True)
+    s, ep = acoes.add_parser("check"), acoes.add_parser("episode")
+    ep.add_argument("id")
+    ep.add_argument("--title", dest="titulo", default="")
+    ep.add_argument("--root", dest="raiz", default=".")
     s.add_argument("--root", dest="raiz", default=".")
     s.add_argument("--file", dest="arquivo", help="em vez de docs/design/story/story.md")
     a = p.parse_args()
-    h = ler(a.arquivo or pasta(a.raiz) / "story.md")
+    if a.acao == "episode":
+        return novo_episodio(a.raiz, a.id, a.titulo or a.id)
+    h = ler(a.arquivo) if a.arquivo else juntar(a.raiz)
     erros, avisos = conferir(h)
     for x in erros:
         print(f"Erro: {x}")
@@ -122,7 +243,7 @@ def main():
         print(f"Aviso: {x}")
     if erros:
         sys.exit(1)
-    print(f"Tabelas certas: {len(h['cenas'])} cena(s), {len(h['personagens'])} personagem(ns), {len(h['promessas'])} promessa(s). Se é boa, só lendo e testando.")
+    print(f"Tabelas certas: {len(h['cenas'])} cena(s), {len(h['personagens'])} personagem(ns), {len(h['promessas'])} promessa(s)" + (f", {len(h['episodios'])} episódio(s)" if h.get("episodios") else "") + ". Se é boa, só lendo e testando.")
 
 
 if __name__ == "__main__":

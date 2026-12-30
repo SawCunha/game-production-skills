@@ -112,6 +112,7 @@ flowchart LR
 | [Ideia e história](docs/story.md) | Validar a ideia, criar a história em detalhe, storyboard, falas, nome e descrição |
 | [As 69 skills](docs/skills.md) | A lista completa, por assunto, e os scripts |
 | [A equipe de subagentes](docs/team.md) | Modelos, planos, trabalho ao mesmo tempo |
+| [O que roda sozinho](docs/automation.md) | Lembretes, proteção de arquivos e hooks, e como desligar cada um |
 | [Configuração](docs/configuration.md) | Idiomas, respostas, código e limites |
 | [Instalação em detalhe](docs/installation.md) | Opções, pastas, editor, app do Claude e problemas comuns |
 | [Skills de outros autores](docs/partners.md) | O que vem junto, de quem é e como desligar |
