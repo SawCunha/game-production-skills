@@ -39,7 +39,7 @@ Na Unity são 14 pacotes com 92 skills; na Unreal, 16 com 110. Das 69 deste conj
 - Texto novo de outro autor entra sem ter sido lido antes, e a IA o segue como instrução. Para usar só as versões conferidas, ponha `partners = "checked"` em `.skills-jogo/config.toml` e rode o instalador.
 - Só as pastas das skills são copiadas: nenhum plugin ou gancho é ativado.
 - Quando uma tem erro conhecido, entra uma nota no começo do `SKILL.md` dela.
-- As do `cores` também têm [instalador próprio](https://github.com/SawCunha/skill-cores), para sites e apps. Se você já o usou neste projeto, o daqui não mexe nas que achar.
+- As do `cores` também têm [instalador próprio](https://github.com/SawCunha/color-and-type), para sites e apps. Se você já o usou neste projeto, o daqui não mexe nas que achar.
 - As do Pixelorama ganham o prefixo `pixelorama-`, porque os nomes originais (`fix`, `review`, `export`) se confundem com outros comandos.
 - Do `ponytail` entram 4 das 7. Os subagentes o chamam pelo nome, porque ele não costuma se ativar sozinho quando é instalado só como arquivo. Fica de fora a `ponytail-task-to-pr`, que envia código para o GitHub por conta própria.
 - `router` e `game-loop`, do `gamedev`, ficam de fora: elas também conduzem o projeto e brigariam com a maestro.

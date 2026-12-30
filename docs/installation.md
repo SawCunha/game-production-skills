@@ -19,11 +19,11 @@ OpenCode e Antigravity dividem a mesma pasta de skills. Se o seu projeto já tem
 Sem opções, ele pergunta. Para já dizer tudo, ponha as opções no fim:
 
 ```bash
-curl -fsSL https://github.com/SawCunha/skills-jogo/releases/latest/download/install.sh | sh -s -- --para claude,agy
+curl -fsSL https://github.com/SawCunha/game-production-skills/releases/latest/download/install.sh | sh -s -- --para claude,agy
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm https://github.com/SawCunha/skills-jogo/releases/latest/download/install.ps1))) --para claude,agy
+& ([scriptblock]::Create((irm https://github.com/SawCunha/game-production-skills/releases/latest/download/install.ps1))) --para claude,agy
 ```
 
 | Opção | Faz |
@@ -39,18 +39,18 @@ curl -fsSL https://github.com/SawCunha/skills-jogo/releases/latest/download/inst
 | `--remover` | Desfaz a instalação. `docs/` e o jogo ficam |
 | `--sim` | Não pergunta nada |
 
-Ele baixa sempre a última [versão publicada](https://github.com/SawCunha/skills-jogo/releases), mesmo rodando de um clone. Para outra versão publicada, defina `SKILLS_JOGO_VERSAO=v1.2.0`.
+Ele baixa sempre a última [versão publicada](https://github.com/SawCunha/game-production-skills/releases), mesmo rodando de um clone. Para outra versão publicada, defina `SKILLS_JOGO_VERSAO=v1.2.0`.
 
 **Atualizar** é rodar o mesmo comando de novo. Ele lembra as escolhas. Skill que você editou vai para `.skills-jogo/previous/`, nunca é apagada.
 
-Prefere ler o código antes? Baixe o `skills-jogo.zip` na [página da versão](https://github.com/SawCunha/skills-jogo/releases/latest).
+Prefere ler o código antes? Baixe o `skills-jogo.zip` na [página da versão](https://github.com/SawCunha/game-production-skills/releases/latest).
 
 ## Só as deste conjunto, com o `npx skills`
 
 Se você já usa o instalador comum de skills, este repositório funciona com ele. Ele lê o repositório, não a versão publicada, e as de outros autores não vêm junto:
 
 ```bash
-npx skills add SawCunha/skills-jogo -a claude-code -a opencode -a antigravity
+npx skills add SawCunha/game-production-skills -a claude-code -a opencode -a antigravity
 ```
 
 ## Só no Claude Code: como plugin
@@ -58,7 +58,7 @@ npx skills add SawCunha/skills-jogo -a claude-code -a opencode -a antigravity
 Dentro do Claude Code, um comando instala para todos os seus projetos. O plugin também lê o repositório, não a versão publicada:
 
 ```
-/plugin install game --marketplace SawCunha/skills-jogo
+/plugin install game --marketplace SawCunha/game-production-skills
 ```
 
 As 69 skills entram com o prefixo do plugin, como `/game:gd-idea`. O Claude Code corta descrições quando a lista é longa: se ele não achar uma skill sozinho, chame pelo nome ou ponha `"skillListingBudgetFraction": 0.05` no `settings.json`. As skills de outros autores não vêm no plugin, só no instalador. Escolha um dos dois, para não ter duas maestros.
@@ -90,24 +90,24 @@ Isto o instalador **não** faz, porque muda programas e o projeto. Peça: *"Conf
 
 ## No app do Claude
 
-No Claude pela web, no celular ou no computador, use **um** arquivo: [`game-maestro.skill`](https://github.com/SawCunha/skills-jogo/releases/latest/download/game-maestro.skill). Ele traz as 69 skills dentro de uma só, como guias, e ocupa uma linha na lista. Se você já tem a `jogo-maestro` antiga ali, apague-a: o nome mudou e as duas ficariam juntas.
+No Claude pela web, no celular ou no computador, use **um** arquivo: [`game-maestro.skill`](https://github.com/SawCunha/game-production-skills/releases/latest/download/game-maestro.skill). Ele traz as 69 skills dentro de uma só, como guias, e ocupa uma linha na lista. Se você já tem a `jogo-maestro` antiga ali, apague-a: o nome mudou e as duas ficariam juntas.
 
 Peça do mesmo jeito: "tive uma ideia de jogo, já existe?", "revisa esse código C#". O Claude abre só o guia daquele assunto.
 
 O que muda na web: o Claude não mexe no seu editor, então entrega passo a passo, scripts e arquivos para você levar ao projeto. E os arquivos de uma conversa não passam para outra: guarde a pasta `docs` e anexe de novo, ou coloque-a em um Projeto do Claude.
 
-Prefere skills separadas? Baixe [`separate-skills.zip`](https://github.com/SawCunha/skills-jogo/releases/latest/download/separate-skills.zip): cada `.skill` dentro dele instala uma.
+Prefere skills separadas? Baixe [`separate-skills.zip`](https://github.com/SawCunha/game-production-skills/releases/latest/download/separate-skills.zip): cada `.skill` dentro dele instala uma.
 
 ## Repositório privado ou erro 404
 
 Os comandos do README funcionam com o repositório público. Se ele estiver privado, dão "404". Instale o [GitHub CLI](https://cli.github.com), rode `gh auth login` uma vez e use:
 
 ```bash
-gh release download --repo SawCunha/skills-jogo --pattern install.sh --output - | sh
+gh release download --repo SawCunha/game-production-skills --pattern install.sh --output - | sh
 ```
 
 ```powershell
-gh release download --repo SawCunha/skills-jogo --pattern install.ps1 --output - | Out-String | iex
+gh release download --repo SawCunha/game-production-skills --pattern install.ps1 --output - | Out-String | iex
 ```
 
 Se aparecer "release not found", a conta ativa não tem acesso ao repositório. Confira com `gh auth status`.

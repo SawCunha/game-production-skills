@@ -38,7 +38,7 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `art-background-2d`, `art-ui-2d`: tiles, fundos, ícones e painéis
 - `art-import-2d`: conferência, folha de sprites e importação
 
-**Cores**, do pacote [`cores`](https://github.com/SawCunha/skill-cores), que o instalador traz junto
+**Cores**, do pacote [`cores`](https://github.com/SawCunha/color-and-type), que o instalador traz junto
 - `color-palette`: escolhe a combinação com você
 - `color-game`: papéis, luz, sombra e arquivos para a engine
 - `color-check`: contraste e daltonismo, em cores soltas ou em uma imagem da tela

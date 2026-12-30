@@ -13,11 +13,12 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 - **As skills de história conversam com as outras.** As tarefas e os testes saem do roteiro de cada cena, a arte lê a aparência nas fichas e as lojas usam os textos do `naming.md`. Um teste confere que cada arquivo tem quem escreve e quem lê.
 - **O orquestrador respeita a ordem.** O `status` diz em que passo a história está e o que falta, e cada tarefa tem `depends:`: ele não sugere uma antes das que ela espera.
 - **Correção:** na trilha completa, o `status` pedia sempre o documento de arquitetura, mesmo pronto, e não saía dali.
+- **Endereço novo:** o repositório agora é `SawCunha/game-production-skills`, e o das cores, `SawCunha/color-and-type`. Os endereços antigos redirecionam, e quem já instalou não precisa mudar nada.
 - A história passa a ter uma pasta própria, `docs/design/story/`. Projeto de antes continua funcionando; `docs.py tidy` leva os arquivos para lá.
 
 ## 1.4.1 (2026-12-30)
 
-- **O instalador traz as skills de cores.** O pacote novo `cores` vem do [skill-cores](https://github.com/SawCunha/skill-cores), sempre na última versão publicada. Para deixar de fora: `--pular cores`.
+- **O instalador traz as skills de cores.** O pacote novo `cores` vem do [color-and-type](https://github.com/SawCunha/color-and-type), sempre na última versão publicada. Para deixar de fora: `--pular cores`.
 - A `art-direction-2d` oferece 3 combinações pela `color-palette` e monta a aprovada com a `color-game`. A iluminação e a interface também apontam para elas.
 - A maestro e a busca acham as skills de cores, em português ou inglês.
 - Se elas já foram instaladas à parte no projeto, o instalador não mexe nelas.

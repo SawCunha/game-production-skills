@@ -1,9 +1,9 @@
 #!/bin/sh
 # Instala uv, Python e o conjunto de skills de jogo em um projeto. Linux e macOS.
 #   Dentro da pasta do jogo, sem baixar nada antes:
-#     curl -fsSL https://github.com/SawCunha/skills-jogo/releases/latest/download/install.sh | sh
+#     curl -fsSL https://github.com/SawCunha/game-production-skills/releases/latest/download/install.sh | sh
 #   Repositório privado, com o GitHub CLI e login feito:
-#     gh release download --repo SawCunha/skills-jogo --pattern install.sh --output - | sh
+#     gh release download --repo SawCunha/game-production-skills --pattern install.sh --output - | sh
 #   Com opções:   ... | sh -s -- --engine unity
 #   Com o arquivo já baixado:   sh install.sh PASTA_DO_JOGO [opções]      sh install.sh --help
 # Instala sempre a última versão publicada, mesmo rodando de um clone.
@@ -18,7 +18,7 @@ baixar() { # URL DESTINO
 
 # O pacote de uma versão publicada. Sem acesso aberto (repositório privado), usa o login do GitHub CLI.
 baixar_versao() { # VERSAO DESTINO
-  repo=SawCunha/skills-jogo
+  repo=SawCunha/game-production-skills
   if [ -n "$1" ]; then url=https://github.com/$repo/releases/download/$1/skills-jogo.tar.gz
   else url=https://github.com/$repo/releases/latest/download/skills-jogo.tar.gz; fi
   baixar "$url" "$2" 2>/dev/null && return 0

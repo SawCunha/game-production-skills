@@ -714,7 +714,7 @@
   "tag": "v2.14.16"
  },
  "cores": {
-  "url": "https://github.com/SawCunha/skill-cores.git",
+  "url": "https://github.com/SawCunha/color-and-type.git",
   "commit": "93305d2381e0b1ea4c9fee40ebf150aa743a8605",
   "grupos": [
    "comum"
