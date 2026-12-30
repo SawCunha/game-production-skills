@@ -1,39 +1,39 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Game Production Skills</title>
-<meta name="claude:search" content="Página de apresentação do Game Production Skills, um conjunto de skills para fazer jogos na Unity e na Unreal com agentes de IA. Mostra a instalação, um storyboard que toca, a ordem do trabalho e a lista de skills com busca. Fundo amarelo, preto e carmim.">
+<meta name="claude:search" content="Página de apresentação do Game Production Skills, um conjunto de skills para fazer jogos na Unity e na Unreal com agentes de IA. Mostra a instalação, um storyboard que toca, a ordem do trabalho e a lista de skills com busca. Fundo verde-escuro, laranja e ocre.">
 <meta name="description" content="@@TOTAL@@ skills e 7 subagentes para fazer um jogo na Unity ou na Unreal, da ideia à publicação, com Claude Code, OpenCode ou Antigravity.">
 <meta property="og:title" content="Game Production Skills"><meta property="og:description" content="Skills para fazer um jogo inteiro na Unity ou na Unreal, na ordem certa."><meta property="og:type" content="website"><meta property="og:image" content="@@SITE@@img/capa.png"><meta property="og:url" content="@@SITE@@"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fcb315'/%3E%3Cpath d='M5 14h22v5a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8zM9 11V6l4 3 3-4 3 4 4-3v5z' fill='%23111314'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/Panela.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23112f2c'/%3E%3Cpath d='M5 14h22v5a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8zM9 11V6l4 3 3-4 3 4 4-3v5z' fill='%23d6b43e'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/DMSerifDisplay.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Cores: combinação v2-181 de Sanzo Wada (color-site). Tamanhos e alturas de linha: typography. Título: Panela, feita com a font-maker. */
-@font-face{font-family:Panela;src:url(fonts/Panela.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'Work Sans';src:url(fonts/WorkSans.woff2) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:'Panela Fallback';src:local('Arial');size-adjust:101.8%;ascent-override:99.2%;descent-override:21.2%;line-gap-override:0%}
-@font-face{font-family:'Work Sans Fallback';src:local('Arial');size-adjust:111.1%;ascent-override:83.7%;descent-override:21.9%;line-gap-override:0%}
-:root{color-scheme:light dark;--bg:light-dark(#f7f7f7,#101213);--sup:light-dark(#ededed,#1c1e1f);--ink:light-dark(#1d2021,#ebebeb);--fraca:light-dark(#646668,#b2b5b6);--linha:light-dark(#848788,#676a6b);--carmim:light-dark(#cc1236,#fc5d67);--ouro:#fcb315;--preto:#111314}
+/* Cores: combinação 149 de Sanzo Wada (color-site). Fontes, tamanhos e alturas de linha: typography. */
+@font-face{font-family:'DM Serif Display';src:url(fonts/DMSerifDisplay.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/Figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+@font-face{font-family:'DM Serif Display Fallback';src:local('Times New Roman');size-adjust:111.5%;ascent-override:93%;descent-override:30.1%;line-gap-override:0%}
+@font-face{font-family:'Figtree Fallback';src:local('Arial');size-adjust:98.8%;ascent-override:96.1%;descent-override:25.3%;line-gap-override:0%}
+:root{color-scheme:light dark;--bg:light-dark(#faf7eb,#041513);--sup:light-dark(#f3edd8,#0b2320);--ink:light-dark(#062522,#f0ebdd);--fraca:light-dark(#4f6d69,#a0bfbb);--linha:light-dark(#728d89,#556f6c);--destaque:light-dark(#a94c09,#f37420);--verde:#112f2c;--laranja:#f37420;--ouro:#d6b43e;--preto:#051211}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 clamp(1rem,.9755rem + .109vw,1.062rem)/1.5 'Work Sans','Work Sans Fallback',sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Panela,'Panela Fallback',sans-serif;font-weight:400;line-height:1.19;text-wrap:balance;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 clamp(1rem,.9755rem + .109vw,1.062rem)/1.5 Figtree,'Figtree Fallback',sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'DM Serif Display','DM Serif Display Fallback',serif;font-weight:400;line-height:1.11;text-wrap:balance;margin:0}
 h1{font-size:clamp(3.436rem,3.05rem + 1.71vw,4.422rem)}h2{font-size:clamp(2.097rem,1.94rem + .7vw,2.5rem)}h3{font-size:clamp(1.638rem,1.544rem + .419vw,1.879rem)}
-p,li{max-width:55ch;text-wrap:pretty}p{margin:.6em 0}a{color:inherit;text-underline-offset:.2em}.c{max-width:1240px;margin:auto;padding:0 clamp(16px,4vw,48px)}section{padding:clamp(56px,8vw,96px) 0}
+p,li{max-width:48ch;text-wrap:pretty}p{margin:.6em 0}a{color:inherit;text-underline-offset:.2em}.c{max-width:1240px;margin:auto;padding:0 clamp(16px,4vw,48px)}section{padding:clamp(56px,8vw,96px) 0}
 .lead{font-size:clamp(1.28rem,1.228rem + .232vw,1.413rem);line-height:1.45}.r{color:var(--fraca)}code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
 button,input{font:inherit;font-size:max(16px,1em)}button{cursor:pointer}:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
 <style>
-.ouro{background:var(--ouro);color:var(--preto);padding:0 0 clamp(48px,6vw,80px)}header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:14px}header a{display:inline-flex;align-items:center;min-height:44px}header nav{display:flex;gap:20px}
+.capa{background:var(--verde);color:#fff;padding:0 0 clamp(48px,6vw,80px)}header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:14px}header a{display:inline-flex;align-items:center;min-height:44px}header nav{display:flex;gap:20px}
 .abre{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center;padding-top:clamp(20px,4vw,56px)}
-.bt{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:2px solid var(--preto);background:var(--preto);color:#fff;font-weight:600;text-decoration:none}.bt.o{background:none;color:var(--preto)}.bts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.bt{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:2px solid var(--ouro);background:var(--ouro);color:var(--preto);font-weight:600;text-decoration:none}.bt.o{background:none;color:#fff;border-color:#fff}.bts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .tela{background:var(--preto);color:#fff;margin:0}.tela svg{display:block;width:100%;height:auto}.leg{min-height:5.6em;padding:14px 18px 0;margin:0;max-width:none}.leg b{display:block;color:var(--ouro);font-weight:600}
 .pe{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px 16px}.pe button{min-height:44px;padding:0 20px;border:0;background:var(--ouro);color:var(--preto);font-weight:600}.pe span{font-variant-numeric:tabular-nums}
-.f{fill:#fdfcf9}.b{fill:#e4ddd0;stroke:#8b8375;stroke-width:.7}.l{stroke:#8b8375;stroke-width:.9}.d{fill:#24221f;opacity:.28}.s,.w{stroke:#24221f;stroke-width:1.5;fill:none}.w{stroke-dasharray:3 2}.tela .c{fill:#fff;stroke:#24221f;stroke-width:.9}.tela .q{fill:none;stroke:#24221f;stroke-width:.7;stroke-dasharray:3 2}.n,.tela .o{font:4.6px 'Work Sans',sans-serif;text-anchor:middle;fill:#24221f}
+.f{fill:#fdfcf9}.b{fill:#e4ddd0;stroke:#8b8375;stroke-width:.7}.l{stroke:#8b8375;stroke-width:.9}.d{fill:#24221f;opacity:.28}.s,.w{stroke:#24221f;stroke-width:1.5;fill:none}.w{stroke-dasharray:3 2}.tela .c{fill:#fff;stroke:#24221f;stroke-width:.9}.tela .q{fill:none;stroke:#24221f;stroke-width:.7;stroke-dasharray:3 2}.n,.tela .o{font:4.6px Figtree,sans-serif;text-anchor:middle;fill:#24221f}
 @media(max-width:860px){.abre{grid-template-columns:minmax(0,1fr)}header nav a:not(:last-child){display:none}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l10 5l-10 5z" fill="#24221f"/></marker></defs></svg>
-<div class="ouro"><div class="c">
+<div class="capa"><div class="c">
 <header><b>Game Production Skills</b><nav><a href="#skills">As skills</a><a href="#parceiras">Outros autores</a><a href="@@REPO@@">GitHub</a></nav></header>
 <div class="abre"><div>
 <h1>Um jogo inteiro, na ordem certa</h1>
@@ -43,7 +43,7 @@ button,input{font:inherit;font-size:max(16px,1em)}button{cursor:pointer}:focus-v
 </div></div></div>
 
 <style>
-.passos{list-style:none;padding:0;margin:32px 0 0;display:grid;gap:36px}.passos li{max-width:none;display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 12px}.passos>li>span{font:400 2.5rem/1 Panela,sans-serif;color:var(--carmim)}
+.passos{list-style:none;padding:0;margin:32px 0 0;display:grid;gap:36px}.passos li{max-width:none;display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 12px}.passos>li>span{font:400 2.5rem/1 'DM Serif Display',serif;color:var(--destaque)}
 .cod{display:flex;margin:10px 0;border:1px solid var(--linha);background:var(--sup)}.cod code{flex:1;overflow-x:auto;white-space:pre;padding:13px 14px}.cod button{flex:none;border:0;min-width:92px;min-height:48px;background:var(--ouro);color:var(--preto);font-weight:600}
 </style>
 <section id="usar"><div class="c"><h2>Como usar</h2><ol class="passos">
@@ -53,7 +53,7 @@ button,input{font:inherit;font-size:max(16px,1em)}button{cursor:pointer}:focus-v
 
 <style>
 #exemplo{background:var(--sup)}.fio{margin-top:36px;border-top:2px solid var(--ink)}.fio>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px 40px;padding:26px 0;border-bottom:1px solid var(--linha)}.fio p:first-child{margin-top:0}.fio blockquote{margin:0}.fio .arq{overflow-wrap:anywhere;color:var(--fraca)}.fio ul{margin:0;padding:0;list-style:none}.fio li+li{margin-top:.5em}
-.fio blockquote{max-width:55ch}.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:none}.tres+p{margin-bottom:0}
+.fio blockquote{max-width:48ch}.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:none}.tres+p{margin-bottom:0}
 @media(max-width:760px){.fio>div{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="exemplo"><div class="c"><h2>Uma cena, do pedido à tarefa</h2><p class="lead">“A sopa do rei” é um exemplo feito com o conjunto. Cada trecho abaixo saiu do arquivo que os agentes escreveram.</p>
@@ -61,7 +61,7 @@ button,input{font:inherit;font-size:max(16px,1em)}button{cursor:pointer}:focus-v
 <p style="margin-top:28px"><a href="exemplo/a-sopa-do-rei.html">Ler a história completa</a>, com as 9 cenas, os mapas e 2 storyboards. Os arquivos estão <a href="@@REPO@@/tree/main/examples/a-sopa-do-rei">no repositório</a>.</p></div></section>
 
 <style>
-#ordem{background:#cc1236;color:#fff}.fases{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}.fases li{border-top:4px solid #fff;padding:16px 18px 0 0}.fases p{margin:.5em 0}@media(max-width:980px){.fases{grid-template-columns:minmax(0,1fr)}.fases li{padding:14px 0 22px;border-top-width:2px;max-width:none}}
+#ordem{background:var(--laranja);color:var(--preto)}.fases{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}.fases li{border-top:4px solid var(--preto);padding:16px 18px 0 0}.fases p{margin:.5em 0}@media(max-width:980px){.fases{grid-template-columns:minmax(0,1fr)}.fases li{padding:14px 0 22px;border-top-width:2px;max-width:none}}
 </style>
 <section id="ordem"><div class="c"><h2>Ele sabe o que vem antes</h2><p class="lead">A <code>game-maestro</code> lê o projeto e sugere um passo por vez. Uma tarefa que espera outra não é sugerida, e a arte final não vem antes do protótipo testado.</p>
 <ol class="fases"><li><h3>Ideia</h3><p>Vale a pena fazer?</p><p><b>Avança quando</b> alguém de fora jogou o protótipo.</p></li><li><h3>Plano</h3><p>O que fazer, e em que ordem?</p><p><b>Avança quando</b> a primeira parte jogável está em tarefas.</p></li><li><h3>Construção</h3><p>O que falta para estar completo?</p><p><b>Avança quando</b> dá para jogar do começo ao fim.</p></li><li><h3>Lançamento</h3><p>Pode ir a público?</p><p><b>Avança quando</b> alguém baixou da loja e conferiu.</p></li><li><h3>Depois</h3><p>O que melhorar agora?</p><p><b>Repete</b> a cada nova versão.</p></li></ol></div></section>
@@ -85,7 +85,7 @@ button,input{font:inherit;font-size:max(16px,1em)}button{cursor:pointer}:focus-v
 @@PARCEIRAS@@<p style="margin-top:28px"><a href="@@REPO@@/blob/main/docs/partners.md">Como elas entram e quanto custam em tokens</a></p></div></section>
 
 <footer style="background:var(--preto);color:#fff"><section><div class="c"><h2>O que ainda não foi testado</h2><ul><li>O exemplo para na tarefa pronta. O jogo do rei não foi feito.</li><li>A história do rei não foi lida por um público. Quem apontou furos foi um agente.</li><li>As falas exportadas não foram importadas dentro da Unity nem da Unreal.</li></ul>
-<p style="margin-top:2em">Versão @@VERSAO@@. <a href="@@REPO@@/blob/main/CHANGELOG.md">O que mudou</a>. <a href="@@REPO@@#readme">Guias completos</a>.</p><p>Cores: combinação v2-181 de Sanzo Wada. O título usa a Panela, fonte criada para esta página. As duas coisas foram feitas com o <a href="https://github.com/SawCunha/color-and-type">color-and-type</a>. Texto em Work Sans, com <a href="fonts/WorkSans-OFL.txt">licença aberta</a>.</p></div></section></footer>
+<p style="margin-top:2em">Versão @@VERSAO@@. <a href="@@REPO@@/blob/main/CHANGELOG.md">O que mudou</a>. <a href="@@REPO@@#readme">Guias completos</a>.</p><p>Cores: combinação 149 de Sanzo Wada. Títulos em DM Serif Display e texto em Figtree, as duas com licença aberta (<a href="fonts/DMSerifDisplay-OFL.txt">títulos</a>, <a href="fonts/Figtree-OFL.txt">texto</a>). Cores, tamanhos e o par de fontes saíram das skills do <a href="https://github.com/SawCunha/color-and-type">color-and-type</a>.</p></div></section></footer>
 <script type="application/json" id="dados">@@DADOS@@</script>
 <script>{
 const $=i=>document.getElementById(i),Q=JSON.parse($('dados').textContent),B=$('toca');let r=[],on=false;
