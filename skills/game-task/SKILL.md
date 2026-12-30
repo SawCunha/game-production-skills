@@ -28,7 +28,7 @@ Update `status` in the file at every step. That is what lets work stop midway an
    - It does not fit one session.
 
    "Tower shoots, upgrades and can be sold" is three tasks: shoot, upgrade, sell. Create the others in `backlog`, tell the user how you split it and start with the first. A request with several features is never built as one.
-3. **If it is a story scene,** cite in the task its script in `docs/design/story/scenes/`, its lines in `lines.csv` and its storyboard, if there is one. What the script says for failing, waiting, skipping and reloading becomes acceptance criteria.
+3. **If it is a story scene,** cite in the task its script in `docs/design/story/scenes/`, its lines in `lines.csv` and its storyboard, if there is one. What the script says for failing, waiting, skipping and reloading becomes acceptance criteria (a scene that is only watched has just skipping). If the script and the storyboard differ, the storyboard decides framing and seconds, and the script decides what happens and what is known: fix the one that is wrong in the same task.
 4. **Check the fit.** Does it contradict a pillar, a locked decision or the scope? Stop and use `game-change`.
 5. **Research what matters**, in the current version and the code. Look at earlier versions only if the task touches something done there and the design documents do not explain it: `uv run ../game-maestro/scripts/project.py search "words" --root .` answers in a few lines. One `game-researcher` per question, all in the same message: how it works in the project today, how it is done in this engine version, and what players expect to see.
 6. **Fill in the file.** "Done when" needs at least one item that can be tested alone, by an automated test or by playing:

@@ -9,6 +9,8 @@ description: Turns a game scene into a storyboard, shot by shot, with a simple 2
 
 **Team:** one `game-writer` per scene drafts. You render, look at the page and correct. `game-story-editor` reads. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do only what was asked.
 
+**The script comes first.** The storyboard shows the same events in the same order, and does not reveal earlier what the script reveals later. Changed your mind while drawing? Update the script, with its seconds, at the same time.
+
 **Sketches only, in 2D.** People made of simple shapes, boxes and arrows, drawn by the script from a line of text. No generated image and no 3D. The final art belongs to whoever draws.
 
 ## Is it worth it?

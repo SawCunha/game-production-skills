@@ -160,3 +160,5 @@ mudar decisao mudanca rumo,todas,game-change
 publicar lancar versao release,todas,game-release
 dividir quebrar tarefas entregas marcos,todas,game-milestones
 testes pesados demorados lentos tempo dos testes repetidos,todas,game-test-rounds
+cutscene cinematica cena assistida timeline playable director montar na engine playback cinematic,unity,unity-editor-timeline
+cutscene cinematica cena assistida sequencer level sequence montar na engine playback cinematic,unreal,unreal-editor-sequencer
