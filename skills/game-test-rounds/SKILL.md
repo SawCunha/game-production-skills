@@ -13,14 +13,41 @@ A round is a short list of cases on **one** build. Nothing is repaired during a 
 
 ## The test plan of the version
 
-One file per version, `docs/versions/v0.1.0/test-plan.md`. Make it before the first round, and again only when the version's content changes. A small fix does not need one.
+One file per version, `docs/versions/v0.1.0/test-plan.md`. Make it as soon as the version is split into tasks (`game-milestones`), and again only when the version's content changes. A small fix does not need one.
 
 1. **Research**, with one `game-researcher` per question, all in the same message: how this project already writes tests, what the engine offers, what usually breaks in this genre and in what this version changes. The questions and the known patterns are in `references/planning.md`.
 2. **Create the file.** `uv run ../game-maestro/scripts/rounds.py plan --root .` brings the tests of the previous version.
-3. **`game-planner` fills it in**, with the research, the tasks of the version and `references/planning.md`. Each test says what, risk, type, **who** executes it, **when**, how, what is expected and **where** it is written down.
+3. **`game-planner` fills it in**, with the research, the tasks of the version and `references/planning.md`. Each test says what, risk, type, **who** executes it, **when**, how, what is expected, **where** it is written down, how fast it is, which files it covers and which task it belongs to.
 4. **Check:** `uv run ../game-maestro/scripts/rounds.py check-plan --root .` refuses a test without an owner and shows how many each one has.
 5. **Show the user** how much work is theirs and what will not be tested.
-6. **Distribute.** `automatic` tests become part of the tasks, written by `game-programmer` with `code-tests-unity` or `code-tests-unreal`. `live` ones enter the rounds. `playtest` ones go to `gd-playtest`.
+6. **Distribute.** `automatic` tests become part of the task under `Task`, written by `game-programmer` with `code-tests-unity` or `code-tests-unreal`. `live` ones enter the rounds. `playtest` ones go to `gd-playtest`.
+
+## Do not repeat in vain
+
+`T` is `../game-maestro/scripts/testruns.py`. It remembers which files each test passed with, and answers before every run:
+
+```bash
+uv run T due --moment wave --root .        # wave, task, milestone or release
+uv run T report results.xml --root .       # Unity XML or Unreal JSON
+uv run T heavy --root .                    # the heaviest, by measured time
+```
+
+**Slow is whatever has to run the game, its interface or a screen.** No exception and no guess: every live test, every PlayMode or Functional Test, plus the automated ones marked as slow. Fast is the automated test that does not open the game.
+
+| | Runs | Waits |
+|---|---|---|
+| **Nothing it covers changed** since it passed | Never, except on the packaged game before release | - |
+| **Fast**, and something changed | At every wave | - |
+| **Slow**, and something changed | Once per `team.slow_tests_days` (1 day), at the end of a milestone and before release | In between |
+| **High risk**, and a file it covers changed | With the task, even if slow | - |
+| **Failed last time** | Until it passes | - |
+
+- `auto-fast` and `auto-slow` are the automated tests, recorded by `report`. The first guess is the mark in the code; the measured time corrects it: from 2 seconds up, the script asks for the slow mark. It uses the median of the last 5 runs.
+- Live tests are recorded by `rounds.py result`. Pass `--seconds` to know how long the next round will take.
+- Opening the game is the expensive part. Gather in one session the live criteria of the small tasks built together.
+- `rounds.py new --test-plan` leaves out what does not need repeating and says so. `--all` brings everything.
+- **One run serves everyone.** Programmer, reviewer and tester do not run the suite again on the same files.
+- A test the user asks for always runs.
 
 ## Who tests what
 
@@ -47,7 +74,7 @@ A minimal or small task does not need a round file: the tester checks its criter
 
 `P` is `../game-maestro/scripts/rounds.py`, called with `uv run`. The files stay in `docs/versions/v0.1.0/rounds/`.
 
-1. **Prepare.** Commit, compile and confirm that the automated tests pass. A round on code that does not compile is wasted. Write down the commit: it is the build under test.
+1. **Prepare.** Commit, compile and confirm that the automated tests pass, running only what `testruns.py due` lists. A round on code that does not compile is wasted. Write down the commit: it is the build under test.
 2. **Protect the saves.** Copy the user's save folder and use a separate test save. Never use real accounts, purchases or online services in production.
 3. **Create.** The four basic cases come in by themselves, and `--plan` brings the acceptance criteria that are not automatic:
 
@@ -70,7 +97,7 @@ A minimal or small task does not need a round file: the tester checks its criter
    `blocked` means it could not be tested. Say why. It never counts as passed.
 8. **Sort the failures.** Is it already recorded? Otherwise create the file with `project.py new fix`, with severity and the steps. Repeat the failing case once before recording: a defect that happens 1 time in 5 is written "1 of 5".
 9. **Repair between rounds** with `game-fix`, blocker and high first. Leave the fix in `review`: it closes when it passes in the next round.
-10. **Next round:** `uv run P next R01 --build b2c3d4e --root .` repeats what did not pass and the basic cases. **Add what sits near the repair**, because that is where a fix breaks something else.
+10. **Next round:** `uv run P next R01 --build b2c3d4e --root .` repeats what did not pass and the quick basic cases. Playing to the end comes back only after a `blocker` or `high` fix, or in a `release` round. **Add what sits near the repair**, because that is where a fix breaks something else.
 11. **Close:** `uv run P close R02 --root .` accepts only if the round passed.
 
 `uv run P check R01 --root .` shows at any time what is missing and the next step. `project.py status` shows it too.

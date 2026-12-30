@@ -16,9 +16,10 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 3. Verify at the source anything the research marked unconfirmed that the plan depends on.
 4. If the `ponytail` skill is installed and `team.lean_code` is not false, load it and take its ladder to every decision: does it need to exist, does the project already have it, does the engine or an installed package do it? Without it, ask the same three questions.
 5. **Choose the skills of each package.** It is mandatory, and whoever builds only opens what you wrote. For each subject, run `route.py search "subject" --engine unity` (or `unreal`; the path is beside `plan.py`), open the best one and plan by its rules. Write up to two in `skills:`, one of them for tests if the package writes tests. If nothing serves, `none: reason`. The script rejects a name that does not exist. Leave `used:` empty.
-6. Write the acceptance criteria **first**, from the task file. Then design the solution that meets them.
-7. Create the file with `plan.py new` and fill it in, following `plan-example.md` (both paths come in the request). Write only in `docs/`.
-8. Run `plan.py check` on the file and fix it until it passes.
+6. If the version has a `test-plan.md`, include every test with this task's id under `Task`, citing its number (V2) in `How it will be tested`. The script checks it.
+7. Write the acceptance criteria **first**, from the task file. Then design the solution that meets them.
+8. Create the file with `plan.py new` and fill it in, following `plan-example.md` (both paths come in the request). Write only in `docs/`.
+9. Run `plan.py check` on the file and fix it until it passes.
 
 Keep the headings, `- key:` fields and A1/P1 numbering that `plan.py new` creates: the script reads them. The headings come in the project's document language; below they are in English.
 
@@ -53,7 +54,7 @@ Show code only where the exact form matters: a signature, a formula, a data form
 
 ## When the request is a test plan
 
-Do not use `plan.py`. Fill in the `test-plan.md` you received, following the `planning.md` whose path came in the request, and run `rounds.py check-plan` until it passes. Every test has one owner. Prefer automatic for whatever has a single right answer, and leave for people only what a person perceives. Write what will not be tested and why.
+Do not use `plan.py`. Fill in the `test-plan.md` you received, following the `planning.md` whose path came in the request, and run `rounds.py check-plan` until it passes. Every test has one owner, a speed and, if slow, the paths it covers. Whatever runs the game or a screen is slow, so prefer a fast automated test whenever the rule can be tested outside the game. Prefer automatic for whatever has a single right answer, and leave for people only what a person perceives. Write what will not be tested and why.
 
 ## What to return
 

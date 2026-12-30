@@ -194,10 +194,25 @@ def ondas(pacotes, maximo):
     return saida, [], motivos
 
 
+def testes_da_tarefa(caminho, pacotes, erros):
+    """O que o plano de testes da versão deu para esta tarefa tem que aparecer no plano dela."""
+    f = caminho.resolve().parent.parent / "test-plan.md"
+    if not f.is_file() or not pacotes or all(p["done"] for p in pacotes.values()):
+        return
+    import rounds
+    texto = caminho.read_text(encoding="utf-8-sig")
+    faltam = [f"{v['teste']} ({v['o que']})" for v in rounds.linhas_do_plano(f.read_text(encoding="utf-8-sig"))
+              if v["tipo"] != "playtest" and caminho.stem in re.findall(r"[A-Z]\d+", v["tarefa"]) and not re.search(rf"\b{v['teste']}\b", texto)]
+    if faltam:
+        erros.append(f"{caminho.stem}: o test-plan.md da versão pede {', '.join(faltam)} nesta tarefa. Cite em 'How it will be tested'")
+
+
 def conferir(a):
     erros, avisos, pacotes = [], [], {}
     for f in a.planos:
-        for n, p in ler(pathlib.Path(f), erros, avisos).items():
+        lidos = ler(pathlib.Path(f), erros, avisos)
+        testes_da_tarefa(pathlib.Path(f), lidos, erros)
+        for n, p in lidos.items():
             if n in pacotes:
                 erros.append(f"{n}: aparece em dois planos")
             pacotes[n] = p

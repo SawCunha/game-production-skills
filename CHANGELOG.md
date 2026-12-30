@@ -2,6 +2,15 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.3.1 (2026-12-30)
+
+- **Menos teste repetido.** O script novo `testruns.py` guarda com quais arquivos cada teste passou. Sem mudança, pula; o rápido roda a cada onda; o demorado, uma vez por dia (`team.slow_tests_days`), no fim da entrega e antes de publicar.
+- **Demorado é todo teste que roda o jogo, a interface ou uma tela.** Nos automáticos, o script lê o relatório da Unity ou da Unreal, guarda o tempo de cada teste e aponta os que estão no grupo errado, pela mediana das últimas 5 vezes.
+- A rodada seguinte repete o que falhou e só os casos básicos rápidos. Jogar até o fim volta depois de um defeito grave ou em rodada `release`.
+- Revisor e testador não rodam de novo o que já passou nos mesmos arquivos.
+- **Planejamento ligado ao teste.** Criar o plano de testes virou um passo da `game-milestones`, e o `status` pede por ele quando a versão tem 3 tarefas ou mais.
+- O plano de testes diz se cada teste é rápido, o que ele cobre e de qual tarefa é. O `plan.py` recusa o plano da tarefa que deixa um teste dela de fora. Planos da 1.3.0 continuam valendo.
+
 ## 1.3.0 (2026-12-29)
 
 - **Rodadas de teste com o jogo rodando**, na skill nova `game-test-rounds`. A IA joga os casos de regra, você joga os de sensação, cada falha vira uma correção e a rodada seguinte repete o que falhou, até uma passar.

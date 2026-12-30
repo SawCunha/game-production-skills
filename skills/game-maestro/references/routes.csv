@@ -148,3 +148,4 @@ desenho fase nivel 3d layout ritmo,todas,gd-level-design
 mudar decisao mudanca rumo,todas,game-change
 publicar lancar versao release,todas,game-release
 dividir quebrar tarefas entregas marcos,todas,game-milestones
+testes pesados demorados lentos tempo dos testes repetidos,todas,game-test-rounds

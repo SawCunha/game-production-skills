@@ -34,6 +34,7 @@ CHAVES = {
     "team.max_programmers": (4, (1, 4)),
     "team.review_rounds": (3, (1, 5)),
     "team.test_rounds": (3, (1, 10)),
+    "team.slow_tests_days": (1, (0, 30)),
     "team.lean_code": (True, bool),
     "skills.list": ("short", ["short", "full"]),
     "skills.partners": ("latest", ["latest", "checked"]),
@@ -66,6 +67,7 @@ diagrams = {code.diagrams}  # none, systems (quando há sistema ou fluxo novo) o
 max_programmers = {team.max_programmers}  # quantos programam ao mesmo tempo, de 1 a 4
 review_rounds = {team.review_rounds}  # idas e voltas com o revisor antes de rever o plano
 test_rounds = {team.test_rounds}  # rodadas de teste seguidas sem passar antes de parar e perguntar, de 1 a 10
+slow_tests_days = {team.slow_tests_days}  # de quantos em quantos dias repetir os testes demorados, de 0 (sempre) a 30
 lean_code = {team.lean_code}  # usa a parceira ponytail, se instalada
 
 [skills]

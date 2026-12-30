@@ -42,10 +42,10 @@ The gain comes from two things: research and packages run at the same time, and 
    Read the design decisions, the acceptance criteria and the questions. Show the user the criteria in a few lines together with the questions, all at once. A bad plan multiplied by four programmers is four mistakes.
 4. **Commit** what exists, as a point to return to.
 5. **Build by wave.** One `game-programmer` per package in the wave, **all in the same message**, up to `team.max_programmers`. Wait for all of them.
-6. **Close the wave.** Read the reports. Check `git status` for edits outside a package. Compile and run the tests **once**, here. Set `status: done` and `used:` on each finished package in the plan. Commit with the id: `T012-P1 P2 Tower and projectile`.
+6. **Close the wave.** Read the reports. Check `git status` for edits outside a package. Compile and run **once**, here, what `testruns.py due` lists, then `testruns.py report` with the results file. Nothing it covers changed? Do not run again. Set `status: done` and `used:` on each finished package in the plan. Commit with the id: `T012-P1 P2 Tower and projectile`.
 7. **Next wave:** `plan.py check` shows what is left. Repeat.
 8. **Review.** Call `game-reviewer` with the plan and the commit from before the first wave. Defects go back to a `game-programmer` with the reviewer's text. At most `team.review_rounds` rounds (3 by default); after that the problem is the plan.
-9. **Test live.** Send `game-tester` the criteria that need playing. For a medium or large task, or several together, open a round (`game-test-rounds`): cases, evidence, fixes between rounds, until one passes. Nothing else touches the editor meanwhile.
+9. **Test live.** `testruns.py due --moment task` says what is worth running. Send `game-tester` the criteria that need playing. For a medium or large task, or several together, open a round (`game-test-rounds`): cases, evidence, fixes between rounds, until one passes. Nothing else touches the editor meanwhile.
 10. **Accept.** Tick each acceptance criterion with its evidence. What depends on feel belongs to the user. A criterion that could not be tested stays unticked, and the task stays in `review`.
 
 ## Skills are mandatory
@@ -101,7 +101,7 @@ Brief and receive reports in `response.working_language` (English by default), t
 - **Planner, for a test plan:** the paths of `test-plan.md`, `planning.md` and `rounds.py`, the research and the task files of the version.
 - **Planner:** the path to the task file, the full research answers, decisions the user already made, the full paths of `plan.py` and `plan-example.md`, and the document language.
 - **Programmer:** the plan path, the package number and whether it is alone. *"Do package P2 of docs/versions/v0.1.0/plans/T012.md. Two others are working now, on P1 and P3."* Do not summarize the plan in the request: summary and plan can diverge.
-- **Reviewer:** the plan path, the earlier commit and whether it may compile.
+- **Reviewer:** the plan path, the earlier commit, the result of the tests already run and whether it may compile.
 - **Tester:** the round file or the criteria, the commit under test, the engine guide and the full path of `rounds.py`, which save to use and whether the user is in the editor.
 
 In Claude Code, names carry a prefix when they come from the plugin: `game:game-planner`.

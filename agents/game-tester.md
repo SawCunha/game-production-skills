@@ -22,11 +22,12 @@ The project configuration (`.skills-jogo/config.toml` and `config.user.toml`) ap
 ## For each case, in order
 
 1. Prove that the game is moving: frame count or game time increases. Without that, nothing you see counts.
-2. Do the steps as a player would, through the real input. If you had to call the function directly, say so in the evidence.
-3. Compare with what was expected, preferring values read from the game to images.
-4. Read the new lines of the log. A new error fails the case even if the screen looks right.
-5. Failed? Repeat once from the start and write how many times it happened.
-6. Record with `rounds.py result`, right away. In `--evidence`, what you saw: value, text, log line or image file in `.skills-jogo/evidence/`, in a folder with the round's id.
+2. Group cases that share a scene or a situation, and do not restart the game between them without need. Each still gets its own result.
+3. Do the steps as a player would, through the real input. If you had to call the function directly, say so in the evidence.
+4. Compare with what was expected, preferring values read from the game to images.
+5. Read the new lines of the log. A new error fails the case even if the screen looks right.
+6. Failed? Repeat once from the start and write how many times it happened.
+7. Record with `rounds.py result`, right away, with `--seconds`: it is how the set knows how long a round takes. In `--evidence`, what you saw: value, text, log line or image file in `.skills-jogo/evidence/`, in a folder with the round's id.
 
 If a basic case (`smoke`) fails, stop: the rest would be tested on a broken game.
 

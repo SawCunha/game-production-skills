@@ -186,6 +186,20 @@ flowchart TD
 | Você | Som, controle, leitura, ritmo | Rodada e correções |
 | Jogadores de fora | Se é claro e divertido | `docs/design/playtests/` |
 
+**Sem repetir à toa.** Antes de testar, a IA pergunta a um script o que vale rodar. Ele guarda com quais arquivos cada teste passou:
+
+| Situação | O que acontece |
+|---|---|
+| Nada do que o teste cobre mudou | Pula |
+| Mudou, e o teste é rápido | Roda a cada onda |
+| Mudou, e o teste é demorado | Roda uma vez por dia, no fim da entrega e antes de publicar |
+| Risco alto, e mudou um arquivo dele | Roda junto da tarefa, mesmo demorado |
+| Falhou na última vez | Roda até passar |
+
+**Demorado** é todo teste que precisa rodar o jogo, a interface ou uma tela: os ao vivo, os de PlayMode e os Functional Tests, sempre. **Rápido** é o automático que não abre o jogo. O script também lê o relatório de testes da Unity ou da Unreal, guarda o tempo de cada um e aponta pelo nome os que levam 2 segundos ou mais. Para ver a lista: "quais testes são os mais pesados?".
+
+O intervalo dos demorados é o `slow_tests_days`. Na rodada seguinte voltam só o que falhou e os básicos rápidos; jogar até o fim volta depois de um defeito grave ou antes de publicar. Se você pedir um teste, ele roda sempre.
+
 **Anotar jogando, na Unity.** Diga "instala o painel de anotações". Com o jogo rodando, aperte **F8**, escreva o que aconteceu e dê Enter. Vira uma ficha de correção em `docs/`, com imagem, cena, commit, máquina e erros do log, sem a IA aberta. Funciona no editor e no **jogo compilado**, se a build for feita com *Development Build* marcado. Depois diga "conserta o que anotei".
 
 - **Você decide:** o que testar e se a sensação está boa. A IA diz se funciona, não se é divertido.
@@ -222,6 +236,7 @@ O padrão é **pensar em inglês, responder em português e escrever todo o cód
 | `user_skill_level` | `intermediate` | `beginner`, `intermediate`, `expert` |
 | `max_programmers`, `review_rounds` | 4 e 3 | Programadores ao mesmo tempo e idas e voltas com o revisor |
 | `test_rounds` | 3 | Rodadas de teste seguidas sem passar antes de parar e perguntar |
+| `slow_tests_days` | 1 | De quantos em quantos dias repetir os testes demorados |
 | `lean_code` | `true` | Usar o `ponytail` |
 | `partners` | `latest` | Skills de outros autores: `latest`, a última publicada, ou `checked`, a conferida |
 | `list` | `short` | Lista de skills curta, para gastar menos tokens, ou `full` |
@@ -592,6 +607,7 @@ Todos rodam com `uv run`. Só o `sheet.py` usa uma biblioteca (Pillow), que o uv
 |---|---|
 | `game-maestro/scripts/project.py` | Cria fichas e mostra a situação |
 | `game-maestro/scripts/plan.py` | Confere o plano e mostra o que pode ser feito ao mesmo tempo |
+| `game-maestro/scripts/testruns.py` | Diz quais testes rodar agora e quais pular, lê os relatórios e lista os mais pesados |
 | `game-maestro/scripts/rounds.py` | Cria e confere o plano de testes; cria, registra e fecha as rodadas |
 | `game-test-rounds/scripts/panel.py` | Põe e tira o painel de anotações da Unity |
 | `game-maestro/scripts/config.py` | Mostra e confere a configuração |

@@ -35,9 +35,10 @@ Update `status` in the file at every step. That is what lets work stop midway an
    - Weak: "tower working well".
    - Strong: "Given a drone 5 m away, when it enters the range, then the tower shoots within 0.5 s".
 
-6. **Choose the skill now** and record it under `skills:`. If it comes from another author: `uv run ../game-maestro/scripts/route.py search "subject" --engine unity`. Whoever builds does not search again.
-7. If a decision belongs to the user, ask now, once. Decide and note the rest.
-8. **Request the plan** from `game-planner`: `docs/versions/v0.1.0/plans/T012.md`, with what will be developed, how it will be, how it will be tested and the acceptance criteria, split into packages. Validate it with `uv run ../game-maestro/scripts/plan.py check`.
+6. **Take the tests of this task** from `test-plan.md`, if the version has one: the lines with its id under `Task`. They go into the plan, and `plan.py` rejects a plan that leaves one out.
+7. **Choose the skill now** and record it under `skills:`. If it comes from another author: `uv run ../game-maestro/scripts/route.py search "subject" --engine unity`. Whoever builds does not search again.
+8. If a decision belongs to the user, ask now, once. Decide and note the rest.
+9. **Request the plan** from `game-planner`: `docs/versions/v0.1.0/plans/T012.md`, with what will be developed, how it will be, how it will be tested and the acceptance criteria, split into packages. Validate it with `uv run ../game-maestro/scripts/plan.py check`.
 
 For a minimal change (color, number, text), the task file can have three lines (result, done when, evidence) and serves as the plan for a single programmer.
 
@@ -46,17 +47,17 @@ For a minimal change (color, number, text), the task file can have three lines (
 1. **One task at a time**, with its packages in parallel. Small tasks that do not depend on each other can go together, each with its own plan, if the plans were checked in the same command. Ideas that come up go to `docs/improvements.md`, not into this task.
 2. **Point of return:** commit before starting.
 3. **Build by wave:** one `game-programmer` per package, the whole wave in the same message. The subject skill is under `skills:` in the package, and the programmer loads it.
-4. **Close each wave:** read the reports, compile and test once, mark packages `done` and commit.
+4. **Close each wave:** read the reports, compile, run **once** what `testruns.py due` lists, record it, mark packages `done` and commit.
 5. **First the simplest version that meets the acceptance criteria.** Improve later, if it fits.
 6. Automated tests for pure rules (damage, economy, saving). For feel, playing is the test. `code-tests-unity` and `code-tests-unreal` explain which type fits.
 
 ### 3. Review (review)
 
-Call `game-reviewer`, which did not see the construction: whoever built it sees what they meant to build. Defects go back to a programmer. Then send `game-tester` to check in the running game. For a medium or large task, or several together, do it as a round with `game-test-rounds`. What depends on feel goes to the user. The task passes when:
+Call `game-reviewer`, which did not see the construction: whoever built it sees what they meant to build. Defects go back to a programmer. Then run `uv run ../game-maestro/scripts/testruns.py due --moment task --root .`: it says which tests are worth repeating and which already passed on these same files. Send `game-tester` to check in the running game. For a medium or large task, or several together, do it as a round with `game-test-rounds`. What depends on feel goes to the user. The task passes when:
 
 - [ ] Each acceptance criterion was tested **in the running game**, one by one.
 - [ ] I tried to break it: two actions at once, zero resources, pause, target that vanishes, restarting the match.
-- [ ] What worked before still works. I played one full loop.
+- [ ] What worked before still works. One full loop was played, once per round and not per criterion.
 - [ ] No new error in the Console or Output Log.
 - [ ] No loose design numbers in code and no test leftovers.
 - [ ] Only what the task asked for was touched.
