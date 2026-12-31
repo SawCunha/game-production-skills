@@ -76,7 +76,7 @@ Compare with the pillars and with `docs/decisions.md`: which decision cost the m
 
 Then, in this order:
 
-1. Each open task and fix goes to `done` or `cancelled`, with the reason in one line.
+1. Each open task, fix and milestone goes to `done` or `cancelled`, and each proposed change to `refused`, with the reason in one line.
 2. In `docs/STATUS.md`, `phase: closed`, with the date and the evidence in its history.
 3. `uv run ../game-maestro/scripts/project.py status --root .` has to answer that the project is closed.
 

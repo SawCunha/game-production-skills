@@ -508,7 +508,7 @@ def situacao(a, raiz):
     sem_testes = fase == "build" and sum(t["status"] != "cancelled" for t in tarefas) >= MIN_TAREFAS and not (planejado.exists() and rounds.linhas_do_plano(planejado.read_text(encoding="utf-8-sig")))
 
     if fase == "closed":
-        passo = f"Fechar ou cancelar, com o motivo: {', '.join(i['id'] for i in abertas[:6])} (game-closing)" if abertas else "Projeto encerrado." if (d / "closing.md").exists() else "Escrever docs/closing.md (game-closing)"
+        passo = f"Fechar ou cancelar, com o motivo: {', '.join(i['id'] for i in resto[:6])} (game-closing)" if (resto := abertas + propostas + [e for e in entregas if e['status'] not in FIM]) else "Projeto encerrado." if (d / "closing.md").exists() else "Escrever docs/closing.md (game-closing)"
     elif etapa in ("triage", "next", "passed"):
         passo = f"{texto_rodada} (game-test-rounds)"
     elif corr_ab and corr_ab[0].get("severity") == "blocker":

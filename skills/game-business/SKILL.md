@@ -20,7 +20,7 @@ uv run scripts/cost.py --hours 800 --rate 40 --expenses 6000 --price 30
 - **Your hours count.** Put a value on them, even if nobody pays: it is what you give up. The script shows both ways, with and without them.
 - Expenses commonly forgotten: store fees, devices for testing, fonts and sounds, translation, trailer, trips to events, accountant, engine above the limit.
 - The price that counts is the **average**, after discounts, regional prices, sales tax, returns, the store's share and your tax. The script shows each step.
-- **United States:** Brazil has no tax treaty with them, so the store withholds 30%, but only of what was sold **there**. `--withholding 9` if a third of the sales are American.
+- **United States:** Brazil has no tax treaty with them, so the store withholds 30%, but only of what was sold **there**. `--withholding 9` if 30% of the sales are American.
 - **Engine:** Unity asks for the Pro plan above US$ 200 thousand of revenue or funding in 12 months. Unreal charges 5% of what exceeds US$ 1 million per game, with a form before releasing. Confirm in each contract.
 - Compare the number with 5 similar games of the same size (`gd-validate-idea`). If it depends on being an exception, change the scope and not the hope.
 - Measure the hours of one finished level and redo the calculation: `gd-scope`.
@@ -51,7 +51,7 @@ Set a **limit of loss**, in money and in months, on the first day. Write it in `
 
 ## 4. Company and tax, in Brazil
 
-`references/brazil.md`: person or company, codes, export of services, what to ask the accountant. The sources **disagree** about MEI: take the question ready.
+`references/brazil.md`: person or company, codes, export of services, what to ask the accountant. About MEI: in practice, no, because the list of occupations has none for games or software. Confirm with the accountant.
 
 ## 5. Name and code
 

@@ -26,10 +26,10 @@ Count backwards from the desired date:
 | When | What | Why |
 |---|---|---|
 | 6 months or more before | Page in Coming Soon | Gather wishlists. The earlier the better |
-| 75 days | Account, contract, fee paid, verification | The tax check may take up to 30 days, and there are 21 mandatory days between paying and launching, for the first games |
+| 75 days at the latest, and before the page | Account, contract, fee paid, verification | The tax check may take up to 30 days, and there are 21 mandatory days between paying and launching, for the first games |
 | 45 days | Page submitted for review | Valve asks for 7 business days at least |
-| **14 days** | Page **public** | Mandatory minimum. The date also locks here |
 | **30 days** | Build submitted for review | The goal is 3 to 5 business days, but it has already reached 12. Refused, it goes back to the line |
+| **14 days** | Page **public** | Mandatory minimum. The date also locks here |
 | Day | Press the button | Nothing launches by itself |
 
 ## Steps

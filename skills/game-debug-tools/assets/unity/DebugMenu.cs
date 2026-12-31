@@ -79,6 +79,7 @@ public static class DebugMenu
     {
         static readonly float[] Speeds = { 0f, 0.25f, 1f, 4f };
         readonly List<(string Group, string Label, Action Action)> entries = new();
+        const int Rows = 15;
         bool open;
         int selected;
 
@@ -88,7 +89,11 @@ public static class DebugMenu
         {
             if (Pressed(Toggle)) open = !open;
             if (!open) return;
+            // The list changes when a scene registers or removes a group, and the marker must stay on the same command.
+            var current = selected < entries.Count ? (entries[selected].Group, entries[selected].Label) : default;
             Collect();
+            int same = entries.FindIndex(e => (e.Group, e.Label) == current);
+            selected = same >= 0 ? same : Math.Min(selected, entries.Count - 1);
             if (Pressed(Down)) selected++;
             if (Pressed(Up)) selected--;
             selected = (selected + entries.Count) % entries.Count;
@@ -126,7 +131,9 @@ public static class DebugMenu
             foreach (var pair in Values) GUILayout.Label(pair.Key.Label + ": " + Read(pair.Value));
             string group = null;
             Action clicked = null;
-            for (int i = 0; i < entries.Count; i++)
+            // Only the lines around the marker, so a long list never leaves the screen.
+            int first = Math.Max(0, Math.Min(selected - Rows / 2, entries.Count - Rows));
+            for (int i = first; i < Math.Min(first + Rows, entries.Count); i++)
             {
                 if (entries[i].Group != group) GUILayout.Label("- " + (group = entries[i].Group));
                 if (GUILayout.Button((i == selected ? "> " : "") + entries[i].Label)) clicked = entries[i].Action;

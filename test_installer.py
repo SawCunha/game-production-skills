@@ -832,6 +832,10 @@ class Teste(unittest.TestCase):
             "controles de toque": "gd-mobile",
             "personagem sem peso no golpe": "art-animation-3d",
             "jogador criar fase": "game-mods",
+            "acesso antecipado": "game-release",
+            "dois programadores na mesma cena": "game-teamwork",
+            "console de comandos": "game-debug-tools",
+            "pausar o projeto por uns meses": "game-closing",
             "boneco escorregando no chao": "art-animation-3d",
             "evento de natal": "game-live",
             "desistir do projeto": "game-closing",
@@ -874,6 +878,8 @@ class Teste(unittest.TestCase):
         self.assertIn("em 100 cópias. Até lá você não recebe mais nada", s)
         self.assertIn("1000 cópias: R$ 4.480", s)
         self.assertIn("R$ 29,90", self.solto("game-business/scripts/cost.py", "--hours", "1", "--price", "29,90"))
+        self.assertIn("R$ 6.000 do bolso", self.solto(*base, "--expenses", "6.000"))  # seis mil, e não seis
+        self.assertIn("R$ 99,90", self.solto("game-business/scripts/cost.py", "--hours", "1", "--price", "99.90"))
         for ruim in (("--tax", "120"), ("--expenses", "inf"), ("--price", "nan"), ("--price", "0")):
             saida = self.solto(*base, *ruim, ok=False)
             self.assertNotIn("Traceback", saida)

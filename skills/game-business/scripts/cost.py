@@ -13,16 +13,19 @@
 """
 import argparse
 import math
+import re
 import sys
 
 TETO = 100_000_000  # cópias; acima disto a conta não fecha
 
 
 def numero(texto):
-    """Aceita 99,90 e 1.234,56, e recusa nan, inf e negativo."""
+    """Aceita 99.90, 99,90, 6.000 (seis mil) e 1.234,56, e recusa nan, inf e negativo."""
     t = texto.strip()
     if "," in t:
         t = t.replace(".", "").replace(",", ".")
+    elif re.fullmatch(r"[1-9]\d{0,2}(\.\d{3})+", t):
+        t = t.replace(".", "")
     try:
         v = float(t)
     except ValueError:
