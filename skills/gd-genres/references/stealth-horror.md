@@ -32,4 +32,4 @@
 
 ## In common
 
-Sound carries half: `audio-direction` before the art. Perception and states: `game-ai`, `unity-editor-ai-behavior`, `ue-state-trees`. Light and dark: `../../art-direction-3d/references/light-shadow.md`.
+Sound carries half: `audio-direction` and `audio-ambience` before the art. Perception and states: `game-ai`, `unity-editor-ai-behavior`, `ue-state-trees`. Light and dark: `../../art-direction-3d/references/light-shadow.md`.

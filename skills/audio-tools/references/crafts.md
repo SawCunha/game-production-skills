@@ -41,7 +41,7 @@ claude mcp add soundcraft -- /path/soundcraft-cli mcp --automation-read-root /ga
 ```bash
 loopcraft-cli commands note                         # commands that have "note"
 loopcraft-cli describe channel.param                # one command, with an example line
-loopcraft-cli script hit.jsonl --pattern --bounce hit_01.wav --tail 0.3 --normalize -3 --save hit.loopproj
+loopcraft-cli script metal_hit.jsonl --pattern --bounce hit_01.wav --tail 1 --normalize -3 --save hit.loopproj
 loopcraft-cli script layers.jsonl --save layers.loopproj --quiet
 loopcraft-cli render layers.loopproj --pattern --tail wrap --rate 48000 --stems stems/     # one WAV per mixer track
 ```
@@ -55,6 +55,14 @@ loopcraft-cli render layers.loopproj --pattern --tail wrap --rate 48000 --stems 
 - **The first attempt clipped** (2 dB above the limit) with three layers at the default volume. with `mixer.set` at `volume` 0.36, as in `layers.jsonl`, everything on peaks at -6 dB. Measure.
 - Without `--tail`, up to 4 seconds are added at the end, while something still sounds.
 - The pattern has a whole bar, and the export is stereo: a short effect comes out with silence at the end. Cut it and make it mono with the second line of "ffmpeg".
+
+**Learned by building the starters:**
+
+- **`--tail wrap` does not close continuous noise** (wind, rain): the level jumps by 8 to 10 dB at the join, without a click. Export 2 s before and 1 s after with `--tail cut`, and use `starters.py loop`. For short notes, `wrap` is right.
+- The noise of `triple-osc` is **the same** in every note and channel: two layers in "stereo" become mono. In `tone-gen`, start each layer on another tick.
+- Hundreds of random notes at 120 bpm are heard as a pitch, because of the grid. Use 480 bpm.
+- Automation: the target is the channel's **id** (index + 1), with `place: true` and a clip in the playlist, and it only sounds when rendering the song, and not `--pattern`. Filter from Hz: `ln(hz/20)/ln(1000)`.
+- In ffmpeg, `alimiter` at the end of a loop makes the join click.
 
 Variations: change the `key` of the character layer and one parameter in a copy of the script, and export with another number.
 

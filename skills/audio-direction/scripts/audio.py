@@ -18,6 +18,7 @@ import array
 import csv
 import glob
 import io
+import math
 import pathlib
 import re
 import shutil
@@ -285,6 +286,13 @@ def medir(a):
         if a.loop:
             pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "s16le", "-"], capture_output=True).stdout
             tudo, canais = array.array("h", pcm[:len(pcm) // 2 * 2]), int(d["channels"])
+            # ruído contínuo pode fechar sem estalo e mesmo assim mudar de volume na emenda
+            passo = int(d["sample_rate"]) // 10 * canais
+            if len(tudo) > passo * 30:
+                forca = [10 * math.log10(sum(x * x for x in tudo[i:i + passo:7]) / len(tudo[i:i + passo:7]) + 1) for i in range(0, len(tudo) - passo + 1, passo)]
+                saltos = sorted(abs(y - x) for x, y in zip(forca, forca[1:]))
+                if abs(forca[0] - forca[-1]) > max(6, 1.5 * saltos[int(len(saltos) * .95)]):
+                    nota.append(f"o volume salta {abs(forca[0] - forca[-1]):.0f} dB na emenda da repetição")
             for s in (tudo[c::canais] for c in range(canais)):
                 janela = min(2000, len(s) // 4)
                 if janela < 50:

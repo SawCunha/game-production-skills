@@ -77,7 +77,7 @@ Skills by subject:
 - **3D art:** `art-direction-3d` (look), `art-import-3d` (models that arrive), `art-ui-3d` (interface, marks in the world, icons)
 - **Genre:** `gd-genres` (what each kind of game asks for)
 - **Systems of every game:** `game-systems-common` (save, settings, pause, inventory, missions, achievements)
-- **Sound and music:** `audio-direction` (which, and the list), `audio-tools` (making them, with SoundCraft and LoopCraft by MCP), `audio-generation` (AI, only if the user decides)
+- **Sound and music:** `audio-direction` (which, and the list), `audio-ambience` (the living background of each place), `audio-tools` (making them, with SoundCraft and LoopCraft by MCP), `audio-generation` (AI, only if the user decides)
 - **More people playing:** `gd-accessibility`, `game-localization`, `gd-multiplayer`
 - **Audience and data:** `game-marketing`, `game-telemetry`
 - **3D technology:** `game-systems-3d` (vehicles, placing on terrain, many units, water, effects, destruction, and who handles each of the others)

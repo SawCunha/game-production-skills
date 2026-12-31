@@ -646,6 +646,25 @@ class Teste(unittest.TestCase):
             self.assertIn(x, r.stdout)
         self.assertIn("Provisório, gerado com IA", self.solto("audio-direction/scripts/audio.py", "credits", "--root", self.jogo))
 
+    @unittest.skipUnless(shutil.which("ffmpeg"), "sem ffmpeg")
+    def test_sons_de_partida(self):
+        """Os roteiros saem iguais a cada vez, o motor fecha a repetição, e a emenda que muda de volume é acusada."""
+        s = AQUI / "skills/audio-tools/scripts/starters.py"
+        roda = lambda *a: subprocess.run([sys.executable, s, *map(str, a)], capture_output=True, text=True, encoding="utf-8")
+        for n in ("wind", "metal_hit", "ui_deny"):
+            self.assertEqual(roda("write", n, "--to", self.t / "a").returncode, 0)
+            roda("write", n, "--to", self.t / "b")
+            t = (self.t / "a" / f"{n}.jsonl").read_text(encoding="utf-8")
+            self.assertEqual(t, (self.t / "b" / f"{n}.jsonl").read_text(encoding="utf-8"))
+            self.assertTrue(all(isinstance(json.loads(x), dict) for x in t.splitlines() if not x.startswith("#")))
+        r = roda("engine", "--rpm", 1400, "--load", .35, "--to", self.t / "a")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("Aviso", self.solto("audio-direction/scripts/audio.py", "measure", self.t / "a/engine_1400.wav", "--loop"))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anoisesrc=d=6:a=0.5:r=48000:seed=3,volume='0.05+t/7':eval=frame", str(self.t / "sobe.wav")], check=True)
+        self.assertIn("na emenda da repetição", self.solto("audio-direction/scripts/audio.py", "measure", self.t / "sobe.wav", "--loop"))
+        self.assertNotEqual(roda("loop", self.t / "sobe.wav", self.t / "sobe.wav", "--length", 4).returncode, 0)
+        self.assertEqual(roda("radio", self.t / "sobe.wav", self.t / "radio.wav").returncode, 0)
+
     def test_som_por_ia_so_com_a_configuracao(self):
         import install as instalar
         vale = instalar.config.ler(self.jogo)[0]

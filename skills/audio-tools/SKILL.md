@@ -1,6 +1,6 @@
 ---
 name: audio-tools
-description: Makes, edits and measures game sounds and music with free programs, without generative AI, using the SoundCraft and LoopCraft apps from ArtCraft by command line and MCP, plus ffmpeg, Audacity and a phone recorder. Use when the user wants to create or edit a sound effect, clean a recording, compose or loop a track, split music into layers, make variations, connect ArtCraft's sound programs to the agent, or asks which audio program to use. Not for choosing which sounds the game needs (audio-direction), AI generators (audio-generation), mixing inside the engine (partner audio-design) or image programs (art-tools-2d).
+description: Makes, edits and measures game sounds and music with free programs, without generative AI, using the SoundCraft and LoopCraft apps from ArtCraft by command line and MCP, plus ffmpeg, Audacity and a phone recorder. Use when the user wants to create or edit a sound effect, clean a recording, compose or loop a track, build engine, wind, rain, impact or radio sounds, split music into layers, make variations, connect ArtCraft's sound programs to the agent, or asks which audio program to use. Not for choosing which sounds the game needs (audio-direction), AI generators (audio-generation), mixing inside the engine (partner audio-design) or image programs (art-tools-2d).
 ---
 
 # Sound programs
@@ -30,7 +30,17 @@ You do not record. Ask the user for a recording of the thing, or make a synthesi
 
 1. **Decompose.** Almost every good effect has three layers: **body** (low, weight), **character** (what it is: metal, wood, engine) and **grit** (noise, very short, at the start). Write what each will be.
 2. **Origin of each layer:** a recording from home first. A spring, a sheet pan and a zipper become half of a game. Synth for what does not exist.
-3. **Start from** an example (LoopCraft), and change instrument, note and duration: `assets/hit.jsonl` for a blow, `assets/strain.jsonl` for what grows.
+3. **Start from** something ready, and change it: `assets/strain.jsonl` for what grows, or
+
+   ```bash
+   uv run scripts/starters.py list                       # wind, rain, crickets, explosion, metal, wood, glass, interface
+   uv run scripts/starters.py make metal_hit --to GAME_FOLDER/audio/starters --loopcraft /path/loopcraft-cli
+   uv run scripts/starters.py engine --rpm 850 --load 0 --to GAME_FOLDER/audio/starters
+   uv run scripts/starters.py radio voice.wav radio.wav --dirt 0.5
+   ```
+
+   The script writes the `.jsonl`, to be changed, and the finished WAV. Each one says its limit.
+   **How each kind is built** (vehicles, cables, shots, debris, machines, interface, radio): `references/effects.md`, only the category you need.
 4. **Blow, shot, click:** the peak within the first 10 to 20 ms, without silence before it.
    **What grows** (cable, door, engine): it starts low, but at once, and pitch, speed and grit rise with the force. If the game decides how long it lasts, deliver three files: start, loop and release.
 5. **Variations:** change the pitch by 1 or 2 semitones, the character layer or the take, and not only the volume. The number the user asked for wins. Without one, 4 for what repeats a lot.

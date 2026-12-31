@@ -1,4 +1,4 @@
-# As 84 skills
+# As 85 skills
 
 Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro` escolhe.
 
@@ -29,7 +29,8 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 
 **Som e música**
 - `audio-direction`: que som o jogo tem, a lista tirada das cenas, música que muda, licença e contrato
-- `audio-tools`: fazer e editar som e música sem IA, com SoundCraft, LoopCraft (do ArtCraft, por MCP) e ffmpeg
+- `audio-ambience`: o som de fundo de cada lugar, que muda com a hora, o clima e o perigo, na Unity e na Unreal
+- `audio-tools`: fazer e editar som e música sem IA, com guia por tipo de som, com SoundCraft, LoopCraft (do ArtCraft, por MCP) e ffmpeg
 - `audio-generation`: gerador de IA só se você decidir: qual, licença, custo e o que declarar na loja
 
 **Sistemas, público e dados**
