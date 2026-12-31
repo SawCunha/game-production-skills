@@ -8,7 +8,7 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 - **Som medido.** `audio.py measure` diz duração, volume, pico, silêncio no começo e se a repetição estala, e desenha cada som em uma folha para a IA comparar. Quem ouve e aprova é sempre uma pessoa.
 - **Skill nova `audio-tools`:** fazer e editar som e música sem IA, com SoundCraft e LoopCraft, os programas de som do ArtCraft, por comando ou MCP. Traz um guia de como cada tipo de som é construído (veículo, cabo, tiro, impacto, máquina, interface, rádio) e o `starters.py`, que faz vento, chuva, grilos, motor, explosão, impactos, interface e voz de rádio, como rascunho para mudar.
 - **Skill nova `audio-ambience`:** o som de fundo como sistema, e não como um arquivo que se repete: camadas, sons ao acaso, hora, clima, perigo, câmera de cima, passos na Unity e na Unreal, e o que soa em cada lugar do Brasil, com o que foi confirmado.
-- **Guia de bibliotecas de som** para jogo vendido, site por site, com fontes brasileiras.
+- **Guias de bibliotecas grátis,** de som e de imagem (texturas, modelos, ícones e fotos), para jogo vendido, site por site, com fontes brasileiras.
 - **Skill nova `audio-generation`:** gerador de IA só depois que você decide. Compara ElevenLabs, Suno, Stable Audio, ACE-Step e o ArtCraft, com licença por plano, custo, registro e declaração na Steam.
 - **`audio.generative` na configuração:** `ask`, `no`, `effects` ou `yes`. Com os dois últimos, o instalador traz três skills oficiais da ElevenLabs.
 - **Coluna `Music`** nos roteiros e storyboards, e um lembrete novo para arquivos de som. Os agentes de arte e de testes agora sabem cuidar de som.

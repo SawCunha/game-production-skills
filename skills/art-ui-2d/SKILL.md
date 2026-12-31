@@ -22,7 +22,7 @@ description: Draws the flat pieces of a game's interface, with icons, buttons, p
 3. **Buttons with every state:** normal, focused, pressed, disabled. Focus is the most forgotten, and with a controller it matters most.
 4. **Bars:** frame, background and fill as separate pieces. Change shape or number together with color.
 5. **Font:** must include `ã ç é õ Ü` and punctuation. Long text in a pixel font is tiring: use it for titles. Check the license for **games**.
-6. **Controller buttons:** one set per device (keyboard, Xbox, PlayStation, Switch). Kenney's pack is CC0. Stores require showing the right one.
+6. **Controller buttons:** one set per device (keyboard, Xbox, PlayStation, Switch). Kenney's pack is CC0. Other icons and images: `../art-direction-3d/references/libraries.md`. Stores require showing the right one.
 7. **Text stays out of images.** Drawn text cannot be translated.
 
 ## Starting sizes

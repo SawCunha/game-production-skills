@@ -75,7 +75,7 @@ Whoever made it does not approve it. Compare with the target picture and with th
 
 It is not legal advice. When in doubt about something that will be sold, ask a lawyer.
 
-- **License of each piece, in writing:** author, address, license, date. CC0 allows everything. CC-BY requires credit. NC does not serve a sold game. Each store has its own license: read the one of that piece.
+- **License of each piece, in writing:** author, address, license, date. CC0 allows everything. CC-BY requires credit. NC does not serve a sold game. Site by site: `references/libraries.md`. Each store has its own license: read the one of that piece.
 - **Real cars, brands and logos:** a free model does not give the right to the brand. Make one that recalls the type, without copying front, logo and name.
 - **Real buildings and monuments:** it changes by country. In Brazil, article 48 of Law 9.610 lets works that are permanently in public places be represented by paintings, drawings, photographs and audiovisual means. It does not mention 3D models or games: take that to a lawyer if the building has an author who died less than 70 years ago. The alternative is a building that recalls it, with other proportions.
 - **Symbols and stereotypes:** before approving a character or a gang, ask what the outfit, the colors together and the pose recall. In a real case, a red armband on a dark coat recalled a Nazi uniform, and the reviewer did not see it: whoever coordinates looks too. Peoples and regions portrayed are shown to someone from there.
