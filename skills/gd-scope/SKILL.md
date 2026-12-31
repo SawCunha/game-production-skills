@@ -71,4 +71,4 @@ If the user wants to track the inventory with sums and filters, offer a spreadsh
 
 ## Next
 
-`game-architecture` and `game-milestones`, which breaks the plan into tasks. Partners: `game-docs`, `game-jam`.
+`game-architecture` and `game-milestones`, which breaks the plan into tasks. What the hours cost, and how many copies pay for them: `game-business`. Another platform besides the first: `game-platforms`. Partners: `game-docs`, `game-jam`.

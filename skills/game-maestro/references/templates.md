@@ -28,7 +28,8 @@ docs/
 │   ├── story/                story.md, bible.md, narrative.md, lines.csv, validation.md, scenes/, storyboards/, or episodes/ID/ with those
 │   │                         also facts.csv and plot-holes.md
 │   ├── places.md, factions.md, unlocks.md   what holds for the whole campaign: real places and their rights, each side, what is released and when
-│   ├── art.md, ui.md, accessibility.md, marketing.md   one page each, when the time comes
+│   ├── art.md, animation.md, ui.md, accessibility.md, marketing.md   one page each, when the time comes
+│   ├── business.md, mobile.md, live.md, mods.md   only if the game needs them. business.md stays out of a public repository
 │   ├── art/                  approved images only
 │   ├── audio/                audio.md (identity and music), sounds.csv (list, origin and license)
 │   ├── levels/, maps/        one file per level or region, with the step of the prototype
@@ -36,6 +37,8 @@ docs/
 ├── technical/                how it is made today
 │   ├── architecture.md       full track
 │   ├── decisions/
+│   ├── teamwork.md, debug.md   who does what with the files; commands of the debug menu
+│   ├── resume.md, reopen.md  paused, or closed: how to open it again
 │   └── survey.md             project that already existed
 ├── versions/                 the work, one folder per version
 │   ├── v1.0.0/               closed: read only if needed

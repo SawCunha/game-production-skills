@@ -37,11 +37,17 @@ Most games stop at 1 or 2. Decide **before** the first version if the game depen
 What arrives from a player is hostile until proven otherwise. From Valve's own recommendations:
 
 - **List of what enters** (extensions and types), and refuse the rest. A data mod has no script or executable.
-- Data read by a safe reader, with a fixed format and limits. **Never `BinaryFormatter`.** In Unity, an AssetBundle or prefab of a stranger does not count as simple data.
+- Data read by a safe reader, with a fixed format and limits. **Never `BinaryFormatter`, nor Json.NET with `TypeNameHandling` other than `None`**: both let the file choose what is created. In Unity, an AssetBundle or prefab of a stranger does not count as simple data.
 - Paths: refuse `..`, absolute ones and links that leave the folder of the mod. Do not copy to the game's folder.
 - Do not hand over functions that open addresses or programs. Network only by HTTPS and to a list of places.
 - Limits of size, number of objects and dimensions **before** reserving memory.
+- **A level is only published after the game approves it** (path from the entrance to the exit, at least one wave, within the limits) **and its author has won it.**
 - Scripts only in a closed environment, without files, network or system. If it cannot be closed, use the approval queue.
+
+**By engine**
+
+- **Unity:** level 1 with JSON and PNG works in every build. AssetBundles need one per platform and a tool for the authors. IL2CPP does not create code while running: test the script language in the **final** build.
+- **Unreal:** `.pak` files need a kit for the authors, and distributing part of the editor has rules of its own in the contract: read it first. UEFN is for Fortnite, and not for your game.
 
 ## 4. Where to share
 
@@ -51,9 +57,13 @@ What arrives from a player is hostile until proven otherwise. From Valve's own r
 
 ## 5. Rules
 
-One page, in plain words: what may and may not be done, whose the mod is, whether it may be sold, what happens with content from others (music, brands, characters), how to report, and how long you take to answer. It also goes for **what a player builds**: levels with offensive drawings appear in the first week. The age rating asks about content from users. License text: with a lawyer (`game-business`).
+One page, in plain words: what may and may not be done, whose the mod is, whether it may be sold, what happens with content from others (music, brands, characters), how to report, and how long you take to answer. It also goes for **what a player builds**: levels with offensive drawings appear in the first week. The age rating asks about content from users, and in Brazil exchanging levels counts as interaction among players: `gd-multiplayer`, "People". License text: with a lawyer (`game-business`).
 
 **Taking a good mod into the game** needs written permission, credit and, if there is money, a contract.
+
+## Output: `docs/design/mods.md`
+
+Level chosen and why, format of the files with an example, limits, what is refused, rules for players. On the fast track, a section of `game.md`.
 
 ## Check
 

@@ -19,7 +19,10 @@ Base ready first: `.gitignore`, LFS and text files, in `game-tools`, "Git for ga
 - **Test it:** once a month, clone into an empty folder, open in the engine and play. A backup never opened is a hope.
 
 ```bash
-git clone --mirror URL game-backup.git && cd game-backup.git && git lfs fetch --all
+# The first time
+git clone --mirror URL game-backup.git && git -C game-backup.git lfs fetch --all
+# The others
+git -C game-backup.git remote update && git -C game-backup.git lfs fetch --all
 ```
 
 ## 2. Branches
@@ -35,15 +38,18 @@ git clone --mirror URL game-backup.git && cd game-backup.git && git lfs fetch --
 
 **The best conflict is the one that does not happen.** In this order:
 
-1. **Divide the scene.** Unity: additive scenes by subject (map, light, sound, logic) and everything in prefabs (`unity-editor-scene-prefabs`). Unreal: One File Per Actor, on by default with World Partition; without it, turn it on in the level.
+1. **Divide the scene.** Unity: additive scenes by subject (map, light, sound, logic) and everything in prefabs (`unity-editor-scene-prefabs`). Unreal: One File Per Actor, on by default with World Partition; without it, *World Settings > World > Use External Actors*.
 2. **Say who has it.** A line in the group, or a lock.
 3. **Lock what does not merge.** `.uasset`, `.umap`, `.psd`, `.blend`, `.fbx`, `.wav`:
 
 ```bash
-git lfs track "*.uasset" --lockable
+git lfs track --lockable "*.uasset" "*.umap" "*.psd" "*.blend" "*.fbx" "*.wav"
 git lfs lock Content/Maps/Level01.umap
+git lfs locks
 git lfs unlock Content/Maps/Level01.umap
 ```
+
+Unlock **only after the change reached `main`**: the lock does not follow branches, and the other person would start from the old one.
 
 4. **Merge what does.** Unity scenes and prefabs are text, and `UnityYAMLMerge` understands them: `references/conflicts.md`.
 
@@ -55,9 +61,9 @@ In Unreal, Blueprint and levels are binary: one of the versions is chosen and th
 |---|---|
 | Alone or up to about 5, code and 2D | Git with LFS |
 | Many artists, or hundreds of GB | Perforce or Unity Version Control: lock and partial download are natural in them |
-| Unreal with many people | Perforce is what the engine supports best |
+| Unreal with more than one person | Perforce is what the engine supports best, and is free up to 5 people |
 
-Look at the price of LFS space and traffic on the day. Changing system in the middle costs days.
+**LFS traffic counts:** GitHub gives 10 GB of space and 10 GB a month in the free plan (December 2026), and each automatic build downloads everything again. Unity Version Control gives 25 GB. Look at the values on the day. Changing system in the middle costs days.
 
 ## 5. Automatic build
 
@@ -68,9 +74,26 @@ Look at the price of LFS space and traffic on the day. Changing system in the mi
 | Unity | `assets/unity-ci.yml`, with GameCI on GitHub Actions. Or Unity's own service (`manage-cloud-build` guide) |
 | Unreal | The free server machines usually do not have the space. A machine of your own as a runner, with `RunUAT BuildCookRun` (`unreal-packaging`) |
 
-Start with the **tests** at each change. The complete build, once a night or when asked: it uses minutes, which may be paid.
+Start with the **tests** at each change. The complete build, when asked or once a night (the line is in the file, turned off): it uses minutes, which may be paid.
+
+**Each build that left** keeps its commit, its version shown in the menu and the log, and its **symbols** (`.pdb` files and Unity's `_BackUpThisFolder_ButDontShipItWithYourGame`): without them a crash report cannot be read. They never go to the player.
+
+**Sending to Steam** by the server: `game-ci/steam-deploy`, with an account limited to this game and to a test branch. Who puts it live is the user.
 
 **Secrets** go in the server's own screen, typed by the user, never in the file or in the conversation. On a public repository, code from strangers does not run with secrets.
+
+## 6. Upgrading the engine
+
+Only for a reason: a defect that hurts, a store requirement, the end of support. Never close to a release.
+
+1. Tag, tested backup, a branch of its own with nothing else in it.
+2. Read what changed and whether each package supports it. Upgrade, open, zero errors.
+3. A complete test round (`game-test-rounds`), with frames and size compared with before.
+4. Everyone changes on the same day. It went badly? Delete the branch.
+
+## Output: `docs/technical/teamwork.md`
+
+One page: branches, who takes care of what, what is locked, where the three copies are and when the last test was. Never where the passwords are.
 
 ## Check
 

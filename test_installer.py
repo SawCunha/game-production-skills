@@ -832,6 +832,15 @@ class Teste(unittest.TestCase):
             "controles de toque": "gd-mobile",
             "personagem sem peso no golpe": "art-animation-3d",
             "jogador criar fase": "game-mods",
+            "boneco escorregando no chao": "art-animation-3d",
+            "evento de natal": "game-live",
+            "desistir do projeto": "game-closing",
+            "pausar o jogo": "game-systems-common game-task",
+            "jogo travando": "game-fix",
+            "teste com amigos": "gd-playtest",
+            "menu de depuracao": "game-debug-tools",
+            "dinheiro por inimigo": "gd-economy",
+            "carros duros": "art-animation-3d",
             "animar inimigo 2d": "art-animation-2d",
             "publicar na steam": "store-steam",
             "lancar versao": "game-release",
@@ -856,26 +865,34 @@ class Teste(unittest.TestCase):
         self.assertFalse(erros, "\n".join(erros))
 
     def test_custo_do_jogo(self):
-        s = self.solto("game-business/scripts/cost.py", "--hours", "100", "--rate", "50", "--expenses", "1000", "--price", "10", "--discount", "0", "--refunds", "0", "--store", "30", "--tax", "0", "--sold", "1000")
+        base = ("game-business/scripts/cost.py", "--hours", "100", "--price", "10", "--discount", "0", "--vat", "0", "--refunds", "0", "--store", "30", "--tax", "0", "--sold", "1000")
+        s = self.solto(*base, "--rate", "50", "--expenses", "1000")
         for trecho in ("Pagam o bolso: 143 cópias", "Pagam também as horas: 858", "1000 cópias: R$ 6.000", "R$ 60,00 por hora"):
             self.assertIn(trecho, s)
-        self.assertIn("de 0 a 99 em --tax", self.solto("game-business/scripts/cost.py", "--hours", "1", "--price", "10", "--tax", "120", ok=False))
-        self.assertIn("não têm valor", self.solto("game-business/scripts/cost.py", "--hours", "10", "--price", "10"))
+        # 7 por cópia. A publicadora fica com tudo até recuperar 700 (100 cópias), e depois com 40%: 700 + 900 x 4,20
+        s = self.solto(*base, "--share", "40", "--advance", "700")
+        self.assertIn("em 100 cópias. Até lá você não recebe mais nada", s)
+        self.assertIn("1000 cópias: R$ 4.480", s)
+        self.assertIn("R$ 29,90", self.solto("game-business/scripts/cost.py", "--hours", "1", "--price", "29,90"))
+        for ruim in (("--tax", "120"), ("--expenses", "inf"), ("--price", "nan"), ("--price", "0")):
+            saida = self.solto(*base, *ruim, ok=False)
+            self.assertNotIn("Traceback", saida)
 
     def test_menu_de_testes_some_da_versao_final(self):
         """Tudo que faz alguma coisa fica entre #if e #endif, e o resto são chamadas que o compilador tira."""
         t = (AQUI / "skills/game-debug-tools/assets/unity/DebugMenu.cs").read_text(encoding="utf-8")
         final, fora = [], True
         for linha in t.splitlines():
-            if linha.startswith("#if"):
+            if linha.startswith("#if UNITY_EDITOR"):
                 fora = False
-            elif linha.startswith("#endif"):
+            elif linha.startswith(("#else", "#endif")):
                 fora = True
             elif fora:
                 final.append(linha)
         final = "\n".join(final)
         self.assertNotIn("MonoBehaviour", final)
         self.assertNotIn("OnGUI", final)
+        self.assertIn("public static bool Used => false;", final)  # quem pergunta precisa compilar na versão final
         self.assertEqual(final.count("public static void"), final.count('[Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]'))
 
     def test_ordem_livre(self):

@@ -55,7 +55,7 @@ The suggested next step is only a suggestion. If the user asked for something el
 |---|---|---|---|---|
 | **Start** | `idea` | Is it worth making? | `gd-idea`, `gd-validate-idea`, `gd-concept`, `gd-core-loop`, prototype, `gd-playtest` | Outsiders played the prototype and the killer question was answered |
 | **Start** | `plan` | What will we make, in what order? | `gd-scope`, `game-architecture`, the system `gd-` skills, `gd-story` if there is a story, and at the end `game-milestones` | A first playable milestone exists, broken into tasks |
-| **Middle** | `build` | What is missing for a complete game? | `game-task`, `game-milestones`, editor skills, partner code skills | The game plays from start to finish in a test round that passed (`game-test-rounds`) and no fix is blocking |
+| **Middle** | `build` | What is missing for a complete game? | `game-task`, `game-milestones`, editor skills, partner code skills. **Once art and loop are decided:** `game-marketing` and the store's skill, because the page opens months before | The game plays from start to finish in a test round that passed (`game-test-rounds`) and no fix is blocking |
 | **End** | `release` | Can it go public? | `game-release` | Version published and checked by someone who downloaded it from the store |
 | **After** | `live` | What should improve now? | `game-improve`, `game-fix`, `game-release` | Never ends: each loop produces a version |
 | **After** | `closed` | What must be kept? | `game-closing` | Closing document written |
@@ -148,7 +148,7 @@ If the user wants to advance without the condition, state the risk once, record 
 
 ## Closing
 
-When there will be no more versions, or the project is cancelled or paused, load `game-closing`: promises, notice, offline version, order of shutting down, what to keep and `docs/closing.md`. Set phase `closed`. The lesson of a cancelled project is often worth more.
+When there will be no more versions, or the project is cancelled or paused, load `game-closing`: promises, notice, offline version, order of shutting down, what to keep and `docs/closing.md`. Set phase `closed`, except in a pause. The lesson of a cancelled project is often worth more.
 
 ## Reply to the user
 

@@ -9,15 +9,16 @@ description: Conducts publishing a game on Google Play and on the App Store, fro
 
 **Team:** `game-researcher` opens each rule on the official page on the day. Account, contract, bank, signing keys and the final click belong to the **user**. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-Checked on 2026-12-31. These stores change several times a year.
+Values, limits and links: `references/rules.md`, with the date they were read. These stores change several times a year.
 
 ## What each one asks for
 
 | | Google Play | App Store |
 |---|---|---|
 | Account | US$ 25, once | US$ 99 a year. If it is not renewed, the game leaves |
+| What becomes public | Personal account: your name, and **your home address if the game earns money**. A company shows its own | The name of the account |
 | Machine | Any | A Mac with the current Xcode, or a build service in the cloud |
-| Share of sales | In Brazil, 15% up to US$ 1 million a year and 30% above it. Other countries have a newer split | 30%, or 15% in the program for small companies, which has to be requested |
+| Share of sales, in Brazil | 15% up to US$ 1 million a year, 30% above | 21%, or 10% for small companies who ask, plus 5% if Apple processes the payment |
 | **What takes long** | **New personal account: closed test with at least 12 people for 14 days in a row**, and then a request. Company accounts do not go through it | Review of each version, usually in one or two days |
 | File | App bundle (`.aab`), aimed at a recent Android: API 36 since August 2026 | Uploaded by Xcode or Transporter |
 | Testing | Internal, closed and open tracks | TestFlight, up to 10 thousand outside testers |
@@ -28,24 +29,30 @@ Checked on 2026-12-31. These stores change several times a year.
 
 | When | What |
 |---|---|
-| 8 weeks | Accounts, with documents verified. Look for the 12 testers, and look for 20: some leave, and the count starts again |
+| 8 weeks | Accounts, with documents verified. Look for the 12 testers, and look for 20: some leave, and 12 have to remain the whole time |
 | 5 weeks | Closed test on Google, TestFlight on Apple |
 | 3 weeks | Request for production on Google, with answers about what the test taught |
 | 2 weeks | Page, forms and rating complete in both |
 | 1 week | Version for review. Choose **manual release** after approval |
-| Day | Gradual release: 5%, 20%, 50%, 100%, looking at crashes at each step |
+| Day | The **first** version goes to everyone. To limit the risk: open test before, or fewer countries first |
+| Updates | Gradual, looking at crashes at each step: free percentages on Google, 7 fixed days on Apple |
 
 ## Steps
 
+0. **Personal or company account?** The user decides before opening it, knowing what becomes public. `game-business`.
 1. **Fixed name:** the identifier (`com.studio.game`) never changes after publishing. Decide it with `gd-naming`.
-2. **Signing keys.** On Google, use the store's key management and keep the upload key in two safe places outside git. The installer already protects `*.keystore`, `*.jks` and `*.p12`. Never ask for a password in the conversation.
-3. **Version:** a number that rises at every upload (`versionCode`, build), besides the one the player sees.
-4. **Privacy.** A page with the policy, and both forms saying what is collected, **including by each library** (ads, analytics, engine): `game-telemetry`. A game that may be played by children has its own program and stricter rules on ads.
+2. **Signing keys.** On Google, use the store's key management and keep the upload key in two safe places outside git. The installer only stops the AI from editing `*.keystore`, `*.jks` and `*.p12`: **git still accepts them**. Put the three and `*.p8` in `.gitignore`, and check: `git check-ignore -v user.keystore`. Never ask for a password in the conversation.
+3. **Version:** a number that rises at every upload (`versionCode`, build), besides the one the player sees. **Upload something early**, to the internal test: it is when refused plugins, 16 KB pages, size and Xcode version appear.
+4. **Privacy.** A page with the policy, and both forms saying what is collected, **including by each library** (ads, analytics, engine): `game-telemetry`. If the game creates accounts, it deletes them, in the game and on a web page. Minors may play it? `references/rules.md`, "Minors in Brazil".
 5. **Age rating:** questionnaire in the store. Google uses IARC, which also gives the Brazilian rating. `game-business`, "Age rating".
 6. **Page:** icon that works small, first two screenshots with the game being played, first line of the description. `game-marketing`, `gd-naming`.
-7. **Purchases** go through the store's own system. In a paid or free game without purchases, skip it. Chance items: odds shown, and forbidden for minors in Brazil (`../gd-economy/references/monetization.md`).
+7. **Purchases** go through the store's own system, which is the simplest; Brazil already has other ways on Apple. With a button to restore what was bought. In Brazil, paid loot boxes are forbidden in games aimed at minors **or likely to be accessed by them**, and saying "not for children" is not enough: `../gd-economy/references/monetization.md`.
 8. **Test the file from the store**, and not the one from the cable, on a cheap phone and on an old one.
 9. **Release** with `game-release`.
+
+## Output
+
+The schedule, the account chosen, the texts and the list go in `release.md` of the current version (template in `game-release`), and the weakest device in `docs/design/game.md` or `mobile.md` (`gd-mobile`).
 
 ## If it is refused
 
@@ -62,11 +69,11 @@ Read the item of the rule they quote, reply in the same place with what changed,
 ## Pitfalls
 
 - **Buying testers.** The store asks what they found. Use the community and friends, and take the opportunity to learn.
-- **Launching at 100%** on a Friday.
+- **Launching on a Friday**, or in every country, without having had an open test.
 - **Leaving Apple's membership to expire.**
 
 ## Next
 
 `game-release`, `game-telemetry` for crashes, `game-improve`.
 
-Sources: Play Console Help on testing for new personal accounts (official); fees, API and review time from several articles of October to December 2026 that quote the pages of Google and Apple (secondary). Weeks and percentages of the gradual release are working rules.
+Sources in `references/rules.md`. The weeks of the schedule are working rules.

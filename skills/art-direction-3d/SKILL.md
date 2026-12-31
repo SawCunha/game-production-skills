@@ -162,4 +162,4 @@ Record who made and who checked: `../game-maestro/scripts/work.py add`.
 
 ## Next
 
-`unity-editor-blockout` or `unreal-editor-blockout`, then `unity-editor-lighting` or `unreal-editor-lighting`. Partners: `game-visuals`, `shader-programming`, `create-game-assets`. Interface, marks in the world and icons: `art-ui-3d`. Models that arrive: `art-import-3d`. Vehicles, placement, water, effects: `game-systems-3d`. The map in gray before the art: `../gd-level-design/references/map-prototype.md`.
+`unity-editor-blockout` or `unreal-editor-blockout`, then `unity-editor-lighting` or `unreal-editor-lighting`. Partners: `game-visuals`, `shader-programming`, `create-game-assets`. Interface, marks in the world and icons: `art-ui-3d`. Models that arrive: `art-import-3d`. What moves, of people and machines: `art-animation-3d`. Vehicles, placement, water, effects: `game-systems-3d`. The map in gray before the art: `../gd-level-design/references/map-prototype.md`.

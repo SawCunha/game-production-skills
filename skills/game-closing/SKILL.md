@@ -13,7 +13,7 @@ description: Closes a game or project well, whether released, canceled or paused
 
 | Case | Do |
 |---|---|
-| **Pause** | 6, plus a page "how to resume": what was being done, next step, how to open. A date to look again |
+| **Pause** | **The phase does not change.** 6, plus `docs/technical/resume.md`: what was being done, next step, how to open. In `STATUS.md`, open questions: "Paused on DATE, look again on DATE". **Do not retire it on Steam nor remove the record on Apple**: there is no way back |
 | **Canceled before release** | 5, 6 and 7. If there was a public page or money received, 3 as well |
 | **Released, without a server** | It does not need to end. "Without new updates", last correction, and it goes on selling. 4 is optional |
 | **Released, depends on a server** | Everything |
@@ -26,12 +26,12 @@ List it: page, texts, early access, passes and coins sold, crowdfunding prizes, 
 
 ## 3. Notice
 
-- **Long before:** at least 60 to 90 days with a server, more if something was sold recently.
+- **Long before:** with a server, 90 days, which is Steam's minimum for free-to-play; more if something was sold recently.
 - **Stop selling first**, coins and passes above all, on the day of the announcement.
 - In the game, on the page and in the community, on the same day and with the same text: what ends, **exact day and hour**, what goes on working, what happens to purchases and refunds, how to keep your things, where to ask. Honest reason in one sentence. Without "exciting news".
 - Someone answers in the first days.
 
-**Law, on 2026-12-31:** in June 2026 the European Commission refused to create an obligation to keep games working and opened talks about a voluntary code; consumer rules there may already give a proportional refund. Projects of law go on in the United States. In Brazil, the Consumer Code applies. All of this moves: `game-researcher` checks, and a lawyer decides.
+**Rules of the stores and laws:** `references/rules.md`, with the date they were read. They change: `game-researcher` checks, and a lawyer decides.
 
 ## 4. Last version
 
@@ -43,18 +43,18 @@ List it: page, texts, early access, passes and coins sold, crowdfunding prizes, 
 4. Test on a clean machine **with your domains blocked**. It is the real situation of tomorrow.
 5. Publish it **before** turning off, with time for a correction.
 
-Removing from the store: on Steam, whoever has it goes on downloading. Check the rule of each store. Often it is better to leave it on sale at a low price, or free.
+**Removing from the store is often permanent:** `references/rules.md`, "Stores". Whoever bought it goes on having it, always. Often it is better to leave it on sale at a low price, or free.
 
 ## 5. Turning off, in this order
 
-1. Sales. 2. New registrations. 3. Last version out. 4. Player's copy of their own data. 5. Server. 6. **Personal data deleted** within the promised time, copies included; keep only what the law requires (invoices). 7. Paid services, cards and automatic renewals. 8. Keys and access revoked.
+1. Sales. 2. New registrations. 3. Last version out. 4. Player's copy of their own data. 5. Server. 6. **Personal data deleted** within the promised time, copies included; keep only what the law requires (invoices). 7. Paid services, cards and automatic renewals. 8. Access of people and keys of **services** revoked. **Never the signing keys of the game**: without them there is no correction.
 
 **The domain stays** for one or two more years, with a page: whoever buys it afterwards receives your players.
 
 ## 6. Keep
 
-- Repository with a final tag, and a complete copy outside it with **the engine version**, packages, sources of art and sound, signing keys, store texts and builds of each platform.
-- `docs/guides/reopen.md`: how to open it from zero. **Test it on another machine.** In two years nobody remembers.
+- Repository with a final tag, and a complete copy outside it with **the engine version**, packages, sources of art and sound, store texts and builds of each platform. Signing keys in the password vault, and never together with the repository.
+- `docs/technical/reopen.md`: how to open it from zero. **Test it on another machine.** In two years nobody remembers.
 - Licenses and contracts, with dates.
 - Opening the code: only after removing keys, personal data, and assets and plugins that are not yours. The engine and the store kits have their own rules.
 
@@ -74,7 +74,11 @@ For the next one: 3 rules
 
 Compare with the pillars and with `docs/decisions.md`: which decision cost the most? With more than one person, each writes alone first, and nobody is judged. What the skills could have done better goes in `docs/skills-feedback.md`.
 
-Then `docs.py`, `project.py` with the phase `closed`, and `game-maestro` to finish.
+Then, in this order:
+
+1. Each open task and fix goes to `done` or `cancelled`, with the reason in one line.
+2. In `docs/STATUS.md`, `phase: closed`, with the date and the evidence in its history.
+3. `uv run ../game-maestro/scripts/project.py status --root .` has to answer that the project is closed.
 
 ## Check
 
@@ -87,4 +91,4 @@ Then `docs.py`, `project.py` with the phase `closed`, and `game-maestro` to fini
 
 `gd-idea`, with the 3 rules in hand.
 
-Sources, checked in December 2026: articles on the European Commission's answer of 16 June 2026. Periods in days are working rules, and not law.
+Sources in `references/rules.md`. The periods without a source there are working rules, and not law.

@@ -1,14 +1,19 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+using UnityEngine.InputSystem;
+#endif
 
 /// <summary>
-/// Debug window for the editor and development builds. F1 opens and closes it.
-/// Calls to Add and Watch are removed by the compiler from the final build.
+/// Debug window for the editor and development builds. F1 opens it, arrows choose, Enter runs.
+/// Calls to its methods are removed by the compiler from the final build.
 /// </summary>
 public static class DebugMenu
 {
+    /// <summary>Same group and label replaces the previous one, so registering again after a scene reload is safe.</summary>
     [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
     public static void Add(string group, string label, Action action)
     {
@@ -18,29 +23,40 @@ public static class DebugMenu
     }
 
     [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
-    public static void Watch(string label, Func<string> read)
+    public static void Watch(string group, string label, Func<string> read)
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        Values[label] = read;
+        Values[(group, label)] = read;
 #endif
     }
 
-    /// <summary>Call it when the system that registered the commands is destroyed.</summary>
+    /// <summary>Call it in the OnDestroy of whoever registered the group.</summary>
     [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
-    public static void Clear()
+    public static void Remove(string group)
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        Commands.Clear();
-        Values.Clear();
+        foreach (var key in new List<(string Group, string Label)>(Commands.Keys))
+            if (key.Group == group) Commands.Remove(key);
+        foreach (var key in new List<(string Group, string Label)>(Values.Keys))
+            if (key.Group == group) Values.Remove(key);
+#endif
+    }
+
+    /// <summary>Call it when a match starts: from here on, Used is false until a command runs.</summary>
+    [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
+    public static void NewMatch()
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        Used = false;
 #endif
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-    /// <summary>True after any command runs. Do not send score, achievements or telemetry from this match.</summary>
+    /// <summary>True after a command runs. Do not send score, achievements or telemetry from this match.</summary>
     public static bool Used { get; private set; }
 
     static readonly SortedDictionary<(string Group, string Label), Action> Commands = new();
-    static readonly SortedDictionary<string, Func<string>> Values = new();
+    static readonly SortedDictionary<(string Group, string Label), Func<string>> Values = new();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Reset()
@@ -54,56 +70,70 @@ public static class DebugMenu
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Create()
     {
-        var host = new GameObject("DebugMenu") { hideFlags = HideFlags.DontSave };
+        var host = new GameObject("DebugMenu");
         UnityEngine.Object.DontDestroyOnLoad(host);
         host.AddComponent<DebugMenuWindow>();
-    }
-
-    static void Run(Action action)
-    {
-        Used = true;
-        try { action(); }
-        catch (Exception e) { UnityEngine.Debug.LogException(e); }
     }
 
     sealed class DebugMenuWindow : MonoBehaviour
     {
         static readonly float[] Speeds = { 0f, 0.25f, 1f, 4f };
+        readonly List<(string Group, string Label, Action Action)> entries = new();
         bool open;
-        Vector2 scroll;
+        int selected;
+
+        // The keyboard is read here because OnGUI receives no input when only the Input System package is active.
+        // For the same reason the mouse works on the buttons only with Active Input Handling set to Both.
+        void Update()
+        {
+            if (Pressed(Toggle)) open = !open;
+            if (!open) return;
+            Collect();
+            if (Pressed(Down)) selected++;
+            if (Pressed(Up)) selected--;
+            selected = (selected + entries.Count) % entries.Count;
+            if (Pressed(Confirm)) Run(entries[selected].Action);
+        }
+
+        void Collect()
+        {
+            entries.Clear();
+            foreach (var speed in Speeds) entries.Add(("Time", "x" + speed, () => Time.timeScale = speed));
+            entries.Add(("Time", "one frame", () => StartCoroutine(OneFrame())));
+            foreach (var pair in Commands) entries.Add((pair.Key.Group, pair.Key.Label, pair.Value));
+        }
+
+        static IEnumerator OneFrame()
+        {
+            Time.timeScale = 1f;
+            yield return null;
+            Time.timeScale = 0f;
+        }
+
+        static void Run(Action action)
+        {
+            Used = true;
+            try { action(); }
+            catch (Exception e) { UnityEngine.Debug.LogException(e); }
+        }
 
         void OnGUI()
         {
-            // IMGUI events work with both the old and the new input system.
-            var e = Event.current;
-            if (e.type == EventType.KeyDown && e.keyCode == KeyCode.F1)
-            {
-                open = !open;
-                e.Use();
-            }
             if (Used) GUI.Label(new Rect(10, Screen.height - 25, 300, 20), "DEBUG USED IN THIS MATCH");
-            if (!open) return;
+            if (!open || entries.Count == 0) return;
 
             GUILayout.BeginArea(new Rect(10, 10, 320, Screen.height - 50), GUI.skin.box);
-            scroll = GUILayout.BeginScrollView(scroll);
-
-            GUILayout.BeginHorizontal();
-            foreach (var speed in Speeds)
-                if (GUILayout.Button("x" + speed)) Run(() => Time.timeScale = speed);
-            GUILayout.EndHorizontal();
-
-            foreach (var (label, read) in Values) GUILayout.Label(label + ": " + Read(read));
-
+            foreach (var pair in Values) GUILayout.Label(pair.Key.Label + ": " + Read(pair.Value));
             string group = null;
-            // A copy, because a command can load a scene and register others.
-            foreach (var (key, action) in new List<KeyValuePair<(string Group, string Label), Action>>(Commands))
+            Action clicked = null;
+            for (int i = 0; i < entries.Count; i++)
             {
-                if (key.Group != group) GUILayout.Label("- " + (group = key.Group));
-                if (GUILayout.Button(key.Label)) Run(action);
+                if (entries[i].Group != group) GUILayout.Label("- " + (group = entries[i].Group));
+                if (GUILayout.Button((i == selected ? "> " : "") + entries[i].Label)) clicked = entries[i].Action;
             }
-
-            GUILayout.EndScrollView();
             GUILayout.EndArea();
+            // After drawing, because a command may load a scene and change the list.
+            if (clicked != null) Run(clicked);
         }
 
         static string Read(Func<string> read)
@@ -112,6 +142,17 @@ public static class DebugMenu
             try { return read(); }
             catch (Exception e) { return e.GetType().Name; }
         }
+
+#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
+        const Key Toggle = Key.F1, Down = Key.DownArrow, Up = Key.UpArrow, Confirm = Key.Enter;
+        static bool Pressed(Key key) => Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
+#else
+        const KeyCode Toggle = KeyCode.F1, Down = KeyCode.DownArrow, Up = KeyCode.UpArrow, Confirm = KeyCode.Return;
+        static bool Pressed(KeyCode key) => Input.GetKeyDown(key);
+#endif
     }
+#else
+    /// <summary>Always false in the final build, so the code that asks still compiles.</summary>
+    public static bool Used => false;
 #endif
 }

@@ -89,6 +89,16 @@ The format changes between agent versions. Check its documentation before writin
 3. Unity: *Edit > Project Settings > Editor*, text serialization and visible `.meta` files, always committed.
 4. Unreal: `.uasset` conflicts cannot be merged. Use LFS locking or agree on who touches what.
 
+Two people, backup tested, scene conflicts and automatic build: `game-teamwork`.
+
+## New to the engine
+
+Coming from Java or C# at work, and never having made a game:
+
+- **Two official tutorials, and no more, before your own prototype:** Unity Learn's *Essentials* and a small complete game, or Epic's *First Hour*. The rest is learned by task.
+- **What surprises:** the engine creates the objects and calls your methods (`Awake`, `Update`), so there is no constructor or `main`; composition of components, and not inheritance; everything runs in one thread and 60 times per second, where creating objects in each frame costs; much of the "code" is configuration in scenes and prefabs.
+- **What does not come along:** layers, dependency injection and interfaces for everything. What comes: data separated from the rule, tests of the rule, small commits.
+
 ## Check
 
 - The script shows nothing required as missing.

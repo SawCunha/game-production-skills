@@ -16,6 +16,10 @@ Dez skills novas, para cobrir o que faltava entre a ideia e o fim de um jogo. S�
 - **`game-mods`**: mods e fases feitas por jogadores, com a segurança que a Steam recomenda.
 - **`game-closing`**: encerrar, cancelar ou pausar, com aviso, versão que funciona sem servidor e lições.
 - **A busca de skills acerta mais.** Pedidos como "publicar no google play", "backup do projeto" e "classificação indicativa" caíam em outra skill ou em nada. Agora estão no teste, nas duas engines.
+- **Prazos da Steam corrigidos:** 21 dias entre a taxa e o lançamento, e não 30; imposto conferido em até 30 dias; e a build enviada 30 dias antes, porque a revisão chegou a 12 dias úteis.
+- **O status avisa da página da loja** quando a arte já está decidida, porque ela abre meses antes de o jogo ficar pronto. E não dá um projeto por encerrado com tarefa aberta.
+- **Trechos novos em skills que já existiam:** primeiros passos para quem vem de Java ou C# (`game-tools`), acesso antecipado e DLC (`game-release`), e variedade de PCs no plano de testes.
+- **Conferido por oito agentes:** cinco pesquisaram cada assunto na fonte, dois usaram as skills em pedidos inventados e um procurou o que faltava no conjunto.
 
 ## 1.7.0 (2026-12-31)
 

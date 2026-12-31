@@ -77,4 +77,4 @@ This check avoids discovering a hole midway:
 
 ## Next
 
-`game-task` for the first in line.
+`game-task` for the first in line. When testing a point of the game starts to take more than a minute of playing, a small task with `game-debug-tools`.

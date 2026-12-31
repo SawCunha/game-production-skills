@@ -458,6 +458,9 @@ def situacao(a, raiz):
     if trilha == "fast" and len(abertas) > 10:
         avisos.append(f"{len(abertas)} itens abertos na trilha rápida (fast). Considere cortar ou passar para a completa (full)")
 
+    if fase == "build" and (d / "design" / "art.md").exists() and not (d / "design" / "marketing.md").exists():
+        avisos.append("A arte já está decidida e ninguém planejou a página da loja. Ela abre meses antes do lançamento (game-marketing, e a skill da loja)")
+
     docs = {
         ("idea", "fast"): [("design/game.md", "gd-idea se ainda não pesquisou parecidos, depois gd-concept e gd-core-loop")],
         ("idea", "full"): [("design/idea.md", "gd-idea"), ("design/idea-validation.md", "gd-validate-idea"), ("design/concept.md", "gd-concept"), ("design/loop.md", "gd-core-loop")],
@@ -505,7 +508,7 @@ def situacao(a, raiz):
     sem_testes = fase == "build" and sum(t["status"] != "cancelled" for t in tarefas) >= MIN_TAREFAS and not (planejado.exists() and rounds.linhas_do_plano(planejado.read_text(encoding="utf-8-sig")))
 
     if fase == "closed":
-        passo = "Projeto encerrado." if (d / "closing.md").exists() else "Escrever docs/closing.md (game-maestro)"
+        passo = f"Fechar ou cancelar, com o motivo: {', '.join(i['id'] for i in abertas[:6])} (game-closing)" if abertas else "Projeto encerrado." if (d / "closing.md").exists() else "Escrever docs/closing.md (game-closing)"
     elif etapa in ("triage", "next", "passed"):
         passo = f"{texto_rodada} (game-test-rounds)"
     elif corr_ab and corr_ab[0].get("severity") == "blocker":

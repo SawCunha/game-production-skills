@@ -1,6 +1,6 @@
 ---
 name: game-release
-description: Prepares and publishes a version of the game, the first or an update, with content freeze, clean-machine check, version number, notes, rollback plan and follow-up. Use when the user mentions launching, publishing, a release, version 1.0, an update, a patch, release notes, changelog, a demo or early access. Not for each store's registration, page and rules (store-steam, store-epic, store-xbox) or configuring the build (partners unity-build-pipeline, unreal-packaging).
+description: Prepares and publishes a version of the game, the first or an update, with content freeze, clean-machine check, version number, notes, rollback plan and follow-up. Use when the user mentions launching, publishing, a release, version 1.0, an update, a patch, release notes, changelog, a demo or early access. Not for each store's registration, page and rules (store-steam, store-epic, store-xbox, store-mobile) or configuring the build (partners unity-build-pipeline, unreal-packaging).
 ---
 
 # Releasing a version
@@ -25,9 +25,11 @@ Choose during the plan phase. Each store is a skill and a task with its own dead
 |---|---|---|---|---|
 | Fee per game | US$ 100 | US$ 100 | None at registration | None |
 | Share of sales | 30% up to US$ 10M | 0% up to US$ 1M per year, then 12% | 12% on PC, 30% on console | You choose |
-| Start ahead by | 60 days | 60 days | 4 months | Same day |
-| Main delay | 30 days after the fee, 14 of public page | Contracts, crossplay | Certification | Nothing |
+| Start ahead by | 75 days | 60 days | 4 months | Same day |
+| Main delay | 21 days after the fee, 14 of public page, build review | Contracts, crossplay | Certification | Nothing |
 | Upload machine | Any | Windows or Mac | Windows | Any |
+
+**Phone:** `store-mobile`. New personal account on Google: 12 testers for 14 days, so 8 weeks ahead.
 
 **For a first release, one store.** Launching on three the same day triples reviews and defects. An order that usually works: itch.io to test, Steam to launch, Epic and Xbox once 1.0 is stable.
 
@@ -50,11 +52,11 @@ With several: the release date is that of the **slowest**, the build comes from 
 5. **Go through the list** and tick only what was seen.
 6. **Write the notes** for players: what they gained, what was fixed. No class names or ids.
 7. **Prepare the way back:** how to restore the previous version and what happens to saves.
-8. **Publish** with the store's skill: `store-steam`, `store-epic`, `store-xbox` or the partner `itch-publish`. Publishing is the user's decision: show the summary and wait for a yes.
+8. **Publish** with the store's skill: `store-steam`, `store-epic`, `store-xbox`, `store-mobile` or the partner `itch-publish`. Publishing is the user's decision: show the summary and wait for a yes.
 9. **Download it from the store and play**, like any player.
 10. **Record:** `status: published`, a git tag (`v1.0.0`), `published_version` in `STATUS.md`, and the next-version section of `CHANGELOG.md` gets a number and date.
 11. **Open the next version** when work on it starts: `uv run ../game-maestro/scripts/project.py version v1.1.0 --root .`. What is done stays in the closed folder, with a `summary.md`; what is open moves along. Remove from `improvements.md` what was done or refused.
-12. **Follow up:** in the first 48 hours, look at reports and crashes daily. Do not launch on a Friday night if nobody will be around on Saturday.
+12. **Follow up:** in the first 48 hours, look at reports and crashes daily. **One contact channel** that someone reads, an answer even if short, and each report of a defect goes to `game-fix`. Do not launch on a Friday night if nobody will be around on Saturday.
 
 ## Output: `docs/versions/vX.Y.Z/release.md`
 
@@ -86,6 +88,11 @@ Goal of this version: / Good result in 7 days:
 ## After publishing
 | Date | What was seen | Became |
 ```
+
+## Early access and extra content
+
+- **Early access** only if the game is already good and there is money to finish without it: it is a launch, with the attention of a launch. The page says what is playable **today**, what is missing, and what changes at 1.0. Promise no date that depends on sales.
+- **DLC** after the base game is stable, never something taken out of it. Its own page and review; test with and without it, and the save when it is missing. Price: `gd-economy`.
 
 ## Check
 

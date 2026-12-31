@@ -53,11 +53,11 @@ Support a Bluetooth controller if the game already has it. Light vibration for w
 - Define the **weakest device** promised, and buy or borrow one. It decides everything.
 - 30 stable frames beat 60 that fall. Limit the frames in menus: battery and heat.
 - Measure **after 20 minutes**: hot, the phone lowers its own speed. `code-performance`.
-- Small download. Large content comes afterwards, with a warning, and on wifi by default.
+- Download **under 200 MB**: above it, Google warns whoever is on mobile data. Large content comes afterwards, with a warning, and on wifi by default.
 
 ## Output
 
-In `game.md`: orientation, controls, weakest device, size, session. A drawing of the screen with the thumbs over it.
+Fast track: `docs/design/game.md`, "Mobile". Full track: `docs/design/mobile.md`. What: orientation, controls, weakest device, size, session. A drawing of the screen with the thumbs over it.
 
 ## Check
 
