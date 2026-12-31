@@ -85,7 +85,7 @@ The format changes between agent versions. Check its documentation before writin
 ## Git for games
 
 1. The engine's `.gitignore`. Keep out `Library/`, `Temp/`, `Logs/` in Unity and `Binaries/`, `Intermediate/`, `Saved/`, `DerivedDataCache/` in Unreal.
-2. LFS **before** the first commit of a large file: `git lfs install` and `git lfs track "*.psd" "*.fbx" "*.wav" "*.uasset" "*.umap"`. Correcting it later rewrites history.
+2. LFS **before** the first commit of a large file: `git lfs install` and `git lfs track "*.psd" "*.fbx" "*.wav" "*.uasset" "*.umap"`, plus the originals of the art programs in use (`"*.kra"`, `"*.tcraft"`, `"*.mcraft"`). Correcting it later rewrites history.
 3. Unity: *Edit > Project Settings > Editor*, text serialization and visible `.meta` files, always committed.
 4. Unreal: `.uasset` conflicts cannot be merged. Use LFS locking or agree on who touches what.
 

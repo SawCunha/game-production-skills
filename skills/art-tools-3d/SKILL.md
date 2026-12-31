@@ -42,20 +42,24 @@ The Craft Apps change every week and say so themselves: keep the exported PNGs i
    uv run scripts/textures.py palette --root .
    ```
 
-   It takes `palette.json` from `color-game`, or the tables of `docs/design/art.md`, and writes `art/palette.gpl`, which Krita, GIMP and Inkscape open. Changed a color? Run it again.
+   It joins `palette.json` from `color-game` (copy it to `docs/design/art/palette.json`, or say where it is in `art.palette`) and the tables of `docs/design/art.md`, and writes `art/palette.gpl`, which Krita, GIMP and Inkscape open. Changed a color? Run it again.
 3. **Folders:** originals in `art/`, in Git LFS (`art.sources`), and only the exported maps in `Assets/Art` or `Content/Art`.
 4. **Connected to the agent,** if the person wants to work together in the program: `references/commands.md`, "MCP". With locked folders.
 
 ## 4. Dress ready models
 
 ```bash
-uv run scripts/textures.py paint art/models/pickup.glb --base "Contramão" --dust "Chão" --state used --hard --root .
+texturecraft-cli info art/models/pickup.glb        # the names of the parts
+uv run scripts/textures.py paint art/models/pickup.glb --base "Contramão" --part Tire=#26242a --part Glass=skip \
+  --dust "Chão" --state used --hard --out Assets/Art/Vehicles --root .
 ```
 
 - `--base`, `--rust` and `--dust` take a hex or **the name of the color in the game's table**.
+- **`--part NAME=COLOR`** for each material that is not the body: it receives dust, and not rust, because rubber and glass do not rust. `NAME=skip` for what stays as it is (glass). Without it, everything receives the color of the body.
+- **`--name pickup_cacambeiros`**: the same model in the colors of another gang.
 - `--state`: `new`, `used` or `wrecked`. The three of the same model, for damage in stages.
 - `--hard`: stains with a hard edge, for comic. Without it, soft.
-- It discovers the engine and exports in the right packing: URP, HDRP, Unreal. It leaves a picture to look at, and a `.tcraft` project to paint over by hand.
+- It discovers the engine and exports in the right packing: URP, HDRP, Unreal. `--out` is the folder of the engine; without it, the maps stay in `art/textures/export`. It leaves a picture to look at, and a `.tcraft` project to paint over by hand.
 - What already exists is not redone without `--replace`: there may be painting in it.
 - Experiment without a model: `builtin:crate`.
 

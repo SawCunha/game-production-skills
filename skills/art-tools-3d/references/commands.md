@@ -35,7 +35,7 @@ texturecraft-cli render car.tcraft car.png --size 900x700 --view 3d --yaw 35 --p
 
 A recipe is `{"open": ..., "steps": [{"id", "params"}], "save": ...}`. `textures.py paint` writes one beside each project: a good start for your own.
 
-- **A layer is born only in the active texture set.** A model with body, glass and tires has three. Without `layer.instantiateAll`, the others stay gray, and no error appears.
+- **A layer is born only in the active texture set.** A model with body, glass and tires has three. The others stay gray, and no error appears. Select each one (`textureSet.select`, by number, in the order of `info`), or repeat the layer in all with `layer.instantiateAll`.
 - **Bake before the masks** (`bake.run` with `"ts": "all"`): edge wear and dirt come from the baked maps.
 - Useful masks: `edge_wear`, `edge_chipped`, `paint_chips`, `rust_leaks`, `ground_dirt`, `dust_top`, `scratches`, `sun_faded`, `water_stains`.
 - Hard edge: `effect.add.levels` in the mask, with `inLow` 0.42 and `inHigh` 0.5.

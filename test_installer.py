@@ -903,6 +903,16 @@ class Teste(unittest.TestCase):
         ficha("novo", tabela.format("docs/STATUS.md"))
         self.assertNotIn("foi aprovado, e o que", self.script("project.py", "status"))
         self.assertIn("completa, 3 linha(s)", self.script("project.py", "prototypes"))
+        ficha("velho", "RESULT: pending\nREPLACED BY: Assets/Prototypes/sumiu\n")
+        self.assertIn("que não existe", self.script("project.py", "status"))
+        ficha("velho", "RESULT: pending\nREPLACED BY: none\n")
+        self.assertIn("open      Assets/Prototypes/velho", self.script("project.py", "prototypes"))
+        # A tarefa que recebeu a passagem continua valendo depois que a versão dela fecha
+        ficha("novo", tabela.format("T001"))
+        ficha_t = next((self.jogo / "docs/versions").rglob("T001-*.md"))
+        ficha_t.write_text(re.sub(r"^status: .*", "status: cancelled", ficha_t.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
+        self.script("project.py", "version", "v0.2.0")
+        self.assertNotIn("foi aprovado, e o que", self.script("project.py", "status"))
 
     def test_texturas_com_as_cores_do_jogo(self):
         s = "art-tools-3d/scripts/textures.py"
@@ -917,19 +927,33 @@ class Teste(unittest.TestCase):
         # Programa de mentira: grava o que recebeu e escreve um mapa
         falso = self.t / "falso.py"
         falso.write_text("import sys, json, pathlib\na = sys.argv[2:]\n"
-            "if a[0] == 'batch':\n    r = json.loads(pathlib.Path(a[1]).read_text(encoding='utf-8')); pathlib.Path(r['save']).write_text('x'); print('{\"failed\": null}')\n"
+            "if a[0] == 'info':\n    print(json.dumps({'textureSets': ['Body', 'Tire', 'Glass']}))\n"
+            "elif a[0] == 'batch' and pathlib.Path('falhe').exists():\n    sys.exit(1)\n"
+            "elif a[0] == 'batch':\n    r = json.loads(pathlib.Path(a[1]).read_text(encoding='utf-8')); pathlib.Path(r['save']).write_text('x'); print('{\"failed\": null}')\n"
             "elif a[0] == 'export':\n    (pathlib.Path(a[2]) / 'm.png').write_text(' '.join(a))\n", encoding="utf-8")
         prog = self.t / ("texturecraft-cli.cmd" if os.name == "nt" else "texturecraft-cli")
         prog.write_text(f'@"{sys.executable}" "{falso}" %*\r\n' if os.name == "nt" else f'#!/bin/sh\nexec "{sys.executable}" "{falso}" "$@"\n')
         prog.chmod(0o755)
-        cmd = (s, "paint", "builtin:crate", "--base", "mao dupla", "--dust", "Chão", "--state", "wrecked", "--hard", "--engine", "unity-urp", "--program", prog, "--root", self.jogo)
+        cmd = (s, "paint", "builtin:crate", "--base", "mao dupla", "--dust", "Chão", "--state", "wrecked", "--hard", "--part", "tire=#26242a", "--part", "Glass=skip", "--program", prog, "--root", self.jogo)
+        (self.jogo / "Packages").mkdir(exist_ok=True)
+        (self.jogo / "Packages/manifest.json").write_text('{"dependencies": {"com.unity.render-pipelines.universal": "17.0.0"}}')
         self.assertIn("1 mapas para unity-urp", self.solto(*cmd))
         r = json.loads((self.jogo / "art/textures/crate_wrecked.json").read_text(encoding="utf-8"))
         camadas = [p["params"]["color"] for p in r["steps"] if p["id"] == "layer.add.fill"]
-        self.assertEqual(camadas, ["#2c94c6", "#8a4b2a", "#8a4b2a", "#cf8f4c"])
-        self.assertEqual(sum(p["id"] == "layer.instantiateAll" for p in r["steps"]), 4)  # sem isto, só uma parte do modelo recebe a tinta
-        self.assertEqual(sum(p["id"] == "effect.add.levels" for p in r["steps"]), 3)
+        self.assertEqual(camadas, ["#2c94c6", "#8a4b2a", "#8a4b2a", "#cf8f4c", "#26242a", "#cf8f4c"])
+        self.assertEqual([p["params"]["ts"] for p in r["steps"] if p["id"] == "textureSet.select"], [0, 1])  # o vidro fica como veio
+        self.assertEqual(sum(p["id"] == "effect.add.levels" for p in r["steps"]), 4)
         self.assertIn("já existe", self.solto(*cmd, ok=False))
+        self.assertIn("pickup2_wrecked: 1 mapas", self.solto(*cmd, "--name", "pickup2"))  # outra gangue, mesmo modelo
+        projeto = self.jogo / "art/textures/crate_wrecked.tcraft"
+        projeto.write_text("pintado à mão", encoding="utf-8")
+        (self.jogo / "falhe").write_text("")
+        self.solto(*cmd, "--replace", ok=False)
+        self.assertEqual(projeto.read_text(encoding="utf-8"), "pintado à mão")
+        (self.jogo / "falhe").unlink()
+        self.assertIn("não tem a parte roda", self.solto(*cmd, "--name", "x", "--part", "Roda=skip", ok=False))
+        for ruim in ("", "日本", "a"):
+            self.assertIn("não está em", self.solto(s, "paint", "builtin:crate", "--base", ruim, "--program", prog, "--root", self.jogo, ok=False))
         self.assertIn("não está em", self.solto(s, "paint", "builtin:crate", "--base", "roxo", "--engine", "unreal", "--program", prog, "--root", self.jogo, ok=False))
 
     def test_custo_do_jogo(self):
