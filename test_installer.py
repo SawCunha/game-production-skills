@@ -294,6 +294,12 @@ class Teste(unittest.TestCase):
         self.assertIn("mantido", self.roda())
         self.assertIn("variant: max", f.read_text(encoding="utf-8"))
         self.roda("--conferir")
+        falso = self.t / "tc"  # com um servidor MCP ligado, a pasta do Antigravity também sai
+        falso.write_text("x")
+        os.environ["TEXTURECRAFT_CLI"] = str(falso)
+        self.addCleanup(os.environ.pop, "TEXTURECRAFT_CLI", None)
+        self.roda()
+        self.assertTrue((self.jogo / ".agents/mcp_config.json").exists())
         self.roda("--para", "claude")
         self.assertTrue(f.exists())
         self.assertFalse((self.jogo / ".agents").exists())

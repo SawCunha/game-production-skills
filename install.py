@@ -845,6 +845,8 @@ class Instalador:
                     self.so_nosso = set(d) == {"mcpServers"} and set(d["mcpServers"]) == set(postos)
             if d or t:
                 self.texto(p, json.dumps(d, ensure_ascii=False, indent=2) + "\n" if d else "", fim)
+                if not d and agente == "agy":
+                    self.limpar(p.parent)
 
     def gitignore(self, por):
         p = self.raiz / ".gitignore"

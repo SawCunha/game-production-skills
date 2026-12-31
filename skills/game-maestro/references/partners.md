@@ -68,5 +68,5 @@ With a terminal, prefer `route.py search`: it returns only the line that matters
 - The `ue-*` skills target UE 5.8. On 5.9, read the release notes before trusting an API.
 - The awesome-gamedev `unity-*` skills target Unity 6.7 and 6.3 LTS.
 - `ponytail` was made for web and server code. Its notes on engine callbacks are in `repositories.json`. Only 4 of its 7 skills come: `ponytail-task-to-pr` pushes to GitHub and competes with this set's workflow, and the other two only show help and numbers.
-- `meshmind-*` are installed only from MeshMind 0.4.1 on: missing, say that and offer a ready library or an artist. They need the MeshMind MCP server, connected by the installer, and Blender 5.2 LTS. Hard pieces only: the `neural_*` tools, which turn a picture into a model with generative AI, only if the user asks for them by name.
+- `meshmind-*` are installed only from MeshMind 0.4.1 on: missing, say that and offer a ready library or an artist. They need the MeshMind MCP server, connected by the installer, and Blender 5.2 LTS. Hard pieces only: `neural_generate_asset`, which turns a picture into a model with generative AI, only if the user asks for that.
 - Do not copy text from these skills into this set: licenses differ (Unity's is the Unity Companion License).
