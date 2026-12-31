@@ -53,8 +53,8 @@ The suggested next step is only a suggestion. If the user asked for something el
 
 | Part | Phase | Question | Skills | Advance only when |
 |---|---|---|---|---|
-| **Start** | `idea` | Is it worth making? | `gd-idea`, `gd-validate-idea`, `gd-concept`, `gd-core-loop`, prototype, `gd-playtest` | Outsiders played the prototype and the killer question was answered |
-| **Start** | `plan` | What will we make, in what order? | `gd-scope`, `game-architecture`, the system `gd-` skills, `gd-story` if there is a story, and at the end `game-milestones` | A first playable milestone exists, broken into tasks |
+| **Start** | `idea` | Is it worth making? | `gd-idea`, `gd-validate-idea`, `gd-concept`, `gd-core-loop`, `game-prototypes`, `gd-playtest` | Outsiders played the prototype and the killer question was answered |
+| **Start** | `plan` | What will we make, in what order? | `gd-scope`, `game-architecture`, the system `gd-` skills, `gd-story` if there is a story, the handoff of the approved prototype (`game-prototypes`), and at the end `game-milestones` | A first playable milestone exists, broken into tasks |
 | **Middle** | `build` | What is missing for a complete game? | `game-task`, `game-milestones`, editor skills, partner code skills. **Once art and loop are decided:** `game-marketing` and the store's skill, because the page opens months before | The game plays from start to finish in a test round that passed (`game-test-rounds`) and no fix is blocking |
 | **End** | `release` | Can it go public? | `game-release` | Version published and checked by someone who downloaded it from the store |
 | **After** | `live` | What should improve now? | `game-improve`, `game-fix`, `game-release` | Never ends: each loop produces a version |
@@ -75,6 +75,8 @@ Skills by subject:
 - **Graphics:** `graphics-upscaling` (DLSS, FSR and others), `graphics-raytracing`, `graphics-directx12`, `graphics-vulkan`
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
 - **3D art:** `art-direction-3d` (look), `art-animation-3d` (which clips, weight), `art-import-3d` (models that arrive), `art-ui-3d` (interface, marks in the world, icons)
+- **Art programs for 3D:** `art-tools-3d` (TextureCraft, MaterialCraft, Material Maker; colors and wear on ready models)
+- **Prototypes:** `game-prototypes` (list, state, what goes to the real game)
 - **Genre:** `gd-genres` (what each kind of game asks for)
 - **Systems of every game:** `game-systems-common` (save, settings, pause, inventory, missions, achievements)
 - **Sound and music:** `audio-direction` (which, and the list), `audio-ambience` (the living background of each place), `audio-tools` (making them, with SoundCraft and LoopCraft by MCP), `audio-generation` (AI, only if the user decides)

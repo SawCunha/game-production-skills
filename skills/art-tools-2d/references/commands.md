@@ -55,6 +55,8 @@ krita peca.kra --export --export-filename peca.png
 krita --export-sequence --export-filename quadro.png animacao.kra
 ```
 
+The first line was tested with 5.2.2 on Linux. On a server without a screen it needs `xvfb-run -a` before it.
+
 ## Pixelorama
 
 ```bash

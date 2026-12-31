@@ -53,6 +53,8 @@ It is the decision that most changes cost and look. One for the whole game, with
 
 Three sizes of detail: the mass of color, the parts, the scratches. From the game's camera, most of the surface shows only the first. Choose how much of each the game has, and write it. Large areas without small detail are intentional: they are where the eye rests.
 
+The programs that make this, and a script that applies states of wear: `art-tools-3d`.
+
 Judging by the texture open at 100% in the painting program is the mistake: it will never be seen like that.
 
 ## Wear, dirt and rust

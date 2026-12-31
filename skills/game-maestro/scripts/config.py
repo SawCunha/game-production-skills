@@ -39,6 +39,12 @@ CHAVES = {
     "skills.list": ("short", ["short", "full"]),
     "skills.partners": ("latest", ["latest", "checked"]),
     "audio.generative": ("ask", ["ask", "no", "effects", "yes"]),
+    "art.draw_2d": ("", None),
+    "art.vector": ("", None),
+    "art.textures_3d": ("", None),
+    "art.materials": ("", None),
+    "art.sources": ("art", None),
+    "art.palette": ("docs/design/art/palette.json", None),
     "hooks.resume": (True, bool),
     "hooks.git": (True, bool),
     "hooks.publish": (True, bool),
@@ -93,6 +99,14 @@ partners = {skills.partners}  # skills de outros autores: latest pega a última 
 
 [audio]
 generative = {audio.generative}  # som feito por IA. ask pergunta antes; no proíbe; effects só efeito e ambiente; yes tudo. Nos dois últimos, o instalador traz as skills da ElevenLabs
+
+[art]  # os programas de arte deste projeto. Vazio: a IA pergunta uma vez e anota aqui
+draw_2d = {art.draw_2d}  # desenho e pintura: krita, pixelorama, photocraft...
+vector = {art.vector}  # ícones e logo: inkscape, vectorcraft...
+textures_3d = {art.textures_3d}  # pintar textura em modelo pronto: texturecraft, armorpaint...
+materials = {art.materials}  # materiais que se repetem: materialcraft, material-maker...
+sources = {art.sources}  # pasta dos arquivos editáveis. Só o exportado vai para a engine
+palette = {art.palette}  # cores aprovadas, escritas pela color-game
 
 [hooks]  # o que roda sozinho no agente. false desliga
 resume = {hooks.resume}  # mostra a situação do projeto ao abrir a conversa
@@ -154,7 +168,7 @@ def erro_em(chave, v):
     if chave.startswith("agents."):
         if v and not re.fullmatch(r"[^\W\d_][\w .'’-]{0,29}", v):
             return "um nome de até 30 letras, sem símbolos, ou vazio"
-    elif aceita is None and chave != "core.user_name" and not v.strip():
+    elif aceita is None and chave not in ("core.user_name", "art.draw_2d", "art.vector", "art.textures_3d", "art.materials") and not v.strip():
         return "não pode ficar vazio"
     return None
 

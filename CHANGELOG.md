@@ -4,7 +4,7 @@ Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na p
 
 ## 1.8.0 (em preparo)
 
-Dez skills novas, para cobrir o que faltava entre a ideia e o fim de um jogo. São 95.
+Doze skills novas, para cobrir o que faltava entre a ideia e o fim de um jogo. São 97.
 
 - **`store-mobile`** e **`gd-mobile`**: publicar no Google Play e na App Store, com o calendário de trás para frente, e desenhar para toque, sessão curta e aparelho fraco.
 - **`game-business`**: contrato, publicadora, empresa no Brasil, registro e classificação indicativa. O `cost.py` diz quanto o jogo custa e quantas cópias pagam a conta, com e sem as suas horas.
@@ -15,6 +15,9 @@ Dez skills novas, para cobrir o que faltava entre a ideia e o fim de um jogo. S�
 - **`game-live`**: ranking, desafio diário, eventos e temporadas, começando pelo que não custa nada manter.
 - **`game-mods`**: mods e fases feitas por jogadores, com a segurança que a Steam recomenda.
 - **`game-closing`**: encerrar, cancelar ou pausar, com aviso, versão que funciona sem servidor e lições.
+- **`art-tools-3d`**: os programas grátis para o 3D, com TextureCraft e MaterialCraft, do ArtCraft, testados por comando e por MCP. O `textures.py` leva as cores aprovadas do jogo para o Krita e veste modelos prontos nos estados novo, usado e destruído, já no formato da Unity ou da Unreal. Não modela.
+- **`[art]` na configuração**: os programas de arte do projeto, a pasta dos originais e a paleta. A IA pergunta uma vez e anota.
+- **`game-prototypes`**: todos os protótipos com pergunta e estado, inclusive "substituído por", e a tabela que leva números, regras e problemas do protótipo aprovado para as tarefas do jogo. O `project.py prototypes` lista, e o status avisa em qualquer fase.
 - **A busca de skills acerta mais.** Pedidos como "publicar no google play", "backup do projeto" e "classificação indicativa" caíam em outra skill ou em nada. Agora estão no teste, nas duas engines.
 - **Prazos da Steam corrigidos:** 21 dias entre a taxa e o lançamento, e não 30; imposto conferido em até 30 dias; e a build enviada 30 dias antes, porque a revisão chegou a 12 dias úteis.
 - **O status avisa da página da loja** quando a arte já está decidida, porque ela abre meses antes de o jogo ficar pronto. E não dá um projeto por encerrado com tarefa aberta.

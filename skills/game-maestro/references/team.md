@@ -82,7 +82,7 @@ Lines, scenes, art, prototypes and research of real places have no plan with pac
 | Pieces, characters, icons, screens, mood of a scene | 1 `game-artist` per group, after the style is approved | 1 `game-art-reviewer`, with screenshots and `art.md` |
 | Group of sounds, music | 1 `game-artist` per group | `game-tester` measures, and the user listens |
 | Looking for plot holes | 1 `game-researcher` per 2 or 3 scenes copies the facts | 1 `game-story-editor` per thread |
-| Playable prototype | 1 `game-programmer` | `game-tester` plays it. Then people do (`gd-playtest`) |
+| Playable prototype (`game-prototypes`) | 1 `game-programmer` | `game-tester` plays it. Then people do (`gd-playtest`) |
 | Real places, history, prices, laws | 1 `game-researcher` per question | You open the source of what will be used |
 
 `project.py status` lists lines, scenes and prototypes without a record, and in Claude Code and OpenCode a hook reminds you when a large change comes out without the team.

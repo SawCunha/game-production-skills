@@ -297,7 +297,7 @@ class Teste(unittest.TestCase):
         claude, agy = ((self.jogo / x / "rules/game-code.md").read_text(encoding="utf-8") for x in (".claude", ".agents"))
         self.assertIn('paths:\n  - "**/Assets/**/*.cs"\n', claude)
         self.assertIn('trigger: glob\nglobs: "**/Assets/**/*.cs, **/Packages/**/*.cs"', agy)
-        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 11)
+        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 12)
         self.assertNotIn("Unreal", claude)
         # A pessoa tira uma proteção e muda uma rule: atualizar não desfaz
         d["permissions"]["ask"].remove("Edit(*.asset)")
@@ -832,6 +832,13 @@ class Teste(unittest.TestCase):
             "controles de toque": "gd-mobile",
             "personagem sem peso no golpe": "art-animation-3d",
             "jogador criar fase": "game-mods",
+            "ferrugem nos carros": "art-tools-3d art-direction-3d",
+            "pintar textura no modelo": "art-tools-3d",
+            "artcraft para 3d": "art-tools-3d",
+            "gestao de prototipos": "game-prototypes",
+            "prototipo aprovado": "game-prototypes",
+            "passar o prototipo para a unity": "game-prototypes",
+            "programa de pixel art": "art-tools-2d art-pixel",
             "acesso antecipado": "game-release",
             "dois programadores na mesma cena": "game-teamwork",
             "console de comandos": "game-debug-tools",
@@ -867,6 +874,63 @@ class Teste(unittest.TestCase):
                 if not achadas or achadas[0] not in certas.split():
                     erros.append(f"{engine}, {pedido}: {achadas}")
         self.assertFalse(erros, "\n".join(erros))
+
+    def test_gestao_de_prototipos(self):
+        """Lista todos, aceita substituído, cobra a passagem do aprovado e acha pasta sem ficha, também na produção."""
+        self.script("project.py", "init", "--track", "fast", "--engine", "Unity 6000.7")
+        self.script("project.py", "new", "task", "Preço da rajada")
+        base = self.jogo / "Assets/Prototypes"
+        def ficha(nome, resto):
+            (base / nome).mkdir(parents=True, exist_ok=True)
+            (base / nome / "BRIEF.md").write_text(f"# {nome}\nQUESTION: É bom?\nKILLER: no\n{resto}", encoding="utf-8")
+        ficha("velho", "RESULT: pending\nREPLACED BY: Assets/Prototypes/novo\n")
+        ficha("novo", "RESULT: 2026-12-31, keep, 3 de 5\n")
+        ficha("morto", "RESULT: 2026-12-31, kill\n")
+        (base / "estilos").mkdir()
+        (base / "estilos/cena.txt").write_text("x")
+        s = self.script("project.py", "prototypes")
+        for trecho in ("replaced  Assets/Prototypes/velho", "keep      Assets/Prototypes/novo", "kill      Assets/Prototypes/morto", "sem ficha Assets/Prototypes/estilos", "falta a tabela Handoff"):
+            self.assertIn(trecho, s)
+        estado = self.jogo / "docs/STATUS.md"
+        estado.write_text(re.sub(r"^phase: .*", "phase: build", estado.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
+        s = self.script("project.py", "status")
+        self.assertIn("novo foi aprovado", s)
+        self.assertIn("Protótipo sem BRIEF.md: Assets/Prototypes/estilos", s)
+        self.assertNotIn("velho: falta a resposta", s)
+        tabela = "RESULT: 2026-12-31, keep\n\n## Handoff\n| What | Value | Where it goes |\n|---|---|---|\n| Preço | 45 | T001 |\n| Painel | cinza | dropped |\n| Brecha | aberta | {} |\n"
+        ficha("novo", tabela.format("T099"))
+        self.assertIn("ainda não tem lugar no jogo: Brecha (", self.script("project.py", "status"))
+        ficha("novo", tabela.format("docs/STATUS.md"))
+        self.assertNotIn("foi aprovado, e o que", self.script("project.py", "status"))
+        self.assertIn("completa, 3 linha(s)", self.script("project.py", "prototypes"))
+
+    def test_texturas_com_as_cores_do_jogo(self):
+        s = "art-tools-3d/scripts/textures.py"
+        self.assertIn("não achei cores", self.solto(s, "palette", "--root", self.jogo, ok=False))
+        arte = self.jogo / "docs/design/art.md"
+        arte.parent.mkdir(parents=True, exist_ok=True)
+        arte.write_text("| Papel | Cor | Sombra |\n|---|---|---|\n| Mão Dupla (aliados) | `#2c94c6` | `#1c74a2` |\n| Chão | `#cf8f4c` | |\n", encoding="utf-8")
+        self.assertIn("3 cores", self.solto(s, "palette", "--root", self.jogo))
+        t = (self.jogo / "art/palette.gpl").read_text(encoding="utf-8")
+        self.assertTrue(t.startswith("GIMP Palette\n"))
+        self.assertIn(" 44 148 198\tMão Dupla\n", t)
+        # Programa de mentira: grava o que recebeu e escreve um mapa
+        falso = self.t / "falso.py"
+        falso.write_text("import sys, json, pathlib\na = sys.argv[2:]\n"
+            "if a[0] == 'batch':\n    r = json.loads(pathlib.Path(a[1]).read_text(encoding='utf-8')); pathlib.Path(r['save']).write_text('x'); print('{\"failed\": null}')\n"
+            "elif a[0] == 'export':\n    (pathlib.Path(a[2]) / 'm.png').write_text(' '.join(a))\n", encoding="utf-8")
+        prog = self.t / ("texturecraft-cli.cmd" if os.name == "nt" else "texturecraft-cli")
+        prog.write_text(f'@"{sys.executable}" "{falso}" %*\r\n' if os.name == "nt" else f'#!/bin/sh\nexec "{sys.executable}" "{falso}" "$@"\n')
+        prog.chmod(0o755)
+        cmd = (s, "paint", "builtin:crate", "--base", "mao dupla", "--dust", "Chão", "--state", "wrecked", "--hard", "--engine", "unity-urp", "--program", prog, "--root", self.jogo)
+        self.assertIn("1 mapas para unity-urp", self.solto(*cmd))
+        r = json.loads((self.jogo / "art/textures/crate_wrecked.json").read_text(encoding="utf-8"))
+        camadas = [p["params"]["color"] for p in r["steps"] if p["id"] == "layer.add.fill"]
+        self.assertEqual(camadas, ["#2c94c6", "#8a4b2a", "#8a4b2a", "#cf8f4c"])
+        self.assertEqual(sum(p["id"] == "layer.instantiateAll" for p in r["steps"]), 4)  # sem isto, só uma parte do modelo recebe a tinta
+        self.assertEqual(sum(p["id"] == "effect.add.levels" for p in r["steps"]), 3)
+        self.assertIn("já existe", self.solto(*cmd, ok=False))
+        self.assertIn("não está em", self.solto(s, "paint", "builtin:crate", "--base", "roxo", "--engine", "unreal", "--program", prog, "--root", self.jogo, ok=False))
 
     def test_custo_do_jogo(self):
         base = ("game-business/scripts/cost.py", "--hours", "100", "--price", "10", "--discount", "0", "--vat", "0", "--refunds", "0", "--store", "30", "--tax", "0", "--sold", "1000")

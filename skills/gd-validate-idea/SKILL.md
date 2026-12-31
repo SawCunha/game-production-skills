@@ -114,6 +114,6 @@ On the fast track, the same in ten lines.
 
 ## Next
 
-`gd-idea`, `gd-concept`, `gd-playtest`, `gd-scope`. Partner: `prototype-fast`.
+`gd-idea`, `gd-concept`, `gd-playtest`, `gd-scope`. `game-prototypes` for the prototype. Partner: `prototype-fast`.
 
 Sources in `references/research.md`.

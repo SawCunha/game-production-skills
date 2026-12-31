@@ -6,7 +6,7 @@ Você diz o que quer em português. A `game-maestro` lê o projeto, descobre em 
 
 **[Ver o site, com um exemplo que toca](https://sawcunha.github.io/game-production-skills/)**
 
-- **95 skills**, uma para cada assunto: ideia, game design, código, testes, arte 2D e 3D, gráficos, VR, editor e lojas.
+- **97 skills**, uma para cada assunto: ideia, game design, código, testes, arte 2D e 3D, gráficos, VR, editor e lojas.
 - **Mais 22 pacotes de outros autores,** como Unity, Epic, Microsoft, NVIDIA e Meta. O instalador mostra a lista e pergunta antes. [Quais são](docs/partners.md)
 - **Uma funcionalidade por vez**, pequena, testável e com critério de aceite.
 - **9 subagentes**, cada um com o modelo adequado: Haiku pesquisa, Opus planeja, Sonnet programa, revisa, testa, escreve a história e faz a arte. Eles têm nome, e você pode trocar.
@@ -111,7 +111,7 @@ flowchart LR
 | [O fluxo em cada situação](docs/workflows.md) | Gráficos de projeto do zero, projeto existente, melhoria e bug, e prazos das lojas |
 | [Testes e rodadas](docs/testing.md) | Plano de testes, rápidos e demorados, painel F8 na Unity |
 | [Ideia e história](docs/story.md) | Validar a ideia, criar a história em detalhe, storyboard, falas, nome e descrição |
-| [As 95 skills](docs/skills.md) | A lista completa, por assunto, e os scripts |
+| [As 97 skills](docs/skills.md) | A lista completa, por assunto, e os scripts |
 | [A equipe de subagentes](docs/team.md) | Modelos, planos, trabalho ao mesmo tempo |
 | [O que roda sozinho](docs/automation.md) | Lembretes, proteção de arquivos e hooks, e como desligar cada um |
 | [Configuração](docs/configuration.md) | Idiomas, respostas, código e limites |

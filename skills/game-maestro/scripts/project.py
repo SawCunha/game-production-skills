@@ -8,6 +8,7 @@
   uv run project.py init    --root . --track fast|full --engine "Unity 6000.7"
   uv run project.py status  --root .
   uv run project.py new task|fix|change|milestone "Name" --root . [--milestone E01] [--severity high]
+  uv run project.py prototypes --root .                  todos os protótipos: pergunta, estado e o que falta levar para o jogo
   uv run project.py version v1.1.0 --root . [--rename]   fecha a versão atual e abre outra; o que está aberto passa junto
   uv run project.py search "drone rota" --root .         procura nas versões anteriores, que os outros comandos não leem
   uv run project.py migrate --root .     passa um docs/ de antes da versão 1.2.0 para os nomes em inglês
@@ -381,19 +382,51 @@ def detalhe(d, t, ler, fichas):
     return None
 
 
+PASTAS_PROTO = ("prototypes", "Prototypes", "Assets/Prototypes", "Assets/_Project/Prototypes", "Content/Prototypes", "*/Assets/Prototypes", "*/Content/Prototypes")
+
+
 def prototipos(raiz):
-    """Os BRIEF.md da prototype-fast: a pergunta, se já tem resposta, e se ela é a dúvida que mata o jogo."""
+    """Os BRIEF.md: a pergunta, se já tem resposta, se ela é a dúvida que mata o jogo, e o que falta levar para o jogo de verdade."""
     achados = []
-    for base in ("prototypes", "Prototypes", "Assets/Prototypes", "Assets/_Project/Prototypes", "Content/Prototypes", "*/Assets/Prototypes", "*/Content/Prototypes"):
+    for base in PASTAS_PROTO:
         for f in sorted(raiz.glob(f"{base}/*/BRIEF.md")):
             if any(f.samefile(x["arquivo"]) for x in achados):
                 continue  # Windows e macOS não separam maiúscula
             t = f.read_text(encoding="utf-8-sig")
             campo = lambda n: m[1].strip() if (m := re.search(rf"^\W*{n}\W*?:[ \t*]*(.*)$", t, re.M | re.I)) else ""
-            r = campo("RESULT")
-            achados.append({"arquivo": f, "nome": f.parent.relative_to(raiz).as_posix(), "pergunta": campo("QUESTION"), "killer": campo("KILLER").lower()[:3],
-                            "falta": not r or bool(re.search(r"\bprovis|\bpendente|\bpending|not tested|sem testar|\b(?:falta|faltam|needs?) (?:algu|gente|pesso|o teste|testar|jogar|people|a test|testing)", r, re.I)) or bool(re.match(r"\W*(pend|provis|parcial|partial|aguard|awaiting|ainda|not yet|sem resposta|simula|todo|tbd|to do|falta|none|nenhum|a definir|\.\.\.|___|\[)", r, re.I))})
+            r, novo = campo("RESULT"), campo("REPLACED BY")
+            falta = not novo and (not r or bool(re.search(r"\bprovis|\bpendente|\bpending|not tested|sem testar|\b(?:falta|faltam|needs?) (?:algu|gente|pesso|o teste|testar|jogar|people|a test|testing)", r, re.I)) or bool(re.match(r"\W*(pend|provis|parcial|partial|aguard|awaiting|ainda|not yet|sem resposta|simula|todo|tbd|to do|falta|none|nenhum|a definir|\.\.\.|___|\[)", r, re.I)))
+            veredito = m[1].lower() if (m := re.search(r"\b(keep|kill|retune)\b", r, re.I)) else ""
+            linhas = [[c.strip() for c in x.strip().strip("|").split("|")] for x in secao(t, "Handoff").splitlines() if x.lstrip().startswith("|")][2:]
+            achados.append({"arquivo": f, "nome": f.parent.relative_to(raiz).as_posix(), "pergunta": campo("QUESTION"), "killer": campo("KILLER").lower()[:3], "falta": falta,
+                            "novo": novo, "resultado": r, "estado": "replaced" if novo else "open" if falta else veredito or "answered", "passagem": linhas})
     return achados
+
+
+def sem_ficha(raiz):
+    """Pasta de protótipo sem BRIEF.md: ninguém sabe que pergunta ela responde."""
+    vistas = {}
+    for base in PASTAS_PROTO:
+        for p in sorted(raiz.glob(f"{base}/*/")):
+            if p.is_dir() and not (p / "BRIEF.md").exists() and not p.name.startswith((".", "_")) and any(x.is_file() for x in p.rglob("*")):
+                vistas.setdefault(p.stat().st_ino or str(p), p.relative_to(raiz).as_posix())
+    return list(vistas.values())
+
+
+def passagem_aberta(p, raiz, ids):
+    """O que o protótipo aprovado ensinou e ainda não tem lugar no jogo de verdade."""
+    if p["estado"] != "keep":
+        return []
+    if not p["passagem"]:
+        return ["falta a tabela Handoff"]
+    ruins = []
+    for linha in p["passagem"]:
+        destino = linha[2] if len(linha) > 2 else ""
+        tarefas = re.findall(r"\b[TCEM]\d{2,}\b", destino)
+        arquivos = re.findall(r"[\w./-]+\.(?:md|csv|json)\b", destino)
+        if not (any(t in ids for t in tarefas) or any((raiz / f).exists() or (raiz / "docs" / f).exists() for f in arquivos) or re.match(r"(?i)\W*(dropped|descartad|não vai|nao vai)", destino)):
+            ruins.append(linha[0])
+    return ruins
 
 
 def duvida(d):
@@ -488,12 +521,13 @@ def situacao(a, raiz):
     vazias = [e for e in entregas if e["status"] not in FIM and not any(t.get("milestone") == e["id"] for t in tarefas)]
     lanc = versao(raiz) / "release.md"
     testou = any((d / "design" / "playtests").glob("*.md"))
-    protos = prototipos(raiz) if fase in ("idea", "plan") else []
-    mata = duvida(d) if protos else ""
+    todos = prototipos(raiz)
+    protos = todos if fase in ("idea", "plan") else [p for p in todos if p["falta"]]
+    mata = duvida(d) if protos and fase in ("idea", "plan") else ""
     # Só o protótipo que testa a dúvida que mata decide a fase. Sem a marca KILLER, ainda não se sabe se é ele
     sem_marca = [p for p in protos if not p["killer"]] if mata and not any(p["killer"] == "yes" for p in protos) else []
     decide = [p for p in protos if p["killer"] == "yes" or (not mata and p["killer"] != "no")]
-    if protos:  # com BRIEF.md, a resposta está nele
+    if protos and fase in ("idea", "plan"):  # com BRIEF.md, a resposta está nele
         testou = any(not p["falta"] for p in decide)
     skill = lambda i: "game-fix" if i["id"].startswith("C") else "game-task"
 
@@ -578,7 +612,14 @@ def situacao(a, raiz):
         ts = [t for t in tarefas if t.get("milestone") == e["id"] and t["status"] != "cancelled"]
         print(f"  {e['titulo']} [{e['status']}] {sum(t['status'] == 'done' for t in ts)}/{len(ts)} tarefas")
     for p in protos:
-        print(f"Protótipo {p['nome']}: {'falta a resposta' if p['falta'] else 'respondido'}" + (", não testa a dúvida que mata" if p["killer"] == "no" else ""))
+        print(f"Protótipo {p['nome']}: {'falta a resposta' if p['falta'] else 'substituído por ' + p['novo'] if p['novo'] else 'respondido'}" + (", não testa a dúvida que mata" if p["killer"] == "no" else ""))
+    if fase in ("plan", "build"):
+        conhecidos = {i["id"] for tipo in it.values() for i in tipo if i.get("id")}
+        for p in todos:
+            if ruins := passagem_aberta(p, raiz, conhecidos):
+                avisos.append(f"{p['nome']} foi aprovado, e o que ele ensinou ainda não tem lugar no jogo: {', '.join(ruins[:4])}" + (f" e mais {len(ruins) - 4}" if len(ruins) > 4 else "") + " (game-prototypes)")
+    if soltos := sem_ficha(raiz):
+        avisos.append(f"Protótipo sem BRIEF.md: {', '.join(soltos[:4])}. Escreva a pergunta e a resposta, mesmo depois de pronto (game-prototypes)")
     if sem_marca:
         avisos.append(f"A dúvida que mata: '{mata[:160]}'. " + " ".join(f"{p['nome']} pergunta: '{p['pergunta'][:120]}'." for p in sem_marca) + " É a mesma? Confira no protótipo se dá para fazer o que ela pede, e anote 'KILLER: yes' ou 'KILLER: no' no BRIEF.md")
     if hist:
@@ -622,6 +663,25 @@ def situacao(a, raiz):
         print(f"Skills já escolhidas na ficha: {alvo['skills']}")
 
 
+def listar_prototipos(a, raiz):
+    todos, soltos = prototipos(raiz), sem_ficha(raiz)
+    if not todos and not soltos:
+        print("Nenhum protótipo em prototypes/, Assets/Prototypes/ ou Content/Prototypes/.")
+        return
+    conhecidos = {i["id"] for tipo in carregar(raiz, []).values() for i in tipo if i.get("id")} if (raiz / "docs" / "STATUS.md").exists() else set()
+    for p in todos:
+        print(f"{p['estado']:<9} {p['nome']}" + ("  [dúvida que mata]" if p["killer"] == "yes" else ""))
+        print(f"          Pergunta: {p['pergunta'] or 'FALTA'}")
+        print(f"          Resposta: {'substituído por ' + p['novo'] if p['novo'] else p['resultado'][:200] or 'nenhuma'}")
+        if p["estado"] == "keep":
+            ruins = passagem_aberta(p, raiz, conhecidos)
+            print(f"          Passagem: {'sem lugar no jogo: ' + ', '.join(ruins) if ruins else 'completa, ' + str(len(p['passagem'])) + ' linha(s)'}")
+        if p["novo"] and not (raiz / p["novo"].split()[0].strip("`.,")).exists():
+            print("          Aviso: o que está em REPLACED BY não existe")
+    for s in soltos:
+        print(f"sem ficha {s}\n          Escreva o BRIEF.md: que pergunta ele responde, e qual foi a resposta")
+
+
 def main():
     for x in (sys.stdout, sys.stderr):
         x.reconfigure(encoding="utf-8")  # no Windows, a saída lida por outro programa viria em cp1252
@@ -636,6 +696,7 @@ def main():
     n.add_argument("--milestone", dest="entrega")
     n.add_argument("--severity", dest="gravidade", choices=GRAVIDADES, default="medium")
     sit = s.add_parser("status")
+    pts = s.add_parser("prototypes")
     mig = s.add_parser("migrate")
     i.add_argument("--version", dest="versao", default="v0.1.0")
     ver = s.add_parser("version")
@@ -644,10 +705,10 @@ def main():
     pro = s.add_parser("search")
     pro.add_argument("assunto")
     pro.add_argument("--n", type=int, default=5)
-    for x in (i, n, sit, mig, ver, pro):
+    for x in (i, n, sit, pts, mig, ver, pro):
         x.add_argument("--root", dest="raiz", default=".")
     a = p.parse_args()
-    {"init": iniciar, "new": nova, "status": situacao, "migrate": migrar, "version": abrir_versao, "search": procurar}[a.acao](a, pathlib.Path(a.raiz))
+    {"init": iniciar, "new": nova, "status": situacao, "prototypes": listar_prototipos, "migrate": migrar, "version": abrir_versao, "search": procurar}[a.acao](a, pathlib.Path(a.raiz))
 
 
 if __name__ == "__main__":
