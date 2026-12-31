@@ -85,7 +85,7 @@ Columns of `sounds.csv`: `kind` (effect, ambience, music, stinger, voice), `vari
 
 ## 5. Technology
 
-Buses, volume, ducking, variation and loudness measurement: `audio-design`. **Layers in Unity:** one `AudioSource` per layer, same length and rate, all with `PlayScheduled` at the **same** `AudioSettings.dspTime + 0.2`. Never stop one: only change its volume. In both engines, thresholds and fades: `../audio-design/references/adaptive-music.md`, of the partner. Unity import: `optimize-audio` and `route-audio-to-mixer-groups`, inside `using-unity`. Unreal: `ue-audio-system`. FMOD and Wwise are worth it when there is someone only for sound, or complex music: read the current terms for the budget of the game. A small game lives with what the engine has.
+Buses, volume, ducking, variation and loudness measurement: `audio-design`. **Layers in Unity:** one `AudioSource` per layer, same length and rate, all with `PlayScheduled` at the **same** `AudioSettings.dspTime + 0.2`. Never stop one: only change its volume. In both engines, thresholds and fades: the adaptive music guide inside the partner `audio-design`. Unity import: `optimize-audio` and `route-audio-to-mixer-groups`, inside `using-unity`. Unreal: `ue-audio-system`. FMOD and Wwise are worth it when there is someone only for sound, or complex music: read the current terms for the budget of the game. A small game lives with what the engine has.
 
 ## Check
 
