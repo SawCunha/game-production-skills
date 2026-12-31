@@ -2,6 +2,21 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.8.0 (em preparo)
+
+Dez skills novas, para cobrir o que faltava entre a ideia e o fim de um jogo. São 95.
+
+- **`store-mobile`** e **`gd-mobile`**: publicar no Google Play e na App Store, com o calendário de trás para frente, e desenhar para toque, sessão curta e aparelho fraco.
+- **`game-business`**: contrato, publicadora, empresa no Brasil, registro e classificação indicativa. O `cost.py` diz quanto o jogo custa e quantas cópias pagam a conta, com e sem as suas horas.
+- **`game-teamwork`**: backup que foi testado, duas pessoas na mesma cena, conflito na Unity e na Unreal, e a build automática pronta para copiar (`unity-ci.yml`).
+- **`art-animation-3d`**: a lista de animações que o jogo precisa, de onde vêm, quanto dura cada parte de um golpe e como julgar. Não modela nem anima.
+- **`game-debug-tools`**: menu escondido para pular fase, dar dinheiro e criar inimigo. O `DebugMenu.cs` some da build final.
+- **`game-platforms`**: navegador, Mac, Linux, Steam Deck e consoles: se vale a pena e o que cada um pede.
+- **`game-live`**: ranking, desafio diário, eventos e temporadas, começando pelo que não custa nada manter.
+- **`game-mods`**: mods e fases feitas por jogadores, com a segurança que a Steam recomenda.
+- **`game-closing`**: encerrar, cancelar ou pausar, com aviso, versão que funciona sem servidor e lições.
+- **A busca de skills acerta mais.** Pedidos como "publicar no google play", "backup do projeto" e "classificação indicativa" caíam em outra skill ou em nada. Agora estão no teste, nas duas engines.
+
 ## 1.7.0 (2026-12-31)
 
 - **A lista de sons sai das cenas.** O `audio.py create` junta o que os roteiros e os storyboards pedem em `docs/design/audio/sounds.csv`, diz em que cenas cada som aparece e aponta os que talvez sejam o mesmo. O `check` acusa som fora da lista, licença que não serve para vender, variação ou arquivo que falta. O `credits` escreve os créditos e o que declarar de IA na loja.

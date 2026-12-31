@@ -60,7 +60,7 @@ With a terminal, prefer `route.py search`: it returns only the line that matters
 | VR | `create-xr`, Meta's `hz-` skills | `hz-new-project-creation` | `xr-vr`, `hz-immersive-designer` |
 | AR and mixed | `hz-unity-meta-mixed-reality-utility-kit` | | `xr-ar` |
 | Build | `unity-build-pipeline` | `unreal-packaging` | |
-| Store | `store-steam`, `store-epic`, `store-xbox` (this set) | same | `steam-publish` (upload), `itch-publish` |
+| Store | `store-steam`, `store-epic`, `store-xbox`, `store-mobile` (this set) | same | `steam-publish` (upload), `itch-publish` |
 
 ## Limits of each package
 

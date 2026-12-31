@@ -800,6 +800,84 @@ class Teste(unittest.TestCase):
             self.assertTrue(s in saida, f"{q}: {saida}")
         self.assertIn("route.py names", self.script("route.py", "search", "xilofone roxo voador", "--engine", "unity"))
 
+    def test_busca_do_dia_a_dia(self):
+        """Pedidos que caíam em outra skill ou em nada. A primeira resposta precisa ser a certa, nas duas engines."""
+        pedidos = {
+            "publicar no google play": "store-mobile",
+            "app store iphone": "store-mobile",
+            "publicar no nintendo switch": "game-platforms",
+            "controle de versao git": "game-teamwork",
+            "build automatica": "game-teamwork",
+            "backup do projeto": "game-teamwork",
+            "animacao de personagem 3d": "art-animation-3d",
+            "animacao de ataque 3d": "art-animation-3d",
+            "abrir empresa": "game-business",
+            "arrumar publisher": "game-business",
+            "contratar artista": "game-business",
+            "menu de trapacas para testar": "game-debug-tools",
+            "ferramenta no editor": "game-debug-tools",
+            "suporte a mods": "game-mods",
+            "jogo para celular": "gd-mobile",
+            "steam deck": "game-platforms",
+            "eventos ao vivo": "game-live",
+            "quanto custa fazer o jogo": "game-business",
+            "encerrar o jogo": "game-closing",
+            "classificacao indicativa": "game-business",
+            "jogo no navegador": "game-platforms",
+            "ranking online": "game-live",
+            "notarizar no mac": "game-platforms",
+            "pular de fase para testar": "game-debug-tools",
+            "conflito na cena": "game-teamwork",
+            "desligar o servidor": "game-closing",
+            "controles de toque": "gd-mobile",
+            "personagem sem peso no golpe": "art-animation-3d",
+            "jogador criar fase": "game-mods",
+            "animar inimigo 2d": "art-animation-2d",
+            "publicar na steam": "store-steam",
+            "lancar versao": "game-release",
+            "preco do jogo": "gd-economy",
+            "testar com pessoas": "gd-playtest",
+            "publicar no xbox": "store-xbox",
+            "fase chata": "gd-level-design gd-levels-2d gd-difficulty",
+            "carro nao anda na ladeira": "game-systems-3d",
+            "dinheiro sobrando": "gd-economy",
+            "instalar unity": "game-tools",
+            "erro no jogo": "game-fix",
+            "conquistas": "game-systems-common",
+            "proxima versao": "game-improve game-release game-milestones",
+        }
+        erros = []
+        for engine in ("unity", "unreal"):
+            for pedido, certas in pedidos.items():
+                saida = self.script("route.py", "search", pedido, "--engine", engine)
+                achadas = [x.split()[1] for x in saida.splitlines() if x.startswith(("call", "read"))]
+                if not achadas or achadas[0] not in certas.split():
+                    erros.append(f"{engine}, {pedido}: {achadas}")
+        self.assertFalse(erros, "\n".join(erros))
+
+    def test_custo_do_jogo(self):
+        s = self.solto("game-business/scripts/cost.py", "--hours", "100", "--rate", "50", "--expenses", "1000", "--price", "10", "--discount", "0", "--refunds", "0", "--store", "30", "--tax", "0", "--sold", "1000")
+        for trecho in ("Pagam o bolso: 143 cópias", "Pagam também as horas: 858", "1000 cópias: R$ 6.000", "R$ 60,00 por hora"):
+            self.assertIn(trecho, s)
+        self.assertIn("de 0 a 99 em --tax", self.solto("game-business/scripts/cost.py", "--hours", "1", "--price", "10", "--tax", "120", ok=False))
+        self.assertIn("não têm valor", self.solto("game-business/scripts/cost.py", "--hours", "10", "--price", "10"))
+
+    def test_menu_de_testes_some_da_versao_final(self):
+        """Tudo que faz alguma coisa fica entre #if e #endif, e o resto são chamadas que o compilador tira."""
+        t = (AQUI / "skills/game-debug-tools/assets/unity/DebugMenu.cs").read_text(encoding="utf-8")
+        final, fora = [], True
+        for linha in t.splitlines():
+            if linha.startswith("#if"):
+                fora = False
+            elif linha.startswith("#endif"):
+                fora = True
+            elif fora:
+                final.append(linha)
+        final = "\n".join(final)
+        self.assertNotIn("MonoBehaviour", final)
+        self.assertNotIn("OnGUI", final)
+        self.assertEqual(final.count("public static void"), final.count('[Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]'))
+
     def test_ordem_livre(self):
         """Quando o jogador escolhe a ordem, vale o caminho mais curto, e ordem livre não vira erro à toa."""
         d = self.jogo / "docs/design/story"

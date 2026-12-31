@@ -1,4 +1,4 @@
-# As 85 skills
+# As 95 skills
 
 Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro` escolhe.
 
@@ -39,13 +39,27 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 - `game-localization`: traduzir o jogo, da chave ao teste na tela
 - `gd-multiplayer`: se vale a pena, qual jeito, custo e teste com rede ruim
 - `game-marketing`: página, trailer, demo, festivais, streamers e semana de lançamento
+- `game-debug-tools`: menu escondido para pular fase, dar dinheiro e criar inimigo, que não vai para o jogador
 - `game-telemetry`: o que medir, erros dos jogadores, consentimento e LGPD
 
 **Lojas**
 - `store-steam`, `store-epic`, `store-xbox`: cadastro, prazos, página, envio e revisão de cada uma
+- `store-mobile`: Google Play e App Store, com os 12 testadores por 14 dias e o calendário
+
+**Celular e outras plataformas**
+- `gd-mobile`: jogo bom de jogar no toque, em sessão curta, no aparelho fraco
+- `game-platforms`: navegador, Mac, Linux, Steam Deck e consoles: se vale a pena e o que cada um pede
+
+**Dinheiro, equipe e vida do jogo**
+- `game-business`: quanto custa, quantas cópias pagam, contrato, publicadora, empresa no Brasil e classificação indicativa
+- `game-teamwork`: backup testado, duas pessoas na mesma cena, conflito e build automática
+- `game-live`: ranking, desafio diário, eventos e temporadas que a equipe consegue manter
+- `game-mods`: mods e fases feitas por jogadores, com segurança
+- `game-closing`: encerrar, cancelar ou pausar bem
 
 **3D**
 - `art-direction-3d`: o visual de um jogo 3D: câmera, luz, sombra, reflexo, textura, contorno, cor, efeitos e orçamento
+- `art-animation-3d`: a lista de animações, de onde vêm, o peso do golpe e o pé que não desliza
 - `art-import-3d`: modelos 3D que chegam: o que pedir ao artista, medir, importar e padronizar
 - `art-ui-3d`: interface de jogo 3D: HUD, barras e setas no mundo, menus com cena e ícones feitos dos modelos
 - `game-systems-3d`: a tecnologia do 3D: veículos, posicionar no terreno, muitas unidades, água, efeitos, destruição, física e personagem

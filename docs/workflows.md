@@ -22,7 +22,7 @@ flowchart TD
     F --> G["Construir uma tarefa por vez<br>game-task"]
     G --> H{"Joga do começo ao fim?"}
     H -->|"Ainda não"| G
-    H -->|"Sim"| I["Publicar<br>game-release, store-steam, store-epic, store-xbox"]
+    H -->|"Sim"| I["Publicar<br>game-release, store-steam, store-epic, store-xbox, store-mobile"]
     I --> J["Vida depois do lançamento<br>game-improve, game-fix"]
 ```
 

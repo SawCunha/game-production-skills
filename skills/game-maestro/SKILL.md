@@ -58,7 +58,7 @@ The suggested next step is only a suggestion. If the user asked for something el
 | **Middle** | `build` | What is missing for a complete game? | `game-task`, `game-milestones`, editor skills, partner code skills | The game plays from start to finish in a test round that passed (`game-test-rounds`) and no fix is blocking |
 | **End** | `release` | Can it go public? | `game-release` | Version published and checked by someone who downloaded it from the store |
 | **After** | `live` | What should improve now? | `game-improve`, `game-fix`, `game-release` | Never ends: each loop produces a version |
-| **After** | `closed` | What must be kept? | this skill (below) | Closing document written |
+| **After** | `closed` | What must be kept? | `game-closing` | Closing document written |
 
 Valid in any phase: `game-fix` (defect), `game-change` (the plan no longer works), `game-test-rounds` (does it work, with the game running) and `gd-playtest` (is it good, with players).
 
@@ -74,7 +74,7 @@ Skills by subject:
 - **Unreal editor:** `unreal-editor-world`, `unreal-editor-blockout`, `unreal-editor-landscape`, `unreal-editor-lighting`, `unreal-editor-sequencer`, `unreal-editor-pcg`, `unreal-editor-data`
 - **Graphics:** `graphics-upscaling` (DLSS, FSR and others), `graphics-raytracing`, `graphics-directx12`, `graphics-vulkan`
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
-- **3D art:** `art-direction-3d` (look), `art-import-3d` (models that arrive), `art-ui-3d` (interface, marks in the world, icons)
+- **3D art:** `art-direction-3d` (look), `art-animation-3d` (which clips, weight), `art-import-3d` (models that arrive), `art-ui-3d` (interface, marks in the world, icons)
 - **Genre:** `gd-genres` (what each kind of game asks for)
 - **Systems of every game:** `game-systems-common` (save, settings, pause, inventory, missions, achievements)
 - **Sound and music:** `audio-direction` (which, and the list), `audio-ambience` (the living background of each place), `audio-tools` (making them, with SoundCraft and LoopCraft by MCP), `audio-generation` (AI, only if the user decides)
@@ -88,7 +88,11 @@ Skills by subject:
 - **Names and descriptions:** `gd-naming` (title, characters, store text)
 - **2D levels:** `gd-levels-2d`
 - **VR and AR:** `xr-vr`, `xr-ar`
-- **Stores:** `store-steam`, `store-epic`, `store-xbox`
+- **Stores:** `store-steam`, `store-epic`, `store-xbox`, `store-mobile` (Google Play and App Store)
+- **Phone and other platforms:** `gd-mobile` (touch, short sessions), `game-platforms` (browser, Mac, Linux, Steam Deck, consoles)
+- **Money and papers:** `game-business` (cost, contracts, publisher, company, age rating)
+- **Together and safe:** `game-teamwork` (backup, same scene, automatic build), `game-debug-tools` (hidden menu for testing)
+- **After release:** `game-live` (leaderboards, events), `game-mods`, `game-closing`
 
 ## Choose the track
 
@@ -144,7 +148,7 @@ If the user wants to advance without the condition, state the risk once, record 
 
 ## Closing
 
-When there will be no more versions, write `docs/closing.md` with the last version, where the code and art files are, how to rebuild, accounts and services to shut down, and 3 lessons. Set phase `closed`. Cancelling a project is also a closing, and its lesson is often worth more.
+When there will be no more versions, or the project is cancelled or paused, load `game-closing`: promises, notice, offline version, order of shutting down, what to keep and `docs/closing.md`. Set phase `closed`. The lesson of a cancelled project is often worth more.
 
 ## Reply to the user
 
