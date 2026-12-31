@@ -85,9 +85,19 @@ The format changes between agent versions. Check its documentation before writin
 ## Git for games
 
 1. The engine's `.gitignore`. Keep out `Library/`, `Temp/`, `Logs/` in Unity and `Binaries/`, `Intermediate/`, `Saved/`, `DerivedDataCache/` in Unreal.
-2. LFS **before** the first commit of a large file: `git lfs install` and `git lfs track "*.psd" "*.fbx" "*.wav" "*.uasset" "*.umap"`. Correcting it later rewrites history.
+2. LFS **before** the first commit of a large file: `git lfs install` and `git lfs track "*.psd" "*.fbx" "*.wav" "*.uasset" "*.umap"`, plus the originals of the art programs in use (`"*.kra"`, `"*.tcraft"`, `"*.mcraft"`). Correcting it later rewrites history.
 3. Unity: *Edit > Project Settings > Editor*, text serialization and visible `.meta` files, always committed.
 4. Unreal: `.uasset` conflicts cannot be merged. Use LFS locking or agree on who touches what.
+
+Two people, backup tested, scene conflicts and automatic build: `game-teamwork`.
+
+## New to the engine
+
+Coming from Java or C# at work, and never having made a game:
+
+- **Two official tutorials, and no more, before your own prototype:** Unity Learn's *Essentials* and a small complete game, or Epic's *First Hour*. The rest is learned by task.
+- **What surprises:** the engine creates the objects and calls your methods (`Awake`, `Update`), so there is no constructor or `main`; composition of components, and not inheritance; everything runs in one thread and 60 times per second, where creating objects in each frame costs; much of the "code" is configuration in scenes and prefabs.
+- **What does not come along:** layers, dependency injection and interfaces for everything. What comes: data separated from the rule, tests of the rule, small commits.
 
 ## Check
 

@@ -26,10 +26,10 @@ Count backwards from the desired date:
 | When | What | Why |
 |---|---|---|
 | 6 months or more before | Page in Coming Soon | Gather wishlists. The earlier the better |
-| 60 days | Account, contract, fee paid, verification | 30 mandatory days between paying and launching, for the first games |
-| 30 days | Page submitted for review | 3 to 5 business days, reserve 7 |
+| 75 days at the latest, and before the page | Account, contract, fee paid, verification | The tax check may take up to 30 days, and there are 21 mandatory days between paying and launching, for the first games |
+| 45 days | Page submitted for review | Valve asks for 7 business days at least |
+| **30 days** | Build submitted for review | The goal is 3 to 5 business days, but it has already reached 12. Refused, it goes back to the line |
 | **14 days** | Page **public** | Mandatory minimum. The date also locks here |
-| 10 days | Build submitted for review | 3 to 5 business days, reserve 7 |
 | Day | Press the button | Nothing launches by itself |
 
 ## Steps
@@ -40,14 +40,14 @@ Count backwards from the desired date:
 4. **Price** with the suggested regional values, reviewing the one for the user's country. The price goes through the same review as the page.
 5. **Mark as ready for review.** Once approved it does **not** become public by itself: click *Post as Coming Soon*.
 6. **Build.** Depots, packages and upload with the partner `steam-publish`. First upload to a test branch, install through Steam and play.
-7. **Build review.** It must have what the page promises. Updates can continue during and after it.
+7. **Build review.** Before sending: installed on a machine that never had it, **played for 5 minutes with Steam's Play button** in the last 7 days, redistributables chosen (DirectX, Visual C++), Release build on the default branch, every ticked language and achievement working, 5 images marked as gameplay. It must have what the page promises. Updates can continue during and after it.
 8. **Extras, only what the game uses:** achievements, Cloud, controller, cards, demo, Steam Playtest. Achievements and cloud saves are usually worth the effort.
 9. **Launch** with `game-release`. The account needs the permissions *Publish app changes to Steam* and *Manage pricing and discounts*.
 
 ## Check
 
 - [ ] Page public for 14 days or more
-- [ ] 30 days since the fee was paid
+- [ ] 21 days since the fee was paid
 - [ ] Build approved and installed through Steam on a clean machine
 - [ ] The game opens with Steam closed, or explains clearly
 - [ ] Every feature ticked on the page exists in the game
@@ -56,7 +56,7 @@ Count backwards from the desired date:
 
 ## Pitfalls
 
-- **Paying the fee the day before.** The 30 days have no shortcut.
+- **Paying the fee the day before.** The 21 days have no shortcut, and neither does the tax check.
 - **A fake date** to fill the field: within 14 days of it, only Valve can change it.
 - **Store images with text, awards or scores.** Screenshots must show the game.
 

@@ -46,6 +46,7 @@ An example at scale: Rare built *Sea of Thieves* with automated gameplay tests f
 | Feel, sound, readability, controller | `live`, by `human` | Only a person perceives it |
 | Is it fun, is it clear, is it too hard | `playtest`, by `players` | It takes someone who never saw the game |
 | Frame rate | `live`, with `code-performance` | Measured on the weakest machine promised |
+| PC variety: NVIDIA, AMD and integrated video, ultrawide, two monitors, alt-tab, user folder with an accent | `live`, by `human` or `players` | It only appears on other people's machines. Ask friends which one they have |
 
 ## Who does what and where it is written
 

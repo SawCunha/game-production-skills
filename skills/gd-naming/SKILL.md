@@ -1,6 +1,6 @@
 ---
 name: gd-naming
-description: Names the game, its characters, places and items, and writes their descriptions, with a brief, many candidates, a shortlist, checks for equal names in stores and trademarks, and a test with people. Use when the user asks for a game title, a character name, whether a name is good or taken, a one-line pitch, a short or long store description, or character descriptions for the select screen, wiki, artist or press. Not for researching similar games (gd-idea), character backstory (gd-story-bible) or filling in the store page (store-steam, store-epic, store-xbox).
+description: Names the game, its characters, places and items, and writes their descriptions, with a brief, many candidates, a shortlist, checks for equal names in stores and trademarks, and a test with people. Use when the user asks for a game title, a character name, whether a name is good or taken, a one-line pitch, a short or long store description, or character descriptions for the select screen, wiki, artist or press. Not for researching similar games (gd-idea), character backstory (gd-story-bible) or filling in the store page (store-steam, store-epic, store-xbox, store-mobile).
 ---
 
 # Names and descriptions

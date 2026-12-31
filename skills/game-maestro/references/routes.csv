@@ -248,7 +248,7 @@ traduzir traducao idioma idiomas ingles localizacao texto nao cabe tradutor tran
 multijogador online cooperativo versus servidor lag sala amigos tela dividida multiplayer netcode split screen lobby,todas,gd-multiplayer
 divulgar divulgacao marketing trailer capsula wishlist lista desejos streamer influenciador imprensa evento edital demo festival,todas,game-marketing
 telemetria onde jogadores param desistem metricas dados crash travou relatorio privacidade lgpd consentimento menores criancas analytics privacy crash report,todas,game-telemetry
-salvar save progresso carregar inventario itens missao missoes conquista conquistas pausa opcoes configuracoes velocidade tempo inventory quest achievement settings pause,todas,game-systems-common
+salvar save progresso carregar inventario itens item missao missoes conquista conquistas pausa pausar opcoes configuracoes velocidade tempo inventory quest achievement settings pause,todas,game-systems-common
 fisica personagem 3d boneco ragdoll tecido cabelo rosto treme atravessa parede physics character cloth hair,todas,game-systems-3d
 preco cobrar dlc microtransacao loot box caixa surpresa gratis monetizacao price monetization,todas,gd-economy
 fazer som gravar editar audio compor camada loop emenda soundcraft loopcraft audacity ffmpeg mcp record edit compose sound program,todas,audio-tools
@@ -258,3 +258,45 @@ ambiente ambiencia som fundo vento chuva grilos passaros noite bioma eco listene
 motor carro explosao tiro impacto metal rangido radio megafone construir som engine explosion impact creak radio voice,todas,audio-tools
 biblioteca imagem imagens textura texturas modelos icones gratis free cc0 banco fotos kenney megascans library textures,todas,art-direction-3d
 biblioteca sons gratis free freesound sonniss library sounds,todas,audio-direction
+celular mobile android iphone ios toque dedo polegar retrato paisagem sessao curta touch portrait landscape phone thumb,todas,gd-mobile
+jogo para celular tela pequena adaptar portar bateria esquenta port,todas,gd-mobile
+google play store app apple appstore testflight aab keystore publicar celular mobile android iphone,todas,store-mobile
+custo custa orcamento quanto cobrir despesas contrato contratar freelancer socio dividir receita business budget cost hire contract,todas,game-business
+publisher publicadora editora proposta abrir empresa cnpj mei cnae imposto contador nota fiscal tax company,todas,game-business
+classificacao indicativa etaria idade iarc registro marca inpi direito autoral age rating trademark copyright,todas,game-business
+git versao controle branch backup copia seguranca perder projeto equipe dupla amigo lfs version control team,todas,game-teamwork
+conflito merge cena prefab travar arquivo perforce lock scene conflict,todas,game-teamwork
+build automatica automatico servidor ci cd github actions gameci pipeline automatic,todas,game-teamwork
+animacao animar 3d personagem ataque andar mixamo mocap retarget golpe peso clipe esqueleto pe desliza escorrega escorregando chao boneco duro carro torre root motion blend skeleton clip animation,todas,art-animation-3d
+trapaca trapacas cheat cheats debug depuracao depurar menu testar pular fase dar dinheiro invencivel comando god mode spawn,todas,game-debug-tools
+ferramenta editor janela propria atalho custom editor window tool,todas,game-debug-tools
+navegador web webgl html5 browser mac macos linux proton steam deck machine multiplataforma portar platform port notarization,todas,game-platforms
+nintendo switch playstation ps5 consoles publicar portar,todas,game-platforms
+ranking placar recorde pontuacao falsa leaderboard desafio diario evento eventos natal junina festa vivo online temporada temporadas passe batalha live season event daily,todas,game-live
+mod mods modding workshop suporte oficina conteudo criado editor de fases para jogadores mapas ugc user content,todas,game-mods
+encerrar abandonar projeto cancelar arquivar desistir parar desenvolver vender desligar servidor encerramento postmortem licoes retirar tirar loja shutdown cancel sunset,todas,game-closing
+vibracao vibrar controle tremer rumble haptic haptics gamepad joystick controller,unity,unity-input-system
+vibracao vibrar tremer rumble haptic juice,todas,game-feel
+controle xbox playstation joystick gamepad navegar menu foco controller navigation,todas,art-ui-3d
+shader shaders material hlsl glsl shadergraph,todas,shader-programming
+contratar pagar artista musico programador arrumar achar conseguir publisher hire artist,todas,game-business
+carro veiculo ladeira subida rampa anda car vehicle slope,todas,game-systems-3d
+proxima versao atualizar planejar next version,todas,game-improve
+avaliacao avaliacoes ruim ruins negativa review negativo,todas,game-improve
+jogo travando trava travar bug atravessa parede,todas,game-fix
+teste testar amigos amigo conhecidos familia,todas,gd-playtest
+fps caindo queda quadros lento frame rate drop,todas,code-performance
+desistir abandonar parar o projeto,todas,game-closing
+dinheiro recompensa por inimigo derrotado reward per enemy kill,todas,gd-economy
+acesso antecipado early access,todas,game-release
+dois programadores mesma cena,todas,game-teamwork
+console comandos comando,todas,game-debug-tools
+projeto meses parado voltar depois project,todas,game-closing
+arma torre nao funciona nao acerta defeito broken,todas,game-fix
+texturecraft materialcraft material maker armorpaint artcraft programa pintar textura textures 3d modelo ferrugem desgaste sujeira pbr bake mapas programas paint rust wear,todas,art-tools-3d
+gestao gerenciar lista listar prototipos prototipo aprovado fechar descartar versao passar levar unity unreal proximo ensinou manage prototypes handoff,todas,game-prototypes
+modelar modelagem modelo 3d criar fazer objeto peca prop blender meshmind malha carro torre make model mesh,todas,meshmind-asset
+modelo 3d quem faz comprar artista blender,todas,art-tools-3d
+rig ossos esqueleto peso joelho deforma armature,todas,meshmind-rig-check
+forma proporcao rascunho blockout objeto sculta shape draft,todas,meshmind-shape
+uv lod malha pesada arrumar modelo exportar fbx glb bake retopologia mesh repair,todas,meshmind-finish

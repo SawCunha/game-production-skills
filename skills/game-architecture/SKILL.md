@@ -69,4 +69,4 @@ Copy the code rules into the game's `CLAUDE.md` (`AGENTS.md` in OpenCode and Ant
 
 ## Next
 
-`game-milestones`. Partners: `unity-scriptableobjects`, `save-systems`, `ue-gameplay-framework`, `performance-optimization`.
+`game-milestones`. If players will make content, `game-mods` before fixing the format of the data. Partners: `unity-scriptableobjects`, `save-systems`, `ue-gameplay-framework`, `performance-optimization`.

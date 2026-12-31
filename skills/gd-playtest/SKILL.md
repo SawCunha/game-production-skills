@@ -66,7 +66,7 @@ Confirmed / refuted / did not answer, because ___
 ## Left for later
 ```
 
-If the build is a prototype, copy the answer to the `RESULT` line of its `BRIEF.md`: `project.py status` reads it.
+If the build is a prototype, copy the answer to the `RESULT` line of its `BRIEF.md`: `project.py status` reads it. Approved, fill in the handoff: `game-prototypes`.
 
 Ask permission before recording and do not keep personal data that is not needed. With a child, permission comes from the guardian.
 

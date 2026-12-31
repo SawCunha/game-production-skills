@@ -22,8 +22,10 @@ flowchart TD
     F --> G["Construir uma tarefa por vez<br>game-task"]
     G --> H{"Joga do começo ao fim?"}
     H -->|"Ainda não"| G
-    H -->|"Sim"| I["Publicar<br>game-release, store-steam, store-epic, store-xbox"]
-    I --> J["Vida depois do lançamento<br>game-improve, game-fix"]
+    H -->|"Sim"| I["Publicar<br>game-release, store-steam, store-epic, store-xbox, store-mobile"]
+    G -.->|"arte decidida"| M["Página da loja<br>game-marketing"]
+    I --> J["Vida depois do lançamento<br>game-improve, game-fix, game-live"]
+    J -.-> K["Encerrar bem<br>game-closing"]
 ```
 
 - **Você decide:** a ideia, o tempo que tem e o que muda depois do teste.
@@ -112,8 +114,11 @@ Dá para começar na rápida e passar para a completa.
 
 | Loja | Comece antes | Taxa por jogo | Parte das vendas | O que não dá para apressar |
 |---|---|---|---|---|
-| Steam | 60 dias | US$ 100 | 30%, menos acima de US$ 10 milhões | 30 dias depois da taxa e 14 de página pública |
+| Steam | 75 dias | US$ 100 | 30%, menos acima de US$ 10 milhões | 21 dias depois da taxa, 14 de página pública e até 12 dias úteis na revisão da build |
 | Epic | 60 dias | US$ 100 | 0% até US$ 1 milhão por ano, depois 12% | Cadastro de até 10 dias úteis; multijogador pede build 4 semanas antes |
 | Xbox | 4 meses | Nenhuma no cadastro | 12% no PC, 30% no console | Certificação, com reserva para uma reprovação |
+| Celular (`store-mobile`) | 8 semanas | Google US$ 25 uma vez, Apple US$ 99 por ano | No Brasil, 15% no Google e de 10% a 26% na Apple | 12 testadores por 14 dias, em conta pessoal nova do Google |
+
+**A página abre bem antes do jogo ficar pronto**, assim que a arte e o jogo básico estão decididos. O status avisa.
 
 Conta, contrato, dados fiscais, pagamento e o clique final são sempre seus.

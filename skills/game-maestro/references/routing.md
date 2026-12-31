@@ -17,7 +17,7 @@
 | Files in `references/` | Only when read |
 | A script that runs | Only what it prints |
 
-A script can read a thousand files for free, because only its answer enters the context. The installer shortens the descriptions of all but nine entry skills and keeps the full text where `route.py` reads it. That is why the search knows more than the list. `skills.list = "full"` in the configuration undoes it.
+A script can read a thousand files for free, because only its answer enters the context. The installer shortens the descriptions of all but eleven entry skills and keeps the full text where `route.py` reads it. That is why the search knows more than the list. `skills.list = "full"` in the configuration undoes it.
 
 ## Where skills live
 

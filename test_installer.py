@@ -214,6 +214,38 @@ class Teste(unittest.TestCase):
         self.assertIn("não tem mais a", recado)
         self.assertIsNone(install.ultima({"url": str(self.t / "nada"), "commit": "x"}))
 
+    def test_versao_minima(self):
+        """Abaixo da mínima não entra, nem se já estava; a partir dela entra; sem internet, fica a que já atendia."""
+        import contextlib, io
+        import install
+        r = {"url": "x", "commit": "velho", "skills": ["a"], "tag": "v0.4.0", "minimo": "v0.4.1", "licenca": "MIT"}
+        self.assertEqual([install.atende(r, t) for t in ("v0.4.0", "v0.4.1", "v0.10.0", "v0.4.1-beta", None)], [False, True, True, False, False])
+        self.assertTrue(install.atende({}, None))
+        m = install.rota.REPOS[install.MESHMIND]
+        self.assertEqual([install.atende(m, t) for t in ("v0.4.0", "v0.4.1", "v0.5.0")], [False, True, True])
+        guarda = install.ultima, install.baixar, install.rota.REPOS
+        self.addCleanup(lambda: (setattr(install, "ultima", guarda[0]), setattr(install, "baixar", guarda[1]), setattr(install.rota, "REPOS", guarda[2])))
+        install.rota.REPOS = {"p": r}
+        def roda(nova, antes=None, conferidas=False, erro=None):
+            i = install.Instalador(self.jogo, False)
+            i.pacotes = {"p": antes} if antes else {}
+            install.ultima = lambda _: nova
+            install.baixar = lambda n, q, t: ({}, erro) if erro else ((t / n).mkdir(exist_ok=True), ({"a": t / n}, None))[1]
+            tmp = self.t / "min"
+            tmp.mkdir(exist_ok=True)
+            with contextlib.redirect_stdout(io.StringIO()) as s:
+                fontes, _, falhou = i.parceiras(["p"], "unity", {}, tmp, "short", conferidas)
+            return sorted(fontes), i.pacotes.get("p", {}).get("tag"), falhou, s.getvalue()
+        velha = {"commit": "velho", "skills": ["a"], "tag": "v0.4.0"}
+        for x in (roda(("velho", "velho"), velha), roda(("n", "v0.4.1"), velha, conferidas=True)):
+            self.assertEqual(x[:3], ([], None, False))
+            self.assertIn("esperando", x[3])
+        self.assertEqual(roda(("n", "v0.4.1"), velha)[:3], (["a"], "v0.4.1", False))
+        self.assertEqual(roda(("n", "v0.5.0"))[:3], (["a"], "v0.5.0", False))
+        self.assertEqual(roda(None, velha)[:3], ([], None, True))
+        x = roda(("n", "v0.4.1"), erro="caiu")  # não volta para a conferida, que é velha
+        self.assertEqual((x[0], x[2]), ([], True))
+
     def test_montar_parceira(self):
         """Prefixo, pasta de apoio, trocas de caminho e nota entram na cópia, não no original."""
         sys.path.insert(0, str(AQUI))
@@ -262,6 +294,12 @@ class Teste(unittest.TestCase):
         self.assertIn("mantido", self.roda())
         self.assertIn("variant: max", f.read_text(encoding="utf-8"))
         self.roda("--conferir")
+        falso = self.t / "tc"  # com um servidor MCP ligado, a pasta do Antigravity também sai
+        falso.write_text("x")
+        os.environ["TEXTURECRAFT_CLI"] = str(falso)
+        self.addCleanup(os.environ.pop, "TEXTURECRAFT_CLI", None)
+        self.roda()
+        self.assertTrue((self.jogo / ".agents/mcp_config.json").exists())
         self.roda("--para", "claude")
         self.assertTrue(f.exists())
         self.assertFalse((self.jogo / ".agents").exists())
@@ -297,7 +335,7 @@ class Teste(unittest.TestCase):
         claude, agy = ((self.jogo / x / "rules/game-code.md").read_text(encoding="utf-8") for x in (".claude", ".agents"))
         self.assertIn('paths:\n  - "**/Assets/**/*.cs"\n', claude)
         self.assertIn('trigger: glob\nglobs: "**/Assets/**/*.cs, **/Packages/**/*.cs"', agy)
-        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 11)
+        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 12)
         self.assertNotIn("Unreal", claude)
         # A pessoa tira uma proteção e muda uma rule: atualizar não desfaz
         d["permissions"]["ask"].remove("Edit(*.asset)")
@@ -799,6 +837,241 @@ class Teste(unittest.TestCase):
             saida = self.script("route.py", "search", q, "--engine", "unity")
             self.assertTrue(s in saida, f"{q}: {saida}")
         self.assertIn("route.py names", self.script("route.py", "search", "xilofone roxo voador", "--engine", "unity"))
+
+    def test_busca_do_dia_a_dia(self):
+        """Pedidos que caíam em outra skill ou em nada. A primeira resposta precisa ser a certa, nas duas engines."""
+        pedidos = {
+            "publicar no google play": "store-mobile",
+            "app store iphone": "store-mobile",
+            "publicar no nintendo switch": "game-platforms",
+            "controle de versao git": "game-teamwork",
+            "build automatica": "game-teamwork",
+            "backup do projeto": "game-teamwork",
+            "animacao de personagem 3d": "art-animation-3d",
+            "animacao de ataque 3d": "art-animation-3d",
+            "abrir empresa": "game-business",
+            "arrumar publisher": "game-business",
+            "contratar artista": "game-business",
+            "menu de trapacas para testar": "game-debug-tools",
+            "ferramenta no editor": "game-debug-tools",
+            "suporte a mods": "game-mods",
+            "jogo para celular": "gd-mobile",
+            "steam deck": "game-platforms",
+            "eventos ao vivo": "game-live",
+            "quanto custa fazer o jogo": "game-business",
+            "encerrar o jogo": "game-closing",
+            "classificacao indicativa": "game-business",
+            "jogo no navegador": "game-platforms",
+            "ranking online": "game-live",
+            "notarizar no mac": "game-platforms",
+            "pular de fase para testar": "game-debug-tools",
+            "conflito na cena": "game-teamwork",
+            "desligar o servidor": "game-closing",
+            "controles de toque": "gd-mobile",
+            "personagem sem peso no golpe": "art-animation-3d",
+            "jogador criar fase": "game-mods",
+            "ferrugem nos carros": "art-tools-3d art-direction-3d",
+            "pintar textura no modelo": "art-tools-3d",
+            "artcraft para 3d": "art-tools-3d",
+            "gestao de prototipos": "game-prototypes",
+            "prototipo aprovado": "game-prototypes",
+            "passar o prototipo para a unity": "game-prototypes",
+            "programa de pixel art": "art-tools-2d art-pixel",
+            "acesso antecipado": "game-release",
+            "dois programadores na mesma cena": "game-teamwork",
+            "console de comandos": "game-debug-tools",
+            "pausar o projeto por uns meses": "game-closing",
+            "boneco escorregando no chao": "art-animation-3d",
+            "evento de natal": "game-live",
+            "desistir do projeto": "game-closing",
+            "pausar o jogo": "game-systems-common game-task",
+            "jogo travando": "game-fix",
+            "teste com amigos": "gd-playtest",
+            "menu de depuracao": "game-debug-tools",
+            "dinheiro por inimigo": "gd-economy",
+            "carros duros": "art-animation-3d",
+            "animar inimigo 2d": "art-animation-2d",
+            "publicar na steam": "store-steam",
+            "lancar versao": "game-release",
+            "preco do jogo": "gd-economy",
+            "testar com pessoas": "gd-playtest",
+            "publicar no xbox": "store-xbox",
+            "fase chata": "gd-level-design gd-levels-2d gd-difficulty",
+            "carro nao anda na ladeira": "game-systems-3d",
+            "dinheiro sobrando": "gd-economy",
+            "instalar unity": "game-tools",
+            "erro no jogo": "game-fix",
+            "conquistas": "game-systems-common",
+            "proxima versao": "game-improve game-release game-milestones",
+        }
+        erros = []
+        for engine in ("unity", "unreal"):
+            for pedido, certas in pedidos.items():
+                saida = self.script("route.py", "search", pedido, "--engine", engine)
+                achadas = [x.split()[1] for x in saida.splitlines() if x.startswith(("call", "read"))]
+                if not achadas or achadas[0] not in certas.split():
+                    erros.append(f"{engine}, {pedido}: {achadas}")
+        self.assertFalse(erros, "\n".join(erros))
+
+    def test_gestao_de_prototipos(self):
+        """Lista todos, aceita substituído, cobra a passagem do aprovado e acha pasta sem ficha, também na produção."""
+        self.script("project.py", "init", "--track", "fast", "--engine", "Unity 6000.7")
+        self.script("project.py", "new", "task", "Preço da rajada")
+        base = self.jogo / "Assets/Prototypes"
+        def ficha(nome, resto):
+            (base / nome).mkdir(parents=True, exist_ok=True)
+            (base / nome / "BRIEF.md").write_text(f"# {nome}\nQUESTION: É bom?\nKILLER: no\n{resto}", encoding="utf-8")
+        ficha("velho", "RESULT: pending\nREPLACED BY: Assets/Prototypes/novo\n")
+        ficha("novo", "RESULT: 2026-12-31, keep, 3 de 5\n")
+        ficha("morto", "RESULT: 2026-12-31, kill\n")
+        (base / "estilos").mkdir()
+        (base / "estilos/cena.txt").write_text("x")
+        s = self.script("project.py", "prototypes")
+        for trecho in ("replaced  Assets/Prototypes/velho", "keep      Assets/Prototypes/novo", "kill      Assets/Prototypes/morto", "sem ficha Assets/Prototypes/estilos", "falta a tabela Handoff"):
+            self.assertIn(trecho, s)
+        estado = self.jogo / "docs/STATUS.md"
+        estado.write_text(re.sub(r"^phase: .*", "phase: build", estado.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
+        s = self.script("project.py", "status")
+        self.assertIn("novo foi aprovado", s)
+        self.assertIn("Protótipo sem BRIEF.md: Assets/Prototypes/estilos", s)
+        self.assertNotIn("velho: falta a resposta", s)
+        tabela = "RESULT: 2026-12-31, keep\n\n## Handoff\n| What | Value | Where it goes |\n|---|---|---|\n| Preço | 45 | T001 |\n| Painel | cinza | dropped |\n| Brecha | aberta | {} |\n"
+        ficha("novo", tabela.format("T099"))
+        self.assertIn("ainda não tem lugar no jogo: Brecha (", self.script("project.py", "status"))
+        ficha("novo", tabela.format("docs/STATUS.md"))
+        self.assertNotIn("foi aprovado, e o que", self.script("project.py", "status"))
+        self.assertIn("completa, 3 linha(s)", self.script("project.py", "prototypes"))
+        ficha("velho", "RESULT: pending\nREPLACED BY: Assets/Prototypes/sumiu\n")
+        self.assertIn("que não existe", self.script("project.py", "status"))
+        ficha("velho", "RESULT: pending\nREPLACED BY: none\n")
+        self.assertIn("open      Assets/Prototypes/velho", self.script("project.py", "prototypes"))
+        # A tarefa que recebeu a passagem continua valendo depois que a versão dela fecha
+        ficha("novo", tabela.format("T001"))
+        ficha_t = next((self.jogo / "docs/versions").rglob("T001-*.md"))
+        ficha_t.write_text(re.sub(r"^status: .*", "status: cancelled", ficha_t.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
+        self.script("project.py", "version", "v0.2.0")
+        self.assertNotIn("foi aprovado, e o que", self.script("project.py", "status"))
+
+    def test_texturas_com_as_cores_do_jogo(self):
+        s = "art-tools-3d/scripts/textures.py"
+        self.assertIn("não achei cores", self.solto(s, "palette", "--root", self.jogo, ok=False))
+        arte = self.jogo / "docs/design/art.md"
+        arte.parent.mkdir(parents=True, exist_ok=True)
+        arte.write_text("| Papel | Cor | Sombra |\n|---|---|---|\n| Mão Dupla (aliados) | `#2c94c6` | `#1c74a2` |\n| Chão | `#cf8f4c` | |\n", encoding="utf-8")
+        self.assertIn("3 cores", self.solto(s, "palette", "--root", self.jogo))
+        t = (self.jogo / "art/palette.gpl").read_text(encoding="utf-8")
+        self.assertTrue(t.startswith("GIMP Palette\n"))
+        self.assertIn(" 44 148 198\tMão Dupla\n", t)
+        # Programa de mentira: grava o que recebeu e escreve um mapa
+        falso = self.t / "falso.py"
+        falso.write_text("import sys, json, pathlib\na = sys.argv[2:]\n"
+            "if a[0] == 'info':\n    print(json.dumps({'textureSets': ['Body', 'Tire', 'Glass']}))\n"
+            "elif a[0] == 'batch' and pathlib.Path('falhe').exists():\n    sys.exit(1)\n"
+            "elif a[0] == 'batch':\n    r = json.loads(pathlib.Path(a[1]).read_text(encoding='utf-8')); pathlib.Path(r['save']).write_text('x'); print('{\"failed\": null}')\n"
+            "elif a[0] == 'export':\n    (pathlib.Path(a[2]) / 'm.png').write_text(' '.join(a))\n", encoding="utf-8")
+        prog = self.t / ("texturecraft-cli.cmd" if os.name == "nt" else "texturecraft-cli")
+        prog.write_text(f'@"{sys.executable}" "{falso}" %*\r\n' if os.name == "nt" else f'#!/bin/sh\nexec "{sys.executable}" "{falso}" "$@"\n')
+        prog.chmod(0o755)
+        cmd = (s, "paint", "builtin:crate", "--base", "mao dupla", "--dust", "Chão", "--state", "wrecked", "--hard", "--part", "tire=#26242a", "--part", "Glass=skip", "--program", prog, "--root", self.jogo)
+        (self.jogo / "Packages").mkdir(exist_ok=True)
+        (self.jogo / "Packages/manifest.json").write_text('{"dependencies": {"com.unity.render-pipelines.universal": "17.0.0"}}')
+        self.assertIn("1 mapas para unity-urp", self.solto(*cmd))
+        r = json.loads((self.jogo / "art/textures/crate_wrecked.json").read_text(encoding="utf-8"))
+        camadas = [p["params"]["color"] for p in r["steps"] if p["id"] == "layer.add.fill"]
+        self.assertEqual(camadas, ["#2c94c6", "#8a4b2a", "#8a4b2a", "#cf8f4c", "#26242a", "#cf8f4c"])
+        self.assertEqual([p["params"]["ts"] for p in r["steps"] if p["id"] == "textureSet.select"], [0, 1])  # o vidro fica como veio
+        self.assertEqual(sum(p["id"] == "effect.add.levels" for p in r["steps"]), 4)
+        self.assertIn("já existe", self.solto(*cmd, ok=False))
+        self.assertIn("pickup2_wrecked: 1 mapas", self.solto(*cmd, "--name", "pickup2"))  # outra gangue, mesmo modelo
+        projeto = self.jogo / "art/textures/crate_wrecked.tcraft"
+        projeto.write_text("pintado à mão", encoding="utf-8")
+        (self.jogo / "falhe").write_text("")
+        self.solto(*cmd, "--replace", ok=False)
+        self.assertEqual(projeto.read_text(encoding="utf-8"), "pintado à mão")
+        (self.jogo / "falhe").unlink()
+        self.assertIn("não tem a parte roda", self.solto(*cmd, "--name", "x", "--part", "Roda=skip", ok=False))
+        for ruim in ("", "日本", "a"):
+            self.assertIn("não está em", self.solto(s, "paint", "builtin:crate", "--base", ruim, "--program", prog, "--root", self.jogo, ok=False))
+        self.assertIn("não está em", self.solto(s, "paint", "builtin:crate", "--base", "roxo", "--engine", "unreal", "--program", prog, "--root", self.jogo, ok=False))
+
+    def test_servidores_mcp(self):
+        """Liga em cada agente, respeita o que é da pessoa, atualiza, desliga e remove sem deixar rastro."""
+        import install
+        vale = config.ler(self.jogo)[0]
+        self.assertEqual(install.servidores(vale, None)[0].get("meshmind"), None)  # sem as skills, sem o servidor
+        self.assertTrue(any("MeshMind@abc" in x for x in install.servidores(vale, "abc")[0]["meshmind"]))
+        self.assertTrue(install.opencode_novo({"mcp": {"servers": {}}, "x": 1}))
+        self.assertFalse(install.opencode_novo({"mcp": {"outro": {"type": "local"}}}))
+        falso = self.t / "tc"
+        falso.write_text("x")
+        os.environ["TEXTURECRAFT_CLI"] = str(falso)
+        self.addCleanup(os.environ.pop, "TEXTURECRAFT_CLI", None)
+        meu = {"mcpServers": {"meu": {"command": "x"}, "materialcraft": {"command": "outro"}}}
+        (self.jogo / ".mcp.json").write_text(json.dumps(meu))
+        antigo = {"mcp": {"outro": {"type": "local", "command": ["y"]}}}
+        (self.jogo / "opencode.json").write_text(json.dumps(antigo))
+        s = self.instala("--para", "todos")
+        self.assertIn("Servidores MCP: texturecraft", s)
+        self.assertTrue((self.jogo / "art").is_dir())
+        d = json.loads((self.jogo / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+        self.assertEqual(d["texturecraft"]["args"], ["mcp", "--headless", "--automation-read-root", "art", "--automation-write-root", "art"])
+        self.assertEqual((d["meu"], d["materialcraft"]), ({"command": "x"}, {"command": "outro"}))
+        o = json.loads((self.jogo / "opencode.json").read_text(encoding="utf-8"))["mcp"]
+        self.assertEqual((o["texturecraft"]["type"], o["texturecraft"]["command"][1], o["outro"]["command"]), ("local", "mcp", ["y"]))
+        a = json.loads((self.jogo / ".agents/mcp_config.json").read_text(encoding="utf-8"))["mcpServers"]["texturecraft"]
+        self.assertEqual((a["cwd"], a["args"][3], a["args"][5]), (str(self.jogo), str(self.jogo / "art"), str(self.jogo / "art")))
+        self.assertIn(".agents/mcp_config.json", (self.jogo / ".gitignore").read_text(encoding="utf-8").splitlines())
+        self.assertIn("MCP em .mcp.json: texturecraft", self.roda("--conferir"))
+        antes = self.foto()
+        self.instala()
+        self.assertEqual(antes[".mcp.json"], self.foto()[".mcp.json"])
+        d["texturecraft"]["args"].append("--threads")  # a pessoa mudou: não é mais do instalador
+        (self.jogo / ".mcp.json").write_text(json.dumps({"mcpServers": d}))
+        self.assertIn("texturecraft em .mcp.json, que você editou", self.instala())
+        self.instala("--sem-mcp")
+        self.assertIn("--threads", (self.jogo / ".mcp.json").read_text(encoding="utf-8"))
+        self.assertFalse((self.jogo / ".agents/mcp_config.json").exists())
+        self.assertEqual(json.loads((self.jogo / "opencode.json").read_text(encoding="utf-8")), antigo)
+        self.assertNotIn("Servidores MCP", self.instala())  # a escolha fica
+        self.assertIn("Servidores MCP: texturecraft", self.instala("--com-mcp"))
+        self.roda("--remover", "--sim")
+        self.assertEqual(json.loads((self.jogo / "opencode.json").read_text(encoding="utf-8")), antigo)
+        (self.jogo / ".mcp.json").write_text("{ quebrado")
+        self.assertIn("não entendi .mcp.json", self.instala("--para", "claude"))
+        self.assertEqual((self.jogo / ".mcp.json").read_text(), "{ quebrado")
+
+    def test_custo_do_jogo(self):
+        base = ("game-business/scripts/cost.py", "--hours", "100", "--price", "10", "--discount", "0", "--vat", "0", "--refunds", "0", "--store", "30", "--tax", "0", "--sold", "1000")
+        s = self.solto(*base, "--rate", "50", "--expenses", "1000")
+        for trecho in ("Pagam o bolso: 143 cópias", "Pagam também as horas: 858", "1000 cópias: R$ 6.000", "R$ 60,00 por hora"):
+            self.assertIn(trecho, s)
+        # 7 por cópia. A publicadora fica com tudo até recuperar 700 (100 cópias), e depois com 40%: 700 + 900 x 4,20
+        s = self.solto(*base, "--share", "40", "--advance", "700")
+        self.assertIn("em 100 cópias. Até lá você não recebe mais nada", s)
+        self.assertIn("1000 cópias: R$ 4.480", s)
+        self.assertIn("R$ 29,90", self.solto("game-business/scripts/cost.py", "--hours", "1", "--price", "29,90"))
+        self.assertIn("R$ 6.000 do bolso", self.solto(*base, "--expenses", "6.000"))  # seis mil, e não seis
+        self.assertIn("R$ 99,90", self.solto("game-business/scripts/cost.py", "--hours", "1", "--price", "99.90"))
+        for ruim in (("--tax", "120"), ("--expenses", "inf"), ("--price", "nan"), ("--price", "0")):
+            saida = self.solto(*base, *ruim, ok=False)
+            self.assertNotIn("Traceback", saida)
+
+    def test_menu_de_testes_some_da_versao_final(self):
+        """Tudo que faz alguma coisa fica entre #if e #endif, e o resto são chamadas que o compilador tira."""
+        t = (AQUI / "skills/game-debug-tools/assets/unity/DebugMenu.cs").read_text(encoding="utf-8")
+        final, fora = [], True
+        for linha in t.splitlines():
+            if linha.startswith("#if UNITY_EDITOR"):
+                fora = False
+            elif linha.startswith(("#else", "#endif")):
+                fora = True
+            elif fora:
+                final.append(linha)
+        final = "\n".join(final)
+        self.assertNotIn("MonoBehaviour", final)
+        self.assertNotIn("OnGUI", final)
+        self.assertIn("public static bool Used => false;", final)  # quem pergunta precisa compilar na versão final
+        self.assertEqual(final.count("public static void"), final.count('[Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]'))
 
     def test_ordem_livre(self):
         """Quando o jogador escolhe a ordem, vale o caminho mais curto, e ordem livre não vira erro à toa."""

@@ -9,7 +9,7 @@ description: Defines the art direction of a 3D game, with style, camera, light, 
 
 **Team:** references go to `game-researcher`, one question each. The test scene goes to one `game-programmer`. Style options go to 3 `game-artist`, each with a different constraint, and later one per group of pieces. `game-art-reviewer` looks at everything before the user does. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-This skill decides and tests. It does not model, and it does not use a generator of images or models.
+This skill decides and tests. It does not model, and it does not use a generator of images or models. Who makes the pieces: `art-tools-3d`, "Who makes the model".
 
 ## Guides
 
@@ -162,4 +162,4 @@ Record who made and who checked: `../game-maestro/scripts/work.py add`.
 
 ## Next
 
-`unity-editor-blockout` or `unreal-editor-blockout`, then `unity-editor-lighting` or `unreal-editor-lighting`. Partners: `game-visuals`, `shader-programming`, `create-game-assets`. Interface, marks in the world and icons: `art-ui-3d`. Models that arrive: `art-import-3d`. Vehicles, placement, water, effects: `game-systems-3d`. The map in gray before the art: `../gd-level-design/references/map-prototype.md`.
+`unity-editor-blockout` or `unreal-editor-blockout`, then `unity-editor-lighting` or `unreal-editor-lighting`. Partners: `game-visuals`, `shader-programming`, `create-game-assets`. Interface, marks in the world and icons: `art-ui-3d`. Models that arrive: `art-import-3d`. What moves, of people and machines: `art-animation-3d`. Programs for textures and materials, with the approved colors in them: `art-tools-3d`. The scene of styles is a prototype, with a sheet: `game-prototypes`. Vehicles, placement, water, effects: `game-systems-3d`. The map in gray before the art: `../gd-level-design/references/map-prototype.md`.

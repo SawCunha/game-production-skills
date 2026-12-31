@@ -1,6 +1,6 @@
 ---
 name: game-marketing
-description: Plans how people find out about a game made by one person or a small team, with the promise in one image, the store page, trailer, demo, festivals, streamers, press kit, posts, Brazilian events and funding, launch week and what to measure, within the hours available. Use when the user mentions promoting the game, wishlists, trailer, capsule, Steam Next Fest, demo, streamers, influencers, press, community, Discord, when to open the page, or how to launch with an audience. Not for registering and configuring the page (store-steam, store-epic, store-xbox), testing the idea (gd-validate-idea) or preparing the build (game-release).
+description: Plans how people find out about a game made by one person or a small team, with the promise in one image, the store page, trailer, demo, festivals, streamers, press kit, posts, Brazilian events and funding, launch week and what to measure, within the hours available. Use when the user mentions promoting the game, wishlists, trailer, capsule, Steam Next Fest, demo, streamers, influencers, press, community, Discord, when to open the page, or how to launch with an audience. Not for registering and configuring the page (store-steam, store-epic, store-xbox, store-mobile), testing the idea (gd-validate-idea) or preparing the build (game-release).
 ---
 
 # Getting the game known

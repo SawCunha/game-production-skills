@@ -1,6 +1,6 @@
 ---
 name: art-tools-2d
-description: Chooses, installs and operates free 2D art programs for games, including the ArtCraft suite (PhotoCraft, VectorCraft, AniCraft), Krita, Pixelorama, LibreSprite, Inkscape, Tiled and LDtk, also by command line and MCP. Use when the user mentions ArtCraft, Craft Apps, which program to use for sprites, installing a drawing program, batch export or connecting Claude to an art program. Not for visual rules (art-direction-2d) or importing into the engine (art-import-2d).
+description: Chooses, installs and operates free 2D art programs for games, including the ArtCraft suite (PhotoCraft, VectorCraft, AniCraft), Krita, Pixelorama, LibreSprite, Inkscape, Tiled and LDtk, also by command line and MCP. Use when the user mentions ArtCraft, Craft Apps, which program to use for sprites, installing a drawing program, batch export or connecting Claude to an art program. Not for visual rules (art-direction-2d) or importing into the engine (art-import-2d), or textures and materials for 3D (art-tools-3d).
 ---
 
 # 2D art tools
@@ -20,6 +20,8 @@ Craft Apps change every week. Check version and license on the official page bef
 
 ## Choose
 
+Read `[art]` in the configuration first: what is filled there wins, and what the user chooses now is written there (`draw_2d`, `vector`). The approved colors go into the programs with `../art-tools-3d/scripts/textures.py palette`, in 2D too. Textures on a 3D model: `art-tools-3d`.
+
 | Need | First | Alternative |
 |---|---|---|
 | Pixel art and frame-by-frame animation | **Pixelorama** | LibreSprite |
@@ -28,7 +30,7 @@ Craft Apps change every week. Check version and license on the official page bef
 | Vector: icon, logo, piece that changes size | **Inkscape** | VectorCraft |
 | Animation by parts and interpolation | **AniCraft** | Unity itself, with bones |
 | Building tile maps | **LDtk** | Tiled |
-| Repeating textures, by nodes | Material Maker | MaterialCraft |
+| Repeating textures, by nodes | Material Maker | MaterialCraft (`art-tools-3d`) |
 
 **Mature or alpha?** Krita, Inkscape, Pixelorama, LibreSprite, Tiled and LDtk are stable. Craft Apps declare themselves alpha or in development: great to operate by command, but always keep a copy in an open format (PNG, SVG, ORA) and do not leave the only original of months of work in one of them.
 

@@ -59,12 +59,14 @@ With a terminal, prefer `route.py search`: it returns only the line that matters
 | Code documentation | `csharp-docs` | | `code-documentation`, `documentation-and-adrs` |
 | VR | `create-xr`, Meta's `hz-` skills | `hz-new-project-creation` | `xr-vr`, `hz-immersive-designer` |
 | AR and mixed | `hz-unity-meta-mixed-reality-utility-kit` | | `xr-ar` |
+| Making 3D pieces | `meshmind-asset` (leads), `meshmind-shape`, `meshmind-finish`, `meshmind-unity`, `meshmind-rig-check` | the same, without `meshmind-unity` | look and choice of who makes it: `art-direction-3d`, `art-tools-3d` |
 | Build | `unity-build-pipeline` | `unreal-packaging` | |
-| Store | `store-steam`, `store-epic`, `store-xbox` (this set) | same | `steam-publish` (upload), `itch-publish` |
+| Store | `store-steam`, `store-epic`, `store-xbox`, `store-mobile` (this set) | same | `steam-publish` (upload), `itch-publish` |
 
 ## Limits of each package
 
 - The `ue-*` skills target UE 5.8. On 5.9, read the release notes before trusting an API.
 - The awesome-gamedev `unity-*` skills target Unity 6.7 and 6.3 LTS.
 - `ponytail` was made for web and server code. Its notes on engine callbacks are in `repositories.json`. Only 4 of its 7 skills come: `ponytail-task-to-pr` pushes to GitHub and competes with this set's workflow, and the other two only show help and numbers.
+- `meshmind-*` are installed only from MeshMind 0.4.1 on: missing, say that and offer a ready library or an artist. They need the MeshMind MCP server, connected by the installer, and Blender 5.2 LTS. Hard pieces only: `neural_generate_asset`, which turns a picture into a model with generative AI, only if the user asks for that.
 - Do not copy text from these skills into this set: licenses differ (Unity's is the Unity Companion License).

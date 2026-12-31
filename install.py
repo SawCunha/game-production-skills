@@ -23,6 +23,8 @@ O que ele faz, tudo dentro do projeto:
   .claude/settings.json            no Claude Code, o espaço da lista de skills, os arquivos protegidos e os hooks
   .claude/rules/                   lembretes por tipo de arquivo. No Antigravity, .agents/rules e .agents/hooks.json
                                    No OpenCode, .opencode/rules e .opencode/plugins/game-skills.js
+  .mcp.json, opencode.json e .agents/mcp_config.json
+                                   os servidores MCP do MeshMind (Blender) e do ArtCraft. --sem-mcp deixa de fora
   .skills-jogo/install.json     versão e escolhas, para atualizar e remover direito
   .skills-jogo/config.toml         idiomas, código e equipe; config.user.toml guarda as suas preferências
   .skills-jogo/licenses/           a licença de cada pacote de outro autor
@@ -72,6 +74,9 @@ AGENTES = {
 }
 PASTA_REGRAS = {"claude": ".claude/rules", "agy": ".agents/rules", "opencode": ".opencode/rules"}
 PLUGIN = ".opencode/plugins/game-skills.js"
+MCP = {"claude": ".mcp.json", "opencode": "opencode.json", "agy": ".agents/mcp_config.json"}
+MCP_AGY = MCP["agy"]  # tem o caminho desta máquina: fora do git, se só tiver o que é do instalador
+MESHMIND = "modelagem-meshmind"
 PASTA_SUB = {"claude": ".claude/agents", "opencode": ".opencode/agents", "agy": ".agents/agents"}
 # Usados se o OpenCode não responder na hora de instalar
 MODELOS_OPENCODE = {"haiku": "anthropic/claude-haiku-5-5", "sonnet": "anthropic/claude-sonnet-5-6", "opus": "anthropic/claude-opus-5-6"}
@@ -163,7 +168,7 @@ Como elas entram:
   - Baixadas com git, na última versão que o autor publicou. Quem não publica versões vem no estado atual do repositório.
   - Se a nova não baixar ou perder alguma skill, entra a que foi conferida.
   - Texto novo de outro autor entra sem ter sido lido antes. Para só usar as conferidas: partners = "checked" em .skills-jogo/config.toml.
-  - Só as pastas das skills são copiadas: nenhum plugin ou gancho é ativado.
+  - Só as pastas das skills são copiadas: nenhum plugin ou gancho é ativado. Do MeshMind, o servidor MCP também é ligado; --sem-mcp deixa de fora.
   - Quando uma tem erro conhecido, entra uma nota no começo do SKILL.md dela."""
 
 
@@ -214,6 +219,11 @@ def ultima(r):
     return refs.get(f"refs/tags/{tag}^{{}}", refs[f"refs/tags/{tag}"]), tag
 
 
+def atende(r, tag):
+    """A versão chega à mínima do pacote ('minimo')? Quem não tem mínima aceita qualquer uma."""
+    return "minimo" not in r or bool(tag and (n := numeros(tag, r["tag"])) and n >= numeros(r["minimo"], r["tag"]))
+
+
 def baixar_ultima(nome, r, novo, tmp):
     """A versão nova, ou a conferida se a nova não baixar ou perder alguma skill. Devolve (skills, erro, commit, recado)."""
     recado = ""
@@ -229,6 +239,8 @@ def baixar_ultima(nome, r, novo, tmp):
         for x in (tmp / nome, tmp / f"{nome}.pronto"):
             if x.exists():
                 apagar(x)
+    if not atende(r, r.get("tag")):
+        return {}, f"{recado.split(';')[0]}, e a conferida é anterior à {r['minimo']}, a mínima aceita", r["commit"], ""
     skills, erro = baixar(nome, r, tmp)
     return skills, erro, r["commit"], recado
 
@@ -279,6 +291,49 @@ def montar(d, pronto, r):
         for x in itens:
             (shutil.copytree if (d / x).is_dir() else shutil.copy)(d / x, saida[nome] / x)
     return saida
+
+
+def craft(nome):
+    """O programa de comando de um app do ArtCraft: na variável, no terminal ou onde ele se instala."""
+    exe, app = f"{nome}-cli", nome.removesuffix("craft").capitalize() + "Craft"
+    dado = os.environ.get(f"{nome.upper()}_CLI", "")
+    if dado and pathlib.Path(dado).is_file():
+        return str(pathlib.Path(dado).resolve())
+    if shutil.which(exe):
+        return exe  # sem o caminho inteiro, serve para os outros do projeto
+    lugares = [pathlib.Path(f"/Applications/{app}.app/Contents/MacOS/{exe}"), pathlib.Path.home() / f"Applications/{app}.app/Contents/MacOS/{exe}"]
+    lugares += [pathlib.Path(os.environ[v]) / meio / app / f"{exe}.exe" for v, meio in (("ProgramFiles", ""), ("LOCALAPPDATA", "Programs")) if os.environ.get(v)]
+    return next((str(x) for x in lugares if x.is_file()), None)
+
+
+def servidores(vale, commit):
+    """({nome: [comando, argumentos...]}, programas do ArtCraft que faltam)."""
+    quer, faltam = {}, []
+    if commit and vale["mcp.meshmind"]:
+        # O servidor é o do mesmo commit das skills, para os dois combinarem
+        quer["meshmind"] = ["uvx", "--python", ">=3.11", "--from", f"meshmind[qa] @ git+{rota.REPOS[MESHMIND]['url'].removesuffix('.git')}@{commit}", "meshmind", "serve"]
+    pasta = vale["art.sources"]
+    for nome in dict.fromkeys(re.findall(r"[a-z]+craft", vale["mcp.artcraft"].lower())):
+        if exe := craft(nome):
+            sem_janela = [] if nome in ("soundcraft", "loopcraft") else ["--headless"]  # nestes dois, as pastas já bastam
+            quer[nome] = [exe, "mcp", *sem_janela, "--automation-read-root", pasta, "--automation-write-root", pasta]
+        else:
+            faltam.append(nome)
+    return quer, faltam
+
+
+def opencode_novo(d):
+    """Da versão 2 em diante, os servidores ficam em mcp.servers. Vale o que o arquivo já usa, e depois o programa instalado."""
+    mcp = d.get("mcp") or {}
+    if mcp:
+        return isinstance(mcp.get("servers"), dict) and "type" not in mcp["servers"]
+    exe = shutil.which("opencode")
+    try:
+        saida = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=20).stdout if exe else ""
+    except (OSError, subprocess.SubprocessError):
+        saida = ""
+    m = re.search(r"(\d+)\.\d+", saida)
+    return not m or int(m[1]) >= 2
 
 
 def modelos_opencode(raiz):
@@ -455,6 +510,7 @@ class Instalador:
         self.subagentes = dict(self.antes.get("subagentes", {}))
         self.regras = dict(self.antes.get("regras", {}))
         self.protecao = dict(self.antes.get("protecao", {}))
+        self.mcp, self.so_nosso = {}, False
 
     def pastas(self):
         """Onde há skills nossas. Sem ficha (antes da 1.1.0), só podia ser no Claude Code."""
@@ -486,7 +542,17 @@ class Instalador:
         with ThreadPoolExecutor(8) as grupo:
             novas = dict(zip(quais, grupo.map(lambda n: None if conferidas else ultima(rota.REPOS[n]), quais)))
         for nome in quais:
-            antes = self.pacotes.get(nome, {})
+            antes, r = self.pacotes.get(nome, {}), rota.REPOS[nome]
+            nova = novas[nome]
+            tag = r.get("tag") if conferidas or (nova and nova[0] == r["commit"]) else nova[1] if nova else antes.get("tag")
+            if not atende(r, tag):  # as skills e o servidor da versão velha saem juntos
+                self.pacotes.pop(nome, None)
+                if nova or conferidas:
+                    print(f"  esperando  {nome}: só entra da {r['minimo']} em diante, e a {'conferida' if conferidas else 'última publicada'} é a {tag}. Rode este instalador de novo quando ela sair")
+                else:
+                    falhou = True
+                    print(f"  FALHOU     {nome}: não consegui ver se a {r['minimo']} já saiu")
+                continue
             inteiro = antes.get("skills") and self.antes.get("lista") == lista and all(
                 (self.raiz / o / s).is_dir() and impressao(self.raiz / o / s) == self.instaladas.get(o, {}).get(s) for o in destinos for s in antes["skills"])
             # A lista deste conjunto pode ter crescido sem o pacote mudar. Instalação de antes não guardava o que pediu
@@ -515,6 +581,8 @@ class Instalador:
                     del skills[n]
                 fontes |= skills
                 self.pacotes[nome] = {"commit": commit, "skills": sorted(skills), "pedido": sorted(para_engine(rota.REPOS[nome]["skills"], engine))}
+                if "minimo" in rota.REPOS[nome]:
+                    self.pacotes[nome]["tag"] = novas[nome][1] if novas[nome] and commit == novas[nome][0] != rota.REPOS[nome]["commit"] else rota.REPOS[nome]["tag"]
                 self.licencas.mkdir(parents=True, exist_ok=True)
                 textos = [x.read_text(encoding="utf-8", errors="replace") for x in sorted((tmp / nome).iterdir()) if x.is_file() and re.match(r"licen[sc]e", x.name, re.I)]
                 if textos:  # alguns autores usam mais de uma licença
@@ -721,16 +789,75 @@ class Instalador:
             self.texto(p, json.dumps(d, ensure_ascii=False, indent=2) + "\n" if d else "", fim)
         return meu and por
 
+    def por_mcp(self, para, quer):
+        """Liga os servidores em cada agente. Servidor que a pessoa pôs ou mudou fica como está."""
+        for agente, arquivo in MCP.items():
+            meus = self.antes.get("mcp", {}).get(arquivo, {})
+            novos = quer if agente in para else {}
+            if not meus and not novos:
+                continue
+            p = self.raiz / arquivo
+            if agente == "opencode" and not p.exists() and (self.raiz / "opencode.jsonc").exists():
+                print("  Aviso: você usa opencode.jsonc, e não mexi nele. Acrescente à mão em \"mcp\": " + "; ".join(f"{n}: {json.dumps(c)}" for n, c in novos.items()))
+                continue
+            try:
+                t, fim = ler(p)
+                d = json.loads(t.lstrip("\ufeff")) if t.strip() else {}
+                if agente != "opencode":
+                    chaves = ["mcpServers"]
+                else:
+                    chaves = ["mcp", "servers"] if opencode_novo(d) else ["mcp"]
+                grupo = d
+                for c in chaves:
+                    grupo = grupo.setdefault(c, {})
+                    if not isinstance(grupo, dict):
+                        raise ValueError
+            except (ValueError, AttributeError):
+                print(f"  Aviso: não entendi {arquivo} e não mexi nele.")
+                self.mcp[arquivo] = meus
+                continue
+            postos = {}
+            for n in dict.fromkeys([*meus, *novos]):
+                comando = novos.get(n)
+                if comando and agente == "agy":
+                    # O Antigravity não diz em que pasta abre o servidor, e o app não herda o PATH do terminal: tudo por inteiro
+                    comando = [shutil.which(comando[0]) or comando[0], *(str(self.raiz / x) if antes.endswith("-root") else x for antes, x in zip(comando, comando[1:]))]
+                valor = comando and ({"command": comando[0], "args": comando[1:]} | ({"cwd": str(self.raiz)} if agente == "agy" else {}) if agente != "opencode" else {"type": "local", "command": comando} | ({} if len(chaves) == 2 else {"enabled": True, "timeout": 60000}))
+                if n in grupo and resumo(json.dumps(grupo[n], sort_keys=True)) != meus.get(n):
+                    if grupo[n] == valor:
+                        postos[n] = resumo(json.dumps(valor, sort_keys=True))
+                    else:
+                        self.diz("mantido", f"{n} em {arquivo}, que {'você editou' if n in meus else 'já existia e é seu'}")
+                elif valor:
+                    grupo[n] = valor
+                    postos[n] = resumo(json.dumps(valor, sort_keys=True))
+                else:
+                    grupo.pop(n, None)
+            for k in range(len(chaves), 0, -1):  # chave que ficou vazia sai
+                pai = d
+                for c in chaves[:k - 1]:
+                    pai = pai[c]
+                if not pai[chaves[k - 1]]:
+                    del pai[chaves[k - 1]]
+            if postos:
+                self.mcp[arquivo] = postos
+                if agente == "agy":
+                    self.so_nosso = set(d) == {"mcpServers"} and set(d["mcpServers"]) == set(postos)
+            if d or t:
+                self.texto(p, json.dumps(d, ensure_ascii=False, indent=2) + "\n" if d else "", fim)
+                if not d and agente == "agy":
+                    self.limpar(p.parent)
+
     def gitignore(self, por):
         p = self.raiz / ".gitignore"
         t, fim = ler(p)
         if por:
             t = "".join(x for x in t.splitlines(True) if x.strip() not in ANTIGAS)
-            faltam = [x for x in IGNORAR if x not in t.splitlines()]
+            faltam = [x for x in IGNORAR + ([MCP_AGY] if self.so_nosso else []) if x not in t.splitlines()]
             if faltam:
                 t = (t.rstrip("\n") + "\n\n" if t.strip() else "") + COMENTARIO + "\n" + "\n".join(faltam) + "\n"
         elif any(x in t.splitlines() for x in IGNORAR + ANTIGAS):
-            t = "\n".join(x for x in t.splitlines() if x not in (*IGNORAR, *ANTIGAS, COMENTARIO)).rstrip("\n") + "\n"
+            t = "\n".join(x for x in t.splitlines() if x not in (*IGNORAR, *ANTIGAS, MCP_AGY, COMENTARIO)).rstrip("\n") + "\n"
         self.texto(p, t, fim)
 
     def configurar(self, respostas):
@@ -749,7 +876,7 @@ class Instalador:
                         self.config[nome] = resumo(velho.rstrip("\n") + "\n" + faltam)
 
     def anotar(self, engine, para, pular, ajuste, lista, fora):
-        d = {"versao": VERSAO, "engine": engine, "para": para, "pular": pular, "fora": fora, "ajuste": ajuste, "protecao": self.protecao, "lista": lista, "config": self.config, "pacotes": self.pacotes, "subagentes": self.subagentes, "regras": self.regras, "skills": self.instaladas}
+        d = {"versao": VERSAO, "engine": engine, "para": para, "pular": pular, "fora": fora, "ajuste": ajuste, "protecao": self.protecao, "mcp": self.mcp, "lista": lista, "config": self.config, "pacotes": self.pacotes, "subagentes": self.subagentes, "regras": self.regras, "skills": self.instaladas}
         self.texto(self.ficha, json.dumps(d, ensure_ascii=False, indent=1) + "\n", ler(self.ficha)[1])
 
 
@@ -765,6 +892,34 @@ Hooks: rodam sozinhos no agente, pelo script game-maestro/scripts/hooks.py
     if "rules" not in fora:
         p = hooks.PROTECAO[engine]
         print("\nArquivos protegidos de edição pelo texto\n  - nega: " + ", ".join(p["deny"]) + ("\n  - pergunta: " + ", ".join(p["ask"]) if p["ask"] else "") + "\n  Para tirar, com os lembretes por tipo de arquivo: --sem-rules.")
+
+
+def falar_mcp(i, quer, faltam, vale, para):
+    """O que ficou ligado, o que ainda falta no computador, e a primeira partida do MeshMind, que é a demorada."""
+    print("\nServidores MCP: " + (", ".join(quer) or "nenhum"))
+    if any(n != "meshmind" for n in quer):
+        (i.raiz / vale["art.sources"]).mkdir(parents=True, exist_ok=True)
+        print(f"  ArtCraft: só lê e grava em {vale['art.sources']}/")
+        if any(pathlib.Path(c[0]).is_absolute() for c in quer.values()):
+            print("  Aviso: o caminho de um programa do ArtCraft é o deste computador. Se o projeto tem mais gente, ponha o programa no PATH e rode de novo")
+    if faltam:
+        print(f"  Falta instalar: {', '.join(faltam)}. Baixe em https://getartcraft.com/apps (no Mac, abra o app uma vez) e rode este instalador de novo")
+    if "meshmind" in quer:
+        print("  MeshMind: baixando o servidor, para ele abrir rápido depois. Pode levar uns minutos...")
+        try:
+            r = subprocess.run([shutil.which("uvx") or "uvx", *quer["meshmind"][1:-1], "doctor"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+            saida = r.stdout + r.stderr
+            if r.returncode:
+                print(f"  Aviso: o MeshMind não abriu: {saida.strip()[-300:]}")
+            else:
+                print("  MeshMind: " + ("o servidor está pronto, mas falta o Blender. " + RECADO_BLENDER if '"blender_available": false' in saida else "pronto"))
+        except (OSError, subprocess.SubprocessError):
+            print("  Aviso: não consegui baixar o servidor agora. Ele baixa sozinho quando o agente abrir")
+    if quer:
+        print("  Na primeira vez, " + "; ".join(x for x in ("o Claude Code pergunta se pode usar os servidores do projeto: aceite" if "claude" in para else "", "o Antigravity só os liga depois que você confia na pasta (e o arquivo dele guarda o caminho deste computador: em outro, ou se mudar a pasta de lugar, rode este instalador de novo)" if "agy" in para else "") if x) + "." if {"claude", "agy"} & set(para) else "  O OpenCode liga os servidores sozinho ao abrir.")
+
+
+RECADO_BLENDER = "Instale o Blender 5.2 LTS (https://www.blender.org/download/lts/), ou diga onde ele está na variável BLENDER_BIN"
 
 
 def perguntar_config(raiz, calado):
@@ -794,7 +949,7 @@ def remover(i, sim):
     presentes = [(o, n) for o in i.pastas() for n in sorted(set(i.instaladas.get(o, {})) or deste) if (i.raiz / o / n).is_dir()]
     if not presentes and not i.base.exists():
         sys.exit(f"Nada para remover: o conjunto não está instalado em {i.raiz}.")
-    print(f"Vou tirar de {i.raiz}: {len(presentes)} skills ({", ".join(i.pastas())}), os subagentes, as rules, os hooks, o bloco do CLAUDE.md e do AGENTS.md, o que é nosso no settings.json e as linhas do .gitignore.")
+    print(f"Vou tirar de {i.raiz}: {len(presentes)} skills ({", ".join(i.pastas())}), os subagentes, as rules, os hooks, o bloco do CLAUDE.md e do AGENTS.md, os servidores MCP, o que é nosso no settings.json e as linhas do .gitignore.")
     print("Ficam: docs/, CHANGELOG.md, todo o jogo e o que você editou (skills em .skills-jogo/previous).")
     if not i.simular and not sim:
         r = perguntar("Remover? (s/N): ")
@@ -811,6 +966,7 @@ def remover(i, sim):
     i.por_regras([], None)
     i.por_hooks_agy(False)
     i.ajustes(False)
+    i.por_mcp([], {})
     i.gitignore(False)
     if i.simular:
         print("\nNada foi mudado. Rode sem --simular para remover.")
@@ -854,6 +1010,9 @@ def conferir(i):
         if mudadas:
             print(f"  [nota] editadas por você em {onde}: {', '.join(mudadas)}. Ao atualizar, a sua versão vai para .skills-jogo/previous")
     fora = [n for n in pacotes(a["engine"], config.ler(i.raiz)[0]) if n not in a["pular"] and n not in i.pacotes]
+    if espera := [n for n in fora if "minimo" in rota.REPOS[n]]:  # não é defeito da instalação
+        print("  Esperando versão: " + ", ".join(f"{n}, da {rota.REPOS[n]['minimo']} em diante" for n in espera))
+        fora = [n for n in fora if n not in espera]
     sobram = [n for n in i.pacotes if n not in pacotes(a["engine"], config.ler(i.raiz)[0])]
     ver(not sobram, "nenhum pacote que a configuração não libera", f"a configuração não libera mais: {', '.join(sobram)}. Rode o instalador para tirar")
     ver(not fora, f"{len(i.pacotes)} pacotes de outros autores", f"pacotes que faltam: {', '.join(fora)}")
@@ -868,6 +1027,9 @@ def conferir(i):
             if x in a["para"]:
                 ver("game-maestro/scripts/hooks.py" in ler(i.raiz / onde)[0] if x == "opencode" else meu_hook(ler(i.raiz / onde)[0]), f"hooks em {onde}", f"os hooks de {onde} sumiram")
         ver(shutil.which("uv"), "uv no terminal, que os hooks usam", "o uv não está no terminal: feche e abra de novo, ou os hooks não rodam")
+    for arquivo, nomes in a.get("mcp", {}).items():
+        somem = [n for n in nomes if f'"{n}"' not in ler(i.raiz / arquivo)[0]]
+        ver(not somem, f"MCP em {arquivo}: {', '.join(nomes)}", f"servidores que sumiram de {arquivo}: {', '.join(somem)}")
     for arquivo in dict.fromkeys(AGENTES[x][2] for x in a["para"]):
         ver(INICIO in ler(i.raiz / arquivo)[0], f"bloco no {arquivo}", f"o bloco do {arquivo} sumiu")
     faltam, erros = [x for x in (config.PROJETO, config.PESSOA) if not (i.raiz / x).is_file()], config.ler(i.raiz)[1]
@@ -894,7 +1056,7 @@ def main():
     m.add_argument("--conferir", action="store_true", help="diz se a instalação está certa, sem mudar nada")
     m.add_argument("--remover", action="store_true", help="desfaz a instalação; docs/ e o jogo ficam")
     m.add_argument("--parceiras", action="store_true", help="lista as skills de outros autores, uma por uma, e sai")
-    for x, faz in (("hooks", "o que roda sozinho: situação, git, publicação e conferência"), ("rules", "os lembretes por tipo de arquivo e os arquivos protegidos")):
+    for x, faz in (("hooks", "o que roda sozinho: situação, git, publicação e conferência"), ("rules", "os lembretes por tipo de arquivo e os arquivos protegidos"), ("mcp", "os servidores MCP do MeshMind e do ArtCraft")):
         m = p.add_mutually_exclusive_group()
         m.add_argument(f"--sem-{x}", dest=x, action="store_false", default=None, help=f"não põe {faz}")
         m.add_argument(f"--com-{x}", dest=x, action="store_true", default=None, help="volta a pôr" )
@@ -960,7 +1122,7 @@ def main():
     lista = vale["skills.list"]
     for e in erros:
         print(f"  Aviso: ignorei {e}")
-    fora = [x for x in ("hooks", "rules") if (getattr(a, x) is False) or (getattr(a, x) is None and x in i.antes.get("fora", []))]
+    fora = [x for x in ("hooks", "rules", "mcp") if (getattr(a, x) is False) or (getattr(a, x) is None and x in i.antes.get("fora", []))]
     if set(para) & set(PASTA_REGRAS):
         avisar(engine, fora)
     respostas = perguntar_config(raiz, calado)
@@ -998,8 +1160,10 @@ def main():
     i.por_hooks_agy("agy" in para and "hooks" not in fora)
     ajuste = i.ajustes("claude" in para, engine, fora)
     i.limpar(raiz / ".claude", i.licencas)
-    i.gitignore(True)
     i.configurar(respostas)
+    quer, faltam = servidores(vale, i.pacotes.get(MESHMIND, {}).get("commit")) if "mcp" not in fora else ({}, [])
+    i.por_mcp(para, quer)
+    i.gitignore(True)
     i.anotar(engine, para, pular, ajuste, lista, fora)
     if (i.base / "biblioteca").exists() and not a.simular:
         apagar(i.base / "biblioteca")  # versões antigas guardavam as parceiras aqui
@@ -1019,6 +1183,8 @@ def main():
     print(f"São {len(total)} skills. Chame qualquer uma pelo nome, como /gd-idea, ou só peça o que quer.")
     tokens = round(sum(len(n) + len(d) for n, d in total) / 3500)
     print(f"A lista de nomes e descrições usa cerca de {tokens} mil tokens por conversa." + ('' if lista == "short" else ' Para diminuir, ponha list = "short" em .skills-jogo/config.toml e rode de novo.'))
+    if quer or faltam:
+        falar_mcp(i, quer, faltam, vale, para)
     print("Idioma, tamanho das respostas e regras de código: .skills-jogo/config.toml (projeto) e config.user.toml (só você).")
     print("Os subagentes usam Haiku para pesquisar, Opus para planejar e Sonnet para programar" + (" (no Antigravity, os níveis flash e pro)." if "agy" in para else "."))
     print("Se já estava aberto, feche e abra de novo para ele ver as skills.")

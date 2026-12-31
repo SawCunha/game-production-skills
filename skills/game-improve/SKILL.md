@@ -82,7 +82,7 @@ In `docs/improvements.md`, above the list:
 
 ## When to stop
 
-Every three versions, ask: is it still worth it? Signs to close: few players, only maintenance, desire for another project. Closing well (`game-maestro`) beats abandoning.
+Every three versions, ask: is it still worth it? Signs to close: few players, only maintenance, desire for another project. Closing well (`game-closing`) beats abandoning. A reason for players to come back, such as a leaderboard or an event: `game-live`.
 
 ## Check
 

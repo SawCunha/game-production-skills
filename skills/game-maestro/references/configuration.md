@@ -41,8 +41,17 @@ Order, strongest first: what the user asks in the conversation, `config.user.tom
 | `team.slow_tests_days` | 1 | How many days a slow test may wait after a change, 0 (never waits) to 30. The end of a milestone and the release always run them |
 | `team.lean_code` | true | Load the `ponytail` skills, if installed |
 | `skills.list` | `short` | Only the installer reads it |
-| `skills.partners` | `latest` | Only the installer reads it. `latest`: the newest version each author published. `checked`: the version this set verified |
+| `skills.partners` | `latest` | Only the installer reads it. `latest`: the newest version each author published. `checked`: the version this set verified. A package with a minimum version (MeshMind, 0.4.1) stays out until that version exists |
 | `audio.generative` | `ask` | Sound, music and voice made by an AI generator. `ask`: only after the user decides, with cost, license and store declaration on the table (`audio-generation`). `no`: never. `effects`: only effects and ambience, with music and voice from people. `yes`: all. `audio.py check` refuses what is outside it, and also while it is `ask`. With `effects` or `yes`, the installer brings the ElevenLabs skills |
+| `art.models_3d` | empty | Who makes the 3D models: `meshmind`, bought, or an artist. Empty: ask once and write the answer |
+| `art.draw_2d` | empty | Program for drawing and painting (`art-tools-2d`). Filled: use it, and do not suggest another without a reason. Empty: ask once, when the first piece needs it, and write the answer |
+| `art.vector` | empty | The same, for icons and logo |
+| `art.textures_3d` | empty | The same, for painting textures on ready models (`art-tools-3d`) |
+| `art.materials` | empty | The same, for materials that repeat (`art-tools-3d`) |
+| `art.sources` | `art` | Folder of the editable originals. Only exported files go to the engine |
+| `art.palette` | `docs/design/art/palette.json` | The approved colors. `textures.py` reads them; without the file, it reads the tables of `docs/design/art.md` |
+| `mcp.meshmind` | true | Only the installer reads it: turns on the MeshMind server (modeling with Blender) in each agent |
+| `mcp.artcraft` | `texturecraft, materialcraft` | Only the installer reads it: the ArtCraft programs to connect, separated by commas. Each one enters if it is installed on the computer. Empty: none |
 | `hooks.resume` | true | When a conversation opens, resumes or is compacted, the project status arrives by itself |
 | `hooks.git` | true | Subagents of this set cannot run git commands that change the folder, and a forced push asks the user |
 | `hooks.publish` | true | Asks before a release, a version tag or a store upload |

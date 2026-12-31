@@ -2,6 +2,30 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.8.0 (2026-12-31)
+
+Doze skills novas, para cobrir o que faltava entre a ideia e o fim de um jogo. São 97.
+
+- **`store-mobile`** e **`gd-mobile`**: publicar no Google Play e na App Store, com o calendário de trás para frente, e desenhar para toque, sessão curta e aparelho fraco.
+- **`game-business`**: contrato, publicadora, empresa no Brasil, registro e classificação indicativa. O `cost.py` diz quanto o jogo custa e quantas cópias pagam a conta, com e sem as suas horas.
+- **`game-teamwork`**: backup que foi testado, duas pessoas na mesma cena, conflito na Unity e na Unreal, e a build automática pronta para copiar (`unity-ci.yml`).
+- **`art-animation-3d`**: a lista de animações que o jogo precisa, de onde vêm, quanto dura cada parte de um golpe e como julgar. Não modela nem anima.
+- **`game-debug-tools`**: menu escondido para pular fase, dar dinheiro e criar inimigo. O `DebugMenu.cs` some da build final.
+- **`game-platforms`**: navegador, Mac, Linux, Steam Deck e consoles: se vale a pena e o que cada um pede.
+- **`game-live`**: ranking, desafio diário, eventos e temporadas, começando pelo que não custa nada manter.
+- **`game-mods`**: mods e fases feitas por jogadores, com a segurança que a Steam recomenda.
+- **`game-closing`**: encerrar, cancelar ou pausar, com aviso, versão que funciona sem servidor e lições.
+- **`art-tools-3d`**: os programas grátis para o 3D, com TextureCraft e MaterialCraft, do ArtCraft, testados por comando e por MCP. O `textures.py` leva as cores aprovadas do jogo para o Krita e veste modelos prontos nos estados novo, usado e destruído, já no formato da Unity ou da Unreal. Não modela.
+- **`[art]` na configuração**: os programas de arte do projeto, a pasta dos originais e a paleta. A IA pergunta uma vez e anota.
+- **`game-prototypes`**: todos os protótipos com pergunta e estado, inclusive "substituído por", e a tabela que leva números, regras e problemas do protótipo aprovado para as tarefas do jogo. O `project.py prototypes` lista, e o status avisa em qualquer fase.
+- **MeshMind entre os parceiros**: cinco skills de mateus-fraga que modelam peças 3D com o Blender 5.2, da ficha ao arquivo para a engine. Só entra da versão 0.4.1 em diante. Com elas, o conjunto vai da ideia ao carro pintado dentro do jogo.
+- **O instalador liga os servidores MCP** do MeshMind e do ArtCraft no Claude Code, no OpenCode e no Antigravity, e diz o que falta no computador. O que você já tinha não muda. `[mcp]` na configuração escolhe quais, e `--sem-mcp` deixa de fora.
+- **A busca de skills acerta mais.** Pedidos como "publicar no google play", "backup do projeto" e "classificação indicativa" caíam em outra skill ou em nada. Agora estão no teste, nas duas engines.
+- **Prazos da Steam corrigidos:** 21 dias entre a taxa e o lançamento, e não 30; imposto conferido em até 30 dias; e a build enviada 30 dias antes, porque a revisão chegou a 12 dias úteis.
+- **O status avisa da página da loja** quando a arte já está decidida, porque ela abre meses antes de o jogo ficar pronto. E não dá um projeto por encerrado com tarefa aberta.
+- **Trechos novos em skills que já existiam:** primeiros passos para quem vem de Java ou C# (`game-tools`), acesso antecipado e DLC (`game-release`), e variedade de PCs no plano de testes.
+- **Conferido por dez agentes:** cinco pesquisaram cada assunto na fonte, dois usaram as skills em pedidos inventados um procurou o que faltava no conjunto e dois conferiram os consertos.
+
 ## 1.7.0 (2026-12-31)
 
 - **A lista de sons sai das cenas.** O `audio.py create` junta o que os roteiros e os storyboards pedem em `docs/design/audio/sounds.csv`, diz em que cenas cada som aparece e aponta os que talvez sejam o mesmo. O `check` acusa som fora da lista, licença que não serve para vender, variação ou arquivo que falta. O `credits` escreve os créditos e o que declarar de IA na loja.
