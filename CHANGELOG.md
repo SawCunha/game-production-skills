@@ -2,7 +2,7 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
-## 1.8.0 (em preparo)
+## 1.8.0 (2026-12-31)
 
 Doze skills novas, para cobrir o que faltava entre a ideia e o fim de um jogo. São 97.
 
