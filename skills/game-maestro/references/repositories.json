@@ -788,5 +788,38 @@
    "elevenlabs-text-to-speech"
   ],
   "prefixo": "elevenlabs-"
+ },
+ "modelagem-meshmind": {
+  "url": "https://github.com/mateus-fraga/MeshMind.git",
+  "commit": "a2e91f106bd1ca024fed7d321da5a12a915f2949",
+  "grupos": [
+   "comum"
+  ],
+  "licenca": "Apache-2.0",
+  "pastas": [
+   ".agents/skills/meshmind-asset",
+   ".agents/skills/meshmind-finish",
+   ".agents/skills/meshmind-rig-check",
+   ".agents/skills/meshmind-shape",
+   ".agents/skills/meshmind-unity"
+  ],
+  "autor": "mateus-fraga",
+  "oficial": false,
+  "para": "modelar peças 3D com o Blender por MCP, da ficha ao arquivo para a engine",
+  "skills": [
+   "meshmind-asset",
+   "meshmind-finish",
+   "meshmind-rig-check",
+   "meshmind-shape",
+   "meshmind-unity"
+  ],
+  "tag": "v0.3.0",
+  "avisos": {
+   "meshmind-asset": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. The look comes from art-direction-3d. Without its own subagents, game-artist does the work of asset-shaper and asset-finisher, and game-art-reviewer that of asset-reviewer.",
+   "meshmind-finish": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. The look comes from art-direction-3d. Without its own subagents, game-artist does the work of asset-shaper and asset-finisher, and game-art-reviewer that of asset-reviewer.",
+   "meshmind-rig-check": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. The look comes from art-direction-3d. Without its own subagents, game-artist does the work of asset-shaper and asset-finisher, and game-art-reviewer that of asset-reviewer.",
+   "meshmind-shape": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. The look comes from art-direction-3d. Without its own subagents, game-artist does the work of asset-shaper and asset-finisher, and game-art-reviewer that of asset-reviewer.",
+   "meshmind-unity": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. The look comes from art-direction-3d. Without its own subagents, game-artist does the work of asset-shaper and asset-finisher, and game-art-reviewer that of asset-reviewer."
+  }
  }
 }

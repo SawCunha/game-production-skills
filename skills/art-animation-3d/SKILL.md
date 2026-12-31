@@ -9,7 +9,7 @@ description: Plans and judges 3D animation for games without modeling or keyfram
 
 **Team:** `game-artist` chooses, `game-programmer` wires, `game-art-reviewer` judges in the running game. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-This set does not model or keyframe. It decides what is needed, finds it, tunes it in the engine and says what is wrong.
+This skill does not model or keyframe. It decides what is needed, finds it, tunes it in the engine and says what is wrong.
 
 ## 1. Does it need a skeleton?
 

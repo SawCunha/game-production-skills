@@ -35,6 +35,7 @@ curl -fsSL https://github.com/SawCunha/game-production-skills/releases/latest/do
 | `--pular PACOTE` | Deixa pacotes de fora |
 | `--sem-parceiras` | Não baixa nada de outros autores |
 | `--sem-hooks`, `--sem-rules` | Deixa de fora [o que roda sozinho, ou os lembretes e a proteção de arquivos](automation.md). `--com-hooks` e `--com-rules` põem de volta |
+| `--sem-mcp` | Não liga os servidores MCP. `--com-mcp` liga de novo |
 | `--simular` | Mostra o que faria, sem mudar nada |
 | `--conferir` | Diz se está tudo certo, sem mudar nada |
 | `--remover` | Desfaz a instalação. `docs/` e o jogo ficam |
@@ -101,6 +102,21 @@ Peça do mesmo jeito: "tive uma ideia de jogo, já existe?", "revisa esse códig
 O que muda na web: o Claude não mexe no seu editor, então entrega passo a passo, scripts e arquivos para você levar ao projeto. E os arquivos de uma conversa não passam para outra: guarde a pasta `docs` e anexe de novo, ou coloque-a em um Projeto do Claude.
 
 Prefere skills separadas? Baixe [`separate-skills.zip`](https://github.com/SawCunha/game-production-skills/releases/latest/download/separate-skills.zip): cada `.skill` dentro dele instala uma.
+
+## Servidores MCP
+
+O instalador liga os servidores em cada agente que você escolheu:
+
+| Agente | Arquivo | Na primeira vez |
+|---|---|---|
+| Claude Code | `.mcp.json` | Ele pergunta se pode usar os servidores do projeto. Aceite |
+| OpenCode | `opencode.json` | Liga sozinho |
+| Antigravity | `.agents/mcp_config.json` | Liga depois que você confia na pasta. O arquivo guarda o caminho deste computador e fica fora do git: em outra máquina, ou se a pasta mudar de lugar, rode o instalador de novo |
+
+- **MeshMind** (modelagem 3D): precisa do [Blender 5.2 LTS](https://www.blender.org/download/lts/). Se ele não for achado, diga onde está na variável `BLENDER_BIN`.
+- **ArtCraft**: liga cada programa que achar no computador. Baixe em https://getartcraft.com/apps e rode o instalador de novo. Eles só leem e gravam na pasta `art/`.
+- **Quais:** a parte `[mcp]` do `.skills-jogo/config.toml`. Cada servidor custa cerca de 4 mil tokens no agente que carrega todas as ferramentas ao abrir. Desligue o que não usa e rode o instalador.
+- O que você já tinha nesses arquivos não muda, e `--remover` tira só o que ele pôs.
 
 ## Repositório privado ou erro 404
 

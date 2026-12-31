@@ -9,7 +9,7 @@ description: Defines the art direction of a 3D game, with style, camera, light, 
 
 **Team:** references go to `game-researcher`, one question each. The test scene goes to one `game-programmer`. Style options go to 3 `game-artist`, each with a different constraint, and later one per group of pieces. `game-art-reviewer` looks at everything before the user does. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-This skill decides and tests. It does not model, and it does not use a generator of images or models.
+This skill decides and tests. It does not model, and it does not use a generator of images or models. Who makes the pieces: `art-tools-3d`, "Who makes the model".
 
 ## Guides
 

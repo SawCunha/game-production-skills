@@ -65,4 +65,4 @@ description: Receives, checks and imports 3D models into Unity and Unreal, with 
 
 ## Next
 
-`art-direction-3d` to judge the look, `unity-editor-scene-prefabs`, `game-systems-3d` for vehicles and placement, `unity-animation` or `ue-animation-system` for the skeleton. `unity-build-size` for textures and compression.
+Is a piece missing, and nobody to make it? `art-tools-3d`, "Who makes the model". `art-direction-3d` to judge the look, `unity-editor-scene-prefabs`, `game-systems-3d` for vehicles and placement, `unity-animation` or `ue-animation-system` for the skeleton. `unity-build-size` for textures and compression.

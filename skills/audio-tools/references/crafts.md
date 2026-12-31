@@ -24,6 +24,8 @@ cargo build --release --locked -p loopcraft-cli      # target/release/loopcraft-
 
 ## Connect by MCP
 
+The installer of this set connects them if they are in `mcp.artcraft`, in the configuration, and installed. By hand:
+
 Always with folders, so that the agent only reads and writes there. Use the full path of the program:
 
 ```bash
@@ -33,7 +35,7 @@ claude mcp add soundcraft -- /path/soundcraft-cli mcp --automation-read-root /ga
 
 - **LoopCraft requires both folders.** SoundCraft without them has **no limit** on files: do not use it like that.
 - To work in the window that the person has open: in SoundCraft, *Settings, AI Agents*, turn on *Let AI agents use this window*, and register only `soundcraft-cli mcp`. In LoopCraft, open with `--control 9878 --control-token-file token.txt` and register with `--bridge 9878 --control-token-file token.txt`.
-- OpenCode and Antigravity: the same command and arguments in their own MCP file.
+- OpenCode and Antigravity: the same command and arguments in their own MCP file. Antigravity also needs `cwd` with the project's full path.
 - For something that repeats, a script on the command line is cheaper than MCP: it does not put the tools in the conversation, and stays in git.
 
 ## LoopCraft

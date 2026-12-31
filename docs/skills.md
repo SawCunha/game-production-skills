@@ -61,7 +61,7 @@ Você chama qualquer uma pelo nome, como `/gd-idea`. Em dúvida, a `game-maestro
 **3D**
 - `art-direction-3d`: o visual de um jogo 3D: câmera, luz, sombra, reflexo, textura, contorno, cor, efeitos e orçamento
 - `art-animation-3d`: a lista de animações, de onde vêm, o peso do golpe e o pé que não desliza
-- `art-tools-3d`: TextureCraft, MaterialCraft, Material Maker e Krita, com as cores do jogo, e o `textures.py`, que pinta tinta, ferrugem e poeira em modelos prontos
+- `art-tools-3d`: quem faz o modelo (biblioteca, MeshMind ou artista), TextureCraft, MaterialCraft, Material Maker e Krita, com as cores do jogo, e o `textures.py`, que pinta tinta, ferrugem e poeira em modelos prontos
 - `art-import-3d`: modelos 3D que chegam: o que pedir ao artista, medir, importar e padronizar
 - `art-ui-3d`: interface de jogo 3D: HUD, barras e setas no mundo, menus com cena e ícones feitos dos modelos
 - `game-systems-3d`: a tecnologia do 3D: veículos, posicionar no terreno, muitas unidades, água, efeitos, destruição, física e personagem

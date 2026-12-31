@@ -956,6 +956,52 @@ class Teste(unittest.TestCase):
             self.assertIn("não está em", self.solto(s, "paint", "builtin:crate", "--base", ruim, "--program", prog, "--root", self.jogo, ok=False))
         self.assertIn("não está em", self.solto(s, "paint", "builtin:crate", "--base", "roxo", "--engine", "unreal", "--program", prog, "--root", self.jogo, ok=False))
 
+    def test_servidores_mcp(self):
+        """Liga em cada agente, respeita o que é da pessoa, atualiza, desliga e remove sem deixar rastro."""
+        import install
+        vale = config.ler(self.jogo)[0]
+        self.assertEqual(install.servidores(vale, None)[0].get("meshmind"), None)  # sem as skills, sem o servidor
+        self.assertTrue(any("MeshMind@abc" in x for x in install.servidores(vale, "abc")[0]["meshmind"]))
+        self.assertTrue(install.opencode_novo({"mcp": {"servers": {}}, "x": 1}))
+        self.assertFalse(install.opencode_novo({"mcp": {"outro": {"type": "local"}}}))
+        falso = self.t / "tc"
+        falso.write_text("x")
+        os.environ["TEXTURECRAFT_CLI"] = str(falso)
+        self.addCleanup(os.environ.pop, "TEXTURECRAFT_CLI", None)
+        meu = {"mcpServers": {"meu": {"command": "x"}, "materialcraft": {"command": "outro"}}}
+        (self.jogo / ".mcp.json").write_text(json.dumps(meu))
+        antigo = {"mcp": {"outro": {"type": "local", "command": ["y"]}}}
+        (self.jogo / "opencode.json").write_text(json.dumps(antigo))
+        s = self.instala("--para", "todos")
+        self.assertIn("Servidores MCP: texturecraft", s)
+        self.assertTrue((self.jogo / "art").is_dir())
+        d = json.loads((self.jogo / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+        self.assertEqual(d["texturecraft"]["args"], ["mcp", "--headless", "--automation-read-root", "art", "--automation-write-root", "art"])
+        self.assertEqual((d["meu"], d["materialcraft"]), ({"command": "x"}, {"command": "outro"}))
+        o = json.loads((self.jogo / "opencode.json").read_text(encoding="utf-8"))["mcp"]
+        self.assertEqual((o["texturecraft"]["type"], o["texturecraft"]["command"][1], o["outro"]["command"]), ("local", "mcp", ["y"]))
+        a = json.loads((self.jogo / ".agents/mcp_config.json").read_text(encoding="utf-8"))["mcpServers"]["texturecraft"]
+        self.assertEqual((a["cwd"], a["args"][3], a["args"][5]), (str(self.jogo), str(self.jogo / "art"), str(self.jogo / "art")))
+        self.assertIn(".agents/mcp_config.json", (self.jogo / ".gitignore").read_text(encoding="utf-8").splitlines())
+        self.assertIn("MCP em .mcp.json: texturecraft", self.roda("--conferir"))
+        antes = self.foto()
+        self.instala()
+        self.assertEqual(antes[".mcp.json"], self.foto()[".mcp.json"])
+        d["texturecraft"]["args"].append("--threads")  # a pessoa mudou: não é mais do instalador
+        (self.jogo / ".mcp.json").write_text(json.dumps({"mcpServers": d}))
+        self.assertIn("texturecraft em .mcp.json, que você editou", self.instala())
+        self.instala("--sem-mcp")
+        self.assertIn("--threads", (self.jogo / ".mcp.json").read_text(encoding="utf-8"))
+        self.assertFalse((self.jogo / ".agents/mcp_config.json").exists())
+        self.assertEqual(json.loads((self.jogo / "opencode.json").read_text(encoding="utf-8")), antigo)
+        self.assertNotIn("Servidores MCP", self.instala())  # a escolha fica
+        self.assertIn("Servidores MCP: texturecraft", self.instala("--com-mcp"))
+        self.roda("--remover", "--sim")
+        self.assertEqual(json.loads((self.jogo / "opencode.json").read_text(encoding="utf-8")), antigo)
+        (self.jogo / ".mcp.json").write_text("{ quebrado")
+        self.assertIn("não entendi .mcp.json", self.instala("--para", "claude"))
+        self.assertEqual((self.jogo / ".mcp.json").read_text(), "{ quebrado")
+
     def test_custo_do_jogo(self):
         base = ("game-business/scripts/cost.py", "--hours", "100", "--price", "10", "--discount", "0", "--vat", "0", "--refunds", "0", "--store", "30", "--tax", "0", "--sold", "1000")
         s = self.solto(*base, "--rate", "50", "--expenses", "1000")

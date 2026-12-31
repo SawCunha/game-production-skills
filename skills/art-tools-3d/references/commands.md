@@ -58,6 +58,8 @@ The maps come out separate (color, metal, roughness, height, normal, occlusion).
 
 ## MCP
 
+The installer of this set does this for Claude Code (`.mcp.json`), OpenCode (`opencode.json`) and Antigravity (`.agents/mcp_config.json`). The key `mcp.artcraft` says which programs, and each one costs about 4 thousand tokens where the agent loads every tool at the start: leave only what is in use. By hand:
+
 ```bash
 claude mcp add texturecraft -- texturecraft-cli mcp --headless --read-root "$PWD/art" --write-root "$PWD/art"
 claude mcp add materialcraft -- materialcraft-cli mcp --headless --automation-read-root "$PWD/art" --automation-write-root "$PWD/art"
