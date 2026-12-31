@@ -2,7 +2,7 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
-## 1.7.0 (em preparo)
+## 1.7.0 (2026-12-31)
 
 - **A lista de sons sai das cenas.** O `audio.py create` junta o que os roteiros e os storyboards pedem em `docs/design/audio/sounds.csv`, diz em que cenas cada som aparece e aponta os que talvez sejam o mesmo. O `check` acusa som fora da lista, licença que não serve para vender, variação ou arquivo que falta. O `credits` escreve os créditos e o que declarar de IA na loja.
 - **Som medido.** `audio.py measure` diz duração, volume, pico, silêncio no começo e se a repetição estala, e desenha cada som em uma folha para a IA comparar. Quem ouve e aprova é sempre uma pessoa.
