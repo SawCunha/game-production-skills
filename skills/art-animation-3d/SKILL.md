@@ -46,7 +46,7 @@ Every action has three parts: **preparation**, **contact**, **recovery**.
 | Enemy | 20 to 60, with a clear pose | It is the warning. The player needs time to answer |
 
 - **Weight is after.** Follow-through, body that takes time to return, foot that settles. Leave it long, and **allow the player to leave it early**: mark "can leave at" in the clip.
-- **At the contact:** 2 to 5 stopped frames, reaction of who was hit in the direction of the blow, sound, particle and a small camera shake. The animation alone never gives weight. `gd-core-loop` and `audio-direction` have the rest.
+- **At the contact:** 2 to 5 stopped frames, reaction of who was hit in the direction of the blow, sound, particle and a small camera shake. The animation alone never gives weight. `game-feel` guide and `audio-direction` have the rest.
 - **The hit follows the drawing**, by an event in the clip, and not by a loose timer.
 - **Who is light** starts and stops at once. **Who is heavy** takes time to do both, and the head arrives late.
 
