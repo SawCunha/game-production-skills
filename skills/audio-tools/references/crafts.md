@@ -11,7 +11,9 @@ Tested on Linux on 2026-12-30, built from the source: LoopCraft 0.1.1 and SoundC
 
 ## Install
 
-Downloads, with the user's yes: https://getartcraft.com/apps, or the releases page of `github.com/storytold/soundcraft` and `github.com/storytold/loopcraft`. The command-line tool has a download of its own (`loopcraft-cli`, `soundcraft-cli`).
+**Ask before any of this:** downloading, cloning and building, installing Rust or ffmpeg, and `claude mcp add`. Say what, from where, and what it can read and write.
+
+Downloads: https://getartcraft.com/apps, or the releases page of `github.com/storytold/soundcraft` and `github.com/storytold/loopcraft`. The command-line tool has a download of its own (`loopcraft-cli`, `soundcraft-cli`).
 
 From the source, with Rust. It took about 5 to 10 minutes each:
 
@@ -50,8 +52,9 @@ loopcraft-cli render layers.loopproj --pattern --tail wrap --rate 48000 --stems 
 - Instruments useful for effects: `drum-synth`, `fm` (metal, bell), `tone-gen` (noise), `pluck`, `granular`, `sampler` (your recording). For music, also `strings`, `piano`, `additive`, `bass-line`, `drum-machine`.
 - A wrong parameter name answers with the list of the right ones.
 - `--stems` also writes `00 Master.wav`: it is the whole mix, and not a layer.
-- **The first attempt clipped** (2 dB above the limit) with three layers at the default volume. `mixer.set` with `volume` 0.55 solved it. Measure.
-- Without `--tail`, 4 seconds are added at the end.
+- **The first attempt clipped** (2 dB above the limit) with three layers at the default volume. with `mixer.set` at `volume` 0.36, as in `layers.jsonl`, everything on peaks at -6 dB. Measure.
+- Without `--tail`, up to 4 seconds are added at the end, while something still sounds.
+- The pattern has a whole bar, and the export is stereo: a short effect comes out with silence at the end. Cut it and make it mono with the second line of "ffmpeg".
 
 Variations: change the `key` of the character layer and one parameter in a copy of the script, and export with another number.
 
@@ -87,4 +90,10 @@ Take away the low rumble, cut the silence of both ends, soften the end, mono, 48
 ffmpeg -i raw.wav -af "highpass=f=80,silenceremove=start_periods=1:start_threshold=-35dB,areverse,silenceremove=start_periods=1:start_threshold=-35dB,afade=d=0.01,areverse" -ac 1 -ar 48000 clean.wav
 ```
 
-The threshold depends on the noise of the place: a quiet recording asks for a lower one. If the start of the sound was eaten, lower it.
+What came out of LoopCraft: cut only the end, mono, 24 bits:
+
+```bash
+ffmpeg -i hit_01.wav -af "areverse,silenceremove=start_periods=1:start_threshold=-60dB,afade=d=0.01,areverse" -ac 1 -ar 48000 -c:a pcm_s24le tow_cable_01.wav
+```
+
+In the first line, the threshold depends on the noise of the place: a quiet recording asks for a lower one. If the start of the sound was eaten, lower it.

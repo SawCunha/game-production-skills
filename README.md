@@ -7,7 +7,7 @@ Você diz o que quer em português. A `game-maestro` lê o projeto, descobre em 
 **[Ver o site, com um exemplo que toca](https://sawcunha.github.io/game-production-skills/)**
 
 - **84 skills**, uma para cada assunto: ideia, game design, código, testes, arte 2D e 3D, gráficos, VR, editor e lojas.
-- **Mais 21 pacotes de outros autores,** como Unity, Epic, Microsoft, NVIDIA e Meta. O instalador mostra a lista e pergunta antes. [Quais são](docs/partners.md)
+- **Mais 22 pacotes de outros autores,** como Unity, Epic, Microsoft, NVIDIA e Meta. O instalador mostra a lista e pergunta antes. [Quais são](docs/partners.md)
 - **Uma funcionalidade por vez**, pequena, testável e com critério de aceite.
 - **9 subagentes**, cada um com o modelo adequado: Haiku pesquisa, Opus planeja, Sonnet programa, revisa, testa, escreve a história e faz a arte. Eles têm nome, e você pode trocar.
 - **Testes sem repetir à toa:** o que não mudou não roda de novo, e o que abre o jogo roda só de tempos em tempos.
@@ -62,6 +62,7 @@ Também dá para chamar uma skill direto pelo nome, como `/gd-idea`. Se a maestr
 | Criar a história | "Cria uma história de uma hora para o jogo do rei mimado." |
 | Criar uma fase | "Faz a primeira fase e confere se dá para terminar." |
 | Fazer a arte | "Faz uma moeda girando no AniCraft e a folha de sprites." |
+| Fazer o som | "Monta a lista de sons das cenas e faz o do cabo do guincho, com três variações." |
 | Revisar código | "Revisa o código da torre e escreve os testes." |
 | Enxugar código | "O que dá para tirar desse código?" |
 | Ligar raytracing | "Vale a pena raytracing neste jogo? Liga nos reflexos." |
@@ -123,7 +124,7 @@ flowchart LR
 ## O que ainda não foi testado
 
 - Pesquisado em **28/12/2026**: Unity 6.7 LTS e 6.3 LTS, Unreal 5.8 e 5.9. Gráficos e regras de loja mudam rápido: cada skill manda conferir antes de agir.
-- Os scripts foram testados em projetos de exemplo. As skills **não** foram executadas dentro da Unity ou da Unreal, nem em um envio real a loja, nem em um headset. Dos programas de arte, só o AniCraft foi testado. Os exemplos de C# e C++ não foram compilados.
+- Os scripts foram testados em projetos de exemplo. As skills **não** foram executadas dentro da Unity ou da Unreal, nem em um envio real a loja, nem em um headset. Dos programas de arte, só o AniCraft foi testado. Dos de som, o LoopCraft e o SoundCraft por linha de comando, no Linux; os geradores de IA, nenhum. Os exemplos de C# e C++ não foram compilados.
 - A parceria com o `ponytail` foi avaliada pela leitura das skills e por testes de terceiros, nenhum deles com jogos. O ganho aqui ainda não foi medido.
 - O painel de anotações foi compilado com as bibliotecas da Unity 2021, e a parte que grava as fichas foi testada. Ainda não rodou dentro de um editor ou de uma build.
 - O fluxo de subagentes foi conferido nos formatos e nos scripts. Ainda não foi usado para construir um jogo de verdade.

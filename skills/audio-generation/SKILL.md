@@ -19,14 +19,17 @@ Read `audio.generative` in the configuration:
 |---|---|
 | `no` | Do not generate. Go to `audio-tools` or a library |
 | `ask` | Put the decision to the user, with the table below, and record it in `config.toml` and in `docs/decisions.md` |
-| `yes` | Go ahead within what was decided. The installer also brings the ElevenLabs skills |
+| `effects` | Only effects and ambience. Music and voice come from people |
+| `yes` | Go ahead within what was decided |
+
+With `effects` or `yes`, running the installer again brings the ElevenLabs skills.
 
 What they need to know, in a few lines:
 
 - **It costs:** money, credits or a computer with a good card.
-- **The store asks.** On Steam, sound generated in development is declared in the content survey. Part of the players avoid games with AI, above all in voice and music.
+- **The store asks.** On Steam, sound generated in development is declared in the content survey. Some players avoid games with AI (our reading, without a number).
 - **It may not be yours.** The plan gives permission to use; in the United States, what a machine made alone has no copyright. Somebody else could use an equal theme.
-- **It can be partial.** A path that many accept better: AI only for temporary sounds, or for effects, with music and voice from people. Offer it.
+- **It can be partial.** A path that many accept better: AI only for temporary sounds, or for effects, with music and voice from people. Offer it: it is the value `effects`.
 
 **Never:** imitate a living artist, singer or voice actor, a known song or a character; clone a voice without a written contract with its owner.
 
@@ -34,20 +37,22 @@ What they need to know, in a few lines:
 
 | Generator | Serves | To sell the game | How the agent uses it |
 |---|---|---|---|
-| **ElevenLabs** | Effects, loops of ambience, temporary voice, music | A paid plan. Music has its own terms, with a limit of revenue for "indie game" | Its official skills, `elevenlabs-sound-effects`, `elevenlabs-music` and `elevenlabs-text-to-speech`. It has the clearest terms for games |
-| **Stable Audio 3** (open weights) | Effects and instrumental music, on the computer | Community license: free under US$ 1 million of yearly revenue | Python, or a local program |
-| **ACE-Step 1.5** (open weights) | Whole music, on the computer | The model is MIT | The same |
+| **ElevenLabs** | Effects, loops of ambience, temporary voice, music | A paid plan. Music has its own terms: a limit of revenue for "indie game", plans for one person or by size of company, and no streaming of the soundtrack on the cheapest one | Its official skills, `elevenlabs-sound-effects`, `elevenlabs-music` and `elevenlabs-text-to-speech`. It has the clearest terms for games |
+| **Stable Audio 3** (open weights) | Effects and instrumental music, on the computer | Community license: free under US$ 1 million of yearly revenue, within its acceptable use policy | Python, or a local program |
+| **ACE-Step 1.5** (open weights) | Whole music, on the computer | MIT by its page. Open the LICENSE of the version | The same |
 | **Suno** | Whole songs | Paid plan, **and only what was downloaded through Suno within the plan's allowance** | By hand, on its site |
 | **ArtCraft, main application** | Suno and Seed Audio, with ArtCraft credits | **Not confirmed:** its terms for this use were not found, and Suno requires download through an approved channel. Ask support before using it in the final game | In the window, and export the file. MCP below |
 
+**Installing a model** (Python packages, several GB) needs the user's yes too.
+
 **ArtCraft by MCP.** The generator's server (`artcraft-mcp`) is **from the community, and not from ArtCraft**. Its own test report, of November 2026, says that generating audio charged 3 credits and did not finish in two attempts. It uses the session of the ArtCraft open on the computer, and brings a ready-made program for Windows. So: do not install it by yourself. If the user wants it, they read the code, build it, and start with one cheap test. The **free programs** SoundCraft and LoopCraft have official MCP servers: `audio-tools`.
 
-The key of any service goes in an environment variable, put there by the user. Never in the chat, in a file of the project or in git.
+The key of any service goes in an environment variable, put there by the user. Never in the chat, in a file of the project or in git. **The ElevenLabs skills tell you to run `npx ... onboard init` when the key is missing: do not.** Stop, and ask the user to set `ELEVENLABS_API_KEY` outside the project.
 
 ## 3. Generate
 
 1. Only what is in `sounds.csv`, with `says` filled in. One group at a time.
-2. **Say how much it will cost** before a batch, and wait for the yes.
+2. **Before the first paid call, and before each batch,** say how many calls and how much, and wait for the yes. Four versions are four calls.
 3. The request, in English: **object, action, material, place, distance, duration**, and what it must not have. "Steel tow cable under tension creaking, close, dry, outdoors, no music, no voice, 1.5 seconds."
    - From the identity in `audio.md`, always the same words of material and place: it is what makes one sound look like the other.
    - Music: instruments, tempo, key, energy, "instrumental", "loop". Never the name of an artist or a song.
@@ -58,15 +63,15 @@ The key of any service goes in an environment variable, put there by the user. N
 
 ## 4. Treat
 
-Generated sound comes with echo, noise at the end and a late start. Cut, equalize and put it beside the others: `audio-tools`. Mixing it with a recording of your own improves it and makes it more yours.
+Generated sound comes with echo, noise at the end and a late start. Cut, equalize and put it beside the others: `audio-tools`. Mixing it with a recording of your own improves it, and it stays `origin: generated`.
 
 ## 5. Record
 
 In `sounds.csv`: `origin: generated`, `tool: "ElevenLabs SFX v3, Starter plan, 2026-12-30"`, `license` with the name of the terms, `note` with the request. Keep in `docs/design/audio/` the PDF of the terms of the day and the proof of the plan.
 
 ```bash
-uv run ../audio-direction/scripts/audio.py check --root .      # refuses generated sound without the tool
-uv run ../audio-direction/scripts/audio.py credits --root .    # what to declare
+uv run ../audio-direction/scripts/audio.py check --root GAME_FOLDER      # refuses it without the tool, or without a decision
+uv run ../audio-direction/scripts/audio.py credits --root GAME_FOLDER    # what to declare, temporary ones included
 ```
 
 ## Check
@@ -79,7 +84,7 @@ uv run ../audio-direction/scripts/audio.py credits --root .    # what to declare
 
 ## Pitfalls
 
-- **Free plan "just to test"** that ends up in the final game. Mark it as `temp`.
+- **Free plan "just to test"** that ends up in the final game. Mark it as `temp`: `credits` lists it apart, and it also counts in a demo.
 - **Fifty sounds in a night**, and none chosen by listening.
 - **AI voice of a character that a person would record.** For the test, yes. For the final one, talk to the user again.
 

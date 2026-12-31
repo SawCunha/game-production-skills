@@ -80,6 +80,7 @@ Lines, scenes, art, prototypes and research of real places have no plan with pac
 | Two versions of the same thing | Whoever made each | 1 reader who receives them as A and B, **without knowing whose they are**, and chooses piece by piece |
 | Style options | 3 `game-artist`, each with a different constraint | 1 `game-art-reviewer`, before the user chooses |
 | Pieces, characters, icons, screens, mood of a scene | 1 `game-artist` per group, after the style is approved | 1 `game-art-reviewer`, with screenshots and `art.md` |
+| Group of sounds, music | 1 `game-artist` per group | `game-tester` measures, and the user listens |
 | Looking for plot holes | 1 `game-researcher` per 2 or 3 scenes copies the facts | 1 `game-story-editor` per thread |
 | Playable prototype | 1 `game-programmer` | `game-tester` plays it. Then people do (`gd-playtest`) |
 | Real places, history, prices, laws | 1 `game-researcher` per question | You open the source of what will be used |
@@ -98,7 +99,7 @@ Lines, scenes, art, prototypes and research of real places have no plan with pac
 | Tester | `game-test-rounds` | The round only closes with evidence |
 | Writer | `gd-story`, plus the one of the part: `gd-story-bible`, `gd-scene-script`, `gd-dialogue`, `gd-storyboard` | `story.py`, `lines.py` and `book.py check` |
 | Story editor | `gd-validate-story`, or `gd-plot-holes` | Every problem names a scene or a line |
-| Artist | `art-direction-3d` or `art-direction-2d`, plus the one of the piece | The report says which rules of `art.md` were followed |
+| Artist | `art-direction-3d` or `art-direction-2d`, plus the one of the piece. For sound, `audio-direction` and `audio-tools` | The report says which rules of `art.md` were followed |
 | Art reviewer | The same as the artist | Every problem names a picture and a place in it |
 
 In Claude Code the installer also puts the fixed ones inside each subagent, so they do not depend on being remembered. In the others, the text of the subagent asks for it.

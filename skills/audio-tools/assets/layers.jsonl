@@ -9,9 +9,9 @@
 {"id": "channel.set", "params": {"channel": 1, "insert": 1}}
 {"id": "channel.set", "params": {"channel": 2, "insert": 2}}
 {"id": "channel.set", "params": {"channel": 3, "insert": 3}}
-{"id": "mixer.set", "params": {"volume": 0.55, "insert": 1, "name": "calm"}}
-{"id": "mixer.set", "params": {"volume": 0.55, "insert": 2, "name": "tension"}}
-{"id": "mixer.set", "params": {"volume": 0.55, "insert": 3, "name": "danger"}}
+{"id": "mixer.set", "params": {"volume": 0.36, "insert": 1, "name": "calm"}}
+{"id": "mixer.set", "params": {"volume": 0.36, "insert": 2, "name": "tension"}}
+{"id": "mixer.set", "params": {"volume": 0.36, "insert": 3, "name": "danger"}}
 {"id": "note.add", "params": {"channel": 0, "pattern": 0, "start": 0, "key": 57, "len": 44, "vel": 0.7}}
 {"id": "note.add", "params": {"channel": 0, "pattern": 0, "start": 48, "key": 69, "len": 44, "vel": 0.7}}
 {"id": "note.add", "params": {"channel": 0, "pattern": 0, "start": 96, "key": 64, "len": 44, "vel": 0.7}}

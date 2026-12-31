@@ -38,7 +38,7 @@ CHAVES = {
     "team.lean_code": (True, bool),
     "skills.list": ("short", ["short", "full"]),
     "skills.partners": ("latest", ["latest", "checked"]),
-    "audio.generative": ("ask", ["ask", "no", "yes"]),
+    "audio.generative": ("ask", ["ask", "no", "effects", "yes"]),
     "hooks.resume": (True, bool),
     "hooks.git": (True, bool),
     "hooks.publish": (True, bool),
@@ -92,7 +92,7 @@ list = {skills.list}  # short gasta menos tokens; full mostra a descrição inte
 partners = {skills.partners}  # skills de outros autores: latest pega a última publicada; checked, a que foi conferida
 
 [audio]
-generative = {audio.generative}  # som feito por IA. ask pergunta antes; no proíbe; yes libera e o instalador traz as skills da ElevenLabs
+generative = {audio.generative}  # som feito por IA. ask pergunta antes; no proíbe; effects só efeito e ambiente; yes tudo. Nos dois últimos, o instalador traz as skills da ElevenLabs
 
 [hooks]  # o que roda sozinho no agente. false desliga
 resume = {hooks.resume}  # mostra a situação do projeto ao abrir a conversa

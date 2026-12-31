@@ -769,7 +769,10 @@
   ],
   "pede": [
    "audio.generative",
-   "yes"
+   [
+    "effects",
+    "yes"
+   ]
   ],
   "avisos": {
    "elevenlabs-music": "paid service. Load audio-generation first: decision, license by plan, cost and record. The user puts the key in ELEVENLABS_API_KEY; do not run the onboarding by yourself.",

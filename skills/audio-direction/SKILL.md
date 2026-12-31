@@ -30,8 +30,8 @@ No generative AI for music, voice or effects without the user having decided so 
 The scenes already say what sounds. The script gathers them:
 
 ```bash
-uv run scripts/audio.py create --root .     # docs/design/audio/sounds.csv, from the Sound and Music columns of the scenes and storyboards
-uv run scripts/audio.py check --root .      # sound of a scene out of the list, license, variations, missing file, AI
+uv run scripts/audio.py create --root GAME_FOLDER     # docs/design/audio/sounds.csv, from the Sound and Music columns of the scenes and storyboards
+uv run scripts/audio.py check --root GAME_FOLDER      # sound of a scene out of the list, license, variations, missing file, AI
 ```
 
 1. **Join what is the same.** The script shows what looks alike: "cable stretching" and "cable at its limit" may be one sound with two strengths. Put both texts in `names`, separated by `;`, and delete the other row.
@@ -63,14 +63,14 @@ Columns of `sounds.csv`: `kind` (effect, ambience, music, stinger, voice), `vari
 | **Segments** (horizontal) | Goes to another segment at the right beat | Clear phases: calm, attack, boss |
 | **Stinger**, a short phrase over it | Victory, loss, discovery | Any |
 
-**In the scenes**, the column `Music` of the beats says only what changes: `calm`, `danger enters`, `cut`, `silence`. Same names in all, because each becomes a layer or a stretch. Plan, in `audio.md`:
+**In the scenes**, the column `Music` of the beats says only what changes: `calm`, `danger enters`, `cut`, `silence`. Same names in all, because each becomes a layer or a segment. The script ignores `cut` and `silence`, and reads "danger enters" as `danger`. Plan, in `audio.md`:
 
 ```markdown
 | Music | Where | Layers or segments | What commands it | Goes down in | Can it be cut by voice |
 |---|---|---|---|---|---|
 ```
 
-- Say which **number of the game** commands it: enemies alive, life, distance. And how long it takes to go down.
+- Say which **number of the game** commands it: enemies alive, life, distance. And how long it takes to go down. **Two limits:** it enters with 1 enemy and leaves after some seconds without any, or it flickers.
 - Music that plays for an hour needs little melody and pauses. The memorable theme is for the opening, victory and loss.
 - Test the repetition: 20 minutes in the same phase.
 
@@ -85,11 +85,11 @@ Columns of `sounds.csv`: `kind` (effect, ambience, music, stinger, voice), `vari
 
 ## 5. Technology
 
-Buses, volume, ducking, variation and loudness measurement: `audio-design`. Unity import: `optimize-audio` and `route-audio-to-mixer-groups`, inside `using-unity`. Unreal: `ue-audio-system`. FMOD and Wwise are worth it when there is someone only for sound, or complex music: read the current terms for the budget of the game. A small game lives with what the engine has.
+Buses, volume, ducking, variation and loudness measurement: `audio-design`. **Layers in Unity:** one `AudioSource` per layer, same length and rate, all with `PlayScheduled` at the **same** `AudioSettings.dspTime + 0.2`. Never stop one: only change its volume. In both engines, thresholds and fades: `../audio-design/references/adaptive-music.md`, of the partner. Unity import: `optimize-audio` and `route-audio-to-mixer-groups`, inside `using-unity`. Unreal: `ue-audio-system`. FMOD and Wwise are worth it when there is someone only for sound, or complex music: read the current terms for the budget of the game. A small game lives with what the engine has.
 
 ## Check
 
-`audio.py measure FILES --sheet sheet.png` says duration, loudness, peak, silence at the start and whether the loop clicks, and draws each sound: with the drawing you compare variations and see mud and overlap. It does not replace listening.
+`audio.py measure FILES --sheet sheet.png --root GAME_FOLDER` says duration, loudness, peak, silence at the start and whether the loop clicks, and draws each sound: with the drawing you compare variations and see mud and overlap. It does not replace listening.
 
 - [ ] Screen covered: whoever plays says what attacked, from where, and whether it was hit
 - [ ] Mute: the game is still understood

@@ -10,13 +10,14 @@
   uv run audio.py credits --root .             créditos prontos e o que declarar de IA na loja
   uv run audio.py measure ARQUIVOS [--loop] [--sheet folha.png]   duração, volume, pico, silêncio e emenda. Pede o ffmpeg
 
-Repetir o create não apaga nada: só acrescenta linhas e atualiza a coluna scenes. Som que a cena chama de dois jeitos vira uma linha só
+Repetir o create não apaga nada: só acrescenta linhas e atualiza a coluna scenes do que as cenas pedem. Som que a cena chama de dois jeitos vira uma linha só
 quando os dois textos estão em names, separados por ponto e vírgula. Só usa a biblioteca padrão.
 """
 import argparse
 import array
 import csv
 import glob
+import io
 import pathlib
 import re
 import shutil
@@ -34,7 +35,9 @@ COLUNAS = ["id", "kind", "level", "names", "says", "scenes", "variations", "toge
 TIPOS = {"effect", "ambience", "music", "stinger", "voice"}
 ORIGENS = {"made", "library", "hired", "generated", "engine"}
 ESTADOS = {"idea", "temp", "ready", "approved", "out"}
-SILENCIO = re.compile(r"sil[êe]nci|silence|^(?:nada|nothing|none|nenhum[a]?|mesma|same|segue|continues?)$", re.I)
+SILENCIO = re.compile(r"\bsil[êe]ncio\b|\bsilence\b|^(?:sem som|no sound|nada|nothing|none|nenhum[a]?|(?:a )?mesma|same|segue|continues?|cuts?|stops?|corta|corte|para)$", re.I)
+MUDA = re.compile(r"\s+(?:enters?|leaves?|rises?|falls?|stops?|entra|sai|sobe|desce|para|volta)$", re.I)  # "perigo entra" é a música "perigo"
+SOM = {".wav", ".ogg", ".mp3", ".flac", ".aif", ".aiff", ".opus", ".uasset"}
 LISTA = "docs/design/audio/sounds.csv"
 
 
@@ -43,7 +46,14 @@ def chave(t):
 
 
 def nomes(r):
-    return [chave(x) for x in r["names"].split(";") if chave(x)]
+    """Os textos da linha, com o tipo: 'viola' pode ser um efeito e também uma música."""
+    m = r["kind"] in ("music", "stinger")
+    return [(chave(x), m) for x in r["names"].split(";") if chave(x)]
+
+
+def partes(t):
+    """Separa por vírgula ou ponto e vírgula, menos dentro de parênteses."""
+    return [x.strip(" .") for x in re.split(r"[,;](?![^()]*\))", t or "") if x.strip(" -—.")]
 
 
 def ler(raiz, precisa=True):
@@ -52,11 +62,18 @@ def ler(raiz, precisa=True):
         if precisa:
             sys.exit(f"Erro: não achei {LISTA}. Crie com: audio.py create")
         return []
-    with f.open(encoding="utf-8-sig", newline="") as x:
-        r = csv.DictReader(x)
-        if falta := [c for c in COLUNAS if c not in (r.fieldnames or [])]:
-            sys.exit(f"Erro: faltam colunas em sounds.csv: {', '.join(falta)}. O cabeçalho é {','.join(COLUNAS)}")
-        return [{c: (v.get(c) or "").strip() for c in COLUNAS} for v in r if any((v.get(c) or "").strip() for c in COLUNAS)]
+    b = f.read_bytes()
+    try:
+        t = b.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        t = b.decode("cp1252", errors="replace")  # salvo pelo Excel
+    topo = t.split("\n", 1)[0]
+    r = csv.DictReader(io.StringIO(t, newline=""), delimiter=";" if topo.count(";") > topo.count(",") else ",")
+    campos = [c for c in r.fieldnames or [] if c]
+    if falta := [c for c in COLUNAS if c not in campos]:
+        sys.exit(f"Erro: faltam colunas em sounds.csv: {', '.join(falta)}. O cabeçalho é {','.join(COLUNAS)}")
+    todas = COLUNAS + [c for c in campos if c not in COLUNAS]  # coluna que a pessoa criou fica
+    return [{c: (v.get(c) or "").strip() for c in todas} for v in r if any((v.get(c) or "").strip() for c in COLUNAS)]
 
 
 def pedidos(raiz):
@@ -70,13 +87,14 @@ def pedidos(raiz):
                 continue
             for r in story.tabela(f.read_text(encoding="utf-8-sig", errors="replace"), primeira):
                 for coluna, tipo in (("sound", "effect"), ("music", "music")):
-                    for x in story.lista(r.get(coluna)):
+                    for x in partes(r.get(coluna)):
                         com_som.add(f.stem)
-                        if not SILENCIO.search(x.strip(" .")):
-                            cenas = fora.setdefault((chave(x), tipo), (x.strip(" ."), tipo, []))[2]
+                        if not SILENCIO.search(x):
+                            x = MUDA.sub("", x) if tipo == "music" else x
+                            cenas = fora.setdefault((chave(x), tipo == "music"), (x, tipo, []))[2]
                             if f.stem not in cenas:
                                 cenas.append(f.stem)
-    return {k[0] if (k[0], "effect") not in fora or k[1] == "effect" else f"{k[0]} ({k[1]})": v for k, v in fora.items()}
+    return fora
 
 
 def apelido(t, usados):
@@ -89,6 +107,8 @@ def apelido(t, usados):
 
 
 def criar(raiz):
+    if not raiz.is_dir():
+        sys.exit(f"Erro: não achei a pasta {raiz}.")
     linhas = ler(raiz, precisa=False)
     novo = not (raiz / LISTA).exists()
     pede, quem = pedidos(raiz), {}
@@ -97,29 +117,29 @@ def criar(raiz):
             quem[n] = r
     cenas, mais = {}, 0
     for k, (texto, tipo, onde) in pede.items():
-        r = quem.get(chave(texto))
+        r = quem.get(k)
         if r is None:
-            r = dict.fromkeys(COLUNAS, "") | {"id": apelido(texto, {x["id"] for x in linhas}), "kind": tipo, "names": texto, "state": "idea"}
+            r = dict.fromkeys(linhas[0] if linhas else COLUNAS, "") | {"id": apelido(texto, {x["id"] for x in linhas}), "kind": tipo, "names": texto, "state": "idea"}
             linhas.append(r)
-            quem[chave(texto)] = r
+            quem[k] = r
             mais += 1
         cenas.setdefault(id(r), []).extend(c for c in onde if c not in cenas.get(id(r), []))
     for r in linhas:
         if id(r) in cenas:
             r["scenes"] = "; ".join(cenas[id(r)])
-        elif r["scenes"]:
-            r["scenes"] = ""
+        elif r["scenes"]:  # escrito pela pessoa, ou de uma cena que mudou: não se apaga
+            print(f"{r['id']}: nenhuma cena pede mais este som, e a lista diz '{r['scenes']}'. Se é do menu ou da partida, deixe; se não, state out")
     f = raiz / LISTA
     f.parent.mkdir(parents=True, exist_ok=True)
-    with f.open("w", encoding="utf-8", newline="") as x:
-        w = csv.DictWriter(x, COLUNAS, lineterminator="\n")
+    with f.open("w", encoding="utf-8-sig", newline="") as x:  # com BOM, para o Excel abrir os acentos
+        w = csv.DictWriter(x, list(linhas[0]) if linhas else COLUNAS, lineterminator="\n")
         w.writeheader()
         w.writerows(linhas)
     print(f"{'Criado' if novo else 'Atualizado'} {LISTA}: {mais} som(ns) novo(s), {len(linhas)} no total.")
     juntaveis = {}
     for r in linhas:
         for n in nomes(r)[:1]:
-            juntaveis.setdefault(n.split()[0], []).append(r["id"])
+            juntaveis.setdefault((n[0].split()[0], n[1]), []).append(r["id"])
     if iguais := [ids for ids in juntaveis.values() if len(ids) > 1]:
         print("Talvez sejam o mesmo som. Se forem, junte os textos em names e apague a linha que sobra:\n" + "\n".join("  " + ", ".join(x) for x in iguais))
     if not linhas:
@@ -127,7 +147,8 @@ def criar(raiz):
 
 
 def arquivos(raiz, r):
-    return sorted({p for g in r["files"].split(";") if g.strip() for p in glob.glob(str(raiz / g.strip()), recursive=True) if pathlib.Path(p).is_file() and not p.endswith((".meta", ".uasset~"))})
+    achados = {p for g in r["files"].split(";") if g.strip() for p in glob.glob(g.strip().replace("\\", "/"), root_dir=raiz, recursive=True)}
+    return sorted(p for p in achados if pathlib.Path(p).suffix.lower() in SOM and (raiz / p).is_file())
 
 
 def conferir(raiz):
@@ -142,13 +163,13 @@ def conferir(raiz):
         for c, vale in (("kind", TIPOS), ("state", ESTADOS)):
             if r[c] not in vale:
                 erros.append(f"{n}: {c} é {', '.join(sorted(vale))}, e está '{r[c]}'")
-        if r["level"] and r["level"] not in "12345":
+        if r["level"] and r["level"] not in set("12345"):
             erros.append(f"{n}: level vai de 1 (decide) a 5 (música)")
         if r["variations"] and not r["variations"].isdigit():
             erros.append(f"{n}: variations é um número")
         for x in nomes(r):
             if x in quem and quem[x] != n:
-                erros.append(f"{n}: '{x}' já é de {quem[x]}")
+                erros.append(f"{n}: '{x[0]}' já é de {quem[x]}")
             quem[x] = n
         if r["state"] == "out":
             continue
@@ -159,12 +180,14 @@ def conferir(raiz):
             if donos.setdefault(a, n) != n:
                 avisos.append(f"{n}: usa o mesmo arquivo que {donos[a]}: {pathlib.Path(a).name}")
         if r["origin"] == "generated":
-            if ia == "no":
-                erros.append(f"{n}: é som gerado por IA, e a configuração diz audio.generative = \"no\"")
+            if ia == "no" or (ia == "effects" and r["kind"] not in ("effect", "ambience")):
+                erros.append(f"{n}: é {r['kind']} gerado por IA, e a configuração diz audio.generative = \"{ia}\"")
+            if ia == "ask":
+                erros.append(f"{n}: é som gerado por IA, e a decisão não foi tomada. Pergunte à pessoa e anote em audio.generative")
             if not r["tool"]:
                 erros.append(f"{n}: diga em tool o gerador, o plano e a data. A licença depende disso")
         licenca = r["license"].lower()
-        if re.search(r"\bnc\b|non.?commercial|n[ãa]o.?comercial", licenca):
+        if re.search(r"\bnc\b|non.?commercial|n[ãa]o.?comercial|sem uso comercial|uso pessoal|personal use", licenca):
             erros.append(f"{n}: a licença '{r['license']}' não serve para jogo vendido")
         if re.search(r"\b(nd|sa)\b", licenca):
             avisos.append(f"{n}: a licença '{r['license']}' proíbe mudar o som ou obriga a repassar a mesma licença. Leia antes de usar")
@@ -184,8 +207,8 @@ def conferir(raiz):
             avisos.append(f"{n}: ainda é som provisório")
         if not r["says"] and r["state"] != "idea":
             avisos.append(f"{n}: o que este som precisa dizer a quem joga? Escreva em says")
-    for texto, tipo, onde in pedidos(raiz).values():
-        if chave(texto) not in quem:
+    for k, (texto, tipo, onde) in pedidos(raiz).items():
+        if k not in quem:
             erros.append(f"'{texto}' ({', '.join(onde)}) está na cena e fora da lista. Rode create, ou ponha o texto em names")
     for r in linhas:
         if r["scenes"] and r["state"] != "out" and not r["level"]:
@@ -204,7 +227,8 @@ def conferir(raiz):
 
 
 def creditos(raiz):
-    linhas = [r for r in ler(raiz) if r["state"] in ("ready", "approved")]
+    tudo = ler(raiz)
+    linhas = [r for r in tudo if r["state"] in ("ready", "approved")]
     fora = [r for r in linhas if r["origin"] in ("library", "hired")]
     print("Créditos:" if fora else "Nenhum som de fora está pronto.")
     for autor in sorted({r["author"] for r in fora}):
@@ -214,6 +238,8 @@ def creditos(raiz):
         print("\nGerado com IA. Declare na loja (na Steam, no questionário de conteúdo) e guarde a prova do plano pago:")
         for r in ia:
             print(f"  {r['id']} ({r['kind']}): {r['tool']}")
+    if ia := [r for r in tudo if r["origin"] == "generated" and r["state"] in ("idea", "temp") and arquivos(raiz, r)]:
+        print("\nProvisório, gerado com IA. Tire da build que vai para fora, ou declare também:\n" + "\n".join(f"  {r['id']} ({r['kind']}): {r['tool'] or '(falta o gerador)'}" for r in ia))
 
 
 def rodar(*args):
@@ -223,7 +249,11 @@ def rodar(*args):
 def medir(a):
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         sys.exit("Erro: instale o ffmpeg. Windows: winget install Gyan.FFmpeg. macOS: brew install ffmpeg. Linux: pelo gerenciador de pacotes.")
-    lista = [p for g in a.arquivos for p in (sorted(glob.glob(g, recursive=True)) or [g])]
+    raiz = pathlib.Path(a.raiz)
+    def achar(g):
+        achados = [str(raiz / p) for p in sorted(glob.glob(g, root_dir=raiz, recursive=True))]
+        return achados or [str(raiz / g)]  # nome com colchetes não é padrão
+    lista = [p for g in a.arquivos for p in achar(g)]
     ruins, volumes, duracoes = 0, [], []
     for p in lista:
         if not pathlib.Path(p).is_file():
@@ -248,16 +278,21 @@ def medir(a):
             nota.append(f"estoura (pico {pico:+.1f} dB): baixe e exporte de novo")
         if antes > 0.03 and "mudo" not in nota:
             nota.append(f"{antes * 1000:.0f} ms de silêncio no começo: o som responde atrasado")
-        if depois > 0.5:
+        if a.loop and max(antes, depois) > 0.02 and "mudo" not in nota:
+            nota.append("silêncio na ponta: a repetição tem um buraco")
+        elif depois > 0.5:
             nota.append(f"{depois:.1f} s de silêncio no fim")
         if a.loop:
-            pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-f", "s16le", "-"], capture_output=True).stdout
-            s = array.array("h", pcm[:len(pcm) // 2 * 2])
-            if len(s) > 4000:
-                perto = [abs(s[i + 1] - s[i]) for i in [*range(2000), *range(len(s) - 2001, len(s) - 1)]]
-                salto, normal = abs(s[0] - s[-1]), max(sorted(perto)[int(len(perto) * 0.99)], 60)
-                if salto > normal * 3:
+            pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "s16le", "-"], capture_output=True).stdout
+            tudo, canais = array.array("h", pcm[:len(pcm) // 2 * 2]), int(d["channels"])
+            for s in (tudo[c::canais] for c in range(canais)):
+                janela = min(2000, len(s) // 4)
+                if janela < 50:
+                    continue
+                perto = [abs(s[i + 1] - s[i]) for i in [*range(janela), *range(len(s) - janela - 1, len(s) - 1)]]
+                if abs(s[0] - s[-1]) > max(sorted(perto)[int(len(perto) * 0.99)], 60) * 3:
                     nota.append("a emenda da repetição estala")
+                    break
             if p.lower().endswith(".mp3"):
                 nota.append("MP3 põe silêncio nas pontas e quebra a repetição: use WAV ou OGG")
         ruins += bool(nota)
@@ -273,12 +308,15 @@ def medir(a):
     if a.folha:
         n = len(lista)
         entradas = [x for p in lista for x in ("-i", p)]
-        filtro = ";".join(f"[{i}:a]showspectrumpic=s=900x200:legend=0:scale=log:fscale=log[v{i}]" for i in range(n))
+        folha = raiz / a.folha
+        folha.parent.mkdir(parents=True, exist_ok=True)
+        # a mesma régua de tempo para todos: o curto ocupa menos da faixa
+        filtro = ";".join(f"[{i}:a]apad=whole_dur={max(duracoes)},showspectrumpic=s=900x200:legend=0:scale=log:fscale=log[v{i}]" for i in range(n))
         filtro += (";" + "".join(f"[v{i}]" for i in range(n)) + f"vstack=inputs={n}[o]") if n > 1 else ";[v0]null[o]"
-        r = rodar("ffmpeg", "-v", "error", "-y", *entradas, "-filter_complex", filtro, "-map", "[o]", "-frames:v", "1", a.folha)
+        r = rodar("ffmpeg", "-v", "error", "-y", *entradas, "-filter_complex", filtro, "-map", "[o]", "-frames:v", "1", str(folha))
         if r.returncode:
             sys.exit(f"Erro: não fiz a folha. {r.stderr[:300]}")
-        print(f"Folha em {a.folha}, um som por faixa, de cima para baixo na ordem acima: tempo na horizontal, agudo em cima.")
+        print(f"Folha em {folha}, um som por faixa, de cima para baixo na ordem acima: tempo na horizontal, agudo em cima.")
     print("Medido. Se é bom, cansa ou se ouve no meio da partida, só uma pessoa diz.")
     if ruins and a.rigido:
         sys.exit(1)
@@ -293,6 +331,7 @@ def main():
         s.add_parser(n).add_argument("--root", dest="raiz", default=".")
     m = s.add_parser("measure")
     m.add_argument("arquivos", nargs="+")
+    m.add_argument("--root", dest="raiz", default=".", help="pasta do jogo: os arquivos e a folha partem dela")
     m.add_argument("--loop", action="store_true", help="confere também a emenda e se as camadas têm a mesma duração")
     m.add_argument("--sheet", dest="folha", help="PNG com o desenho de cada som, para a IA comparar")
     m.add_argument("--strict", dest="rigido", action="store_true", help="sai com erro se houver aviso em algum arquivo")

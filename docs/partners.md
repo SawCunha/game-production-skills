@@ -13,7 +13,7 @@ Na Unity são 15 pacotes com 97 skills; na Unreal, 17 com 115. Das 84 deste conj
 | `unreal-cpp` | quodsoler | Unreal | C++ na Unreal: jogabilidade, IA, rede, interface |
 | `gamedev` | gamedev-skills | as duas | gêneros de jogo, interface, som, salvamento e lojas |
 | `cores` | SawCunha, o mesmo deste conjunto | as duas | paletas do Sanzo Wada, luz e sombra, contraste e daltonismo |
-| `som-elevenlabs` | **ElevenLabs, oficial** | as duas | gerar efeito, música e voz com IA. **Só entra** com `generative = "yes"` em `[audio]`, no `config.toml` |
+| `som-elevenlabs` | **ElevenLabs, oficial** | as duas | gerar efeito, música e voz com IA. **Só entra** com `generative = "effects"` ou `"yes"` em `[audio]`, no `config.toml` |
 | `ponytail` | DietrichGebert | as duas | código enxuto, revisão do que sobra e lista de atalhos |
 | `dotnet-oficial` | **Microsoft, oficial** | Unity | refatorar C# e revisar testes |
 | `unity-csharp` | dmitriyyukhanov | Unity | escrever e testar C# na Unity |

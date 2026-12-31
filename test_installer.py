@@ -614,34 +614,44 @@ class Teste(unittest.TestCase):
         cenas = self.jogo / "docs/design/story/scenes"
         cenas.mkdir(parents=True, exist_ok=True)
         beat = "## Beats\n| Beat | Player does | Story shows | Lines | Sound | Music | Seconds |\n|---|---|---|---|---|---|---|\n"
-        (cenas / "S1.md").write_text(beat + "| B1 | a | b | | Vento, cabo esticando | calma | 5 |\n| B2 | a | b | | Silêncio | | 5 |\n", encoding="utf-8")
+        (cenas / "S1.md").write_text(beat + "| B1 | a | b | | Vento, cabo esticando, tiro com silenciador (rua, noite) | calma | 5 |\n| B2 | a | b | | Silêncio, viola | viola entra | 5 |\n| B3 | a | b | | sem som | corta | 5 |\n", encoding="utf-8")
         (cenas / "S2.md").write_text(beat + "| B1 | a | b | | vento, cabo no limite | | 5 |\n", encoding="utf-8")
         s = self.solto("audio-direction/scripts/audio.py", "create", "--root", self.jogo)
-        self.assertIn("4 som(ns) novo(s)", s)
+        self.assertIn("7 som(ns) novo(s)", s)
         self.assertIn("cabo_esticando, cabo_no_limite", s)
         f = self.jogo / "docs/design/audio/sounds.csv"
-        t = f.read_text(encoding="utf-8")
+        t = f.read_text(encoding="utf-8-sig")
         self.assertIn("vento,effect,,Vento,,S1; S2,", t)
+        self.assertIn("viola,effect,", t)
+        self.assertIn("viola_2,music,,viola,", t)
+        self.assertIn('"tiro com silenciador (rua, noite)"', t)
         self.assertIn("calma,music,", t)
         # a pessoa junta os dois cabos em um som só
         t = "\n".join(x.replace("cabo esticando", "cabo esticando; cabo no limite") for x in t.splitlines() if not x.startswith("cabo_no_limite")) + "\n"
-        f.write_text(t, encoding="utf-8")
-        self.assertIn("0 som(ns) novo(s), 3 no total", self.solto("audio-direction/scripts/audio.py", "create", "--root", self.jogo))
-        self.assertIn("cabo esticando; cabo no limite,,S1; S2", f.read_text(encoding="utf-8"))
-        cab = f.read_text(encoding="utf-8").splitlines()[0]
+        # e acrescenta uma linha e uma coluna suas, em um Excel que salva com ponto e vírgula
+        t = "\n".join(x + (",dono" if i == 0 else ",") for i, x in enumerate(t.splitlines())) + "\nmenu,effect,2,clique,,menu principal,,,,,,,,,idea,,Ana\n"
+        linhas = list(csv.reader(t.splitlines()))
+        with f.open("w", encoding="cp1252", newline="") as x:
+            csv.writer(x, delimiter=";").writerows(linhas)
+        self.assertIn("0 som(ns) novo(s), 7 no total", self.solto("audio-direction/scripts/audio.py", "create", "--root", self.jogo))
+        self.assertIn("cabo esticando; cabo no limite,,S1; S2", f.read_text(encoding="utf-8-sig"))
+        self.assertIn("clique,,menu principal,,,,,,,,,idea,,Ana", f.read_text(encoding="utf-8-sig"))
+        cab = f.read_text(encoding="utf-8-sig").splitlines()[0]
         (self.jogo / "Assets").mkdir(exist_ok=True)
         (self.jogo / "Assets/v_01.wav").write_bytes(b"x")
-        f.write_text(cab + "\nvento,effect,1,Vento,perigo,S1,2,,Assets/v_*.wav,library,Ana,CC BY-NC 4.0,,,ready,\ncabo,effect,1,cabo esticando,x,S1,,,,generated,,termos,,,idea,\n", encoding="utf-8")
+        f.write_text(cab + "\nvento,effect,1,Vento,perigo,S1,2,,Assets/v_*.wav,library,Ana,CC BY-NC 4.0,,,ready,\ncabo,effect,1,cabo esticando,x,S1,,,Assets/v_*.wav,generated,,termos,,,temp,\n", encoding="utf-8")
         r = subprocess.run([sys.executable, AQUI / "skills" / "audio-direction/scripts/audio.py", "check", "--root", self.jogo], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(r.returncode, 1)
-        for x in ("não serve para jogo vendido", "pede 2 variações e tem 1", "falta o endereço", "diga em tool", "'cabo no limite' (S2) está na cena e fora da lista", "'calma' (S1)"):
+        for x in ("não serve para jogo vendido", "pede 2 variações e tem 1", "falta o endereço", "diga em tool", "a decisão não foi tomada", "'cabo no limite' (S2) está na cena e fora da lista", "'calma' (S1)"):
             self.assertIn(x, r.stdout)
+        self.assertIn("Provisório, gerado com IA", self.solto("audio-direction/scripts/audio.py", "credits", "--root", self.jogo))
 
     def test_som_por_ia_so_com_a_configuracao(self):
         import install as instalar
         vale = instalar.config.ler(self.jogo)[0]
         self.assertNotIn("som-elevenlabs", instalar.pacotes("unity", vale))
         self.assertIn("som-elevenlabs", instalar.pacotes("unity", vale | {"audio.generative": "yes"}))
+        self.assertIn("som-elevenlabs", instalar.pacotes("unity", vale | {"audio.generative": "effects"}))
         self.assertIn("cores", instalar.pacotes("unity", vale))
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "sem ffmpeg")
@@ -657,10 +667,10 @@ class Teste(unittest.TestCase):
         bom, ruim = som("bom.wav", seno(48000, 100, 0.4)), som("ruim.wav", [0] * 9600 + seno(48000 - 120, 100, 1.0))
         s = self.solto("audio-direction/scripts/audio.py", "measure", bom, "--loop")
         self.assertNotIn("Aviso", s)
-        s = self.solto("audio-direction/scripts/audio.py", "measure", ruim, som("corte.wav", seno(47880, 100, 0.4)), "--loop", "--sheet", self.jogo / "f.png")
+        s = self.solto("audio-direction/scripts/audio.py", "measure", ruim, som("corte.wav", seno(47880, 100, 0.4)), "--loop", "--sheet", "nova/f.png", "--root", self.jogo)
         for x in ("200 ms de silêncio no começo", "estoura", "a emenda da repetição estala", "durações diferentes"):
             self.assertIn(x, s)
-        self.assertTrue((self.jogo / "f.png").stat().st_size > 1000)
+        self.assertTrue((self.jogo / "nova/f.png").stat().st_size > 1000)
 
     def test_achados_do_pedagio(self):
         """Pendência escrita de outro jeito, ligação quebrada, caminho refeito ao mover a cena e promessa fora do formato."""
