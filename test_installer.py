@@ -214,6 +214,38 @@ class Teste(unittest.TestCase):
         self.assertIn("não tem mais a", recado)
         self.assertIsNone(install.ultima({"url": str(self.t / "nada"), "commit": "x"}))
 
+    def test_versao_minima(self):
+        """Abaixo da mínima não entra, nem se já estava; a partir dela entra; sem internet, fica a que já atendia."""
+        import contextlib, io
+        import install
+        r = {"url": "x", "commit": "velho", "skills": ["a"], "tag": "v0.4.0", "minimo": "v0.4.1", "licenca": "MIT"}
+        self.assertEqual([install.atende(r, t) for t in ("v0.4.0", "v0.4.1", "v0.10.0", "v0.4.1-beta", None)], [False, True, True, False, False])
+        self.assertTrue(install.atende({}, None))
+        m = install.rota.REPOS[install.MESHMIND]
+        self.assertEqual([install.atende(m, t) for t in ("v0.4.0", "v0.4.1", "v0.5.0")], [False, True, True])
+        guarda = install.ultima, install.baixar, install.rota.REPOS
+        self.addCleanup(lambda: (setattr(install, "ultima", guarda[0]), setattr(install, "baixar", guarda[1]), setattr(install.rota, "REPOS", guarda[2])))
+        install.rota.REPOS = {"p": r}
+        def roda(nova, antes=None, conferidas=False, erro=None):
+            i = install.Instalador(self.jogo, False)
+            i.pacotes = {"p": antes} if antes else {}
+            install.ultima = lambda _: nova
+            install.baixar = lambda n, q, t: ({}, erro) if erro else ((t / n).mkdir(exist_ok=True), ({"a": t / n}, None))[1]
+            tmp = self.t / "min"
+            tmp.mkdir(exist_ok=True)
+            with contextlib.redirect_stdout(io.StringIO()) as s:
+                fontes, _, falhou = i.parceiras(["p"], "unity", {}, tmp, "short", conferidas)
+            return sorted(fontes), i.pacotes.get("p", {}).get("tag"), falhou, s.getvalue()
+        velha = {"commit": "velho", "skills": ["a"], "tag": "v0.4.0"}
+        for x in (roda(("velho", "velho"), velha), roda(("n", "v0.4.1"), velha, conferidas=True)):
+            self.assertEqual(x[:3], ([], None, False))
+            self.assertIn("esperando", x[3])
+        self.assertEqual(roda(("n", "v0.4.1"), velha)[:3], (["a"], "v0.4.1", False))
+        self.assertEqual(roda(("n", "v0.5.0"))[:3], (["a"], "v0.5.0", False))
+        self.assertEqual(roda(None, velha)[:3], ([], None, True))
+        x = roda(("n", "v0.4.1"), erro="caiu")  # não volta para a conferida, que é velha
+        self.assertEqual((x[0], x[2]), ([], True))
+
     def test_montar_parceira(self):
         """Prefixo, pasta de apoio, trocas de caminho e nota entram na cópia, não no original."""
         sys.path.insert(0, str(AQUI))

@@ -219,6 +219,11 @@ def ultima(r):
     return refs.get(f"refs/tags/{tag}^{{}}", refs[f"refs/tags/{tag}"]), tag
 
 
+def atende(r, tag):
+    """A versão chega à mínima do pacote ('minimo')? Quem não tem mínima aceita qualquer uma."""
+    return "minimo" not in r or bool(tag and (n := numeros(tag, r["tag"])) and n >= numeros(r["minimo"], r["tag"]))
+
+
 def baixar_ultima(nome, r, novo, tmp):
     """A versão nova, ou a conferida se a nova não baixar ou perder alguma skill. Devolve (skills, erro, commit, recado)."""
     recado = ""
@@ -234,6 +239,8 @@ def baixar_ultima(nome, r, novo, tmp):
         for x in (tmp / nome, tmp / f"{nome}.pronto"):
             if x.exists():
                 apagar(x)
+    if not atende(r, r.get("tag")):
+        return {}, f"{recado.split(';')[0]}, e a conferida é anterior à {r['minimo']}, a mínima aceita", r["commit"], ""
     skills, erro = baixar(nome, r, tmp)
     return skills, erro, r["commit"], recado
 
@@ -535,7 +542,17 @@ class Instalador:
         with ThreadPoolExecutor(8) as grupo:
             novas = dict(zip(quais, grupo.map(lambda n: None if conferidas else ultima(rota.REPOS[n]), quais)))
         for nome in quais:
-            antes = self.pacotes.get(nome, {})
+            antes, r = self.pacotes.get(nome, {}), rota.REPOS[nome]
+            nova = novas[nome]
+            tag = r.get("tag") if conferidas or (nova and nova[0] == r["commit"]) else nova[1] if nova else antes.get("tag")
+            if not atende(r, tag):  # as skills e o servidor da versão velha saem juntos
+                self.pacotes.pop(nome, None)
+                if nova or conferidas:
+                    print(f"  esperando  {nome}: só entra da {r['minimo']} em diante, e a {'conferida' if conferidas else 'última publicada'} é a {tag}. Rode este instalador de novo quando ela sair")
+                else:
+                    falhou = True
+                    print(f"  FALHOU     {nome}: não consegui ver se a {r['minimo']} já saiu")
+                continue
             inteiro = antes.get("skills") and self.antes.get("lista") == lista and all(
                 (self.raiz / o / s).is_dir() and impressao(self.raiz / o / s) == self.instaladas.get(o, {}).get(s) for o in destinos for s in antes["skills"])
             # A lista deste conjunto pode ter crescido sem o pacote mudar. Instalação de antes não guardava o que pediu
@@ -564,6 +581,8 @@ class Instalador:
                     del skills[n]
                 fontes |= skills
                 self.pacotes[nome] = {"commit": commit, "skills": sorted(skills), "pedido": sorted(para_engine(rota.REPOS[nome]["skills"], engine))}
+                if "minimo" in rota.REPOS[nome]:
+                    self.pacotes[nome]["tag"] = novas[nome][1] if novas[nome] and commit == novas[nome][0] != rota.REPOS[nome]["commit"] else rota.REPOS[nome]["tag"]
                 self.licencas.mkdir(parents=True, exist_ok=True)
                 textos = [x.read_text(encoding="utf-8", errors="replace") for x in sorted((tmp / nome).iterdir()) if x.is_file() and re.match(r"licen[sc]e", x.name, re.I)]
                 if textos:  # alguns autores usam mais de uma licença
@@ -989,6 +1008,9 @@ def conferir(i):
         if mudadas:
             print(f"  [nota] editadas por você em {onde}: {', '.join(mudadas)}. Ao atualizar, a sua versão vai para .skills-jogo/previous")
     fora = [n for n in pacotes(a["engine"], config.ler(i.raiz)[0]) if n not in a["pular"] and n not in i.pacotes]
+    if espera := [n for n in fora if "minimo" in rota.REPOS[n]]:  # não é defeito da instalação
+        print("  Esperando versão: " + ", ".join(f"{n}, da {rota.REPOS[n]['minimo']} em diante" for n in espera))
+        fora = [n for n in fora if n not in espera]
     sobram = [n for n in i.pacotes if n not in pacotes(a["engine"], config.ler(i.raiz)[0])]
     ver(not sobram, "nenhum pacote que a configuração não libera", f"a configuração não libera mais: {', '.join(sobram)}. Rode o instalador para tirar")
     ver(not fora, f"{len(i.pacotes)} pacotes de outros autores", f"pacotes que faltam: {', '.join(fora)}")

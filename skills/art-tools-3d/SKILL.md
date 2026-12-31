@@ -18,7 +18,7 @@ Write the answer in `[art]`, `models_3d`. The three can live together: heroes by
 | Who | Good for | Not for |
 |---|---|---|
 | **Ready library**, `../art-direction-3d/references/libraries.md` | Scenery, common props | What gives the game its identity |
-| **MeshMind** (partner skill `meshmind-asset`) | Hard pieces with measures: turret, barrier, sign, truck body, furniture. The agent writes the form, the user approves, Blender finishes | Characters, animals, organic forms. A picture turned into a model is a later phase of that project |
+| **MeshMind** (partner skill `meshmind-asset`) | Hard pieces with measures: turret, barrier, sign, truck body, furniture. The agent writes the form, the user approves, Blender finishes | Characters, animals, organic forms. Its `neural_*` tools turn a picture into a model with generative AI: only if the user asks for it by name |
 | **Artist**, `art-import-3d` for the order and `game-business` for the contract | Characters, main vehicles, a style of its own | Tight deadline without a sheet |
 
 With MeshMind:
@@ -28,7 +28,7 @@ With MeshMind:
 3. **One place for the color.** Either MeshMind applies the textures and bakes, or it delivers with unwrapped coordinates and `textures.py` dresses it. For several gangs and three states of the same car, the second.
 4. `check_model.py` of `art-import-3d`, and then the test scene.
 
-It needs Blender 5.2 LTS on the computer. The server arrives already connected by the installer, for each agent (`[mcp]` in the configuration). Whoever sells the game declares content made with AI according to the store's question: a model whose form an agent wrote is worth asking about (`store-steam`, step 3).
+It needs MeshMind 0.4.1 or newer and Blender 5.2 LTS on the computer. No `meshmind-asset` skill? That version was not out when the project was installed: run the installer again. The server arrives already connected by the installer, for each agent (`[mcp]` in the configuration). Whoever sells the game declares content made with AI according to the store's question: a model whose form an agent wrote is worth asking about (`store-steam`, step 3).
 
 ## 1. Does it need any of them?
 
