@@ -251,3 +251,10 @@ telemetria onde jogadores param desistem metricas dados crash travou relatorio p
 salvar save progresso carregar inventario itens missao missoes conquista conquistas pausa opcoes configuracoes velocidade tempo inventory quest achievement settings pause,todas,game-systems-common
 fisica personagem 3d boneco ragdoll tecido cabelo rosto treme atravessa parede physics character cloth hair,todas,game-systems-3d
 preco cobrar dlc microtransacao loot box caixa surpresa gratis monetizacao price monetization,todas,gd-economy
+fazer som gravar editar audio compor camada loop emenda soundcraft loopcraft audacity ffmpeg mcp record edit compose sound program,todas,audio-tools
+gerar som musica voz ia inteligencia artificial elevenlabs suno stable gerador generate ai sound music,todas,audio-generation
+lista sons cena cenas licenca sons creditos sound list scenes,todas,audio-direction
+ambiente ambiencia som fundo vento chuva grilos passaros noite bioma eco listener ouvinte ambience soundscape wind rain birds reverb,todas,audio-ambience
+motor carro explosao tiro impacto metal rangido radio megafone construir som engine explosion impact creak radio voice,todas,audio-tools
+biblioteca imagem imagens textura texturas modelos icones gratis free cc0 banco fotos kenney megascans library textures,todas,art-direction-3d
+biblioteca sons gratis free freesound sonniss library sounds,todas,audio-direction

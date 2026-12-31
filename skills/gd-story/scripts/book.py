@@ -530,7 +530,7 @@ def pagina(h):
         c.append("<h3>Passo a passo</h3>")
         for a in r["_acoes"]:
             faz = a.get("player does", "").strip(" -—")
-            c.append(f'<p><b>{e(a["beat"])}.</b> {e(a.get("story shows", ""))}' + (f"<br><b>O jogador:</b> {e(faz)}" if faz else "") + (f'<br><span class="r">Som: {e(a["sound"])}</span>' if a.get("sound", "").strip(" -—") else "") + f"</p>{falas(h, story.lista(a.get('lines')))}")
+            c.append(f'<p><b>{e(a["beat"])}.</b> {e(a.get("story shows", ""))}' + (f"<br><b>O jogador:</b> {e(faz)}" if faz else "") + (f'<br><span class="r">Som: {e(a["sound"])}</span>' if a.get("sound", "").strip(" -—") else "") + (f'<br><span class="r">Música: {e(a["music"])}</span>' if a.get("music", "").strip(" -—") else "") + f"</p>{falas(h, story.lista(a.get('lines')))}")
         if r["_mapa"]:
             c.append(f'<h3>Mapa</h3><div class="mapa">{mapa(r["_mapa"])}</div>' + "".join(f'<p class="r">{e(m["mark"])}: {e(m["note"])}</p>' for m in r["_mapa"] if m.get("note")))
         if q:
@@ -538,7 +538,7 @@ def pagina(h):
             c.append(f'<h3>Storyboard</h3><button data-toca="{e(s)}">Assistir</button><p class="r">Seta preta: quem anda. Seta branca: a câmera.</p><div class="qs">')
             for k in q["_cortes"]:
                 dur = tempo(k.get("time"), fps) or 2
-                c.append(f'<div class="qd" data-ms="{round(dur * 1000)}" data-som="{e(k.get("sound", ""))}">{quadro(k, cores, aparencia(q))}<p class="r">{e(k["cut"])} · {e(tela(k.get("size", "")))}, {e(tela(k.get("angle", "")))}, {e(tela(k.get("camera", "")))} · {dur:.1f} s</p><p>{e(k.get("action", ""))}</p>{falas(h, story.lista(k.get("lines")))}' + (f'<p class="r">Som: {e(k["sound"])}</p>' if k.get("sound", "").strip(" -—") else "") + "</div>")
+                c.append(f'<div class="qd" data-ms="{round(dur * 1000)}" data-som="{e(k.get("sound", ""))}">{quadro(k, cores, aparencia(q))}<p class="r">{e(k["cut"])} · {e(tela(k.get("size", "")))}, {e(tela(k.get("angle", "")))}, {e(tela(k.get("camera", "")))} · {dur:.1f} s</p><p>{e(k.get("action", ""))}</p>{falas(h, story.lista(k.get("lines")))}' + (f'<p class="r">Som: {e(k["sound"])}</p>' if k.get("sound", "").strip(" -—") else "") + (f'<p class="r">Música: {e(k["music"])}</p>' if k.get("music", "").strip(" -—") else "") + "</div>")
             c.append("</div>")
         if r["_quando"]:
             rot = {"fails": "falhar", "waits": "ficar parado", "explores": "explorar", "leaves": "sair", "skips": "pular", "reloads": "carregar o save"}

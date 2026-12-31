@@ -152,8 +152,9 @@ import route as rota  # noqa: E402
 MAESTROS = ("game-maestro", "jogo-maestro")  # o segundo é o nome de antes da 1.2.0
 
 
-def pacotes(engine):
-    return [n for n, _ in rota.do_grupo([engine])]
+def pacotes(engine, vale=None):
+    """Os pacotes da engine. Com a configuração em mãos, sem os que ela não libera, como os geradores de som por IA."""
+    return [n for n, r in rota.do_grupo([engine]) if not vale or not r.get("pede") or vale[r["pede"][0]] in r["pede"][1]]
 
 
 COMO = """
@@ -852,7 +853,9 @@ def conferir(i):
         mudadas = [n for n, h in skills.items() if n not in somem and impressao(i.raiz / onde / n) != h]
         if mudadas:
             print(f"  [nota] editadas por você em {onde}: {', '.join(mudadas)}. Ao atualizar, a sua versão vai para .skills-jogo/previous")
-    fora = [n for n in pacotes(a["engine"]) if n not in a["pular"] and n not in i.pacotes]
+    fora = [n for n in pacotes(a["engine"], config.ler(i.raiz)[0]) if n not in a["pular"] and n not in i.pacotes]
+    sobram = [n for n in i.pacotes if n not in pacotes(a["engine"], config.ler(i.raiz)[0])]
+    ver(not sobram, "nenhum pacote que a configuração não libera", f"a configuração não libera mais: {', '.join(sobram)}. Rode o instalador para tirar")
     ver(not fora, f"{len(i.pacotes)} pacotes de outros autores", f"pacotes que faltam: {', '.join(fora)}")
     somem = [s for s in i.subagentes if not (i.raiz / s).is_file()]
     ver(i.subagentes and not somem, f"{len(i.subagentes)} subagentes", f"subagentes que faltam: {', '.join(somem) or 'todos'}")
@@ -945,7 +948,9 @@ def main():
         pular = i.antes["pular"]
     else:
         pular = escolher_pacotes(engine, calado)
-    baixa = [n for n in pacotes(engine) if n not in pular]
+    livres = pacotes(engine, config.ler(raiz)[0])
+    pular = [n for n in pular if n in livres or n in (a.pular or [])]  # o que a configuração não libera ninguém escolheu deixar de fora
+    baixa = [n for n in livres if n not in pular]
     if baixa and not shutil.which("git"):
         sys.exit("Erro: o git não está instalado. Instale-o (https://git-scm.com/downloads) ou use --sem-parceiras.")
 
@@ -970,6 +975,10 @@ def main():
         fontes, manter, falhou = i.parceiras(baixa, engine, destinos, pathlib.Path(tmp), lista, vale["skills.partners"] == "checked")
         if pular:
             print(f"  de fora    {', '.join(pular)}")
+        if "som-elevenlabs" in pular:
+            print("  Aviso: som-elevenlabs está liberado na configuração, mas ficou de fora. Para trazer: --com-parceiras")
+        elif "som-elevenlabs" not in baixa:
+            print('  desligado  som-elevenlabs: gera som com IA. Para trazer, generative = "yes" em [audio], no config.toml')
 
         print("\n2. Pôr nas pastas dos agentes")
         todas = {n: ORIGEM / n for n in nomes} | fontes

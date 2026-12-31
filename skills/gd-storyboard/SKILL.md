@@ -57,7 +57,8 @@ At the top, `- look: King crown beard; Cook bun apron` (how to tell each one apa
 | `Draw` | The sketch, below |
 | `Action` | What happens, in one or two sentences |
 | `Lines` | Ids from `lines.csv` |
-| `Sound` | Effect, music, silence |
+| `Sound` | Effect and silence, one per comma, with the same words of the scene script |
+| `Music` | Optional: what enters, changes or stops |
 | `Time` | Seconds and frames: `4+12` is 4 seconds and 12 frames |
 | `Out` | `cut`, `dissolve`, `fade` or `gameplay`, which returns control |
 

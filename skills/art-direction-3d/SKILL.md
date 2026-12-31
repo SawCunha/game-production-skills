@@ -18,6 +18,7 @@ Open only the one for the decision of the moment:
 | Decision | Guide |
 |---|---|
 | The order, references, target picture, sheet of a piece, packs, rights | `references/process.md` |
+| Free images, textures, models, icons and photos, site by site | `references/libraries.md` |
 | Camera, silhouette, what is read first, crowded screens | `references/camera.md` |
 | Style of the surface, textures, wear, maps, compression | `references/materials-textures.md` |
 | Light, shadow, color by place, tone mapping, fog, effects of image | `references/light-shadow.md` |

@@ -79,7 +79,7 @@ Start with a **colored rectangle of the right size**. The game is proven without
 
 ## Origin and license
 
-Every piece that is not yours enters the list with author, address, license and date. CC0 allows everything; CC-BY requires credit; NC does **not** work for a sold game; "free" without a written license does not work. The same goes for fonts and sound.
+Every piece that is not yours enters the list with author, address, license and date. Where to get them, site by site: `../art-direction-3d/references/libraries.md`. CC0 allows everything; CC-BY requires credit; NC does **not** work for a sold game; "free" without a written license does not work. The same goes for fonts and sound.
 
 **Generative AI:** this set draws with programs, not image generators. Using one is the user's decision, changes the art direction and must be declared in the store (`store-steam`). Ask beforehand, never midway.
 

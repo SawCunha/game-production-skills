@@ -2,6 +2,17 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.7.0 (2026-12-31)
+
+- **A lista de sons sai das cenas.** O `audio.py create` junta o que os roteiros e os storyboards pedem em `docs/design/audio/sounds.csv`, diz em que cenas cada som aparece e aponta os que talvez sejam o mesmo. O `check` acusa som fora da lista, licença que não serve para vender, variação ou arquivo que falta. O `credits` escreve os créditos e o que declarar de IA na loja.
+- **Som medido.** `audio.py measure` diz duração, volume, pico, silêncio no começo e se a repetição estala, e desenha cada som em uma folha para a IA comparar. Quem ouve e aprova é sempre uma pessoa.
+- **Skill nova `audio-tools`:** fazer e editar som e música sem IA, com SoundCraft e LoopCraft, os programas de som do ArtCraft, por comando ou MCP. Traz um guia de como cada tipo de som é construído (veículo, cabo, tiro, impacto, máquina, interface, rádio) e o `starters.py`, que faz vento, chuva, grilos, motor, explosão, impactos, interface e voz de rádio, como rascunho para mudar.
+- **Skill nova `audio-ambience`:** o som de fundo como sistema, e não como um arquivo que se repete: camadas, sons ao acaso, hora, clima, perigo, câmera de cima, passos na Unity e na Unreal, e o que soa em cada lugar do Brasil, com o que foi confirmado.
+- **Guias de bibliotecas grátis,** de som e de imagem (texturas, modelos, ícones e fotos), para jogo vendido, site por site, com fontes brasileiras.
+- **Skill nova `audio-generation`:** gerador de IA só depois que você decide. Compara ElevenLabs, Suno, Stable Audio, ACE-Step e o ArtCraft, com licença por plano, custo, registro e declaração na Steam.
+- **`audio.generative` na configuração:** `ask`, `no`, `effects` ou `yes`. Com os dois últimos, o instalador traz três skills oficiais da ElevenLabs.
+- **Coluna `Music`** nos roteiros e storyboards, e um lembrete novo para arquivos de som. Os agentes de arte e de testes agora sabem cuidar de som.
+
 ## 1.6.0 (2026-12-30)
 
 - **História dividida por episódio.** Campanha longa ganha `episodes/E1/`, com cenas, falas e índice próprios. `story.py episode` leva as cenas que já existem, e os conferidores juntam tudo: promessa que atravessa episódios passa a ser conferida. Serve também quando o jogador escolhe a ordem, ou o caminho dentro de um episódio: a conferência segue o caminho mais curto. História curta continua como estava.

@@ -297,7 +297,7 @@ class Teste(unittest.TestCase):
         claude, agy = ((self.jogo / x / "rules/game-code.md").read_text(encoding="utf-8") for x in (".claude", ".agents"))
         self.assertIn('paths:\n  - "**/Assets/**/*.cs"\n', claude)
         self.assertIn('trigger: glob\nglobs: "**/Assets/**/*.cs, **/Packages/**/*.cs"', agy)
-        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 10)
+        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 11)
         self.assertNotIn("Unreal", claude)
         # A pessoa tira uma proteção e muda uma rule: atualizar não desfaz
         d["permissions"]["ask"].remove("Edit(*.asset)")
@@ -607,6 +607,89 @@ class Teste(unittest.TestCase):
         self.assertIn("Configuração certa", self.script("config.py", "check"))
         self.instala()
         self.assertEqual(cfg.read_text(encoding="utf-8"), novo)
+
+    def test_sons(self):
+        """A lista sai das cenas, não perde o que foi preenchido, e acusa licença, arquivo e IA."""
+        self.script("project.py", "init")
+        cenas = self.jogo / "docs/design/story/scenes"
+        cenas.mkdir(parents=True, exist_ok=True)
+        beat = "## Beats\n| Beat | Player does | Story shows | Lines | Sound | Music | Seconds |\n|---|---|---|---|---|---|---|\n"
+        (cenas / "S1.md").write_text(beat + "| B1 | a | b | | Vento, cabo esticando, tiro com silenciador (rua, noite) | calma | 5 |\n| B2 | a | b | | Silêncio, viola | viola entra | 5 |\n| B3 | a | b | | sem som | corta | 5 |\n", encoding="utf-8")
+        (cenas / "S2.md").write_text(beat + "| B1 | a | b | | vento, cabo no limite | | 5 |\n", encoding="utf-8")
+        s = self.solto("audio-direction/scripts/audio.py", "create", "--root", self.jogo)
+        self.assertIn("7 som(ns) novo(s)", s)
+        self.assertIn("cabo_esticando, cabo_no_limite", s)
+        f = self.jogo / "docs/design/audio/sounds.csv"
+        t = f.read_text(encoding="utf-8-sig")
+        self.assertIn("vento,effect,,Vento,,S1; S2,", t)
+        self.assertIn("viola,effect,", t)
+        self.assertIn("viola_2,music,,viola,", t)
+        self.assertIn('"tiro com silenciador (rua, noite)"', t)
+        self.assertIn("calma,music,", t)
+        # a pessoa junta os dois cabos em um som só
+        t = "\n".join(x.replace("cabo esticando", "cabo esticando; cabo no limite") for x in t.splitlines() if not x.startswith("cabo_no_limite")) + "\n"
+        # e acrescenta uma linha e uma coluna suas, em um Excel que salva com ponto e vírgula
+        t = "\n".join(x + (",dono" if i == 0 else ",") for i, x in enumerate(t.splitlines())) + "\nmenu,effect,2,clique,,menu principal,,,,,,,,,idea,,Ana\n"
+        linhas = list(csv.reader(t.splitlines()))
+        with f.open("w", encoding="cp1252", newline="") as x:
+            csv.writer(x, delimiter=";").writerows(linhas)
+        self.assertIn("0 som(ns) novo(s), 7 no total", self.solto("audio-direction/scripts/audio.py", "create", "--root", self.jogo))
+        self.assertIn("cabo esticando; cabo no limite,,S1; S2", f.read_text(encoding="utf-8-sig"))
+        self.assertIn("clique,,menu principal,,,,,,,,,idea,,Ana", f.read_text(encoding="utf-8-sig"))
+        cab = f.read_text(encoding="utf-8-sig").splitlines()[0]
+        (self.jogo / "Assets").mkdir(exist_ok=True)
+        (self.jogo / "Assets/v_01.wav").write_bytes(b"x")
+        f.write_text(cab + "\nvento,effect,1,Vento,perigo,S1,2,,Assets/v_*.wav,library,Ana,CC BY-NC 4.0,,,ready,\ncabo,effect,1,cabo esticando,x,S1,,,Assets/v_*.wav,generated,,termos,,,temp,\n", encoding="utf-8")
+        r = subprocess.run([sys.executable, AQUI / "skills" / "audio-direction/scripts/audio.py", "check", "--root", self.jogo], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 1)
+        for x in ("não serve para jogo vendido", "pede 2 variações e tem 1", "falta o endereço", "diga em tool", "a decisão não foi tomada", "'cabo no limite' (S2) está na cena e fora da lista", "'calma' (S1)"):
+            self.assertIn(x, r.stdout)
+        self.assertIn("Provisório, gerado com IA", self.solto("audio-direction/scripts/audio.py", "credits", "--root", self.jogo))
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "sem ffmpeg")
+    def test_sons_de_partida(self):
+        """Os roteiros saem iguais a cada vez, o motor fecha a repetição, e a emenda que muda de volume é acusada."""
+        s = AQUI / "skills/audio-tools/scripts/starters.py"
+        roda = lambda *a: subprocess.run([sys.executable, s, *map(str, a)], capture_output=True, text=True, encoding="utf-8")
+        for n in ("wind", "metal_hit", "ui_deny"):
+            self.assertEqual(roda("write", n, "--to", self.t / "a").returncode, 0)
+            roda("write", n, "--to", self.t / "b")
+            t = (self.t / "a" / f"{n}.jsonl").read_text(encoding="utf-8")
+            self.assertEqual(t, (self.t / "b" / f"{n}.jsonl").read_text(encoding="utf-8"))
+            self.assertTrue(all(isinstance(json.loads(x), dict) for x in t.splitlines() if not x.startswith("#")))
+        r = roda("engine", "--rpm", 1400, "--load", .35, "--to", self.t / "a")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("Aviso", self.solto("audio-direction/scripts/audio.py", "measure", self.t / "a/engine_1400.wav", "--loop"))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anoisesrc=d=6:a=0.5:r=48000:seed=3,volume='0.05+t/7':eval=frame", str(self.t / "sobe.wav")], check=True)
+        self.assertIn("na emenda da repetição", self.solto("audio-direction/scripts/audio.py", "measure", self.t / "sobe.wav", "--loop"))
+        self.assertNotEqual(roda("loop", self.t / "sobe.wav", self.t / "sobe.wav", "--length", 4).returncode, 0)
+        self.assertEqual(roda("radio", self.t / "sobe.wav", self.t / "radio.wav").returncode, 0)
+
+    def test_som_por_ia_so_com_a_configuracao(self):
+        import install as instalar
+        vale = instalar.config.ler(self.jogo)[0]
+        self.assertNotIn("som-elevenlabs", instalar.pacotes("unity", vale))
+        self.assertIn("som-elevenlabs", instalar.pacotes("unity", vale | {"audio.generative": "yes"}))
+        self.assertIn("som-elevenlabs", instalar.pacotes("unity", vale | {"audio.generative": "effects"}))
+        self.assertIn("cores", instalar.pacotes("unity", vale))
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "sem ffmpeg")
+    def test_medir_som(self):
+        """Silêncio no começo, pico estourado e emenda que estala."""
+        import math, struct, wave
+        def som(nome, valores):
+            with wave.open(str(self.jogo / nome), "wb") as w:
+                w.setparams((1, 2, 48000, 0, "NONE", ""))
+                w.writeframes(b"".join(struct.pack("<h", max(-32768, min(32767, int(v * 32767)))) for v in valores))
+            return self.jogo / nome
+        seno = lambda n, f, a: [a * math.sin(2 * math.pi * f * i / 48000) for i in range(n)]
+        bom, ruim = som("bom.wav", seno(48000, 100, 0.4)), som("ruim.wav", [0] * 9600 + seno(48000 - 120, 100, 1.0))
+        s = self.solto("audio-direction/scripts/audio.py", "measure", bom, "--loop")
+        self.assertNotIn("Aviso", s)
+        s = self.solto("audio-direction/scripts/audio.py", "measure", ruim, som("corte.wav", seno(47880, 100, 0.4)), "--loop", "--sheet", "nova/f.png", "--root", self.jogo)
+        for x in ("200 ms de silêncio no começo", "estoura", "a emenda da repetição estala", "durações diferentes"):
+            self.assertIn(x, s)
+        self.assertTrue((self.jogo / "nova/f.png").stat().st_size > 1000)
 
     def test_achados_do_pedagio(self):
         """Pendência escrita de outro jeito, ligação quebrada, caminho refeito ao mover a cena e promessa fora do formato."""

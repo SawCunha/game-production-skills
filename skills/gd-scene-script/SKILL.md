@@ -47,7 +47,7 @@ Text and section titles in `document_output_language`. Keys and table headers in
 
 - **Top:** `tier`, `control`, `place` (from `bible.md`), `when` (story day first: `2 night`), `who` (whoever is seen, speaking or not), `tension` from 1 to 5, `minutes`, `trigger` (what starts it), `exit` (what ends it), `reads` and `writes` (what the game remembers, such as `kept_key`), `status`: `draft`, `review`, `graybox`, `locked`.
 - **Plot:** layer 1.
-- **Beats:** `Beat`, `Player does`, `Story shows`, `Lines`, `Sound`, `Seconds`.
+- **Beats:** `Beat`, `Player does`, `Story shows`, `Lines`, `Sound`, `Seconds`, and `Music` if it changes. In `Sound`, one thing per comma, and the **same words** for the same sound in every scene: `audio-direction` turns this column into the game's list of sounds. In `Music`, only what changes: `calm`, `danger enters`, `cut`.
 - **What if the player:** the six situations below.
 - **Knowledge:** `Fact`, `Learned by`, `Used by`. Only what is new or used in this scene. Learned in an earlier one and used here: only `Used by`. `Player` can learn too.
 - **Map:** for played scenes.

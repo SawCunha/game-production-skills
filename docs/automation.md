@@ -14,7 +14,7 @@ No OpenCode, tudo passa por `.opencode/plugins/game-skills.js`, que o instalador
 
 ## Lembretes
 
-São 13, de 90 a 190 tokens cada, em inglês porque são para a IA: código, testes, cenas e prefabs, pacotes e configurações, documentos, história, arte, mapas, shaders e telas da Unity. O jogo recebe só os da engine dele. Mexeu em um teste, ela lê o de testes e nenhum outro.
+São 14, de 90 a 190 tokens cada, em inglês porque são para a IA: código, testes, cenas e prefabs, pacotes e configurações, documentos, história, arte, som, mapas, shaders e telas da Unity. O jogo recebe só os da engine dele. Mexeu em um teste, ela lê o de testes e nenhum outro.
 
 Lembrete é orientação: a IA costuma seguir, mas nada a obriga. O que obriga são a proteção e os hooks.
 
