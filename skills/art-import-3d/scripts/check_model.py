@@ -137,7 +137,7 @@ def origens(pastas: list[pathlib.Path]) -> int:
     if not vistos:
         print("Nenhum registro de origem (.provenance.json) nestas pastas. Os modelos de fora do MeshMind ficam na tabela de art.md.")
         return 0
-    print(f"\n{len(vistos)} modelo(s), {ruins} sem licença para vender.")
+    print(f"\n{len(vistos)} arquivo(s) de modelo, {ruins} sem licença para vender.")
     print("Declarar na loja como feito com IA generativa: " + (", ".join(com_ia) if com_ia else "nenhum, pelos registros. Forma escrita por um agente não aparece aqui") + ".")
     return int(bool(ruins))
 

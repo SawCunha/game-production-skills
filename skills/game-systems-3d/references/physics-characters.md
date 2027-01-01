@@ -64,7 +64,7 @@ A **ragdoll** is a set of bodies joined by joints, one per large bone (11 to 15)
 
 Each costs time, and appears only up close. From the cheapest: movement in the material, two or three bones with simple physics (cape, ponytail, antenna), simulated cloth, strands. For the first two no special technology is needed, and they cover almost every game. The bones for them come with the model: `chains` in `rig_create` of MeshMind (`meshmind-character`). Exchange of clothes in each engine: `../../art-import-3d/references/unity.md` and `unreal.md`, "Skeleton".
 
-Faces: change of texture (eyes and mouth drawn), shapes mixed by the model (*blend shapes*, *morph targets*), bones. Cartoon with a far camera: the first. The realistic tools of each engine, *MetaHuman* and *Groom* for example, ask for a strong machine and time: research the state and license with `game-researcher` before promising.
+Faces: change of texture (eyes and mouth drawn), shapes mixed by the model (*blend shapes*, *morph targets*), bones. Cartoon with a far camera: the first. Shapes for speech, blinking and moods are made by `face_create` of MeshMind (`meshmind-character`): turn on the jaw bone or the open mouth, never both. The realistic tools of each engine, *MetaHuman* and *Groom* for example, ask for a strong machine and time: research the state and license with `game-researcher` before promising.
 
 ## Same result every time
 

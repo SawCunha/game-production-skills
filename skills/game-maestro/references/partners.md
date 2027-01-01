@@ -59,7 +59,7 @@ With a terminal, prefer `route.py search`: it returns only the line that matters
 | Code documentation | `csharp-docs` | | `code-documentation`, `documentation-and-adrs` |
 | VR | `create-xr`, Meta's `hz-` skills | `hz-new-project-creation` | `xr-vr`, `hz-immersive-designer` |
 | AR and mixed | `hz-unity-meta-mixed-reality-utility-kit` | | `xr-ar` |
-| Making 3D | `meshmind-asset` (pieces), `meshmind-character` (characters, clothes, clips, moving parts), `meshmind-shape`, `meshmind-finish`, `meshmind-unity`, `meshmind-rig-check` | the same, without `meshmind-unity` | look and choice of who makes it: `art-direction-3d`, `art-tools-3d` |
+| Making 3D | `meshmind-asset` (pieces), `meshmind-character` (characters, face, clothes, clips, moving parts), `meshmind-shape`, `meshmind-finish`, `meshmind-unity`, `meshmind-rig-check` | the same, without `meshmind-unity` | look and choice of who makes it: `art-direction-3d`, `art-tools-3d` |
 | Build | `unity-build-pipeline` | `unreal-packaging` | |
 | Store | `store-steam`, `store-epic`, `store-xbox`, `store-mobile` (this set) | same | `steam-publish` (upload), `itch-publish` |
 

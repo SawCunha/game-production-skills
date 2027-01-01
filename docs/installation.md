@@ -114,10 +114,10 @@ O instalador liga os servidores em cada agente que você escolheu:
 | Antigravity | `.agents/mcp_config.json` | Liga depois que você confia na pasta. O arquivo guarda o caminho deste computador e fica fora do git: em outra máquina, ou se a pasta mudar de lugar, rode o instalador de novo |
 
 - **MeshMind** (modelagem 3D): precisa do [Blender 5.2 LTS](https://www.blender.org/download/lts/). Se ele não for achado, diga onde está na variável `BLENDER_BIN`. Só entra da versão 0.5.0 em diante.
-- **IA no 3D é opcional.** Esqueleto, roupa, pelo e animação funcionam sem ela. Quem decide é o `generative_3d`, em `[art]`: `ask` pergunta, `no` proíbe, `rig` libera só esqueleto e movimento, `yes` libera também o modelo a partir de imagem. Os geradores (UniRig, Kimodo e outros) são instalados à parte: [guia do MeshMind](https://github.com/mateus-fraga/MeshMind/blob/main/docs/character.md).
+- **IA no 3D é opcional.** Esqueleto, rosto, roupa, pelo e animação funcionam sem ela. Quem decide é o `generative_3d`, em `[art]`: `ask` pergunta, `no` proíbe, `rig` libera só esqueleto e movimento, `yes` libera também o modelo a partir de imagem. Os geradores (UniRig, Kimodo e outros) são instalados à parte: [guia do MeshMind](https://github.com/mateus-fraga/MeshMind/blob/main/docs/character.md).
 - **Onde estão esses geradores** (`MESHMIND_UNIRIG_CWD` e parecidos) fica nas variáveis do sistema, e não no `.mcp.json`, que vai para o git. O Claude Code e o OpenCode as repassam. Para o Antigravity, o instalador as copia: mudou uma, rode o instalador de novo.
 - **ArtCraft**: liga cada programa que achar no computador. Baixe em https://getartcraft.com/apps e rode o instalador de novo. Eles só leem e gravam na pasta `art/`.
-- **Quais:** a parte `[mcp]` do `.skills-jogo/config.toml`. O MeshMind custa cerca de 12 mil tokens, e cada um do ArtCraft, cerca de 4 mil, no agente que carrega todas as ferramentas ao abrir. Desligue o que não usa e rode o instalador.
+- **Quais:** a parte `[mcp]` do `.skills-jogo/config.toml`. O MeshMind custa cerca de 14 mil tokens, e cada um do ArtCraft, cerca de 4 mil, no agente que carrega todas as ferramentas ao abrir. Desligue o que não usa e rode o instalador.
 - O que você já tinha nesses arquivos não muda, e `--remover` tira só o que ele pôs.
 
 ## Repositório privado ou erro 404

@@ -128,7 +128,7 @@ Every piece that is not yours enters the list with author, address, license and 
 ```markdown
 # Art
 Pillars, and what each refuses: / Target picture:
-Camera: height, angle, field of view, zoom / Character on screen: ___ px at 1080p
+Camera: height, angle, field of view (and axis), zoom / Distance: nearest ___ usual ___ farthest ___ m / Character on screen: ___ px at 1080p
 Read first, second, third:
 Scale, pivot, grid: / Form:
 Surface: family, detail, pixels per meter, wear

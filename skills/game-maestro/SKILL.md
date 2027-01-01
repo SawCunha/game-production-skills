@@ -76,7 +76,7 @@ Skills by subject:
 - **Code:** `code-quality-csharp`, `code-quality-cpp`, `code-tests-unity`, `code-tests-unreal`, `code-performance`, `code-documentation`
 - **3D art:** `art-direction-3d` (look), `art-animation-3d` (which clips, weight), `art-import-3d` (models that arrive), `art-ui-3d` (interface, marks in the world, icons)
 - **Art programs for 3D:** `art-tools-3d` (who makes the model; TextureCraft, MaterialCraft, Material Maker; colors and wear on ready models)
-- **Making 3D, with MeshMind, if installed:** `meshmind-asset` (pieces), `meshmind-character` (characters, skeleton, clothes, fur, clips, parts that move), `meshmind-finish` (UV, LODs, export), `meshmind-shape` (form only), `meshmind-rig-check`, `meshmind-unity`. The path from the idea to the store: `../art-tools-3d/references/meshmind.md`
+- **Making 3D, with MeshMind, if installed:** `meshmind-asset` (pieces), `meshmind-character` (characters, skeleton, face, clothes, fur, clips, parts that move), `meshmind-finish` (UV, LODs, export), `meshmind-shape` (form only), `meshmind-rig-check`, `meshmind-unity`. The path from the idea to the store: `../art-tools-3d/references/meshmind.md`
 - **Prototypes:** `game-prototypes` (list, state, what goes to the real game)
 - **Genre:** `gd-genres` (what each kind of game asks for)
 - **Systems of every game:** `game-systems-common` (save, settings, pause, inventory, missions, achievements)

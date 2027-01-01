@@ -18,7 +18,7 @@ Write the answer in `[art]`, `models_3d`. The three can live together: heroes by
 | Who | Good for | Not for |
 |---|---|---|
 | **Ready library**, `../art-direction-3d/references/libraries.md` | Scenery, common props | What gives the game its identity |
-| **MeshMind** (partner skills `meshmind-*`) | **Pieces:** turret, barrier, sign, truck body, furniture, with parts that turn. **Characters:** skeleton, clothes that are swapped, fur, clips and check, from a body that exists | Sculpting a body by hand, faces with expressions. A model from a picture uses AI: `art.generative_3d` |
+| **MeshMind** (partner skills `meshmind-*`) | **Pieces:** turret, barrier, sign, truck body, furniture, with parts that turn. **Characters:** skeleton, a face that talks and blinks, clothes that are swapped, fur, clips and check, from a body that exists | Sculpting a body by hand, face tracking. A model from a picture uses AI: `art.generative_3d` |
 | **Artist**, `art-import-3d` for the order and `game-business` for the contract | The body and the face of main characters, main vehicles, a style of its own | Tight deadline without a sheet |
 
 **With MeshMind, open `references/meshmind.md`:** which path for each piece, stage by stage from the idea to the store, which agent does what, what the documents of the game already answer, and what comes back. In short:
@@ -26,7 +26,7 @@ Write the answer in `[art]`, `models_3d`. The three can live together: heroes by
 1. The look is decided **first**: `art-direction-3d`. For a character, also the list of clips: `art-animation-3d`.
 2. In the form, **one material per part that changes color** (`Body`, `Glass`, `Tire`). They survive the export and become the `--part` names below.
 3. **One place for the color.** Either MeshMind applies the textures and bakes, or it delivers with unwrapped coordinates and `textures.py` dresses it. For several gangs and three states of the same car, the second.
-4. Each model in its folder inside the originals (`art/SM_Truck/`, made by `asset_folder`). Only `delivery/` goes into the engine.
+4. Each model in its folder inside the originals (`art/SM_Truck/`, made by `asset_folder`). Into the engine goes only what was delivered for it: the folder `unity/` or `unreal/` of `asset_handoff`, and `textures/`.
 5. The user turns the model on the phone or the computer with the page of `model_viewer`, before approving.
 6. `check_model.py` of `art-import-3d`, and then the test scene.
 
