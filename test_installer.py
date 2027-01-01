@@ -1056,8 +1056,11 @@ class Teste(unittest.TestCase):
         self.assertEqual((a["timeoutSeconds"], a["env"]), (3600, {"MESHMIND_UNIRIG_CWD": "/x/UniRig"}))
         self.assertEqual(set(le(".mcp.json")["mcpServers"]["meshmind"]), {"command", "args"})
         o = le("opencode.json")["mcp"]
-        t = o["servers"]["meshmind"]["timeout"]["execution"] if "servers" in o else o["meshmind"]["timeout"]
-        self.assertEqual(t, 3600000)
+        t = o["servers"]["meshmind"]["timeout"] if "servers" in o else o["meshmind"]["timeout"]
+        self.assertIn(t, (3600000, {"catalog": 3600000, "execution": 3600000}))
+        (self.jogo / "opencode.json").write_text('{"mcp": {"servers": {}}}', encoding="utf-8")  # quem já usa o formato da versão 2
+        i.por_mcp(["opencode"], {"meshmind": ["uvx", "meshmind", "serve"]})
+        self.assertEqual(le("opencode.json")["mcp"]["servers"]["meshmind"]["timeout"], {"catalog": 3600000, "execution": 3600000})
 
     def test_origem_dos_modelos(self):
         """Modelo sem licença para vender não passa, e a lista diz o que tem IA."""

@@ -828,8 +828,8 @@ class Instalador:
                 espera = ESPERA.get(n, ESPERA_COMUM)
                 if not comando:
                     valor = None
-                elif agente == "opencode":
-                    valor = {"type": "local", "command": comando} | ({"timeout": {"startup": 120000, "execution": espera * 1000}} if len(chaves) == 2 else {"enabled": True, "timeout": espera * 1000})
+                elif agente == "opencode":  # o 1.x lê o formato do 2, mas só aceita o tempo com estes dois iguais e sem "startup"
+                    valor = {"type": "local", "command": comando} | ({"timeout": dict.fromkeys(("catalog", "execution"), espera * 1000)} if len(chaves) == 2 else {"enabled": True, "timeout": espera * 1000})
                 else:
                     valor = {"command": comando[0], "args": comando[1:]}
                     if agente == "agy":
