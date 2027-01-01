@@ -2,6 +2,10 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.9.1 (2027-01-01)
+
+- **Corrigido: tempo limite ignorado no OpenCode 1.x.** Em projetos com o `opencode.json` no formato da versão 2, o OpenCode 1.x descartava o tempo que o instalador escrevia, e as ferramentas demoradas do MeshMind ainda paravam em 1 minuto.
+
 ## 1.9.0 (2027-01-01)
 
 O MeshMind 0.5.0 em todo o fluxo: da ficha do personagem à declaração na loja.
