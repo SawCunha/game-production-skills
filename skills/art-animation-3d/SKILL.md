@@ -1,6 +1,6 @@
 ---
 name: art-animation-3d
-description: Plans and judges 3D animation for games without modeling or keyframing, from the list of clips each character needs and where to get them, to the weight of a hit, response time, transitions, feet that do not slide and performance. Use when the user mentions 3D character animation, walk or attack animation, Mixamo, mocap, retargeting, root motion, blend tree, a hit without weight, sliding feet or stiff movement in 3D. Not for sprites (art-animation-2d), camera and film scenes (gd-storyboard), creating models or keyframes in Blender, or wiring the Animator or Anim Blueprint (partners unity-animation, ue-animation-system).
+description: Plans and judges 3D animation for games without modeling or keyframing, from the list of clips each character needs and where to get them, to the weight of a hit, response time, transitions, feet that do not slide and performance. Use when the user mentions 3D character animation, walk or attack animation, Mixamo, mocap, retargeting, root motion, blend tree, a hit without weight, sliding feet or stiff movement in 3D. Not for sprites (art-animation-2d), camera and film scenes (gd-storyboard), making a skeleton, weights or clips in the file (partner meshmind-character), or wiring the Animator or Anim Blueprint (partners unity-animation, ue-animation-system).
 ---
 
 # 3D animation
@@ -9,7 +9,7 @@ description: Plans and judges 3D animation for games without modeling or keyfram
 
 **Team:** `game-artist` chooses, `game-programmer` wires, `game-art-reviewer` judges in the running game. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-This skill does not model or keyframe. It decides what is needed, finds it, tunes it in the engine and says what is wrong.
+This skill does not model or keyframe. It decides what is needed, finds it, tunes it in the engine and says what is wrong. Skeleton, weights and clips in the file are made with `meshmind-character`, if installed: `../art-tools-3d/references/meshmind.md`.
 
 ## 1. Does it need a skeleton?
 
@@ -38,6 +38,17 @@ From nothing to a lot: machines, 0 to 5 clips; extras, 2 to 4; enemy on foot, 5 
 ## 3. Where to get it
 
 `references/sources.md` has addresses and licenses of **movements**, and which cannot be in a sold game. Then: humanoid **retargeting** in the engine, same pack for the same character (mixed packs look like different people), and the license written in the row. Ordering from someone: send the list, the camera, a reference video and the seconds (`game-business`).
+
+With MeshMind installed, in this order:
+
+| The list asks for | Way |
+|---|---|
+| A common human movement | Ready clip, retargeted in the engine. Creature with another skeleton: `clip_import` |
+| Tail, ears, wings, four legs, idle with personality | `clip_create` from a few poses. Springs in the engine for what only swings |
+| One step out of a long recording | `clip_import` with `cycle: true` |
+| A very specific human movement | `neural_make_motion`, which is AI: only as `art.generative_3d` allows |
+
+A human clip never moves tail and ears: write in the list who moves them, **springs or the clip, and never both**. Look at each one with `clip_preview` before importing, and write its license in the row.
 
 ## 4. Response and weight
 
@@ -87,6 +98,7 @@ Measure with `code-performance`.
 - [ ] The enemy's warning is understood with the sound off
 - [ ] Feet do not slide at any speed the game uses, double speed included
 - [ ] With camera shake and sway at zero, every action is still understood
+- [ ] The skeleton passed `rig_inspect` and its poses were looked at, if it was made here (`meshmind-character`)
 
 ## Pitfalls
 

@@ -798,6 +798,7 @@
   "licenca": "Apache-2.0",
   "pastas": [
    ".agents/skills/meshmind-asset",
+   ".agents/skills/meshmind-character",
    ".agents/skills/meshmind-finish",
    ".agents/skills/meshmind-rig-check",
    ".agents/skills/meshmind-shape",
@@ -805,22 +806,24 @@
   ],
   "autor": "mateus-fraga",
   "oficial": false,
-  "para": "modelar peças 3D com o Blender por MCP, da ficha ao arquivo para a engine",
+  "para": "modelar peças, personagens e partes que se movem com o Blender por MCP, da ficha ao arquivo para a engine",
   "skills": [
    "meshmind-asset",
+   "meshmind-character",
    "meshmind-finish",
    "meshmind-rig-check",
    "meshmind-shape",
    "meshmind-unity"
   ],
   "tag": "v0.4.1",
-  "minimo": "v0.4.1",
+  "minimo": "v0.5.0",
   "avisos": {
-   "meshmind-asset": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. The look comes from art-direction-3d. `neural_generate_asset` makes the model with generative AI: use it only if the user asked for that, and never offer it on your own. Without its own subagents, game-artist does the work of asset-shaper and asset-finisher, and game-art-reviewer that of asset-reviewer.",
-   "meshmind-finish": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. The look comes from art-direction-3d. `neural_generate_asset` makes the model with generative AI: use it only if the user asked for that, and never offer it on your own. Without its own subagents, game-artist does the work of asset-shaper and asset-finisher, and game-art-reviewer that of asset-reviewer.",
-   "meshmind-rig-check": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. The look comes from art-direction-3d. `neural_generate_asset` makes the model with generative AI: use it only if the user asked for that, and never offer it on your own. Without its own subagents, game-artist does the work of asset-shaper and asset-finisher, and game-art-reviewer that of asset-reviewer.",
-   "meshmind-shape": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. The look comes from art-direction-3d. `neural_generate_asset` makes the model with generative AI: use it only if the user asked for that, and never offer it on your own. Without its own subagents, game-artist does the work of asset-shaper and asset-finisher, and game-art-reviewer that of asset-reviewer.",
-   "meshmind-unity": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. The look comes from art-direction-3d. `neural_generate_asset` makes the model with generative AI: use it only if the user asked for that, and never offer it on your own. Without its own subagents, game-artist does the work of asset-shaper and asset-finisher, and game-art-reviewer that of asset-reviewer."
+   "meshmind-asset": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. Read `references/meshmind.md` of art-tools-3d first: it says what comes from the documents of the game, which agent does each part and what goes back. The `neural_*` tools make content with AI: `art.generative_3d` in the configuration says whether they may be used. Without its own subagents, game-artist does the work of asset-shaper and asset-finisher, and game-art-reviewer that of asset-reviewer.",
+   "meshmind-character": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. Read `references/meshmind.md` of art-tools-3d first: it says what comes from the documents of the game, which agent does each part and what goes back. The `neural_*` tools make content with AI: `art.generative_3d` in the configuration says whether they may be used. The list of clips is docs/design/animation.md (art-animation-3d), and who the character is comes from docs/design/story/bible.md: do not ask again what they answer.",
+   "meshmind-finish": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. Read `references/meshmind.md` of art-tools-3d first: it says what comes from the documents of the game, which agent does each part and what goes back. The color may come later, with `textures.py` of art-tools-3d: then deliver with UV and one material per part.",
+   "meshmind-rig-check": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. Read `references/meshmind.md` of art-tools-3d first: it says what comes from the documents of the game, which agent does each part and what goes back. The report goes to whoever made the skeleton.",
+   "meshmind-shape": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. Read `references/meshmind.md` of art-tools-3d first: it says what comes from the documents of the game, which agent does each part and what goes back. The `neural_*` tools make content with AI: `art.generative_3d` in the configuration says whether they may be used.",
+   "meshmind-unity": "it works with the MeshMind MCP server, which this installer already set up, and with Blender 5.2 LTS, which the user installs. No meshmind tools in the session? Say so, and point to art-tools-3d, 'Who makes the model'. Read `references/meshmind.md` of art-tools-3d first: it says what comes from the documents of the game, which agent does each part and what goes back. The import settings of the project are in art-import-3d, and win over the ones here."
   }
  }
 }

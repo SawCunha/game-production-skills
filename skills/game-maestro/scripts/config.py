@@ -40,6 +40,7 @@ CHAVES = {
     "skills.partners": ("latest", ["latest", "checked"]),
     "audio.generative": ("ask", ["ask", "no", "effects", "yes"]),
     "art.models_3d": ("", None),
+    "art.generative_3d": ("ask", ["ask", "no", "rig", "yes"]),
     "art.draw_2d": ("", None),
     "art.vector": ("", None),
     "art.textures_3d": ("", None),
@@ -55,6 +56,7 @@ CHAVES = {
     "hooks.index": (True, bool),
     "hooks.team": (True, bool),
     "hooks.size": (True, bool),
+    "hooks.models": (True, bool),
     "agents.game-researcher": ("Íris", None),
     "agents.game-planner": ("Otto", None),
     "agents.game-programmer": ("Bento", None),
@@ -105,6 +107,7 @@ generative = {audio.generative}  # som feito por IA. ask pergunta antes; no pro�
 
 [art]  # os programas de arte deste projeto. Vazio: a IA pergunta uma vez e anota aqui
 models_3d = {art.models_3d}  # quem faz os modelos 3D: meshmind, comprado, artista...
+generative_3d = {art.generative_3d}  # 3D feito por IA. ask pergunta antes; no proíbe; rig só esqueleto e movimento; yes também o modelo a partir de imagem
 draw_2d = {art.draw_2d}  # desenho e pintura: krita, pixelorama, photocraft...
 vector = {art.vector}  # ícones e logo: inkscape, vectorcraft...
 textures_3d = {art.textures_3d}  # pintar textura em modelo pronto: texturecraft, armorpaint...
@@ -124,6 +127,7 @@ check = {hooks.check}  # confere história e planos que mudaram
 index = {hooks.index}  # mantém o docs/INDEX.md em dia
 team = {hooks.team}  # avisa se falas, cenas, arte ou protótipo saíram sem outro agente conferir
 size = {hooks.size}  # pergunta antes de pôr no git um arquivo de mais de 50 MB fora do LFS
+models = {hooks.models}  # 3D por IA só como generative_3d permite, e um modelo de IA por vez na placa de vídeo
 
 [agents]  # como cada agente se chama na conversa. Troque à vontade. Vazio usa a função: "o revisor"
 game-researcher = {agents.game-researcher}  # pesquisa

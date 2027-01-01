@@ -18,6 +18,8 @@ Collision: simple pieces, named ___
 Far versions: ___ levels, of ___ triangles
 Skeleton: bones ___, influences per vertex up to 4, names ___
 Names: ___
+Clothes: separate meshes, on the same skeleton and the same rest pose: ___
+Clips: ___, which loop: ___
 License: ___  Author: ___
 ```
 

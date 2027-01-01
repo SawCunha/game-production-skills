@@ -4,7 +4,7 @@ Pacotes que o instalador traz junto, de onde vêm e como desligar.
 
 [Voltar ao README](../README.md)
 
-Na Unity são 16 pacotes com 102 skills; na Unreal, 18 com 119. Das 97 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
+Na Unity são 16 pacotes com 103 skills; na Unreal, 18 com 120. Das 97 deste conjunto, ele instala só as que servem para a sua engine. Para ver uma por uma: `--parceiras`.
 
 | Pacote | De quem | Engine | Para |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Na Unity são 16 pacotes com 102 skills; na Unreal, 18 com 119. Das 97 deste con
 | `gamedev` | gamedev-skills | as duas | gêneros de jogo, interface, som, salvamento e lojas |
 | `cores` | SawCunha, o mesmo deste conjunto | as duas | paletas do Sanzo Wada, luz e sombra, contraste e daltonismo |
 | `som-elevenlabs` | **ElevenLabs, oficial** | as duas | gerar efeito, música e voz com IA. **Só entra** com `generative = "effects"` ou `"yes"` em `[audio]`, no `config.toml` |
-| `modelagem-meshmind` | mateus-fraga | as duas | modelar peças 3D com o Blender 5.2, da ficha ao arquivo para a engine. Só da versão 0.4.1 em diante. O instalador já liga o servidor MCP |
+| `modelagem-meshmind` | mateus-fraga | as duas | modelar peças, personagens e partes que se movem com o Blender 5.2, da ficha ao arquivo para a engine: esqueleto, roupa, pelo, animação e textura. Só da versão 0.5.0 em diante. O instalador já liga o servidor MCP |
 | `ponytail` | DietrichGebert | as duas | código enxuto, revisão do que sobra e lista de atalhos |
 | `dotnet-oficial` | **Microsoft, oficial** | Unity | refatorar C# e revisar testes |
 | `unity-csharp` | dmitriyyukhanov | Unity | escrever e testar C# na Unity |

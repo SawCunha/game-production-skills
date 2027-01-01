@@ -45,6 +45,8 @@ An object named `SOCKET_Piece_01` in the file becomes a socket: muzzle of the we
 ## Skeleton
 
 - Skeletal Mesh only for what bends. Turret and wheels can be separate Static Meshes in a Blueprint, except in Chaos Vehicles, which asks for a skeleton with a bone per wheel.
+- **Clothes that are swapped:** *Leader Pose Component*, simple, one draw per piece; or *Skeletal Mesh Merge*, which joins them and, by default, loses the morph targets: leave the face out.
+- **Tail, ears, skirt:** springs in the *Anim Blueprint* (*Spring Controller*, *AnimDynamics*, or KawaiiPhysics, MIT), **or** in the clip, and never both.
 - To share animations between skeletons: **IK Rig** and **IK Retargeter** (`ue-animation-system`).
 
 ## Nanite and levels of detail

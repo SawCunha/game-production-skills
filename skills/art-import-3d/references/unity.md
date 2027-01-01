@@ -42,6 +42,9 @@ From the cheapest to the most expensive: sphere and capsule, box, several of the
 - **Generic:** everything else, vehicles and animals included. Say which is the root node.
 - 4 influences per vertex is the default and is enough.
 - Turning wheels and turret do not need a skeleton: separate objects, turned by code.
+- **Clothes that are swapped:** each piece is a *SkinnedMeshRenderer* on the same skeleton. On exchange, give the new one the `bones`, in its own order, and the `rootBone` of the body. Turn off the part of the skin it hides. Each piece is drawn apart: for many characters, join them when the outfit changes.
+- **Far versions of a character** are meshes of its own in the *LOD Group*. Mesh LOD ignores the weights.
+- **Tail, ears, skirt:** springs at run time (*Damped Transform* of Animation Rigging, or UniVRM SpringBone, MIT), **or** in the clip. With both, they swing twice.
 
 ## Levels of detail and many copies
 

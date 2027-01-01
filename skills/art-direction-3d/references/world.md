@@ -64,6 +64,8 @@ Signs, cracks, oil, tire marks, dirt at the foot of a wall.
 - **Hair is a mass** with one highlight, and not strands.
 - **Eyes** only exist from about 200 pixels of height on. Before that, the expression is in the pose.
 - **Cloth:** what moves is chosen (cape, scarf), and helps to read direction. The rest is still.
+- **What gets its own mesh** is decided here: which clothes are swapped, what flies off, what is only painted. Fur: painted, with tufts only on the outline. Each separate piece costs a draw and hours.
+- **Made with MeshMind**, a character is several tasks, from the still body to the clothes: `../../art-tools-3d/references/meshmind.md`.
 - Who they are, clothes and object come from `docs/design/story/bible.md`.
 
 ## Real places

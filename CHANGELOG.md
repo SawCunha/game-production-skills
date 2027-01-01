@@ -2,6 +2,19 @@
 
 Cada versão publicada tem um trecho aqui. O GitHub Actions usa esse trecho na página da versão.
 
+## 1.9.0 (em preparo)
+
+O MeshMind 0.5.0 em todo o fluxo: da ficha do personagem à declaração na loja.
+
+- **Skill parceira nova, `meshmind-character`:** personagens e criaturas de qualquer animal, estilo e engine, com esqueleto, roupa que troca, pelo, animação e partes que se movem, como porta e roda. O conjunto agora pede o MeshMind 0.5.0 ou mais novo.
+- **O caminho inteiro em uma página,** `art-tools-3d/references/meshmind.md`: que skill serve para cada peça, o que fazer em cada etapa, qual agente faz e qual confere, o que os documentos do jogo já respondem e o que volta para eles. Direção de arte, animação, importação, tarefas, etapas, loja e os dois agentes de arte apontam para lá.
+- **Personagem vira várias tarefas,** do corpo parado à roupa, cada uma aprovada antes da próxima.
+- **`generative_3d` na configuração:** `ask`, `no`, `rig` (só esqueleto e movimento) ou `yes`. Um hook faz valer a decisão, e outro impede abrir dois modelos de IA ao mesmo tempo na placa de vídeo.
+- **Licença conferida.** O `check_model.py` lê o registro de origem que o MeshMind grava, recusa modelo sem licença para vender e avisa de CC BY e de Mixamo. Com `--origins`, lista tudo para os créditos e diz o que declarar de IA na loja.
+- **Roupa, molas e versões de longe** de personagem, explicadas na Unity e na Unreal.
+- **Corrigido: ferramenta demorada parava no meio.** No OpenCode 1.x, a configuração que o instalador escrevia cortava qualquer ferramenta em 1 minuto; no Antigravity, valia o padrão de 3. Agora o MeshMind tem 1 hora, e o ArtCraft, 10 minutos.
+- **Lembrete novo** para arquivos de modelo, que a IA também não edita mais como texto.
+
 ## 1.8.0 (2026-12-31)
 
 Doze skills novas, para cobrir o que faltava entre a ideia e o fim de um jogo. São 97.

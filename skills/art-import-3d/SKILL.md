@@ -25,7 +25,8 @@ description: Receives, checks and imports 3D models into Unity and Unreal, with 
    uv run scripts/check_model.py car.glb --height 1.6 --max-triangles 6000 --max-materials 2
    ```
 
-   It reads `.glb` and `.gltf`: size in meters, pivot, triangles, materials, textures, normals, UV, skeleton. Collision pieces (`UCX_`...) and far versions (`_LOD1`...) stay out of the count. **FBX is not read:** measure it in the editor, with the list of step 5, or ask for a GLB copy.
+   It reads `.glb` and `.gltf`: size in meters, pivot, triangles, materials, textures, normals, UV, skeleton. Collision pieces (`UCX_`...) and far versions (`_LOD1`...) stay out of the count. For a file made with MeshMind it also reads the record of origin beside it, and refuses what has no license to be sold. **FBX is not read:** measure it in the editor, with the list of step 5, or ask for a GLB copy.
+   **With a skeleton:** `rig_inspect` of MeshMind, if installed, on the GLB: weights, more than 4 bones per vertex, pairs, loops that do not close. The file does not prove how it bends: that is seen in step 5.
 4. **Import one piece**, adjust, and only then save the settings as the standard for the rest: `references/unity.md` or `references/unreal.md`.
 5. **Look at it in the test scene** next to the 1.8 m doll and an approved piece: size, front, pivot, normals, material, collision visible, each level of detail.
 6. **The original does not go into the scene.** Make a prefab (Unity) or a Blueprint or a level instance (Unreal) with the model, collision and sockets. When the model is updated, the rest stays.
@@ -53,7 +54,7 @@ description: Receives, checks and imports 3D models into Unity and Unreal, with 
 - [ ] Triangles, materials and textures within the budget
 - [ ] Simple collision, and the largest unit passes where it should
 - [ ] Far versions approved with the camera moving
-- [ ] Origin and license registered
+- [ ] Origin and license registered. Before publishing: `uv run scripts/check_model.py --origins art Assets/Art`, which lists licenses and what has AI
 - [ ] Original file kept, and binaries in Git LFS or in a system with locking
 
 ## Pitfalls
@@ -65,4 +66,4 @@ description: Receives, checks and imports 3D models into Unity and Unreal, with 
 
 ## Next
 
-Is a piece missing, and nobody to make it? `art-tools-3d`, "Who makes the model". `art-direction-3d` to judge the look, `unity-editor-scene-prefabs`, `game-systems-3d` for vehicles and placement, `unity-animation` or `ue-animation-system` for the skeleton. `unity-build-size` for textures and compression.
+Is a piece missing, and nobody to make it? `art-tools-3d`, "Who makes the model". Pulls the shoulder, comes through the clothes, flips the knee? `meshmind-rig-check`. `art-direction-3d` to judge the look, `unity-editor-scene-prefabs`, `game-systems-3d` for vehicles and placement, `unity-animation` or `ue-animation-system` for the skeleton. `unity-build-size` for textures and compression.

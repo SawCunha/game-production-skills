@@ -40,6 +40,7 @@ Install **only what the next phase uses**, and get a yes before installing a pro
 | **Unity plugin for Claude** | Unity, official | 38 guides on code and editor | Recommended |
 | **ModelContextProtocol** and **AllToolsets** | Epic, official | Turn the Unreal editor into tools for Claude | In Unreal, for Claude to act |
 | **Epic plugin for Claude** | Epic, official | Teaches Claude to use the MCP safely | Recommended |
+| **Blender 5.2 LTS** | Blender Foundation | Makes 3D models with the MeshMind server, which the installer turns on | Only to make 3D here |
 | **Rider, Visual Studio or VS Code** | Various | Write and debug code | One of them |
 
 **Unity: CLI or MCP?** Both exist. With a terminal, use the CLI: Unity itself says it reaches further than the MCP server. The MCP is for programs without a terminal.

@@ -77,6 +77,9 @@ PLUGIN = ".opencode/plugins/game-skills.js"
 MCP = {"claude": ".mcp.json", "opencode": "opencode.json", "agy": ".agents/mcp_config.json"}
 MCP_AGY = MCP["agy"]  # tem o caminho desta máquina: fora do git, se só tiver o que é do instalador
 MESHMIND = "modelagem-meshmind"
+ESPERA = {"meshmind": 3600}  # segundos por ferramenta: esqueleto, textura e modelo por IA levam minutos, e o padrão dos agentes é de 1 a 3
+ESPERA_COMUM = 600
+DA_MAQUINA = re.compile(r"MESHMIND_(?!ALLOW_)\w+|BLENDER_BIN|TEXT_ENCODER_DEVICE")  # ajustes do MeshMind, com caminhos deste computador
 PASTA_SUB = {"claude": ".claude/agents", "opencode": ".opencode/agents", "agy": ".agents/agents"}
 # Usados se o OpenCode não responder na hora de instalar
 MODELOS_OPENCODE = {"haiku": "anthropic/claude-haiku-5-5", "sonnet": "anthropic/claude-sonnet-5-6", "opus": "anthropic/claude-opus-5-6"}
@@ -401,7 +404,7 @@ def meu_hook(x):
 def hooks_claude():
     def h(quando, tempo):
         return [{"type": "command", "command": "uv", "args": ["run", "--quiet", "--no-project", "--script", "${CLAUDE_PROJECT_DIR}/.claude/skills/game-maestro/scripts/hooks.py", quando], "timeout": tempo}]
-    return {"SessionStart": [{"hooks": h("start", 20)}], "PreToolUse": [{"matcher": "Bash|PowerShell|Agent|Task", "hooks": h("guard", 10)}],
+    return {"SessionStart": [{"hooks": h("start", 20)}], "PreToolUse": [{"matcher": "Bash|PowerShell|Agent|Task|mcp__meshmind__neural_.*", "hooks": h("guard", 10)}],
             "SubagentStop": [{"matcher": "game-planner", "hooks": h("finish", 60)}], "Stop": [{"hooks": h("finish", 60)}]}
 
 
@@ -822,7 +825,16 @@ class Instalador:
                 if comando and agente == "agy":
                     # O Antigravity não diz em que pasta abre o servidor, e o app não herda o PATH do terminal: tudo por inteiro
                     comando = [shutil.which(comando[0]) or comando[0], *(str(self.raiz / x) if antes.endswith("-root") else x for antes, x in zip(comando, comando[1:]))]
-                valor = comando and ({"command": comando[0], "args": comando[1:]} | ({"cwd": str(self.raiz)} if agente == "agy" else {}) if agente != "opencode" else {"type": "local", "command": comando} | ({} if len(chaves) == 2 else {"enabled": True, "timeout": 60000}))
+                espera = ESPERA.get(n, ESPERA_COMUM)
+                if not comando:
+                    valor = None
+                elif agente == "opencode":
+                    valor = {"type": "local", "command": comando} | ({"timeout": {"startup": 120000, "execution": espera * 1000}} if len(chaves) == 2 else {"enabled": True, "timeout": espera * 1000})
+                else:
+                    valor = {"command": comando[0], "args": comando[1:]}
+                    if agente == "agy":
+                        daqui = {k: v for k, v in sorted(os.environ.items()) if DA_MAQUINA.fullmatch(k)} if n == "meshmind" else {}
+                        valor |= {"cwd": str(self.raiz), "timeoutSeconds": espera} | ({"env": daqui} if daqui else {})
                 if n in grupo and resumo(json.dumps(grupo[n], sort_keys=True)) != meus.get(n):
                     if grupo[n] == valor:
                         postos[n] = resumo(json.dumps(valor, sort_keys=True))
