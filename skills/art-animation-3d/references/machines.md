@@ -1,6 +1,6 @@
 # Machines and vehicles, without a skeleton
 
-Rigid parts, with the pivot on the axis, moved by code. Ask for them in the delivery sheet (`art-import-3d`): base, turret, barrel, wheels, doors, and an empty point at the muzzle. The technology of the vehicle is in `../../game-systems-3d/references/vehicles.md`.
+Rigid parts, with the pivot on the axis, moved by code. Ask for them in the delivery sheet (`art-import-3d`): base, turret, barrel, wheels, doors, and an empty point at the muzzle. Made with MeshMind? `part_set_joint` puts each pivot and limit, and its `.joints.json` goes to whoever programs. The technology of the vehicle is in `../../game-systems-3d/references/vehicles.md`.
 
 The numbers are starting points from practice, to test in the game.
 

@@ -9,7 +9,7 @@ description: Defines the art direction of a 3D game, with style, camera, light, 
 
 **Team:** references go to `game-researcher`, one question each. The test scene goes to one `game-programmer`. Style options go to 3 `game-artist`, each with a different constraint, and later one per group of pieces. `game-art-reviewer` looks at everything before the user does. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-This skill decides and tests. It does not model, and it does not use a generator of images or models. Who makes the pieces: `art-tools-3d`, "Who makes the model".
+This skill decides and tests. It does not model, and it does not use a generator of images or models. Who makes the pieces: `art-tools-3d`, "Who makes the model". What is decided here fills the sheet of MeshMind: camera, height on screen, style, colors, triangles.
 
 ## Guides
 
@@ -128,7 +128,7 @@ Every piece that is not yours enters the list with author, address, license and 
 ```markdown
 # Art
 Pillars, and what each refuses: / Target picture:
-Camera: height, angle, field of view, zoom / Character on screen: ___ px at 1080p
+Camera: height, angle, field of view (and axis), zoom / Distance: nearest ___ usual ___ farthest ___ m / Character on screen: ___ px at 1080p
 Read first, second, third:
 Scale, pivot, grid: / Form:
 Surface: family, detail, pixels per meter, wear

@@ -222,7 +222,7 @@ class Teste(unittest.TestCase):
         self.assertEqual([install.atende(r, t) for t in ("v0.4.0", "v0.4.1", "v0.10.0", "v0.4.1-beta", None)], [False, True, True, False, False])
         self.assertTrue(install.atende({}, None))
         m = install.rota.REPOS[install.MESHMIND]
-        self.assertEqual([install.atende(m, t) for t in ("v0.4.0", "v0.4.1", "v0.5.0")], [False, True, True])
+        self.assertEqual([install.atende(m, t) for t in ("v0.4.1", "v0.5.0", "v0.5.1")], [False, True, True])
         guarda = install.ultima, install.baixar, install.rota.REPOS
         self.addCleanup(lambda: (setattr(install, "ultima", guarda[0]), setattr(install, "baixar", guarda[1]), setattr(install.rota, "REPOS", guarda[2])))
         install.rota.REPOS = {"p": r}
@@ -335,7 +335,7 @@ class Teste(unittest.TestCase):
         claude, agy = ((self.jogo / x / "rules/game-code.md").read_text(encoding="utf-8") for x in (".claude", ".agents"))
         self.assertIn('paths:\n  - "**/Assets/**/*.cs"\n', claude)
         self.assertIn('trigger: glob\nglobs: "**/Assets/**/*.cs, **/Packages/**/*.cs"', agy)
-        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 12)
+        self.assertEqual(len(list((self.jogo / ".claude/rules").glob("*.md"))), 13)
         self.assertNotIn("Unreal", claude)
         # A pessoa tira uma proteção e muda uma rule: atualizar não desfaz
         d["permissions"]["ask"].remove("Edit(*.asset)")
@@ -1019,6 +1019,8 @@ class Teste(unittest.TestCase):
         o = json.loads((self.jogo / "opencode.json").read_text(encoding="utf-8"))["mcp"]
         self.assertEqual((o["texturecraft"]["type"], o["texturecraft"]["command"][1], o["outro"]["command"]), ("local", "mcp", ["y"]))
         a = json.loads((self.jogo / ".agents/mcp_config.json").read_text(encoding="utf-8"))["mcpServers"]["texturecraft"]
+        self.assertEqual((a["timeoutSeconds"], o["texturecraft"]["timeout"]), (600, 600000))
+        self.assertNotIn("env", a)
         self.assertEqual((a["cwd"], a["args"][3], a["args"][5]), (str(self.jogo), str(self.jogo / "art"), str(self.jogo / "art")))
         self.assertIn(".agents/mcp_config.json", (self.jogo / ".gitignore").read_text(encoding="utf-8").splitlines())
         self.assertIn("MCP em .mcp.json: texturecraft", self.roda("--conferir"))
@@ -1039,6 +1041,69 @@ class Teste(unittest.TestCase):
         (self.jogo / ".mcp.json").write_text("{ quebrado")
         self.assertIn("não entendi .mcp.json", self.instala("--para", "claude"))
         self.assertEqual((self.jogo / ".mcp.json").read_text(), "{ quebrado")
+
+    def test_mcp_do_meshmind(self):
+        """Uma hora por ferramenta, e os ajustes deste computador só no arquivo que fica fora do git."""
+        import install
+        for k, v in (("MESHMIND_UNIRIG_CWD", "/x/UniRig"), ("MESHMIND_ALLOW_EXEC_PYTHON", "1")):
+            os.environ[k] = v
+            self.addCleanup(os.environ.pop, k, None)
+        i = install.Instalador(self.jogo, False)
+        i.antes = {}
+        i.por_mcp(["claude", "opencode", "agy"], {"meshmind": ["uvx", "meshmind", "serve"]})
+        le = lambda f: json.loads((self.jogo / f).read_text(encoding="utf-8"))
+        a = le(".agents/mcp_config.json")["mcpServers"]["meshmind"]
+        self.assertEqual((a["timeoutSeconds"], a["env"]), (3600, {"MESHMIND_UNIRIG_CWD": "/x/UniRig"}))
+        self.assertEqual(set(le(".mcp.json")["mcpServers"]["meshmind"]), {"command", "args"})
+        o = le("opencode.json")["mcp"]
+        t = o["servers"]["meshmind"]["timeout"]["execution"] if "servers" in o else o["meshmind"]["timeout"]
+        self.assertEqual(t, 3600000)
+
+    def test_origem_dos_modelos(self):
+        """Modelo sem licença para vender não passa, e a lista diz o que tem IA."""
+        import hashlib
+        import struct
+        g = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": "SK_Lobo"}],
+             "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 0, "TEXCOORD_0": 0, "JOINTS_1": 0}}]}],
+             "accessors": [{"count": 3, "min": [-1, 0, -1], "max": [1, 2, 1]}]}
+        j = json.dumps(g).encode()
+        j += b" " * (-len(j) % 4)
+        pasta = self.t / "art/lobo"
+        pasta.mkdir(parents=True)
+        m = pasta / "SK_Lobo.glb"
+        m.write_bytes(struct.pack("<4sIIII", b"glTF", 2, 20 + len(j), len(j), 0x4E4F534A) + j)
+        r = {"license": "CC-BY-4.0", "commercial_safe": True, "asset_sha256": hashlib.sha256(m.read_bytes()).hexdigest(),
+             "sources": [{"kind": "neural", "backend": "unirig", "license": "MIT"}, {"kind": "clip", "license": "mixamo"}]}
+        f = pasta / "SK_Lobo.glb.provenance.json"
+        f.write_text(json.dumps(r))
+        s = self.solto("art-import-3d/scripts/check_model.py", str(m))
+        for x in ("mais de 4 ossos por vértice", "Feito com IA: unirig", "vai nos créditos", "repositório público"):
+            self.assertIn(x, s)
+        s = self.solto("art-import-3d/scripts/check_model.py", "--origins", str(self.t / "art"))
+        self.assertIn("feito com IA generativa: SK_Lobo.glb", s)
+        f.write_text(json.dumps(r | {"commercial_safe": False, "asset_sha256": "0"}))
+        s = self.solto("art-import-3d/scripts/check_model.py", str(m), ok=False)
+        self.assertIn("sem licença confirmada", s)
+        self.assertIn("mudou depois do registro", s)
+        f.write_text("{")
+        self.assertIn("não entendi o registro", self.solto("art-import-3d/scripts/check_model.py", "--origins", str(self.t / "art"), ok=False))
+
+    def test_hook_de_ia_no_3d(self):
+        sys.path.insert(0, str(AQUI / "skills/game-maestro/scripts"))
+        import hooks
+        vale = config.ler(self.jogo)[0]
+        h = lambda f, v, **a: (hooks.julgar_3d(f, a, vale | {"art.generative_3d": v}) or [None])[0]
+        gera, osso = "mcp__meshmind__neural_generate_asset", "meshmind_neural_rig_mesh"
+        self.assertEqual([h(gera, v) for v in ("ask", "no", "rig", "yes")], ["ask", "deny", "deny", None])
+        self.assertEqual([h(osso, v) for v in ("ask", "no", "rig", "yes")], ["ask", "deny", None, None])
+        self.assertEqual(h(gera, "yes", accept_restricted_license=True), "ask")
+        self.assertIsNone(h("mcp__meshmind__neural_list_backends", "no"))
+        for c, abre in (("python run.py --config unirig", False), ("python UniRig/run.py", True), ("bash launch/inference/generate_skeleton.sh", True),
+                        ("cd UniRig && nohup bash /x/UniRig/launch/generate_skin.sh", True), ("kimodo_gen 'a person walks'", True),
+                        ("uvx meshmind gpu run -- python UniRig/run.py", False), ("pip install kimodo", False), ("git clone https://x/UniRig", False),
+                        ("python -m kimodo.demo", True), ("cat unirig.py", False)):
+            self.assertEqual(hooks.julgar(c, False, vale) is not None, abre, c)
+        self.assertIsNone(hooks.julgar("kimodo_gen x", False, vale | {"hooks.models": False}))
 
     def test_custo_do_jogo(self):
         base = ("game-business/scripts/cost.py", "--hours", "100", "--price", "10", "--discount", "0", "--vat", "0", "--refunds", "0", "--store", "30", "--tax", "0", "--sold", "1000")

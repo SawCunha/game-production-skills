@@ -9,6 +9,7 @@
 """
 import argparse
 import json
+import os
 import pathlib
 import platform
 import re
@@ -71,6 +72,8 @@ def main():
     linha(versao(["uv", "--version"]), "uv", "rodar os scripts", "https://docs.astral.sh/uv/")
     linha(versao(["git", "--version"]), "git", "ponto de volta", "instale pelo gerenciador do sistema")
     linha(versao(["git", "lfs", "version"]), "git-lfs", "arquivos grandes", "instale git-lfs e rode: git lfs install")
+    blender = os.environ.get("BLENDER_BIN") or next((x for x in ("blender", "/Applications/Blender.app/Contents/MacOS/Blender", *sorted(map(str, pathlib.Path(os.environ.get("ProgramFiles", "/nada")).glob("Blender Foundation/Blender 5.2/blender.exe")))) if shutil.which(x)), "blender")
+    linha(versao([blender, "--version"]), "Blender", "só para criar modelos 3D com o MeshMind: precisa ser o 5.2 LTS", "https://www.blender.org/download/lts/")
 
     print("\nProjeto")
     if not engine:

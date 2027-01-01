@@ -297,6 +297,10 @@ texturecraft materialcraft material maker armorpaint artcraft programa pintar te
 gestao gerenciar lista listar prototipos prototipo aprovado fechar descartar versao passar levar unity unreal proximo ensinou manage prototypes handoff,todas,game-prototypes
 modelar modelagem modelo 3d criar fazer objeto peca prop blender meshmind malha carro torre make model mesh,todas,meshmind-asset
 modelo 3d quem faz comprar artista blender,todas,art-tools-3d
-rig ossos esqueleto peso joelho deforma armature,todas,meshmind-rig-check
+rig joelho ombro cotovelo deforma deformado dobra errado estranho vertice weight painting review,todas,meshmind-rig-check
+personagem 3d animal criatura mascote monstro antropomorfico corpo esqueleto ossos rigar pelo pelos roupa roupas trocar tecido cauda orelha character creature rig skeleton clothes fur,todas,meshmind-character
+rosto boca fala falar piscar olho palpebra dente dentes lingua expressao sorriso viseme lip sync face mouth blink teeth,todas,meshmind-character
+pivo porta gaveta bau dobradica parte peca movel que abre gira moving part hinge joint,todas,meshmind-character
+modelo 3d imagem foto frente costas vistas ia gerar picture views generate,todas,meshmind-asset
 forma proporcao rascunho blockout objeto sculta shape draft,todas,meshmind-shape
 uv lod malha pesada arrumar modelo exportar fbx glb bake retopologia mesh repair,todas,meshmind-finish

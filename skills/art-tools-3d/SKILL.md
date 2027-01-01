@@ -1,6 +1,6 @@
 ---
 name: art-tools-3d
-description: Chooses, sets up and operates free programs for the textures and materials of a 3D game, such as TextureCraft and MaterialCraft from ArtCraft, Material Maker, ArmorPaint and Krita, by command line and MCP, with the game's approved colors taken into them and a script that dresses ready models in new, used and wrecked states. Use when the user mentions TextureCraft, MaterialCraft, Material Maker, painting a texture on a 3D model, PBR maps, rust, wear, dirt, repeating materials, baking maps, exporting textures to Unity or Unreal, or setting up art programs for a 3D game. Not for what the textures should look like (art-direction-3d), checking and importing models (art-import-3d), 2D drawing programs (art-tools-2d), or making the model itself (meshmind-asset, or an artist).
+description: Chooses, sets up and operates free programs for the textures and materials of a 3D game, such as TextureCraft and MaterialCraft from ArtCraft, Material Maker, ArmorPaint and Krita, by command line and MCP, with the game's approved colors taken into them and a script that dresses ready models in new, used and wrecked states. Use when the user mentions TextureCraft, MaterialCraft, Material Maker, painting a texture on a 3D model, PBR maps, rust, wear, dirt, repeating materials, baking maps, exporting textures to Unity or Unreal, or setting up art programs for a 3D game. Not for what the textures should look like (art-direction-3d), checking and importing models (art-import-3d), 2D drawing programs (art-tools-2d), or making the model itself (meshmind-asset for pieces, meshmind-character for characters, or an artist).
 ---
 
 # Art programs for 3D
@@ -9,7 +9,7 @@ description: Chooses, sets up and operates free programs for the textures and ma
 
 **Team:** one `game-artist` per kind of piece, and `game-art-reviewer` looks at it in the running game. Installing asks the **user** first. Rules in `../game-maestro/references/team.md`. If you are already a subagent, do the work directly.
 
-**No picture made by AI.** These programs dress models that already exist, and create surfaces by layers and formulas. In the ArtCraft site, the *Craft Apps* are these programs; the main ArtCraft application generates images with AI and is not used here.
+**No picture made by AI.** The programs of steps 1 to 5 dress models that already exist, and create surfaces by layers and formulas. In the ArtCraft site, the *Craft Apps* are these programs; the main ArtCraft application generates images with AI and is not used here.
 
 ## 0. Who makes the model
 
@@ -18,19 +18,19 @@ Write the answer in `[art]`, `models_3d`. The three can live together: heroes by
 | Who | Good for | Not for |
 |---|---|---|
 | **Ready library**, `../art-direction-3d/references/libraries.md` | Scenery, common props | What gives the game its identity |
-| **MeshMind** (partner skill `meshmind-asset`) | Hard pieces with measures: turret, barrier, sign, truck body, furniture. The agent writes the form, the user approves, Blender finishes | Characters, animals, organic forms. `neural_generate_asset` turns a picture into a model with generative AI: only if the user asks for that |
-| **Artist**, `art-import-3d` for the order and `game-business` for the contract | Characters, main vehicles, a style of its own | Tight deadline without a sheet |
+| **MeshMind** (partner skills `meshmind-*`) | **Pieces:** turret, barrier, sign, truck body, furniture, with parts that turn. **Characters:** skeleton, a face that talks and blinks, clothes that are swapped, fur, clips and check, from a body that exists | Sculpting a body by hand, face tracking. A model from a picture uses AI: `art.generative_3d` |
+| **Artist**, `art-import-3d` for the order and `game-business` for the contract | The body and the face of main characters, main vehicles, a style of its own | Tight deadline without a sheet |
 
-With MeshMind:
+**With MeshMind, open `references/meshmind.md`:** which path for each piece, stage by stage from the idea to the store, which agent does what, what the documents of the game already answer, and what comes back. In short:
 
-1. The look is decided **first**: `art-direction-3d`. The model sheet of `meshmind-asset` receives it: camera, colors, outline, triangles, which parts move (`../art-animation-3d/references/machines.md`).
+1. The look is decided **first**: `art-direction-3d`. For a character, also the list of clips: `art-animation-3d`.
 2. In the form, **one material per part that changes color** (`Body`, `Glass`, `Tire`). They survive the export and become the `--part` names below.
 3. **One place for the color.** Either MeshMind applies the textures and bakes, or it delivers with unwrapped coordinates and `textures.py` dresses it. For several gangs and three states of the same car, the second.
-4. Keep each model in its folder inside the originals (`art/SM_Truck/`, made by `asset_folder`). Only `delivery/` goes into the engine.
+4. Each model in its folder inside the originals (`art/SM_Truck/`, made by `asset_folder`). Into the engine goes only what was delivered for it: the folder `unity/` or `unreal/` of `asset_handoff`, and `textures/`.
 5. The user turns the model on the phone or the computer with the page of `model_viewer`, before approving.
 6. `check_model.py` of `art-import-3d`, and then the test scene.
 
-It needs MeshMind 0.4.1 or newer and Blender 5.2 LTS on the computer. The server arrives already connected by the installer, for each agent (`[mcp]` in the configuration). Whoever sells the game declares content made with AI according to the store's question: a model whose form an agent wrote is worth asking about (`store-steam`, step 3).
+It needs MeshMind 0.5.0 or newer and Blender 5.2 LTS on the computer. The server arrives already connected by the installer, for each agent (`[mcp]` in the configuration). Whoever sells the game declares content made with AI according to the store's question: a model whose form an agent wrote is worth asking about (`store-steam`, step 3).
 
 ## 1. Does it need any of them?
 

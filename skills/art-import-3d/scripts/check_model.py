@@ -5,6 +5,7 @@
 """Mede modelos glTF e GLB antes de importar: tamanho em metros, pivô, triângulos, materiais, texturas, normais, UV e esqueleto.
 
   uv run check_model.py carro.glb
+  uv run check_model.py --origins art Assets/Art    de onde veio cada modelo do MeshMind, o que tem IA e o que falta para vender
   uv run check_model.py Modelos/*.glb --height 1.6 --max-triangles 6000 --max-materials 2 --max-texture 1024
 
 Os limites são opcionais. Sai com 1 se algum arquivo tiver FALHA. FBX não é lido: peça uma cópia em GLB ou meça no editor.
@@ -12,6 +13,7 @@ Os limites são opcionais. Sai com 1 se algum arquivo tiver FALHA. FBX não é l
 import argparse
 import base64
 import binascii
+import hashlib
 import json
 import math
 import pathlib
@@ -91,6 +93,55 @@ def textura(img: dict, doc: dict, extra: bytes, pasta: pathlib.Path) -> tuple[in
         return None
 
 
+def origem(p: pathlib.Path) -> tuple[list[str], list[str], dict] | None:
+    """(problemas, avisos, resumo) do registro que o MeshMind grava ao lado do modelo, ou None sem registro."""
+    f = p.with_name(p.name + ".provenance.json")
+    if not f.is_file():
+        return None
+    try:
+        r = json.loads(f.read_text(encoding="utf-8-sig"))
+        fontes = [s for s in r.get("sources") or [] if isinstance(s, dict)]
+        r["commercial_safe"]
+    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+        return ["não entendi o registro de origem (.provenance.json)"], [], {}
+    # malha, esqueleto e movimento por IA trazem o nome do gerador
+    ia = sorted({str(s.get("backend") or r.get("upstream_generator") or "gerador") for s in fontes if s.get("kind") == "neural" or s.get("backend")})
+    problemas = [] if r["commercial_safe"] is True else ["sem licença confirmada para um jogo vendido (commercial_safe: false). Diga a licença de cada origem e exporte de novo"]
+    avisos = []
+    if p.is_file() and r.get("asset_sha256") and hashlib.sha256(p.read_bytes()).hexdigest() != r["asset_sha256"]:
+        avisos.append("o arquivo mudou depois do registro de origem: exporte de novo")
+    licencas = sorted({str(x) for x in [r.get("license"), *(s.get("license") for s in fontes)] if x})
+    if any(x.lower().startswith(("cc-by", "cc by")) for x in licencas):
+        avisos.append("licença CC BY: o nome do autor vai nos créditos")
+    if {x.lower() for x in licencas} & {"mixamo", "fab-standard"}:
+        avisos.append("Mixamo ou Fab: serve dentro do jogo, mas o arquivo não pode ir para um repositório público")
+    return problemas, avisos, {"licencas": licencas, "ia": ia}
+
+
+def origens(pastas: list[pathlib.Path]) -> int:
+    """Lista a origem dos modelos exportados: para os créditos, a declaração de IA na loja e a venda."""
+    vistos, com_ia, ruins = {}, [], 0
+    for pasta in pastas:
+        for f in sorted(pasta.rglob("*.provenance.json")):
+            modelo = f.with_name(f.name.removesuffix(".provenance.json"))
+            vistos[modelo] = origem(modelo)
+    for m, (problemas, avisos, r) in vistos.items():
+        print(f"{m.as_posix()}: {', '.join(r.get('licencas', [])) or 'sem licença'}" + (f". IA: {', '.join(r['ia'])}" if r.get("ia") else ""))
+        for t in problemas:
+            print(f"  FALHA: {t}")
+        for t in avisos:
+            print(f"  Aviso: {t}")
+        ruins += bool(problemas)
+        if r.get("ia"):
+            com_ia.append(m.name)
+    if not vistos:
+        print("Nenhum registro de origem (.provenance.json) nestas pastas. Os modelos de fora do MeshMind ficam na tabela de art.md.")
+        return 0
+    print(f"\n{len(vistos)} arquivo(s) de modelo, {ruins} sem licença para vender.")
+    print("Declarar na loja como feito com IA generativa: " + (", ".join(com_ia) if com_ia else "nenhum, pelos registros. Forma escrita por um agente não aparece aqui") + ".")
+    return int(bool(ruins))
+
+
 def mede(p: pathlib.Path, a) -> int:
     doc, extra = abre(p)
     nos, malhas, acc = doc.get("nodes", []), doc.get("meshes", []), doc.get("accessors", [])
@@ -100,6 +151,7 @@ def mede(p: pathlib.Path, a) -> int:
     falhas: list[str] = []
     sem: dict[str, set[str]] = {"normais": set(), "UV": set()}
     espelhado: set[str] = set()
+    pesado: set[str] = set()
     usados: set[int] = set()
     outros: list[str] = []
     vistos: set[int] = set()
@@ -131,6 +183,8 @@ def mede(p: pathlib.Path, a) -> int:
             espelhado.add(nome)
         for q in malha["primitives"]:
             at = q["attributes"]
+            if "JOINTS_1" in at:
+                pesado.add(nome)
             pos = acc[at["POSITION"]]
             n = acc[q["indices"]]["count"] if "indices" in q else pos["count"]
             tri += {4: n // 3, 5: max(0, n - 2), 6: max(0, n - 2)}.get(q.get("mode", 4), 0)
@@ -158,12 +212,19 @@ def mede(p: pathlib.Path, a) -> int:
         falhas.append(f"altura de {y:.2f} m, e o pedido é {a.height:g} m")
     base, meio = minimo[1], ((minimo[0] + maximo[0]) / 2, (minimo[2] + maximo[2]) / 2)
     print(f"  Pivô: a base está a {base:+.2f} m dele, e o centro a {meio[0]:+.2f} e {meio[1]:+.2f} m")
-    if abs(base) > 0.02 * max(y, 0.5) or max(map(abs, meio)) > 0.1 * max(x, z):
-        avisos.append("o pivô não está no centro da base. Certo só para porta, torre, peça de encaixe e o que gira")
     peles = max((len(s["joints"]) for s in doc.get("skins", [])), default=0)
+    if abs(base) > 0.02 * max(y, 0.5) or not peles and max(map(abs, meio)) > 0.1 * max(x, z):  # a cauda puxa o centro de um personagem
+        avisos.append("o pivô não está no centro da base. Certo só para porta, torre, peça de encaixe e o que gira")
     print(f"  Triângulos: {tri}. Materiais: {len(usados)}. Objetos com malha: {sum('mesh' in n for n in nos)}. Ossos: {peles}. Animações: {len(doc.get('animations', []))}")
     if peles:
         avisos.append("tem esqueleto: o tamanho acima é o da pose original da malha, confira no editor")
+    if pesado:
+        avisos.append(f"mais de 4 ossos por vértice, e a engine pode cortar os que sobram: {', '.join(sorted(pesado)[:5])}")
+    if o := origem(p):
+        falhas += o[0]
+        avisos += o[1]
+        if o[2]:
+            print(f"  Origem: {', '.join(o[2]['licencas']) or 'sem licença'}" + (f". Feito com IA: {', '.join(o[2]['ia'])}" if o[2]["ia"] else ""))
     if outros:
         print(f"  Colisão e versões de longe, fora da conta: {', '.join(sorted(outros)[:8])}")
     if a.max_triangles and tri > a.max_triangles:
@@ -195,12 +256,17 @@ def main() -> None:
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("modelos", nargs="+", type=pathlib.Path)
+    p.add_argument("modelos", nargs="*", type=pathlib.Path)
+    p.add_argument("--origins", nargs="+", type=pathlib.Path, metavar="PASTA", help="em vez de medir, lista a origem e a licença dos modelos destas pastas")
     p.add_argument("--height", type=float, help="altura pedida, em metros")
     p.add_argument("--max-triangles", type=int)
     p.add_argument("--max-materials", type=int)
     p.add_argument("--max-texture", type=int, help="maior lado, em pixels")
     a = p.parse_args()
+    if a.origins:
+        sys.exit(origens(a.origins))
+    if not a.modelos:
+        p.error("diga o modelo, ou use --origins PASTA")
     ruim = 0
     for m in a.modelos:
         if m.suffix.lower() not in (".glb", ".gltf"):

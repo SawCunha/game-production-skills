@@ -74,13 +74,14 @@ export const GameSkills = async ({ client }) => {
     "tool.execute.before": async ({ tool, sessionID }, { args }) => {
       if (tool === "task") return void (await hook("guard", { agent: args.subagent_type }, 10000))
       const mexe = tool === "read" ? [] : arquivos(tool, args)
-      if (tool !== "bash" && !mexe.length) return
-      const r = await hook("guard", { command: tool === "bash" ? args.command : "", files: mexe, sub: await filha(sessionID) }, 10000)
+      const ia = /meshmind_+neural_/.test(tool)
+      if (tool !== "bash" && !mexe.length && !ia) return
+      const r = await hook("guard", { command: tool === "bash" ? args.command : "", files: mexe, sub: await filha(sessionID), tool, args: ia ? args : {} }, 10000)
       if (!r) return
       const c = conversa(sessionID)
       if (r.decision === "deny") throw new Error(r.reason)
       // Um plugin não abre a pergunta do OpenCode. Barra, e só libera depois que a pessoa falar de novo
-      const chave = tool === "bash" ? args.command : mexe.join("|")
+      const chave = tool === "bash" ? args.command : ia ? tool + JSON.stringify(args) : mexe.join("|")
       if (c.pedidos.has(chave) && c.falas > c.pedidos.get(chave)) return void c.pedidos.delete(chave)
       c.pedidos.set(chave, c.falas)
       throw new Error(`${r.reason} Not done. Ask the user in the chat, and wait for the answer. If they say yes, repeat exactly this call.`)

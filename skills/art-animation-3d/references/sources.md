@@ -11,6 +11,7 @@ Read on 2026-12-31. Look at the license inside each file you download, and write
 | Bandai Namco and Ubisoft LaFAN1 (research) | **Non-commercial** | Not in a sold game |
 | CMU and 100STYLE | Not confirmed here | Read before |
 
-- **Retargeting** solves two legs with two legs. Animals: buy the model and the clips together.
+- **Kimodo** (NVIDIA), by `neural_make_motion` of MeshMind: AI that writes human movement from a sentence. The SOMA models may be used in a sold game, the SMPL-X one may not. Declare it in the store.
+- **Retargeting** solves two legs with two legs. Animals: buy the model and the clips together, or write the clips with `clip_create` of MeshMind.
 - **Filming yourself** is the safest reference. Do not trace someone else's video.
 - One pack per character: mixed packs look like different people.

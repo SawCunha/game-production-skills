@@ -39,9 +39,10 @@ PESADO = 50 * 1024 * 1024  # o GitHub avisa a partir de 50 MB e recusa acima de 
 TETO = 4000  # letras da situação no contexto
 # Formato do .gitignore, o mesmo das permissões do Claude Code
 SEGREDOS = [".env", ".env.local", "*.keystore", "*.jks", "*.p12"]
+MODELOS = ["*.blend", "*.glb", "*.fbx"]  # binários: quebram se editados como texto
 PROTECAO = {
-    "unity": {"deny": ["*.meta", "**/Library/**", *SEGREDOS], "ask": ["*.unity", "*.prefab", "*.asset"]},
-    "unreal": {"deny": ["*.uasset", "*.umap", "**/Intermediate/**", "**/DerivedDataCache/**", *SEGREDOS], "ask": []},
+    "unity": {"deny": ["*.meta", "**/Library/**", *MODELOS, *SEGREDOS], "ask": ["*.unity", "*.prefab", "*.asset", "*.provenance.json"]},
+    "unreal": {"deny": ["*.uasset", "*.umap", "**/Intermediate/**", "**/DerivedDataCache/**", *MODELOS, *SEGREDOS], "ask": ["*.provenance.json"]},
 }
 # Vários subagentes dividem a mesma pasta: um destes apaga ou mistura o trabalho dos outros
 GIT_SO_DO_COORDENADOR = {"stash", "reset", "checkout", "switch", "restore", "clean", "commit", "rebase", "merge", "pull", "push", "cherry-pick", "revert"}
@@ -110,10 +111,41 @@ def grandes():
     return [f for f, v in zip(pesados, campos[2::3]) if v != "lfs"]
 
 
+# Programas que abrem um modelo de IA de 3D ou de movimento na placa de vídeo
+IA_3D = re.compile(r"kimodo|unirig|partcrafter|trellis|triposr|triposg|pixal3d|hunyuan3d|stable-fast-3d|sf3d|generate_(skeleton|skin)\.sh$", re.I)
+ESQUELETO = ("neural_rig_mesh", "neural_make_motion")
+
+
+def abre_ia(p):
+    """Um modelo de IA aberto à mão, sem esperar a vez na placa de vídeo. 'meshmind gpu run' espera."""
+    n, resto = nome(p[0]), p[1:]
+    if not re.match(r"python|uvx?$|(ba)?sh$|kimodo|unirig", n) or {"meshmind", "pip", "--help", "-h"} & set(resto):
+        return False
+    modulo = resto[resto.index("-m") + 1:][:1] if "-m" in resto else []
+    return bool(IA_3D.search(n) or any(IA_3D.search(x) for x in [*[x for x in resto if x.endswith((".py", ".sh"))][:1], *modulo]))
+
+
+def julgar_3d(ferramenta, args, vale):
+    """(deny ou ask, motivo) para uma ferramenta do MeshMind que gera com IA, conforme art.generative_3d."""
+    f = re.sub(r"^.*meshmind_+", "", ferramenta)
+    if not vale["hooks.models"] or f not in ("neural_generate_asset", *ESQUELETO):
+        return None
+    pode = vale["art.generative_3d"]
+    if pode == "no" or pode == "rig" and f not in ESQUELETO:
+        return "deny", f'The project decided against this: art.generative_3d = "{pode}". Use the way without AI, or ask the user to change the decision in the configuration.'
+    if args.get("accept_restricted_license"):
+        return "ask", "This accepts a license that does not allow selling the asset. Did the user agree, knowing that?"
+    if pode == "ask":
+        return "ask", "This makes 3D content with generative AI, and the project has not decided yet. The store asks for it to be declared. Write the decision in art.generative_3d: no, rig (skeleton and movement only) or yes."
+    return None
+
+
 def julgar(texto, subagente, vale):
     """(deny ou ask, motivo) para um comando do terminal, ou None."""
     pergunta = None
     for p in comandos(texto):
+        if vale["hooks.models"] and abre_ia(p):
+            return "deny", "This opens an AI model without looking whether another one has the video card. Two at once run out of memory and can freeze the computer. Call the MeshMind tool gpu_status and put its run_prefix before this command: it waits for the other to end."
         sub, resto = do_git(p)
         if sub and subagente and vale["hooks.git"] and sub in GIT_SO_DO_COORDENADOR and not (sub == "stash" and resto[:1] in (["list"], ["show"])):
             return "deny", f"Subagents do not run 'git {sub}': others work in this same folder and it would erase or mix their changes. Finish your part and report; the coordinator handles git."
@@ -265,6 +297,8 @@ def vigiar_opencode(e, vale):
         achados = [r for x in e.get("files", []) if (r := protegido(str(x), f["engine"]))]
         if achados:
             return max(achados)  # "deny" vence "ask"
+    if r := julgar_3d(str(e.get("tool", "")), e.get("args") or {}, vale):
+        return r
     texto = str(e.get("command", ""))
     return ao_gravar(texto, julgar(texto, bool(e.get("sub")), vale), vale)
 
@@ -281,6 +315,8 @@ def vigiar(e, vale, agy):
         return protegido(str(args.get("Path", "")), f["engine"]) if "rules" not in f.get("fora", []) else None
     if e.get("tool_name") in ("Agent", "Task"):
         return chamou(args.get("subagent_type") or "general-purpose")
+    if r := julgar_3d(str(chamada.get("name") if agy else e.get("tool_name", "")), args if isinstance(args, dict) else {}, vale):
+        return r
     texto = str(args.get("CommandLine" if agy else "command", ""))
     sub = e.get("conversationId") != e.get("rootConversationId") if agy else str(e.get("agent_type", "")).startswith("game-")
     return ao_gravar(texto, julgar(texto, sub, vale), vale)
